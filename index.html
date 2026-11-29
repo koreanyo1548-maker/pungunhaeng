@@ -4,31 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#071e26" />
-    <meta
-      name="description"
-      content="산길을 달리고 대숲을 넘어 검 위로 날아오르는 무협 종스크롤 슈팅. 좌우 이동과 자동 공격으로 강호를 돌파하세요."
-    />
-    <title>풍운행</title>
+    <meta name="description" content="마왕의 딸들과 함께하는 판타지 종스크롤 슈팅. 공명으로 힘을 키우세요." />
+    <title>마왕들의 딸들</title>
   </head>
   <body>
     <main class="shell">
       <aside class="desktop-note">
-        <h1>풍운행</h1>
+        <h1>마왕들의 딸들</h1>
         <div class="divider"></div>
         <p class="instructions">
           마우스 드래그 또는 <kbd>←</kbd> <kbd>→</kbd><br /><kbd>SPACE</kbd> 필살기<br />하늘 길: <kbd>↑</kbd>
           <kbd>↓</kbd> · <kbd>ESC</kbd> 일시정지
         </p>
       </aside>
-      <section class="game" id="game" aria-label="풍운행 슈팅 게임">
-        <canvas
-          id="canvas"
-          width="480"
-          height="800"
-          aria-label="좌우로 드래그해서 경공으로 적을 돌파하는 게임 화면"
-        ></canvas>
+      <section class="game" id="game" aria-label="마왕들의 딸들 슈팅 게임">
+        <canvas id="canvas" width="480" height="800" aria-label="드래그로 이동하는 자동 공격 슈팅 게임 화면"></canvas>
         <div class="hud hidden" id="hud">
           <div class="hud-top">
+            <span class="run-coins"><img id="runCoinIcon" alt="" /><b id="runCoins" aria-label="획득 재화">0</b></span>
             <div class="score"><span>점수</span><strong id="score">0</strong><small id="best">최고 0</small></div>
             <div class="flight">
               <span id="distance">0 m</span>
@@ -49,6 +42,7 @@
             ><span id="questText"></span><i><b id="questFill"></b></i><em id="questCount"></em>
           </div>
           <div class="skills" id="skills"></div>
+          <div id="itemTimers" aria-label="일시 효과"></div>
           <div class="combo off" id="combo">
             <b id="comboNum">0</b><span>연속</span><small id="comboMult">점수 ×1</small>
           </div>
@@ -65,12 +59,11 @@
         <div class="overlay title-screen" id="intro">
           <div class="title-bar">
             <span class="coin-chip"><img id="bankIcon" alt="" /><b id="bankCoins">0냥</b></span>
-            <span class="title-actions"
-              ><button class="sound-toggle" id="resetData">데이터 초기화</button
-              ><button class="sound-toggle" id="soundIntro">♪ 소리 켜짐</button></span
-            >
+            <button id="openSettings" class="icon-button" aria-label="설정">⚙</button>
           </div>
-          <h2>풍운<span>행</span></h2>
+          <h2 class="game-logo" aria-label="마왕들의 딸들">
+            <span class="logo-mark" aria-hidden="true">♛</span><small>마왕들의</small><span>딸들</span>
+          </h2>
           <div class="hero-art">
             <div class="halo"></div>
             <img id="heroArt" alt="출전 영웅" /><img id="heroArt2" alt="" hidden />
@@ -83,10 +76,10 @@
             </div>
             <div class="stage-dots" id="stageDots"></div>
             <p class="best-record" id="introBest">최고 기록 0</p>
-            <button class="primary" id="start" disabled>강호를 준비하는 중…</button>
+            <button class="primary" id="start" disabled>불러오는 중…</button>
             <div class="hub-menu">
               <button class="hub-tile" id="openRoster">
-                <span class="hub-icon"><img id="hubHeroIcon" alt="" /></span><b>영웅</b
+                <span class="hub-icon"><img id="hubHeroIcon" alt="" /></span><b>캐릭터</b
                 ><small id="hubHeroes"></small></button
               ><!-- 인연 (scenes/cards.ts) is hidden while 인연 are not used (2026-11, 공명 replaced them) --><button
                 class="hub-tile hidden"
@@ -104,17 +97,16 @@
         </div>
         <div class="overlay modal hidden" id="pausePanel">
           <div class="panel">
-            <span class="eyebrow">잠시 호흡을 가다듬고</span>
             <h2>일시정지</h2>
             <div class="summary" id="pauseSummary"></div>
-            <button class="primary" id="resume">계속 나아가기</button
-            ><button class="secondary" id="restartPause">처음부터 다시</button
+            <button class="primary" id="resume">계속</button
+            ><button class="secondary" id="restartPause">다시 시작</button
             ><button class="sound-toggle" id="soundPause">♪ 소리 켜짐</button>
           </div>
         </div>
         <div class="overlay modal hidden" id="result">
           <div class="panel">
-            <h2 id="resultTitle">강호행 실패</h2>
+            <h2 id="resultTitle">전투 종료</h2>
             <p class="record hidden" id="newRecord">새로운 최고 기록!</p>
             <div class="result-section">
               <h4>점수</h4>
@@ -122,7 +114,7 @@
               <div class="result-total"><span>최종 점수</span><strong id="finalScore">0</strong></div>
             </div>
             <div class="result-section">
-              <h4>획득 엽전</h4>
+              <h4>획득 재화</h4>
               <div id="coinRows"></div>
               <div class="result-total"><span>보관</span><strong class="coin" id="bankedCoins">0냥</strong></div>
             </div>
@@ -130,7 +122,8 @@
               <h4><img class="result-box-icon" id="gearBoxIcon" alt="" draggable="false" />장비 상자</h4>
               <div class="result-gear" id="gearRows"></div>
             </div>
-            <button class="primary" id="retry">다시 강호로</button>
+            <div class="summary" id="resultSummary"></div>
+            <button class="primary" id="retry">메인으로</button>
           </div>
         </div>
         <div class="overlay modal hidden" id="choice">
@@ -152,6 +145,31 @@
               <button class="primary" id="boxOne"></button><button class="primary" id="boxTen"></button>
             </div>
             <div class="collection-grid gacha-results hidden" id="gachaResults" aria-live="polite"></div>
+
+            <button class="screen-back" id="gachaClose" aria-label="돌아가기">←</button>
+          </div>
+        </div>
+        <div class="overlay modal hidden" id="collection">
+          <div class="panel collection-panel">
+            <span class="eyebrow" id="collectionEyebrow"></span>
+            <h2 id="collectionTitle"></h2>
+            <p class="collection-summary" id="collectionSummary"></p>
+            <div class="collection-grid" id="collectionGrid"></div>
+            <button class="screen-back" id="collectionClose" aria-label="돌아가기">←</button>
+          </div>
+        </div>
+        <div class="overlay modal hidden" id="detail" role="dialog" aria-modal="true">
+          <div class="panel detail-panel">
+            <div id="detailBody"></div>
+            <div class="detail-actions hidden" id="detailActions"></div>
+            <button class="screen-back" id="detailBack" aria-label="돌아가기">←</button>
+          </div>
+        </div>
+        <div class="overlay modal hidden" id="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+          <div class="panel settings-panel">
+            <button class="screen-back" id="settingsBack" aria-label="돌아가기">←</button>
+            <h2 id="settingsTitle">설정</h2>
+            <button class="secondary" id="soundIntro">♪ 소리 켜짐</button>
             <details class="save-code">
               <summary>저장 코드</summary>
               <p>다른 기기나 새 파일에서 이어 하려면 이 코드를 복사해 옮기세요.</p>
@@ -162,30 +180,14 @@
               </div>
               <p class="save-msg" id="saveMsg" role="status"></p>
             </details>
-            <button class="secondary" id="gachaClose">돌아가기</button>
-          </div>
-        </div>
-        <div class="overlay modal hidden" id="collection">
-          <div class="panel collection-panel">
-            <span class="eyebrow" id="collectionEyebrow"></span>
-            <h2 id="collectionTitle"></h2>
-            <p class="collection-summary" id="collectionSummary"></p>
-            <div class="collection-grid" id="collectionGrid"></div>
-            <button class="primary" id="collectionClose">돌아가기</button>
-          </div>
-        </div>
-        <div class="overlay modal hidden" id="detail" role="dialog" aria-modal="true">
-          <div class="panel detail-panel">
-            <div id="detailBody"></div>
-            <div class="detail-actions hidden" id="detailActions"></div>
-            <button class="secondary" id="detailBack">돌아가기</button>
+            <button class="secondary" id="resetData">데이터 초기화</button>
           </div>
         </div>
         <div class="toast" id="toast" role="status"></div>
       </section>
       <aside class="right-note">
         <span class="outline-star">✧</span>
-        <span class="edition">풍운객잔 · 산길</span>
+        <span class="edition">마왕들의 딸들</span>
       </aside>
     </main>
     <script type="module" src="./src/main.ts"></script>

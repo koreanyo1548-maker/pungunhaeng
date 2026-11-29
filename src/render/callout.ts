@@ -1,6 +1,5 @@
-// 초식 이름: a name struck in brush style above the player when something goes off: every 공명 기술 (the same
-// skill at most once a GAP), and 필살기, 무아지경, 자석 and 점수 두 배 (these take a line even when both are busy).
-// Cosmetic only: nothing here touches game state, timers or the gameplay RNG.
+// Small first-use / upgrade labels only. Repeated quest action guides are rendered elsewhere.
+// Cosmetic only: no gameplay state, timers or RNG are changed.
 import { G } from '../core/context';
 import { W, ctx, reduced } from '../core/dom';
 import { clamp } from '../core/math';
@@ -9,8 +8,7 @@ import { SKILLS } from '../data/skills';
 
 type Callout = { name: string; sub: string; color: string; seal: string; age: number; slot: number };
 
-const GAP = 1, // seconds before the same skill may announce again
-  LIFE = 0.95,
+const LIFE = 0.8,
   SLOTS = 2;
 const lastAt = new WeakMap<object, number>();
 const live: Callout[] = [];
@@ -24,9 +22,9 @@ function freeSlot(force: boolean) {
   return oldest.slot;
 }
 
-/** A 공명 기술 went off: every time, the same skill at most once a GAP. `s` is its instance in G.state.skills. */
+/** A 공명 기술 announces once per learned level. `s` is its instance in G.state.skills. */
 export function skillCallout(s: { id: string }) {
-  if (G.time - (lastAt.get(s) ?? -99) < GAP) return;
+  if (lastAt.has(s)) return;
   const slot = freeSlot(false);
   if (slot < 0) return;
   const d = SKILLS[s.id];
@@ -66,38 +64,23 @@ export function drawCallouts() {
     const x = clamp(G.player.x, 112, W - 112),
       y = G.player.y - 104 - c.slot * 50,
       strike = reduced ? 1 : Math.min(1, c.age / 0.09), // slammed down like a seal, then held
-      scale = 1 + (1 - strike) ** 2 * 0.7,
+      scale = 1 + (1 - strike) ** 2 * 0.08,
       alpha = Math.min(1, c.age / 0.05, (LIFE - c.age) / 0.25);
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(-0.06);
+    ctx.rotate(0);
     ctx.scale(scale, scale);
     ctx.globalAlpha = Math.max(0, alpha);
-    ctx.font = "900 27px 'Noto Serif KR', 'Batang', 'Nanum Myeongjo', serif";
+    ctx.font = "600 15px 'Noto Serif KR', 'Batang', 'Nanum Myeongjo', serif";
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const w = ctx.measureText(c.name).width,
-      half = w / 2 + 22;
-    // ink swash behind the name: one tapered brush stroke
-    ctx.fillStyle = '#07130fd0';
-    ctx.beginPath();
-    ctx.moveTo(-half - 14, 5);
-    ctx.quadraticCurveTo(-half * 0.3, -21, half + 6, -13);
-    ctx.quadraticCurveTo(half + 20, 0, half + 2, 13);
-    ctx.quadraticCurveTo(-half * 0.2, 21, -half - 14, 5);
-    ctx.fill();
+
     ctx.lineJoin = 'round';
     ctx.lineWidth = 4;
     ctx.strokeStyle = '#040d0b';
     ctx.strokeText(c.name, -7, 0);
     ctx.fillStyle = c.color;
     ctx.fillText(c.name, -7, 0);
-    // vermilion seal with the skill family's character
-    ctx.fillStyle = '#b8402f';
-    ctx.fillRect(w / 2 - 1, -10, 19, 19);
-    ctx.fillStyle = '#f6e3bd';
-    ctx.font = "bold 13px 'Noto Serif KR', 'Batang', serif";
-    ctx.fillText(c.seal, w / 2 + 8.5, 0);
     if (c.sub) {
       ctx.font = 'bold 12px Arial';
       ctx.lineWidth = 3;

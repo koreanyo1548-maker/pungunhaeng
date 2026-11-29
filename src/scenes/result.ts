@@ -1,3 +1,5 @@
+import { profile } from '../core/profile';
+import { fmt } from '../core/math';
 import { G } from '../core/context';
 import { BR, COND } from '../data/branches';
 import { HEROES } from '../data/heroes';
@@ -21,5 +23,5 @@ export function runSummary() {
     G.state.skills
       .map(s => `<b style="color:${BR[SKILLS[s.id].br].color}">${SKILLS[s.id].name}</b> Lv ${s.level}`)
       .join(', ') || '없음';
-  return `<span class="h">S${G.state.stage} ${region().name} · 영웅</span>${HEROES[G.state.hero].name} · 엽전 사용 ${G.state.spent || 0}냥<span class="h">공명의 조짐</span>${path}<span class="h">공명 기술</span>${sk}`;
+  return `<div class="run-stats"><span>최고 <b>${fmt(profile.best)}</b></span><span>${fmt(G.state.distance)}m</span><span>공명 <b>${G.state.resonances}</b></span><span>보스까지 ${fmt(Math.max(0, region().distance - G.state.distance))}m</span></div><span class="h">S${G.state.stage} ${region().name} · 캐릭터</span>${HEROES[G.state.hero].name} · 재화 사용 ${G.state.spent || 0}<span class="h">공명의 조짐</span>${path}<span class="h">공명 기술</span>${sk}`;
 }

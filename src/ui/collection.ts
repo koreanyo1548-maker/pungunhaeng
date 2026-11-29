@@ -151,7 +151,13 @@ function renderActions(actions: Action[] | undefined) {
     const b = document.createElement('button');
     b.className = 'primary';
     b.disabled = !!a.disabled;
-    b.innerHTML = a.label + (a.note ? `<small>${a.note}</small>` : '');
+    b.textContent = a.label;
+    if (a.note) {
+      const note = document.createElement('small');
+      note.className = 'action-note';
+      note.textContent = a.note;
+      box.appendChild(note);
+    }
     b.onclick = () => {
       a.onClick?.();
       refreshCollection();

@@ -122,16 +122,16 @@ export function end(victory = false) {
   const row = (label: string, value: string) => `<div class="result-row"><span>${label}</span><b>${value}</b></div>`;
   const left = G.state.coins,
     fromTier = kept - left;
-  $('resultTitle').textContent = victory ? '강호행 승리' : '강호행 실패';
+  $('resultTitle').textContent = victory ? '승리' : '전투 종료';
   $('newRecord').classList.toggle('hidden', !record);
   $('scoreRows').innerHTML =
     row('기본 점수', fmt(G.state.baseScore)) + (distanceBonus ? row('거리 점수 보너스', '+' + fmt(distanceBonus)) : '');
   $('finalScore').textContent = fmt(G.state.score);
   $('coinRows').innerHTML =
-    row('남은 엽전', fmt(left) + '냥') +
-    (b.tier ? row(`기준 점수 달성 +${pct(b.tier)}`, `+${fmt(fromTier)}냥`) : '') +
-    (banked > kept ? row('보스 처치', `+${fmt(banked - kept)}냥`) : '');
-  $('bankedCoins').textContent = fmt(banked) + '냥';
+    row('획득 재화', fmt(left)) +
+    (b.tier ? row(`기준 점수 달성 +${pct(b.tier)}`, `+${fmt(fromTier)}`) : '') +
+    (banked > kept ? row('보스 처치', `+${fmt(banked - kept)}`) : '');
+  $('bankedCoins').textContent = fmt(banked);
   // the 장비 상자 won from the 정예 적 open now (kept even when the run is lost)
   const won = Array.from({ length: G.state.elite?.boxes ?? 0 }, () => openBox('elite'));
   $('gearSection').classList.toggle('hidden', !won.length);
@@ -146,6 +146,7 @@ export function end(victory = false) {
           .join(' · ')}</em></span></div>`,
     )
     .join('');
+  $('resultSummary').innerHTML = runSummary();
   $('result').classList.remove('hidden');
   $('toast').classList.remove('show');
   showBest();

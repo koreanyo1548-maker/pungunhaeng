@@ -263,14 +263,14 @@ export async function load() {
     G.loaded = true;
     G.mode = 'title';
     $('start').disabled = false;
-    $('start').textContent = '강호에 나서기';
+    $('start').textContent = '출전';
     showBest();
     showBank();
     showLobby();
     // title menu icons: a hero, an 인연 and a coin stand for 영웅, 인연 and 뽑기
-    $('hubHeroIcon').src = heroPictures.bicheon;
+    $('hubHeroIcon').src = heroPictures.pungun;
     $('hubCardIcon').src = npcPictures.yeonhyeop;
-    $('hubDrawIcon').src = $('bankIcon').src = coinImage();
+    $('hubDrawIcon').src = $('bankIcon').src = $('runCoinIcon').src = coinImage();
   } catch (err) {
     $('start').textContent = '다시 불러오기';
     $('start').disabled = false;

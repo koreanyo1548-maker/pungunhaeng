@@ -1,0 +1,745 @@
+/* Current concept: restrained violet, ivory and gold. Layout changes are UI-only. */
+:root {
+  background: #10101c;
+  color: #f5f0e6;
+}
+.game {
+  background: #171625;
+}
+.game .modal {
+  padding: 0;
+  backdrop-filter: none;
+  background: #171625;
+}
+.game .modal > .panel {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 60px 20px 20px;
+  background: radial-gradient(ellipse at 70% 0, #35304d, transparent 65%), #171625;
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.game .panel h2 {
+  font-size: 23px;
+  margin: 0 0 20px;
+  color: #f7ead0;
+  letter-spacing: 0;
+}
+.game .primary {
+  min-height: 42px;
+  padding: 10px 16px;
+  font-size: 14px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #ead4a0, #c9a66b);
+  color: #282031;
+  box-shadow: none;
+}
+.game .secondary {
+  min-height: 40px;
+  padding: 8px 12px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #ddd3ec;
+}
+.game .primary small {
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 3px;
+}
+.game button:focus-visible {
+  outline: 2px solid #9de8f0;
+  outline-offset: 2px;
+}
+.game .screen-back,
+.game .detail-panel.equipment-view #detailBack {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: none;
+  color: #f3e7ce;
+  font-size: 25px;
+  z-index: 3;
+}
+.game .detail-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#detailBody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+#detailActions {
+  flex-shrink: 0;
+  padding-top: 8px;
+}
+.game #detailActions button {
+  margin: 0;
+}
+.detail-tabs button,
+.equipment-filters button {
+  min-height: 38px;
+  background: #242137;
+  border-color: #71617966;
+  color: #d9d3e5;
+}
+.detail-tabs button[aria-selected='true'],
+.equipment-filters button[aria-pressed='true'] {
+  background: #393149;
+  border-color: #d2b477;
+  color: #fff0cb;
+}
+.detail-head.stacked .detail-art {
+  width: 168px;
+  height: 168px;
+}
+.detail-section,
+.detail-figure,
+.equipment-summary,
+.equipment-compare {
+  background: #211e31;
+  border-color: #77648044;
+}
+.collection-grid .tile,
+.equipment-tile,
+.loadout-slot {
+  background: #211e31;
+}
+.game .collection-grid.portraits {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.game .collection-grid.portraits .tile-art {
+  height: 160px;
+}
+.game .collection-summary {
+  margin: 0 0 14px;
+}
+.loadout {
+  background: radial-gradient(ellipse, #62577c44, transparent 70%);
+}
+.game .equipment-dialog {
+  padding: 12px 20px 18px;
+}
+.equipment-dialog header {
+  min-height: 44px;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.equipment-dialog header button {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+.equipment-dialog-scroll {
+  flex: 1;
+}
+.equipment-dialog .equipment-detail-art {
+  width: 144px;
+  height: 144px;
+  background: #282238;
+}
+.equipment-dialog-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-color: #74627c55;
+}
+.equipment-dialog-actions > .primary {
+  flex: 1;
+}
+.equipment-action-row {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+}
+.equipment-action-row button {
+  margin: 0;
+  padding-inline: 8px;
+}
+.equipment-dialog-actions > [data-action='back'] {
+  width: 40px;
+  flex-shrink: 0;
+  margin: 0;
+}
+.settings-panel {
+  text-align: left;
+}
+.settings-panel #resetData {
+  color: #f39ba4;
+  margin-top: 24px;
+  border-top: 1px solid #ffffff15;
+}
+.settings-panel .save-code {
+  margin-top: 24px;
+}
+.settings-panel textarea {
+  width: 100%;
+  background: #11111e;
+  color: #e7dff3;
+  border: 1px solid #75648166;
+  border-radius: 5px;
+}
+.settings-panel .save-actions {
+  display: flex;
+  gap: 8px;
+}
+.settings-panel #resetData.armed {
+  color: #ffcab3;
+  background: #6b303d;
+}
+.run-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ffffff20;
+}
+.summary {
+  color: #ccc4d8;
+}
+.summary .h {
+  color: #e8d3ab;
+}
+#pausePanel > .panel {
+  display: flex;
+  flex-direction: column;
+}
+#pauseSummary {
+  flex: 1;
+  overflow: auto;
+  margin: 0 0 12px;
+}
+#pausePanel .eyebrow {
+  display: none;
+}
+#resultSummary {
+  margin-top: 18px;
+}
+/* Full-screen choices use the available height, without making controls oversized. */
+.game #choice {
+  padding: 0;
+}
+.game #choice > .panel {
+  padding: 24px 16px 16px;
+  max-height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.game #choice .eyebrow {
+  font-size: 10px;
+  color: #c9b88e;
+}
+.game #choice h2 {
+  font-size: 23px;
+  margin: 8px 0 16px;
+}
+.game #choice .party-info,
+.game #choice .party-grid,
+.game #choice .party-slots {
+  background: #242137;
+  border-color: #85739455;
+  border-radius: 6px;
+}
+.game #choice .party-hero {
+  background: #181625;
+}
+.game #choice .party-hero.sel {
+  background: #363047;
+  border-color: #d3b577;
+}
+.game #choice .party-hero-art {
+  height: 62px;
+}
+.game #choice .party-info {
+  min-height: 160px;
+  align-items: center;
+}
+.game #choice .party-portrait {
+  width: 120px;
+  height: 120px;
+  background: #211d33;
+}
+.game #choice .reward-screen,
+.game #choice.reward-screen .cards {
+  gap: 10px;
+}
+.game #choice.reward-screen .card {
+  background: linear-gradient(150deg, #35304a, #201d31);
+  border: 1px solid #b69a6566;
+  color: #eee4d4;
+  box-shadow: none;
+  border-radius: 8px;
+  padding: 14px 8px !important;
+}
+.game #choice.reward-screen .card::before,
+.formation-screen .hero-grid .card[aria-pressed='true']::after {
+  display: none;
+}
+.game #choice.reward-screen .card h3 {
+  color: #f4e6c6;
+  font-size: 16px;
+}
+.game #choice.reward-screen .card p,
+.game #choice.reward-screen .card .skill-line {
+  color: #d5cbe0;
+}
+.game #choice.reward-screen .card .tag {
+  color: #c1b1ce;
+}
+.game #choice.reward-screen .card .skill-line b {
+  background: #49405e;
+}
+.game #choice.encounter-screen .panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.game #choice.encounter-screen .encounter-offer {
+  background: #282238;
+  border-color: #9c825966;
+}
+/* Lobby: reuse the accepted world art and portrait; the title remains editable text. */
+.game .title-screen {
+  padding: 18px 24px 20px;
+  justify-content: flex-start;
+  background:
+    linear-gradient(#141020aa, #17132760 40%, #14101feb 80%),
+    url('../assets/images/slime-battle/world.webp') center/cover;
+}
+.title-screen::before {
+  animation: none;
+  background: radial-gradient(ellipse at 50% 43%, #c0a8fb22, transparent 60%);
+}
+.title-bar {
+  margin: 0;
+  flex-shrink: 0;
+}
+.game .title-screen .game-logo {
+  font-family: 'Noto Serif KR', 'Batang', serif;
+  font-size: 40px;
+  line-height: 1.12;
+  margin: 8px 0 0;
+  letter-spacing: 3px;
+  text-align: center;
+  color: #f8e7bf;
+  text-shadow: 0 2px 8px #0b071f;
+}
+.game-logo .logo-mark {
+  display: block;
+  font-size: 25px;
+  color: #d0ad70;
+  line-height: 1;
+  margin-bottom: 5px;
+}
+.game-logo small {
+  display: block;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 5px;
+  margin-bottom: 4px;
+}
+.game .game-logo > span:last-child {
+  color: #fff1ce;
+}
+.game .hero-art {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  position: relative;
+}
+.game .hero-art #heroArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+  transform: none;
+  filter: drop-shadow(0 8px 15px #10092199);
+}
+.game .hero-art .halo {
+  opacity: 0.25;
+}
+.game .launch {
+  flex: none;
+  width: 100%;
+  margin: 0;
+}
+.game .stage-pick {
+  margin: 0 0 8px;
+}
+.game .stage-card {
+  min-height: 0;
+  padding: 6px 8px;
+  background: #171324b3;
+  border-color: #ae916844;
+}
+.game .stage-card h3 {
+  font-size: 16px;
+  margin: 2px 0;
+}
+.game .stage-card p {
+  display: none;
+}
+.game .stage-card .stage-no {
+  font-size: 10px;
+}
+.game .stage-arrow {
+  width: 36px;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+}
+.game .stage-dots,
+#introBest {
+  display: none;
+}
+.game #start {
+  min-height: 46px;
+  font-size: 16px;
+  margin: 0;
+}
+.game .hub-menu {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+.game .hub-tile {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px;
+  border: 1px solid #b8a17744;
+  border-radius: 6px;
+  background: #242032;
+  box-shadow: none;
+}
+.game .hub-icon {
+  width: 30px;
+  height: 30px;
+  margin: 0;
+}
+.game .hub-icon img {
+  width: 100%;
+  height: 100%;
+}
+.game .hub-tile b {
+  font-size: 13px;
+}
+.game .hub-tile small {
+  display: none;
+}
+.game .hub-tile.hidden {
+  display: none;
+}
+/* Approved in-play mock. Keep actives geometry and the playfield intact. */
+.hud-top {
+  height: 118px;
+  padding: 0;
+  background: linear-gradient(180deg, #080e1cba, transparent);
+}
+.score {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.score > span,
+.score small,
+#distance,
+#stageHud,
+#skills,
+#combo,
+#questTitle,
+#questText {
+  display: none !important;
+}
+.score strong {
+  font-size: 32px;
+  line-height: 38px;
+  color: #fff7e5;
+  letter-spacing: 0.5px;
+}
+#pause {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+}
+.flight {
+  position: absolute;
+  left: 18px;
+  top: 43px;
+  padding: 0;
+  text-align: left;
+}
+#hearts {
+  margin: 0;
+  font-size: 17px;
+  line-height: 22px;
+  letter-spacing: 2px;
+}
+.run-coins {
+  position: absolute;
+  top: 16px;
+  left: 17px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.run-coins img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.run-coins b {
+  font-size: 21px;
+  line-height: 26px;
+  color: #fff1c8;
+}
+#questHud {
+  top: 77px;
+  left: 20px;
+  right: 20px;
+  height: 29px;
+  padding: 0 1px;
+  gap: 7px;
+  background: none;
+  border: 0;
+  animation: none;
+}
+#questImg {
+  width: 23px;
+  height: 23px;
+  border-width: 1px;
+  border-radius: 5px;
+}
+#questHud > i {
+  height: 3px;
+  margin: 0 3px;
+}
+#questCount {
+  font-size: 12px;
+  color: #f6f3dd;
+  font-variant-numeric: tabular-nums;
+}
+#actives > .active-label:not(.slot-kept) {
+  visibility: hidden;
+}
+#bossbar {
+  top: 116px;
+  left: 20px;
+  right: 20px;
+  width: auto;
+  margin: 0;
+}
+#bossState {
+  font-size: 10px;
+}
+#itemTimers {
+  position: absolute;
+  left: 20px;
+  top: 115px;
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+}
+#itemTimers > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  background: #171625ba;
+  border-radius: 5px;
+  color: #f3e8cc;
+}
+#itemTimers b {
+  color: #b5e9f1;
+}
+.hud.boss #itemTimers {
+  top: 180px;
+}
+@container (max-height:650px) {
+  .game .title-screen {
+    padding: 12px 18px;
+  }
+  .game .title-screen .game-logo {
+    font-size: 30px;
+  }
+  .game-logo .logo-mark {
+    display: none;
+  }
+  .game-logo small {
+    font-size: 14px;
+  }
+  .game .hub-menu {
+    margin-top: 8px;
+  }
+  .game .modal > .panel {
+    padding-inline: 14px;
+  }
+  .game #choice .party-info {
+    min-height: 110px;
+  }
+  .game #choice .party-portrait {
+    width: 80px;
+    height: 80px;
+  }
+  .game #choice .party-hero-art {
+    height: 40px;
+  }
+}
+/* ID-scoped legacy popup rules must not inset these full-screen surfaces. */
+.game #detail,
+.game #gearDetail {
+  padding: 0;
+  background: #171625;
+}
+.game #detail > .panel {
+  padding: 60px 20px 16px;
+}
+.game #detail #detailBack {
+  position: absolute;
+  top: 12px;
+  bottom: auto;
+  left: 12px;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  z-index: 3;
+}
+.game #gearDetail > .panel {
+  padding: 12px 20px 18px;
+}
+.game .title-screen #start {
+  padding: 10px 16px;
+  box-shadow: none;
+  letter-spacing: 2px;
+}
+.game .title-screen #start::after {
+  display: none;
+}
+#detailActions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+#detailActions .action-note {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #bdb2cb;
+}
+#detailActions .primary {
+  min-width: 126px;
+  width: auto;
+  height: 42px;
+}
+#detailActions .primary:only-child {
+  grid-column: 1/-1;
+  justify-self: end;
+}
+#itemTimers img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+.detail-art {
+  background: #241e34;
+}
+.game #choice > .panel {
+  background: radial-gradient(ellipse at 70% 0, #35304d, transparent 65%), #171625;
+}
+.game #choice.resonance-screen > .panel {
+  display: flex;
+  flex-direction: column;
+}
+.game #choice.resonance-screen .cards {
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(3, minmax(140px, 1fr));
+  gap: 12px;
+}
+.game #choice.resonance-screen .card {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  column-gap: 16px;
+  padding: 18px;
+  text-align: left;
+  align-content: center;
+  align-items: center;
+  background: linear-gradient(120deg, #302b43, #211d31);
+  border: 1px solid color-mix(in srgb, var(--c) 50%, #5b4e6a);
+  border-radius: 8px;
+}
+.game #choice.resonance-screen .card img {
+  grid-column: 1;
+  grid-row: 1/4;
+  width: 88px;
+  height: 88px;
+  margin: 0;
+}
+.game #choice.resonance-screen .card .tag {
+  grid-column: 2;
+  font-size: 10px;
+}
+.game #choice.resonance-screen .card h3 {
+  grid-column: 2;
+  font-size: 18px;
+  margin: 4px 0 8px;
+  color: #f5e4bf;
+}
+.game #choice.resonance-screen .card p {
+  grid-column: 2;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #ddd2e6;
+}
+@container (max-height:650px) {
+  .game #choice.resonance-screen .cards {
+    grid-template-rows: repeat(3, minmax(120px, 1fr));
+    gap: 8px;
+  }
+  .game #choice.resonance-screen .card {
+    grid-template-columns: 64px minmax(0, 1fr);
+    column-gap: 12px;
+    padding: 12px;
+  }
+  .game #choice.resonance-screen .card img {
+    width: 62px;
+    height: 62px;
+  }
+  .game #choice.resonance-screen .card h3 {
+    font-size: 16px;
+    margin: 2px 0 4px;
+  }
+}

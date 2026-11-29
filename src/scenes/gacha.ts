@@ -11,6 +11,7 @@ import { DRAW_COST, DRAW_TEN_COST, PIECE_STEPS, starText } from '../data/meta';
 import { draw, drawable } from '../systems/gacha';
 import type { Drawn } from '../systems/gacha';
 import { showBank, showBest } from '../ui/hud';
+import { showLobby } from '../ui/lobby';
 import { GEAR_BOX_COST, gearFactors, gearName } from '../data/gear';
 import type { Gear } from '../data/gear';
 import { factorText } from '../data/factors';
@@ -34,7 +35,7 @@ function result(d: Drawn) {
 }
 
 function render() {
-  $('gachaBank').innerHTML = `지닌 엽전 <b>${fmt(profile.coins)}냥</b>`;
+  $('gachaBank').innerHTML = `<b>${fmt(profile.coins)}</b>`;
   const one = drawable(1) >= 1,
     ten = drawable(10) >= 10 && profile.coins >= DRAW_TEN_COST;
   ($('drawOne') as HTMLButtonElement).disabled = !one;
@@ -68,10 +69,10 @@ export function openGacha() {
   $('saveMsg').textContent = '';
   $('gachaResults').innerHTML = '';
   $('gachaResults').classList.add('hidden');
-  $('drawOne').innerHTML = `1회 뽑기<small>${fmt(DRAW_COST)}냥</small>`;
-  $('drawTen').innerHTML = `10회 뽑기<small>${fmt(DRAW_TEN_COST)}냥</small>`;
-  $('boxOne').innerHTML = `장비 상자 1개<small>${fmt(GEAR_BOX_COST)}냥</small>`;
-  $('boxTen').innerHTML = `장비 상자 10개<small>${fmt(GEAR_BOX_COST * 10)}냥</small>`;
+  $('drawOne').innerHTML = `캐릭터 ×1<small>${fmt(DRAW_COST)}</small>`;
+  $('drawTen').innerHTML = `캐릭터 ×10<small>${fmt(DRAW_TEN_COST)}</small>`;
+  $('boxOne').innerHTML = `장비 ×1<small>${fmt(GEAR_BOX_COST)}</small>`;
+  $('boxTen').innerHTML = `장비 ×10<small>${fmt(GEAR_BOX_COST * 10)}</small>`;
   render();
   $('gacha').classList.remove('hidden');
   $('gacha').querySelector('.panel').scrollTop = 0;
@@ -103,6 +104,8 @@ $('saveLoad').onclick = () => {
   $('saveMsg').textContent = ok ? '불러왔어요.' : '이 게임의 저장 코드가 아니에요.';
   if (ok) {
     showBest();
+    showBank();
+    showLobby();
     render();
   }
 };

@@ -1,6 +1,7 @@
+import { dualShotArt } from '../core/battle-item-art';
 import { G } from '../core/context';
 import { profile } from '../core/profile';
-import { artImage, skillImage } from '../core/assets';
+import { artImage, skillImage, propArt } from '../core/assets';
 import { $, H, W } from '../core/dom';
 import { fmt } from '../core/math';
 import { BR, COND } from '../data/branches';
@@ -29,7 +30,7 @@ export function showBest() {
 }
 /** The bank of 엽전 on the title screen. */
 export function showBank() {
-  $('bankCoins').textContent = fmt(profile.coins) + '냥';
+  $('bankCoins').textContent = fmt(profile.coins);
   // the ways in on the title: how far each one has come, and a mark on 뽑기 when a draw can be paid for
   // (2026-11: the 인연 tile is hidden while 인연 are not used; index.html, scenes/cards.ts)
   const heroes = PLAYABLE_HEROES.filter(id => profile.heroes[id] > 0).length,
@@ -44,6 +45,8 @@ export function announce(top, title, sub, color = '#ffe0a0', duration = 2) {
 }
 export function syncHUD() {
   $('score').textContent = fmt(G.state.score);
+  $('runCoins').textContent = fmt(G.state.coins);
+  syncItemTimers();
   $('distance').textContent = fmt(G.state.distance) + ' m';
   if (G.heartCache !== G.player.hp * 10 + G.player.maxHp) {
     G.heartCache = G.player.hp * 10 + G.player.maxHp;
@@ -122,8 +125,9 @@ export function syncQuestHUD() {
     $('questImg').dataset.src = qp;
     $('questImg').src = qp;
   }
+  el.setAttribute('aria-label', `${COND[q.t].label}: ${Math.floor(q.prog)}/${q.target}, ${Math.ceil(q.left)}초`);
   $('questText').textContent = q.done ? '공명' : q.failed ? '흩어짐' : COND[q.t].label;
-  $('questCount').textContent = Math.floor(q.prog) + ' / ' + q.target;
+  $('questCount').textContent = `${Math.floor(q.prog)}/${q.target} · ${Math.ceil(Math.max(0, q.left))}s`;
   $('questFill').style.width = Math.min(100, (q.prog / q.target) * 100) + '%';
 }
 /** The action button column: only 필살기 now. The old swap button keeps its place hidden, so 필살기 does not move.
@@ -137,4 +141,26 @@ export function syncSwapHUD() {
   // 오른쪽 줄의 적이 버튼 뒤를 지나가면 버튼을 흐리게 해서 적을 가리지 않는다.
   const veil = G.enemies.some(e => !e.dead && !e.boss && e.x > W - 120 && e.y > H * 0.42 && e.y < H * 0.7);
   ub.classList.toggle('veil', veil);
+}
+
+const itemIcons = new Map<string, string>();
+/** Timed item effects stay readable without repeated labels over the player. */
+function syncItemTimers() {
+  const effects = [
+    ['magnet', 6, '자석'],
+    ['double', 7, '점수 두 배'],
+    ['dual', -1, '듀얼샷'],
+    ['hyper', 5, '무적'],
+  ] as const;
+  const key = effects.map(([id]) => Math.ceil(G.state[id])).join();
+  const box = $('itemTimers');
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  box.innerHTML = effects
+    .filter(([id]) => G.state[id] > 0)
+    .map(([id, index, name]) => {
+      if (!itemIcons.has(id)) itemIcons.set(id, (index < 0 ? dualShotArt() : propArt[index]).toDataURL());
+      return `<span aria-label="${name} ${Math.ceil(G.state[id])}초" title="${name}"><img src="${itemIcons.get(id)}" alt="">${Math.ceil(G.state[id])}s</span>`;
+    })
+    .join('');
 }

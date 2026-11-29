@@ -106,8 +106,8 @@ function levelAction(id: HeroId) {
     level = profile.levels[id];
   if (cost === null) return { label: '최대 레벨', disabled: true };
   return {
-    label: `레벨업 · ${fmt(cost)}냥`,
-    note: `Lv ${level} → ${level + 1} · 공격력 ${attackAt(level)} → ${attackAt(level + 1)} · 지닌 엽전 ${fmt(profile.coins)}냥`,
+    label: `레벨업 · ${fmt(cost)}`,
+    note: `Lv ${level} → ${level + 1} · 공격력 ${attackAt(level)} → ${attackAt(level + 1)}`,
     disabled: profile.coins < cost,
     onClick: () => {
       if (levelUp(id)) showBank();
@@ -117,9 +117,8 @@ function levelAction(id: HeroId) {
 
 const ROSTER: Collection = {
   eyebrow: '',
-  title: '영웅',
-  summary: () =>
-    `합류한 영웅 <b>${PLAYABLE_HEROES.filter(heroOwned).length} / ${PLAYABLE_HEROES.length}</b> · 눌러서 자세히 보기`,
+  title: '캐릭터',
+  summary: () => `<b>${PLAYABLE_HEROES.filter(heroOwned).length} / ${PLAYABLE_HEROES.length}</b>`,
   // joined heroes first, the rest in roster order
   tiles: () => [...PLAYABLE_HEROES].sort((a, b) => Number(heroOwned(b)) - Number(heroOwned(a))).map(tile),
   detail: id => detail(id as HeroId),

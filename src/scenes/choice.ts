@@ -69,7 +69,8 @@ export function openChoice(o) {
       const row = document.createElement('div');
       row.className = 'acts';
       for (const [i, a] of c.acts.entries()) {
-        // a 공명의 조짐 card (o.tap): its details, no button; a tap anywhere (or the countdown) takes it
+        // a card taken with a tap (o.tap; the 공명의 조짐 card used it): its details, no button; a tap anywhere (or the
+        // countdown) takes it
         if (o.tap) {
           const offer = document.createElement('section');
           offer.className = 'encounter-offer only';
@@ -124,7 +125,7 @@ export function openChoice(o) {
   syncHUD();
 }
 
-/** A tap anywhere on the screen takes the 조짐; after `seconds` it is taken by itself. The countdown
+/** A tap anywhere on the screen takes the card; after `seconds` it is taken by itself. The countdown
  *  runs on the frame clock, so the test clock drives it too. */
 function tapToGo(seconds: number, go: () => void) {
   const root = $('choice'),

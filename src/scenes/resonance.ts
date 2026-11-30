@@ -1,5 +1,6 @@
-// 공명 choice (2026-11, docs/resonance-plan.md): a met 조짐 opens it at the next safe step (systems/encounter.ts).
-// Three 공명 기술 (systems/resonance.ts rollChoices): a new one or the next level of one held. One tap picks it; the
+// 권능 choice (2026-11, docs/resonance-plan.md): a 권능 결정체 taken opens it at the next safe step
+// (systems/crystal.ts). Three 권능 (systems/resonance.ts rollChoices): a new one or the next level of one held. One tap
+// picks it; the
 // fight waits until then (no countdown: it is a decision).
 import { G } from '../core/context';
 import { skillImage } from '../core/assets';
@@ -15,9 +16,9 @@ export function openResonance() {
   const offers = rollChoices();
   if (!offers.length) return done('resonance');
   openChoice({
-    eyebrow: `S${G.state.stage} ${region().name} · 공명 ${G.state.resonances}`,
-    title: '공명',
-    sub: `기술 하나를 고른다 · 기술 ${G.state.skills.length} / ${SKILL_SLOTS}`,
+    eyebrow: `S${G.state.stage} ${region().name} · 권능 ${G.state.resonances + 1}`,
+    title: '권능',
+    sub: `권능 하나를 고른다 · 권능 ${G.state.skills.length} / ${SKILL_SLOTS}`,
     cards: offers.map(id => {
       const d = SKILLS[id],
         step = offerStep(id);
@@ -25,10 +26,11 @@ export function openResonance() {
         image: skillImage(id),
         artClass: 'skill-choice-art',
         color: BR[d.br].color,
-        tag: step.from ? `Lv ${step.from} → ${step.to}${step.to >= SKILL_LEVEL_MAX ? ' (최고)' : ''}` : '새 기술',
+        tag: step.from ? `Lv ${step.from} → ${step.to}${step.to >= SKILL_LEVEL_MAX ? ' (최고)' : ''}` : '새 권능',
         title: d.name,
         desc: `${skillEffect(id, step.to)}<br><small>${d.axis} 성장</small>`,
         onPick: () => {
+          G.state.resonances++;
           learn(id);
           done('resonance');
         },

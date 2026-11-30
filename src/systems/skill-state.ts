@@ -1,5 +1,5 @@
 import { G } from '../core/context';
-// Read-only 공명 기술 ownership, independent of execution and rendering (data/skills.ts, systems/abilities.ts).
+// Read-only 권능 ownership, independent of execution and rendering (data/skills.ts, systems/abilities.ts).
 
 /** skills on for part of a cycle: `on` seconds of every `period` at levels 1 to 3 (Lv3: always on). Provisional. */
 export const WINDOWS = {

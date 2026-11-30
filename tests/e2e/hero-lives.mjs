@@ -34,13 +34,13 @@ try {
       )),
     );
     // stage 1, then the first hero (풍운객). One hero a run since 2026-11 (편대 비행 removed): no second hero, no
-    // entry skill. No 조짐 cards here (their timer is pushed back), so the hits are all that happens.
+    // entry skill. No 권능 결정체 here, so the hits are all that happens.
     window.begin = () => {
       while (!document.getElementById('stagePrev').disabled) document.getElementById('stagePrev').click(); // S1
       M.start();
       document.querySelectorAll('#choice .party-hero')[0].click();
       document.getElementById('formationConfirm').click();
-      M.G.state.meetTimer = M.G.state.meetWait = 1e6;
+      M.G.state.crystals.placed = 6;
       M.G.player.inv = 0;
       M.G.time = 10;
     };

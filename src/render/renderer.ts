@@ -5,11 +5,11 @@ import { G } from '../core/context';
 import { H, W, ctx, reduced } from '../core/dom';
 import { clamp, fxRnd } from '../core/math';
 import { drawEnemy, drawEnemyAura, drawMartialPlayer } from './actors';
+import { drawCrystalAura, drawCrystalMark } from './crystal-art';
 import { drawBoxFly, drawEliteAura, drawEliteBar } from './elite-art';
 import { drawBanner, drawBossWarnings } from './boss-ui';
 import { drawBossIntro, drawBossTrails, drawExtraFX, drawFinisher, drawPaintedFX, drawSkillFX } from './fx';
 import { drawMartialHazard, drawMartialShots, drawPickup } from './projectiles';
-import { drawQuestCue } from './quest-cues';
 import { roundRect } from './util';
 import { background, drawFootprints } from './world';
 
@@ -34,7 +34,9 @@ export function draw() {
       continue;
     }
     drawEnemyAura(e);
+    if (e.crystal) drawCrystalAura(e);
     drawEnemy(e);
+    if (e.crystal) drawCrystalMark(e);
     if (!e.boss && e.hp < e.maxHp) {
       ctx.fillStyle = '#061727aa';
       roundRect(e.x - 21, e.y + 34, 42, 4, 2);
@@ -83,7 +85,6 @@ export function draw() {
 
   for (const p of G.pickups) drawPickup(p);
   drawBossWarnings();
-  drawQuestCue();
   drawMartialPlayer();
   drawBoxFly();
   drawHeroEffect();

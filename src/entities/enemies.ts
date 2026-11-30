@@ -11,7 +11,8 @@ import { clamp, fxRnd, rnd } from '../core/math';
 import { RANKS } from '../data/enemies';
 import { TUNE } from '../data/tune';
 import { dropChestCoins, dropLoot } from './pickups';
-import { hyperQuestKill, questEvent } from '../systems/quest';
+import { recordStat } from '../systems/stats';
+import { gainCrystal, placeCrystal } from '../systems/crystal';
 import { ROW_CLEAR_SCORE, addScore, bossScore, comboMult, killScore } from '../systems/score';
 import { burst, impact, label, paintFX, ring } from '../render/fx';
 import { pfx, pfxOn, ramp } from '../render/pfx';
@@ -108,6 +109,8 @@ export function spawnRow() {
       dead: false,
     });
   }
+  // the 권능 결정체 due (systems/crystal.ts): one slot of this row carries it
+  placeCrystal(id);
 }
 /** The end of 무아지경: the whole screen bursts, and every enemy on it (not the boss) turns into 엽전. */
 export function hyperFinish() {
@@ -163,6 +166,8 @@ export function kill(e, byHyper = false) {
     return;
   }
   e.dead = true;
+  // a 권능 결정체 is taken at once, however the enemy fell (shots, 필살기, 무아지경)
+  if (e.crystal) gainCrystal(e);
   G.state.kills++;
   G.state.combo++;
   G.state.comboTimer = 2;
@@ -240,9 +245,8 @@ export function kill(e, byHyper = false) {
       }
       emit('kill', { e });
     }
-    // an 적 처치 count takes every kill but 무아지경's; a 연속 처치 조짐 leaves 무아지경 kills out
-    if (byHyper) hyperQuestKill();
-    else questEvent('kills');
+    // the kill count of the stats takes every kill but 무아지경's
+    if (!byHyper) recordStat('kills');
   }
 }
 export function hitEnemy(e, damage, skill?: string) {

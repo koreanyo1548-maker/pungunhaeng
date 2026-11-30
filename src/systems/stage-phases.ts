@@ -1,9 +1,9 @@
 // Phases of a stage: flight → warning → boss → clear. Each phase has an optional enter (runs once when the phase
 // starts) and update (runs every simulation step while the phase is active). setPhase is the only way to change
-// phase, so every transition inside a stage is listed here. Leaving the stage (clear → 결과, a full 처치 게이지 →
-// 공명의 조짐 and the 공명 choice) goes through the run flow in scene-flow.ts.
+// phase, so every transition inside a stage is listed here. Leaving the stage (clear → 결과, a 권능 결정체 → the
+// 권능 choice) goes through the run flow in scene-flow.ts.
 //
-//   flight  rows and hazards spawn (pickups drop from kills); after stageDistance() metres → warning (however many 조짐 came)
+//   flight  rows and hazards spawn (pickups drop from kills); after stageDistance() metres → warning
 //   warning field is cleared, boss intro plays for phaseTimer → boss
 //   boss    the boss fights; its death (entities/enemies.ts kill) → clear
 //   clear   the stage is announced, then the run ends with a victory
@@ -19,7 +19,6 @@ import { region, stageDistance } from './flow';
 import { profile } from '../core/profile';
 import { STAGES, STAGE_COUNT } from '../data/stages';
 import { done } from './scene-flow';
-import { updateMeetClock } from './encounter';
 import { showerOn, updateShower } from './shower';
 
 export type Phase = 'flight' | 'warning' | 'boss' | 'clear';
@@ -34,25 +33,16 @@ const PHASES: Record<Phase, PhaseDef> = {
   flight: {
     update: dt => {
       // 필살기 타임 스톱: no new rows, 운석 or 소나기 while everything stands still
-      if (G.state.timeStop > 0) {
-        updateMeetClock(dt);
-        return;
-      }
+      if (G.state.timeStop > 0) return;
       // a 운석 소나기 at the end of a step (the last one holds the boss warning until rows would come back)
       const atBoss = G.state.distance >= stageDistance(),
         clear = updateShower(dt, atBoss);
       updateFlight(dt);
-      updateMeetClock(dt);
       if (atBoss && clear) setPhase('warning');
     },
   },
   warning: {
-    enter: () => {
-      // no 조짐 from here on; one still running carries into the boss fight
-      G.state.meetReady = false;
-      G.state.meetArrive = undefined;
-      bossSpawn();
-    },
+    enter: bossSpawn,
     update: dt => {
       G.state.phaseTimer -= dt;
       if (G.state.phaseTimer <= 0) setPhase('boss');
@@ -114,7 +104,7 @@ function updateFlight(dt) {
   if (!shower && terrain === 'cloud' && G.state.rowTimer > 0.5) G.state.rowTimer -= dt * 0.25;
 }
 
-/** clear phase: the stage is announced and the field emptied (a 조짐 stays open until the result) */
+/** clear phase: the stage is announced and the field emptied  */
 function enterClear() {
   G.state.phaseTimer = 2.4;
   G.hazards = [];

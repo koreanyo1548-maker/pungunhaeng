@@ -1,6 +1,6 @@
 import type { Meta, HeroId } from '../data/meta';
 import type { SkillId } from '../data/skills';
-/** a 공명 기술 held in a run (data/skills.ts) */
+/** a 권능 held in a run (data/skills.ts) */
 export interface SkillInstance {
   id: SkillId;
   /** 1 to SKILL_LEVEL_MAX */
@@ -11,26 +11,6 @@ export interface SkillInstance {
   clock?: number;
   /** 어검진: the swords' angle */
   angle?: number;
-}
-/** 공명의 조짐 (systems/quest.ts): a condition to meet in BASELINE.meet.quest s of flight */
-export interface Quest {
-  t: string;
-  target: number;
-  prog: number;
-  br: string;
-  done: boolean;
-  failed: boolean;
-  /** seconds of flight left to meet it (BASELINE.meet.quest); the next 조짐 comes when it runs out */
-  left: number;
-  tick?: number;
-  /** combo: the combo already running when it began (only the chain after it counts) */
-  from?: number;
-}
-export interface PathEntry {
-  /** which 조짐 of the run (1 = first) */
-  stage: number;
-  t: string;
-  result: string;
 }
 export interface HeroHealth {
   hp: number;
@@ -90,31 +70,16 @@ export interface RunState {
   critLabel?: number;
   lastHurt: number;
   spent: number;
-  /** the 공명 기술 held (data/skills.ts) */
+  /** the 권능 held (data/skills.ts) */
   skills: SkillInstance[];
-  /** the running 공명의 조짐 */
-  quest: Quest | null;
-  /** debug: the condition the next 조짐 asks for */
-  forceSign?: string;
-  path: PathEntry[];
   /** the one hero of the run (2026-11: no more party of two, 편대 비행 was removed) */
   hero: HeroId;
   meta: Meta;
-  /** seconds of flight before the next 조짐 when none runs, and the whole wait (systems/encounter.ts) */
-  meetTimer: number;
-  meetWait: number;
   baseScore: number;
-  /** the next 조짐 is announced for `left` more seconds */
-  meetArrive?: { left: number };
-  /** a 조짐 is due: its card opens at the next safe step */
-  meetReady: boolean;
-  /** a 조짐 was met: the 공명 choice opens at the next safe step */
-  pickReady: boolean;
-  /** 조짐 so far this run */
-  encounters: number;
-  /** 공명 so far this run (조짐 met) */
+  /** 권능 결정체 (systems/crystal.ts): placed so far (of BASELINE.crystal.count), taken, and taken but not yet chosen */
+  crystals: { placed: number; got: number; pending: number };
+  /** 권능 chosen so far this run */
   resonances: number;
-  questPath?: PathEntry;
   stats?: Record<string, number>;
   lastStepDir?: number;
   lastStepTime?: number;
@@ -201,4 +166,6 @@ export interface Enemy {
   lastImpact?: number;
   /** a 정예 적 (systems/elite.ts): every hit takes 1 */
   elite?: boolean;
+  /** it carries a 권능 결정체 (systems/crystal.ts): killing it gives the crystal */
+  crystal?: boolean;
 }

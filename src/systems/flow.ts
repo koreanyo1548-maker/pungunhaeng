@@ -14,7 +14,6 @@ import { STAGES, STAGE_COUNT } from '../data/stages';
 import { BASELINE, tierHealth } from '../data/baseline';
 import { TUNE } from '../data/tune';
 import { runSummary } from '../scenes/result';
-import { closeQuest } from './quest';
 import { VICTORY_SCORE, runBonus } from './score';
 import { factor } from './factors';
 import { openBox } from './gear';
@@ -45,7 +44,7 @@ export function difficulty() {
 export function stageDistance() {
   return region().distance;
 }
-/** health of an enemy tier (1 to 6): the shots of the reference growth (Lv1, no 공명 기술) × its attack. No distance
+/** health of an enemy tier (1 to 6): the shots of the reference growth (Lv1, no 권능) × its attack. No distance
  *  multiplier: health grows only with the tier ladder (systems/ladder.ts). */
 export const enemyHealth = (tier: number) => tierHealth(tier, TUNE.attack);
 /** the boss's health: BASELINE.bossSeconds of the reference basic attack (one shot a volley) */
@@ -101,7 +100,6 @@ export function end(victory = false) {
   G.banner = null;
   G.state.victory = victory;
   if (victory) G.state.score += VICTORY_SCORE;
-  closeQuest();
   // 정산 (systems/score.ts): the share of the 기준 점수 adds to the 엽전 left, which go to the bank with the clear
   // bonus; beating the boss opens the next stage. (2026-11: the 정 score bonus and the 사 엽전 bonus went with 정·사.)
   G.state.baseScore = Math.round(G.state.score);

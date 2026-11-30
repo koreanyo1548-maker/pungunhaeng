@@ -46,12 +46,7 @@ try {
     await shot('hero');
     await g.page.locator('#formationConfirm').tap();
     await g.step(2);
-    // the first 공명의 조짐 opens with the stage: a tap anywhere takes it
-    assert.equal(await g.choiceTitle(), '공명의 조짐');
-    await shot('sign');
-    await g.page.locator('#choice').tap();
-    await g.step(2);
-    assert.equal(await g.mode(), 'play', 'play starts once the 조짐 is taken');
+    assert.equal(await g.mode(), 'play', 'play starts after the hero is set');
     await g.eval(() => (window.__g.player.inv = 999)); // UI input checks do not depend on combat survival.
     await g.seconds(5);
     // A touch drag moves the player; tapping an action must not move it.
@@ -86,15 +81,11 @@ try {
     await g.page.waitForTimeout(400); // allow synthesized touch click: must not spend a second charge
     await g.step(2);
     assert.equal(await g.state(() => window.__g.state.bombs), before.bombs - 1);
-    // a 공명의 조짐 met: the 공명 choice's three cards fit, and a choice is a tap
-    await g.eval(() => {
-      const q = window.__g.state.quest;
-      if (q.t === 'combo') window.__g.state.combo = 999;
-      window.__g.questEvent(q.t, 999);
-    });
+    // a 권능 결정체 taken: the 권능 choice's three cards fit, and a choice is a tap
+    await g.eval(() => window.__g.crystal());
     await g.step(2);
-    assert.equal(await g.choiceTitle(), '공명');
-    assert.equal(await g.page.locator('#toast.show').count(), 0, 'combat toast cannot cover the 공명 choice');
+    assert.equal(await g.choiceTitle(), '권능');
+    assert.equal(await g.page.locator('#toast.show').count(), 0, 'combat toast cannot cover the 권능 choice');
     const cards = g.page.locator('#choice button.card');
     assert.equal(await cards.count(), 3);
     assert.ok(
@@ -109,11 +100,11 @@ try {
     await cards.first().tap();
     await g.step(2);
     assert.equal(await g.mode(), 'play');
-    assert.equal(await g.state(() => window.__g.state.skills.length), count + 1, 'the 공명 teaches the skill picked');
+    assert.equal(await g.state(() => window.__g.state.skills.length), count + 1, 'the choice teaches the 권능 picked');
     assert.deepEqual(g.errors, []);
     await g.page.close();
     console.log(
-      `PASS ${viewport.width}: lobby stage card, hero (one then 출발), 조짐, touch drag, hidden swap slot, blast, 공명, no page errors`,
+      `PASS ${viewport.width}: lobby stage card, hero (one then 출발), touch drag, hidden swap slot, blast, 권능, no page errors`,
     );
   }
 } finally {

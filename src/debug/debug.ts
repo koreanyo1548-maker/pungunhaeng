@@ -6,7 +6,7 @@ import { loadProfile, profile } from '../core/profile';
 import { eliteStep } from '../systems/elite';
 import { learn, trig } from '../systems/abilities';
 import { damagePlayer } from '../entities/player';
-import { questEvent, questTarget } from '../systems/quest';
+import { crystalAt, gainCrystal } from '../systems/crystal';
 import { candidates, rollChoices } from '../systems/resonance';
 import { referenceScore, rowGap } from '../systems/score';
 import { addPickup, pickItem } from '../entities/pickups';
@@ -63,12 +63,11 @@ if (location.hash.includes('debug'))
     coinsForKill,
     /** the row gap (seconds) at a distance into a stage of a length (systems/score.ts) */
     rowGap,
-    questEvent,
-    /** a 조짐 condition's target (정요란 cuts it) */
-    questTarget,
-    /** 공명: learn a 공명 기술, or raise one held a level (systems/abilities.ts) */
+    /** the distance the k-th 권능 결정체 (0-based) comes at */
+    crystalAt,
+    /** learn a 권능, or raise one held a level (systems/abilities.ts) */
     learn,
-    /** what a 공명 could give now, and the offers of one (gameplay random) */
+    /** what a 권능 choice could give now, and the offers of one (gameplay random) */
     candidates,
     rollChoices,
     /** fire the skills bound to a trigger, as combat would (tests count what they shoot) */
@@ -90,16 +89,11 @@ if (location.hash.includes('debug'))
       G.state.shower = undefined;
       G.state.distance = Math.max(G.state.distance, stageDistance());
     },
-    /** make a 조짐 due: its card opens at the end of the next step (as its time would) */
-    readyMeet() {
-      G.state.meetReady = true;
+    /** take a 권능 결정체 now, as killing its enemy would (the 권능 choice opens at the end of the next step) */
+    crystal() {
+      gainCrystal(G.player);
     },
-    /** open a 조짐 card now; with a condition (graze, step, nearKill, rowClear, combo), it asks for that */
-    meet(t?: string) {
-      if (t) G.state.forceSign = t;
-      go('encounter');
-    },
-    /** open a 공명 choice now (as a met 조짐 would) */
+    /** open a 권능 choice now */
     resonate() {
       go('resonance');
     },

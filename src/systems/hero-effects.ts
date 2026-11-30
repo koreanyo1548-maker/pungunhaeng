@@ -1,6 +1,6 @@
 // Hero traits (docs/ability-redesign-plan.md, 3장): on while their hero fights (the run has one hero). Numbers come
-// from data/heroes.ts. Also the parts of the basic shot and of hits that 공명 기술 change (홍련화, 그림자 분신).
-// (2026-11: the entry skills went with the party of two; 어검진, 홍련화, 그림자 분신 and 관창 became 공명 기술.)
+// from data/heroes.ts. Also the parts of the basic shot and of hits that 권능 change (홍련화, 그림자 분신).
+// (2026-11: the entry skills went with the party of two; 어검진, 홍련화, 그림자 분신 and 관창 became 권능.)
 // Gameplay rolls (critical hits) use the gameplay stream (rnd); looks use the effect stream.
 import { G } from '../core/context';
 import { rnd } from '../core/math';
@@ -96,7 +96,7 @@ export function onComboKill() {
 /** Damage after a possible critical hit, with its feedback. */
 export function critical(e, damage: number): number {
   if (G.state.blasting) return damage;
-  // 홍련화 (a 공명 기술) makes every hit critical while it is on
+  // 홍련화 (a 권능) makes every hit critical while it is on
   const all = windowOn('hongryeonhwa'),
     chance = all ? 1 : factor('critChance');
   if (chance <= 0 || (chance < 1 && rnd(0, 1) >= chance)) return damage;
@@ -109,7 +109,7 @@ export function critical(e, damage: number): number {
   return damage * mult;
 }
 
-/** 그림자 분신 (a 공명 기술): x offsets of the clones that copy each basic attack while it is on. */
+/** 그림자 분신 (a 권능): x offsets of the clones that copy each basic attack while it is on. */
 export function cloneOffsets(): number[] {
   return windowOn('grimja') ? [56, -56] : [];
 }

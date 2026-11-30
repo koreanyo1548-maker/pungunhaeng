@@ -46,7 +46,6 @@ try {
           'systems/flow',
           'systems/formation',
           'systems/hero-effects',
-          'systems/quest',
           'systems/combat',
           'entities/player',
           'entities/enemies',
@@ -57,7 +56,7 @@ try {
         ].map(p => import('/src/' + p + '.ts')),
       )),
     );
-    // a run with the given hero, in play, with an empty field and no 조짐. The hero screen lists only the heroes in
+    // a run with the given hero, in play, with an empty field and no 권능 결정체. The hero screen lists only the heroes in
     // play, so the first is confirmed and the hero is then set directly (with its start traits)
     window.party = id => {
       M.clearSkillAnimations();
@@ -70,7 +69,7 @@ try {
       G.state.bombs = 1;
       G.state.hero = id;
       M.applyStartTraits();
-      G.state.meetTimer = G.state.meetWait = 1e6;
+      G.state.crystals.placed = 6;
       G.time = 10;
       G.state.phase = 'flight';
       G.banner = null;
@@ -190,10 +189,9 @@ try {
     // 아영: attack +20% while she fights
     party('ayeong');
     out.ayeong = Math.round((M.shotPower() / 10) * 100) / 100;
-    // 정요란: 조짐 targets −15% while she fights
+    // 정요란 (hidden): her trait is on while she fights (its 조짐 are gone, so it does nothing now)
     party('yoran');
     out.yoran = M.traitActive('yoran');
-    out.yoranTarget = M.questTarget({ n: 30 }, 0);
     // 운학: one more 필살기 at the start
     party('unhak');
     out.unhak = G.state.bombs;
@@ -216,7 +214,6 @@ try {
   assert.equal(traits.soun, 1.5);
   assert.equal(traits.ayeong, 1.2, '아영: attack +20% while she fights');
   assert.equal(traits.yoran, true);
-  assert.equal(traits.yoranTarget, 21, '정요란: a 조짐 of 30 (asks 25) asks 21');
   assert.equal(traits.unhak, 2, 'one 필살기 + 1');
   assert.deepEqual(traits.yeoncheong, { coins: [2, 2], magnet: 0 }, '황연청: 엽전 ×2, no magnet');
   assert.deepEqual(traits.others, { graze: 1.4, crit: false });

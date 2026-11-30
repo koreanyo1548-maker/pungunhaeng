@@ -5,7 +5,7 @@ import type { BlastKind } from './blasts';
 // 4 (★5). The numbers the game uses live here (`value`) so the text and the effect cannot drift apart;
 // systems/hero-effects.ts applies them. See docs/ability-redesign-plan.md (3장).
 // (2026-11: the entry skills — a timed effect when the second hero of the party entered — went with the party;
-// 비천's 어검진, 홍련's 홍련화, 묵영's 그림자 분신 and 목청완's 관창 became 공명 기술, data/skills.ts. The two support
+// 비천's 어검진, 홍련's 홍련화, 묵영's 그림자 분신 and 목청완's 관창 became 권능, data/skills.ts. The two support
 // heroes' "party" traits now work for the hero alone. 2026-11-30: 필살기 by hero; 풍운객 has no trait, 황연청's
 // trait is 엽전 ×2 instead of a magnet.)
 
@@ -175,6 +175,7 @@ export const HEROES: Record<HeroId, Hero> = {
     trait: {
       name: '정심',
       value: L => 0.15 + 0.03 * L,
+      // (hidden; its 조짐 went with the 권능 결정체, 2026-11-30: no effect now)
       desc: L => `공명의 조짐 목표 −${pct(0.15 + 0.03 * L)}`,
     },
   },

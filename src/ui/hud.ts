@@ -3,11 +3,12 @@ import { profile } from '../core/profile';
 import { artImage, skillImage } from '../core/assets';
 import { $, H, W } from '../core/dom';
 import { fmt } from '../core/math';
-import { BR, COND } from '../data/branches';
+import { BR } from '../data/branches';
 import { DRAW_COST, PLAYABLE_HEROES } from '../data/meta';
 import { SKILLS } from '../data/skills';
 import { region, stageDistance } from '../systems/flow';
-import { meetProgress } from '../systems/encounter';
+import { CRYSTAL_COLOR, crystalLeft, crystalProgress } from '../systems/crystal';
+import { BASELINE } from '../data/baseline';
 import { windowOn } from '../systems/skill-state';
 
 export function notify(text, duration = 1.5, portrait?: string) {
@@ -53,13 +54,15 @@ export function syncHUD() {
     ).join('');
     $('hearts').setAttribute('aria-label', `남은 체력 ${G.player.hp}`);
   }
-  // the stage box: the stage, the time to the next 공명의 조짐 at the latest (the bar), and the distance left to the boss
+  // the stage box: the stage, the way to the next 권능 결정체 (the bar), and the distance left to the boss
   const left = Math.max(0, stageDistance() - G.state.distance),
-    gauge = meetProgress();
-  $('stage').textContent = `S${G.state.stage} ${region().name} · 조짐 ${Math.floor(gauge * 100)}%`;
+    gauge = crystalProgress(),
+    next = crystalLeft();
+  $('stage').textContent =
+    `S${G.state.stage} ${region().name} · ${next === null ? '결정체 끝' : `결정체 ${fmt(next)}m`}`;
   syncQuestHUD();
   $('stageName').textContent =
-    G.state.phase === 'flight' ? `공명 ${G.state.resonances}번 · 보스까지 ${fmt(left)}m` : `${region().boss} 출현`;
+    G.state.phase === 'flight' ? `권능 ${G.state.resonances}번 · 보스까지 ${fmt(left)}m` : `${region().boss} 출현`;
   $('stagefill').style.width = (G.state.phase === 'flight' ? Math.min(100, gauge * 100) : 0) + '%';
   $('bombcount').textContent = G.state.bombs;
   $('blast').disabled = !G.state.bombs || G.mode !== 'play' || ['clear', 'warning'].includes(G.state.phase);
@@ -83,7 +86,7 @@ export function syncHUD() {
   }
 }
 export function syncQuestHUD() {
-  // the 공명 기술 held, with their level; a chip lights when its skill goes off (or while a window skill is on)
+  // the 권능 held, with their level; a chip lights when its skill goes off (or while a window skill is on)
   const key = G.state.skills.map(s => s.id + s.level).join();
   if (key !== G.skillsKey) {
     G.skillsKey = key;
@@ -109,22 +112,25 @@ export function syncQuestHUD() {
     $('comboMult').textContent = '점수 ×' + Math.min(5, 1 + Math.floor(G.state.combo / 10));
   }
   syncSwapHUD();
-  const q = G.state.quest,
+  // the strip (where the 공명의 조짐 was): the 권능 결정체 taken of the run's six; it glows while one is on the field
+  const c = G.state.crystals,
     el = $('questHud'),
-    show = !!q;
-  el.classList.toggle('hidden', !show);
-  if (!show) return;
-  el.style.setProperty('--c', BR[q.br].color);
-  $('questTitle').textContent = '조짐';
-  el.classList.toggle('hot', !q.done && !q.failed && q.prog / q.target >= 0.8);
+    all = BASELINE.crystal.count;
+  el.classList.remove('hidden');
+  el.style.setProperty('--c', CRYSTAL_COLOR);
+  $('questTitle').textContent = '결정체';
+  el.classList.toggle(
+    'hot',
+    G.enemies.some(e => e.crystal && !e.dead),
+  );
   const qp = skillImage('sign');
   if ($('questImg').dataset.src !== qp) {
     $('questImg').dataset.src = qp;
     $('questImg').src = qp;
   }
-  $('questText').textContent = q.done ? '공명' : q.failed ? '흩어짐' : COND[q.t].label;
-  $('questCount').textContent = Math.floor(q.prog) + ' / ' + q.target;
-  $('questFill').style.width = Math.min(100, (q.prog / q.target) * 100) + '%';
+  $('questText').textContent = '권능 결정체';
+  $('questCount').textContent = `${c.got} / ${all}`;
+  $('questFill').style.width = Math.min(100, (c.got / all) * 100) + '%';
 }
 /** The action button column: only 필살기 now. The old swap button keeps its place hidden, so 필살기 does not move.
  * There is no charge any more: the ring is full while a 필살기 is left, and the number says how many. */

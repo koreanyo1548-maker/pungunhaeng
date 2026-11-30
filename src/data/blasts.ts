@@ -1,5 +1,5 @@
 // 필살기 (2026-11-30, docs/resonance-plan.md 7장): each hero's own, one thing each, so it combines with traits, gear
-// and 공명 기술 instead of carrying a finished combination. The count is what the run starts with (one, + 운학's
+// and 권능 instead of carrying a finished combination. The count is what the run starts with (one, + 운학's
 // trait and gear); there is no charge. Numbers are provisional (docs/workflow.md 8장).
 // This file imports nothing, so any module can read it.
 

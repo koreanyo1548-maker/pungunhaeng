@@ -20,7 +20,7 @@ import { factor } from './factors';
 import { moveElite, updateElite } from './elite';
 import { BASELINE } from '../data/baseline';
 
-import { updateEncounter } from './encounter';
+import { updateEncounter } from './crystal';
 import { grazeReach, magnetReach } from './hero-effects';
 import { syncHUD } from '../ui/hud';
 

@@ -1,8 +1,7 @@
 /** Painted six-frame sequences. Black atlases are intentional additive light passes, not masks. */
-import { HEROES } from '../data/heroes';
 import { SKILLS } from '../data/skills';
 import { G } from '../core/context';
-import { combatProjectileArt, heroCastAnimations } from '../core/assets';
+import { combatProjectileArt } from '../core/assets';
 import { H, W, ctx, reduced } from '../core/dom';
 import { frames, FLIGHT, heroineSkillSheets } from '../assets/skill-art';
 import { TUNE } from '../data/tune';
@@ -124,29 +123,10 @@ export function queueSkillLearn(id: string) {
   learned.push(id);
 }
 const auras = new Map<string, { end: number; size: number }>();
-let swapPose: { id: string; start: number } | null = null;
-export function startSwapPose(id: string) {
-  swapPose = { id, start: G.time };
-}
-export function drawSwapPose(id: string, x: number, y: number, angle: number, alpha: number) {
-  if (reduced || !swapPose || swapPose.id !== id || G.time - swapPose.start >= 0.32 || !frames[7]) return false;
-  const row: number | undefined = HEROES[id]?.art.swapPose;
-  const index = Math.min(3, Math.floor((G.time - swapPose.start) / 0.08));
-  const im = heroCastAnimations[id]?.[index] ?? (row === undefined ? null : frames[7][row]?.[index]);
-  if (!im) return false;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(angle);
-  ctx.globalAlpha *= alpha;
-  ctx.drawImage(im, -57, -57, 114, 114);
-  ctx.restore();
-  return true;
-}
 export function clearSkillAnimations() {
   cues.length = 0;
   washes.length = 0;
   learned.length = 0;
-  swapPose = null;
   auras.clear();
 }
 /**

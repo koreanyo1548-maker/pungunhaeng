@@ -1,54 +1,50 @@
 import combatProjectiles from './images/combat-projectiles.webp';
 import simma from './images/simma.webp';
 import skyMotion from './images/sky-enemies-motion.webp';
-import skyEnemies from './images/sky-enemies.webp';
 // Generated lossless WebP atlases, imported so Vite can hash them (dist/) or inline them (dist-single/).
 import portraits from './images/portraits.webp';
 import props from './images/props.webp';
 import projectile from './images/projectile.webp';
 import impact from './images/impact.webp';
 import utility from './images/utility.webp';
-import heroRun from './images/hero-run.webp';
 import heroFly from './images/hero-fly.webp';
-import npcPortraits from './images/npc-portraits.webp';
 import skillIcons from './images/skill-icons.webp';
-import titleArt from './images/title-art.webp';
-import world from './images/world.webp';
 import mobs from './images/mobs.webp';
 import bosses from './images/bosses.webp';
 
 export const IMG: Record<string, string> = {
-  'sky-enemies': skyEnemies,
   'sky-enemies-motion': skyMotion,
   portraits: portraits,
   props: props,
   projectile: projectile,
   impact: impact,
   utility: utility,
-  'hero-run': heroRun,
   'hero-fly': heroFly,
-  'npc-portraits': npcPortraits,
   'skill-icons': skillIcons,
-  'title-art': titleArt,
-  world: world,
   mobs: mobs,
   bosses: bosses,
   simma: simma,
   'combat-projectiles': combatProjectiles,
 };
 
-// Pictures for one character each (see images/characters/README.md): every WebP in images/characters is registered
-// as 'characters/<file name without .webp>', so adding a character's art needs no edit here.
-const characterArt = import.meta.glob('./images/characters/*.webp', { eager: true, import: 'default' }) as Record<
-  string,
-  string
->;
-for (const [path, url] of Object.entries(characterArt))
-  IMG['characters/' + path.slice(path.lastIndexOf('/') + 1, -'.webp'.length)] = url;
+// Explicit active roster assets: archived characters and cast sheets must not enter the build via eager glob.
+// Add a sheet here when making another hero playable.
+import pungunPortrait from './images/characters/pungun-portrait.webp';
+import heroHover from './images/slime-battle/hero-hover.webp';
+import heroinePortraits from './images/heroines/portraits.webp';
+import heroineRunA from './images/heroines/run-a.webp';
+import heroineRunB from './images/heroines/run-b.webp';
+import yeoncheongSkill from './images/heroines/skill-yeoncheong.webp';
+import cheongwanSkill from './images/heroines/skill-cheongwan.webp';
+import ayeongSkill from './images/heroines/skill-ayeong.webp';
 
-const heroineArt = import.meta.glob('./images/heroines/*.webp', { eager: true, import: 'default' }) as Record<
-  string,
-  string
->;
-for (const [path, url] of Object.entries(heroineArt))
-  IMG['heroines/' + path.slice(path.lastIndexOf('/') + 1, -'.webp'.length)] = url;
+Object.assign(IMG, {
+  'characters/pungun-portrait': pungunPortrait,
+  'slime-battle/hero-hover': heroHover,
+  'heroines/portraits': heroinePortraits,
+  'heroines/run-a': heroineRunA,
+  'heroines/run-b': heroineRunB,
+  'heroines/skill-yeoncheong': yeoncheongSkill,
+  'heroines/skill-cheongwan': cheongwanSkill,
+  'heroines/skill-ayeong': ayeongSkill,
+});

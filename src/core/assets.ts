@@ -15,8 +15,7 @@ import { G } from './context';
 import { $ } from './dom';
 import { RANKS } from '../data/enemies';
 import { HEROES } from '../data/heroes';
-import { NPCS } from '../data/npcs';
-import { HERO_IDS, NPC_IDS } from '../data/roster';
+import { PLAYABLE_HEROES } from '../data/roster';
 import type { Cell } from '../data/roster';
 import { showBank, showBest } from '../ui/hud';
 
@@ -94,16 +93,9 @@ function cut(sheets: Map<string, HTMLImageElement>, cell: Cell, frames: boolean,
   const [cols, rows] = gridOf(cell.sheet, frames);
   return cropArt(sheets.get(cell.sheet), cols, rows, col, cell.row ?? 0);
 }
-/** Every character's pictures, from the cells their data names (data/heroes.ts, data/npcs.ts). */
+/** Only selectable heroes need runtime pictures; archived roster data stays available to saves. */
 async function loadCharacterArt() {
-  const cells: Cell[] = [
-    ...HERO_IDS.flatMap(id => [
-      HEROES[id].art.frames,
-      HEROES[id].art.portrait,
-      ...('cast' in HEROES[id].art ? [HEROES[id].art.cast] : []),
-    ]),
-    ...NPC_IDS.map(id => NPCS[id].art),
-  ];
+  const cells: Cell[] = PLAYABLE_HEROES.flatMap(id => [HEROES[id].art.frames, HEROES[id].art.portrait]);
   const sheets = new Map<string, HTMLImageElement>();
   await Promise.all(
     [...new Set(cells.map(c => c.sheet))].map(async sheet => {
@@ -111,15 +103,12 @@ async function loadCharacterArt() {
       sheets.set(sheet, await loadImage(IMG[sheet]));
     }),
   );
-  for (const id of HERO_IDS) {
+  for (const id of PLAYABLE_HEROES) {
     const art: import('../data/roster').HeroArt = HEROES[id].art;
-    if (art.cast) heroCastAnimations[id] = [0, 1, 2, 3].map(col => cut(sheets, art.cast, true, col));
     heroAnimations[id] = [0, 1, 2, 3].map(col => cut(sheets, art.frames, true, col));
     heroPictures[id] = cut(sheets, art.portrait, false).toDataURL();
   }
-  for (const id of NPC_IDS) npcPictures[id] = cut(sheets, NPCS[id].art, false).toDataURL();
 }
-export const heroCastAnimations: Record<string, HTMLCanvasElement[]> = {};
 export const heroAnimations: Record<string, any> = {},
   heroPictures: Record<string, string> = {},
   npcPictures: Record<string, string> = {},
@@ -167,102 +156,57 @@ export async function loadNewArt() {
   for (let i = 0; i < 16; i++) skillPictures.push(cropArt(icons, 4, 4, i % 4, Math.floor(i / 4)).toDataURL());
   $('blast').querySelector('.blast-icon').innerHTML = artImage(skillPictures[9]);
 }
+async function loadEnemyArt() {
+  const [mobs, bosses, skyMotion, simma] = await Promise.all(
+    ['mobs', 'bosses', 'sky-enemies-motion', 'simma'].map(key => loadImage(IMG[key])),
+  );
+  G.skyEnemyFrames = [0, 1, 2].map(row =>
+    [0, 1, 2, 3].map(col => atlasCell(skyMotion, 4, 3, col, row, imageDimensions['sky-enemies-motion.webp'].source)),
+  );
+  G.skyEnemyWhites = G.skyEnemyFrames.map(frames => frames.map(makeWhite));
+  for (let rank = 0; rank < 4; rank++) {
+    const type = RANKS[rank].type;
+    G.enemyFrames[type] = [
+      atlasCell(mobs, 4, 2, rank, 0, imageDimensions['mobs.webp'].source),
+      atlasCell(mobs, 4, 2, rank, 1, imageDimensions['mobs.webp'].source),
+    ];
+  }
+  for (let i = 0; i < 3; i++)
+    G.enemyFrames[[3, 6, 7][i]] = [0, 1, 2].map(pose =>
+      atlasCell(bosses, 3, 3, pose, i, imageDimensions['bosses.webp'].source),
+    );
+  // Dedicated Simma poses: ready, telegraph, attack. Shared by intro, trails and defeat art.
+  G.enemyFrames[8] = [0, 1, 2].map(pose => atlasCell(simma, 3, 1, pose, 0, imageDimensions['simma.webp'].source));
+  G.sprite = G.enemyFrames.map(frames => frames?.[0]);
+  G.enemyWhites = G.enemyFrames.map(frames => frames.map(makeWhite));
+
+  G.whiteSprite = G.sprite.map(im => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const cc = c.getContext('2d');
+    cc.drawImage(im, 0, 0);
+    cc.globalCompositeOperation = 'source-in';
+    cc.fillStyle = '#fff';
+    cc.fillRect(0, 0, 256, 256);
+    return c;
+  });
+}
+
 export async function load() {
   try {
-    const [art, world, mobs, bosses, skyEnemies, skyMotion, simma] = await Promise.all([
-      loadImage(IMG['title-art']),
-      loadImage(IMG['world']),
-      loadImage(IMG['mobs']),
-      loadImage(IMG['bosses']),
-      loadImage(IMG['sky-enemies']),
-      loadImage(IMG['sky-enemies-motion']),
-      loadImage(IMG['simma']),
+    // Independent groups start together. Only currently reachable art is decoded.
+    await Promise.all([
+      loadEnemyArt(),
+      loadNewArt(),
+      loadSlimeBattleArt(),
+      loadCombatArt(),
+      loadPortraitProps(),
+      loadSkillArt(),
+      loadAmbientArt(),
+      loadGearArt(),
+      loadBattleItemArt(),
     ]);
-    G.skyEnemies = [0, 1, 2].map(i => cropArt(skyEnemies, 3, 1, i, 0));
-    G.skyEnemyFrames = [0, 1, 2].map(row =>
-      [0, 1, 2, 3].map(col => atlasCell(skyMotion, 4, 3, col, row, imageDimensions['sky-enemies-motion.webp'].source)),
-    );
-    G.skyEnemyWhites = G.skyEnemyFrames.map(frames => frames.map(makeWhite));
-    const boxes = [
-      [0, 105, 313, 460],
-      [315, 105, 310, 460],
-      [620, 95, 375, 370],
-      [995, 0, 259, 615],
-      [0, 775, 275, 435],
-      [270, 750, 285, 465],
-      [550, 625, 340, 600],
-      [885, 620, 369, 615],
-    ];
-    const frames = boxes.map(box => {
-      const c = document.createElement('canvas');
-      c.width = c.height = 256;
-      const cc = c.getContext('2d');
-      const factor = art.width / 1254,
-        [x, y, w, h] = box,
-        k = 244 / Math.max(w, h);
-      cc.drawImage(
-        art,
-        x * factor,
-        y * factor,
-        w * factor,
-        h * factor,
-        128 - (w * k) / 2,
-        128 - (h * k) / 2,
-        w * k,
-        h * k,
-      );
-      return c;
-    });
-    G.heroFrames = frames.slice(0, 4);
-    for (let rank = 0; rank < 4; rank++) {
-      const type = RANKS[rank].type;
-      G.enemyFrames[type] = [
-        atlasCell(mobs, 4, 2, rank, 0, imageDimensions['mobs.webp'].source),
-        atlasCell(mobs, 4, 2, rank, 1, imageDimensions['mobs.webp'].source),
-      ];
-    }
-    for (let i = 0; i < 3; i++)
-      G.enemyFrames[[3, 6, 7][i]] = [0, 1, 2].map(pose =>
-        atlasCell(bosses, 3, 3, pose, i, imageDimensions['bosses.webp'].source),
-      );
-    // Dedicated Simma poses: ready, telegraph, attack. Shared by intro, trails and defeat art.
-    G.enemyFrames[8] = [0, 1, 2].map(pose => atlasCell(simma, 3, 1, pose, 0, imageDimensions['simma.webp'].source));
-    G.sprite = G.enemyFrames.map(frames => frames?.[0]);
-    G.enemyWhites = G.enemyFrames.map(frames => frames.map(makeWhite));
-
-    G.whiteSprite = G.sprite.map(im => {
-      const c = document.createElement('canvas');
-      c.width = c.height = 256;
-      const cc = c.getContext('2d');
-      cc.drawImage(im, 0, 0);
-      cc.globalCompositeOperation = 'source-in';
-      cc.fillStyle = '#fff';
-      cc.fillRect(0, 0, 256, 256);
-      return c;
-    });
-    for (let i = 0; i < 3; i++) {
-      const c = document.createElement('canvas');
-      c.width = Math.floor(world.width / 3);
-      c.height = world.height;
-      c.getContext('2d').drawImage(
-        world,
-        (i * world.width) / 3,
-        0,
-        world.width / 3,
-        world.height,
-        0,
-        0,
-        c.width,
-        c.height,
-      );
-      G.worlds.push(c);
-    }
-    await loadNewArt();
-    await loadSlimeBattleArt();
     heroAnimations.pungun = slimeFrames;
-    await loadCombatArt();
-    await loadPortraitProps();
-    await Promise.all([loadSkillArt(), loadAmbientArt(), loadGearArt(), loadBattleItemArt()]);
     G.loaded = true;
     G.mode = 'title';
     $('start').disabled = false;
@@ -270,9 +214,8 @@ export async function load() {
     showBest();
     showBank();
     showLobby();
-    // title menu icons: a hero, an 인연 and a coin stand for 영웅, 인연 and 뽑기
+    // Current lobby menu icons and the combat coin.
     $('hubHeroIcon').src = lobbyCharacter;
-    $('hubCardIcon').src = npcPictures.yeonhyeop;
     $('hubDrawIcon').src = lobbySummon;
     $('bankIcon').src = lobbyCoin;
     $('runCoinIcon').src = coinImage();

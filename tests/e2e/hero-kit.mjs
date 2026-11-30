@@ -1,6 +1,6 @@
 // Hero traits (docs/ability-redesign-plan.md, 3장), on the dev server.
 // usage: node tests/e2e/hero-kit.mjs
-// Checks, for all 12 heroes (the 7 hidden ones too, set directly): their art loads and their trait works while they
+// Checks, for all 12 heroes (the 7 hidden ones too, set directly): the playable heroes’ art loads and every hero’s trait works while they
 // fight. One hero a run since 2026-11 (docs/resonance-plan.md): no second hero, no entry skill; a fall ends the run.
 // Also the save code for heroes.
 import { createServer } from 'vite';
@@ -124,14 +124,21 @@ try {
   const art = await page.evaluate(ids => {
     return ids.map(id => ({
       id,
-      run: M.heroAnimations[id]?.length,
-      portrait: M.heroPictures[id]?.startsWith('data:image/png'),
+      run: M.heroAnimations[id]?.length ?? 0,
+      portrait: !!M.heroPictures[id]?.startsWith('data:image/png'),
       entry: 'entry' in M.HEROES[id],
       trait: !!M.HEROES[id].trait?.name,
     }));
   }, IDS);
+  const playable = await page.evaluate(() => [...M.PLAYABLE_HEROES]);
   for (const a of art)
-    assert.deepEqual(a, { id: a.id, run: 4, portrait: true, entry: false, trait: a.id !== 'pungun' });
+    assert.deepEqual(a, {
+      id: a.id,
+      run: playable.includes(a.id) ? 4 : 0,
+      portrait: playable.includes(a.id),
+      entry: false,
+      trait: a.id !== 'pungun',
+    });
   const migration = await page.evaluate(() => {
     M.loadProfile({ v: 2, coins: 321, heroes: { pungun: 6, bicheon: 3 }, cards: { dosa: 1 } });
     const code = M.exportCode();
@@ -143,7 +150,7 @@ try {
   });
   assert.equal(migration.coins, 321);
   assert.equal(migration.heroes.pungun, 6);
-  console.log('PASS 12 heroes have art and a trait but 풍운객 (no entry skill); save code keeps hero pieces');
+  console.log('PASS playable heroes have art; all 12 retain trait data and saved pieces');
 
   // ---------------------------------------------------------------- traits
   const traits = await page.evaluate(() => {

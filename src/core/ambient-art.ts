@@ -1,12 +1,10 @@
 import imageDimensions from '../assets/image-dimensions.json';
 import { loadImage, cropProp } from './image';
 import catalog from '../assets/images/ambient/catalog.json';
-import neutral from '../assets/images/ambient/passers-neutral.webp';
-import grateful from '../assets/images/ambient/passers-grateful.webp';
 import items from '../assets/images/ambient/inn-collection.webp';
 
 export const ambientPictures: Record<string, string> = {};
-const urls = { 'passers-neutral.webp': neutral, 'passers-grateful.webp': grateful, 'inn-collection.webp': items };
+const urls = { 'inn-collection.webp': items };
 /** Slice by the actual atlas cells, not by the older character sheet's dimensions. */
 export async function loadAmbientArt() {
   const sheets = new Map<string, HTMLImageElement>();
@@ -15,7 +13,8 @@ export async function loadAmbientArt() {
       sheets.set(name, await loadImage(src));
     }),
   );
-  for (const [id, cell] of Object.entries(catalog.entries)) {
+  for (const id of ['hero-piece'] as const) {
+    const cell = catalog.entries[id];
     const spec = catalog.sheets[cell.file],
       im = sheets.get(cell.file)!;
     const dimensions = imageDimensions['ambient/' + cell.file];

@@ -13,6 +13,7 @@ import { addPickup, pickItem } from '../entities/pickups';
 import { go } from '../systems/scene-flow';
 import { bossHealth, enemyHealth, region, stageDistance } from '../systems/flow';
 import { shotPower } from '../systems/combat';
+import { coinsForKill } from '../systems/hero-effects';
 
 if (location.hash.includes('debug'))
   window.__g = {
@@ -58,6 +59,8 @@ if (location.hash.includes('debug'))
     kill,
     /** hit an enemy for this damage, as a shot would (critical hits apply) */
     hitEnemy,
+    /** 엽전 the next kill drops (traits and factors; it carries the fraction) */
+    coinsForKill,
     /** the row gap (seconds) at a distance into a stage of a length (systems/score.ts) */
     rowGap,
     questEvent,

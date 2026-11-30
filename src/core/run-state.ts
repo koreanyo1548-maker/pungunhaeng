@@ -17,6 +17,9 @@ export function createRunState(meta: Meta): RunState {
     magnet: 0,
     double: 0,
     dual: 0,
+    timeStop: 0,
+    volley: 0,
+    volleyTimer: 0,
     hyperDrops: 0,
     /** items and 보물상자 that came this run (for the balance measurements) */
     drops: { hyper: 0, magnet: 0, double: 0, dual: 0, chest: 0 },

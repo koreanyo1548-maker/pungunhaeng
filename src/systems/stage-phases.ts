@@ -33,6 +33,11 @@ interface PhaseDef {
 const PHASES: Record<Phase, PhaseDef> = {
   flight: {
     update: dt => {
+      // 필살기 타임 스톱: no new rows, 운석 or 소나기 while everything stands still
+      if (G.state.timeStop > 0) {
+        updateMeetClock(dt);
+        return;
+      }
       // a 운석 소나기 at the end of a step (the last one holds the boss warning until rows would come back)
       const atBoss = G.state.distance >= stageDistance(),
         clear = updateShower(dt, atBoss);

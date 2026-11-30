@@ -608,6 +608,84 @@ async function scenarioB(browser, seed) {
   });
   check(f, win.clone.join() === '3,1,3', `그림자 분신: 5 of 10 s, always at Lv 3 (${win.clone})`);
   check(f, win.crit.join() === '20,10,20', `홍련화: every hit critical 6 of 12 s, always at Lv 3 (${win.crit})`);
+  // each hero's 필살기 (data/blasts.ts): 광역 clears the screen with 1.5 s of invulnerability; 타임 스톱 holds every
+  // enemy still 5 s; 엽전 비 drops 50 엽전; 유도 다발 fires homing swords 3 s (no invulnerability but 광역)
+  const blasts = await g.eval(() => {
+    const G = window.__g,
+      st = G.state,
+      out = {};
+    for (const hero of ['pungun', 'hongryeon', 'yeoncheong', 'ayeong']) {
+      st.hero = hero;
+      st.skills = [];
+      st.timeStop = st.volley = 0;
+      G.enemies.length = 0;
+      G.shots.length = 0;
+      G.pickups.length = 0;
+      G.player.inv = 0;
+      const e = {
+        x: 120,
+        baseX: 120,
+        y: 250,
+        hp: 1e6,
+        maxHp: 1e6,
+        type: 1,
+        rank: 0,
+        size: 80,
+        r: 22,
+        phase: 0,
+        hit: 0,
+        dead: false,
+        row: -1,
+      };
+      G.enemies.push(e);
+      st.bombs = 1;
+      const button = document.getElementById('blast');
+      button.disabled = false;
+      button.click();
+      const now = {
+        bombs: st.bombs,
+        inv: G.player.inv > 1,
+        dead: e.dead,
+        stop: st.timeStop,
+        coins: G.pickups.filter(p => p.kind === 'coin').length,
+      };
+      const y = e.y;
+      window.__step(60);
+      now.still = e.y === y;
+      now.swords = G.shots.filter(x => x.kind === 'sword').length > 0;
+      out[hero] = now;
+    }
+    st.hero = 'pungun';
+    st.timeStop = st.volley = 0;
+    return out;
+  });
+  check(
+    f,
+    blasts.pungun.dead && blasts.pungun.inv && blasts.pungun.bombs === 0,
+    `광역: the enemy is gone, 1.5 s invulnerable (${JSON.stringify(blasts.pungun)})`,
+  );
+  check(
+    f,
+    blasts.hongryeon.stop === 5 && blasts.hongryeon.still && !blasts.hongryeon.dead && !blasts.hongryeon.inv,
+    `타임 스톱: 5 s, the enemy stands still (${JSON.stringify(blasts.hongryeon)})`,
+  );
+  check(
+    f,
+    blasts.yeoncheong.coins === 50 && !blasts.yeoncheong.still && !blasts.yeoncheong.inv,
+    `엽전 비: 50 엽전, the field goes on (${JSON.stringify(blasts.yeoncheong)})`,
+  );
+  check(f, blasts.ayeong.swords && !blasts.ayeong.inv, `유도 다발: homing swords (${JSON.stringify(blasts.ayeong)})`);
+  // 황연청's trait: two 엽전 a kill; 풍운객 has no trait
+  const coins = await g.eval(() => {
+    const G = window.__g,
+      st = G.state;
+    st.hero = 'yeoncheong';
+    st.coinFrac = 0;
+    const two = G.coinsForKill();
+    st.hero = 'pungun';
+    return two;
+  });
+  check(f, coins === 2, `황연청: 엽전 ×2 a kill (${coins})`);
   // the choice offers only what can still be given, never twice the same
   const rolls = await g.eval(() => {
     const G = window.__g,
@@ -935,12 +1013,11 @@ async function scenarioE(browser, seed) {
     f,
     p.coins === 0 &&
       p.heroes.pungun === 1 &&
-      p.heroes.bicheon === 1 &&
-      sum(p.heroes) === 2 &&
+      sum(p.heroes) === 1 &&
       sum(p.levels) === 12 &&
       sum(p.bonds) === 0 &&
       !('cards' in p),
-    `a new save: two starters at level 1, no 호감도, no cards (${JSON.stringify(p)})`,
+    `a new save: one starter (풍운객) at level 1, no 호감도, no cards (${JSON.stringify(p)})`,
   );
   check(f, !(await g.eval(() => document.getElementById('openTraining'))), '수련 is gone');
   // a run: base values, then die with 700 엽전
@@ -976,7 +1053,7 @@ async function scenarioE(browser, seed) {
   let shown = await g.page.$$eval('#gachaResults .tile', els => els.map(e => e.textContent));
   check(
     f,
-    q.coins === p.coins - 100 && sum(q.heroes) === 3 && shown.length === 1,
+    q.coins === p.coins - 100 && sum(q.heroes) === 2 && shown.length === 1,
     `1회: 100냥 for one piece (${p.coins} → ${q.coins}, shown ${shown})`,
   );
   await g.eval(() => window.__g.loadProfile({ ...window.__g.profile, coins: 1050 }));
@@ -988,7 +1065,7 @@ async function scenarioE(browser, seed) {
   shown = await g.page.$$eval('#gachaResults .tile', els => els.map(e => e.textContent));
   check(
     f,
-    p.coins === 50 && sum(p.heroes) === 13 && shown.length === 10,
+    p.coins === 50 && sum(p.heroes) === 12 && shown.length === 10,
     `10회: 1,000냥 for ten hero pieces (bank ${p.coins}, pieces ${sum(p.heroes)}, shown ${shown.length})`,
   );
   check(
@@ -1001,14 +1078,14 @@ async function scenarioE(browser, seed) {
     document.getElementById('drawTen').disabled,
   ]);
   check(f, off.join() === 'true,true', 'draws are disabled when the bank is short');
-  const heroShare = sum(p.heroes) - 2;
+  const heroShare = sum(p.heroes) - 1;
   // the bank and the hub follow
   await g.eval(() => document.getElementById('gachaClose').click());
   const hub = await g.eval(() => [
     document.getElementById('hubHeroes').textContent,
     document.getElementById('openCards').classList.contains('hidden'),
   ]);
-  check(f, /\/ 5/.test(hub[0]) && hub[1], `the title shows the new counts, no 인연 tile (${hub})`);
+  check(f, /\/ 4/.test(hub[0]) && hub[1], `the title shows the new counts, no 인연 tile (${hub})`);
   // save code: export, wipe, import
   await g.eval(() => document.getElementById('openGacha').click());
   const code = await g.eval(() => document.getElementById('saveCode').value);
@@ -1085,12 +1162,12 @@ async function scenarioF(browser, seed) {
   );
   check(
     f,
-    tiles.length === 5 && tiles.filter(t => t.locked).length === 3 && !tiles[0].locked && !tiles[1].locked,
-    `영웅 grid (5 heroes in play): 2 joined, then 3 locked (${tiles.map(t => t.locked)})`,
+    tiles.length === 4 && tiles.filter(t => t.locked).length === 3 && !tiles[0].locked,
+    `영웅 grid (4 heroes in play): 1 joined, then 3 locked (${tiles.map(t => t.locked)})`,
   );
   check(
     f,
-    tiles.slice(2).every(t => /잠김/.test(t.text)) &&
+    tiles.slice(1).every(t => /잠김/.test(t.text)) &&
       /Lv 1/.test(tiles[0].text) &&
       /★☆☆☆☆/.test(tiles[0].text) &&
       !/Lv 1 ★/.test(tiles[0].text),
@@ -1122,7 +1199,8 @@ async function scenarioF(browser, seed) {
     f,
     /Lv 1/.test(owned0.summary) &&
       /★☆☆☆☆/.test(owned0.summary) &&
-      /특성/.test(owned0.summary) &&
+      /필살기 「광역」/.test(owned0.summary) &&
+      !/특성/.test(owned0.summary) &&
       !/등장 기술/.test(owned0.summary) &&
       owned0.tabs === '레벨,장비,성급' &&
       owned0.shot &&
@@ -1145,8 +1223,8 @@ async function scenarioF(browser, seed) {
   let cards = await formation();
   check(
     f,
-    cards.length === 5 && cards.slice(0, 2).every(c => !c.locked) && cards.slice(2).every(c => c.locked),
-    `출전: 2 owned first, 3 locked (${cards.map(c => c.name + (c.locked ? '×' : '')).join(' ')})`,
+    cards.length === 4 && !cards[0].locked && cards.slice(1).every(c => c.locked),
+    `출전: 1 owned first, 3 locked (${cards.map(c => c.name + (c.locked ? '×' : '')).join(' ')})`,
   );
   // a locked hero is dim and does nothing; one hero is chosen and 출발 is ready
   const stuck = await g.eval(() => {
@@ -1169,9 +1247,7 @@ async function scenarioF(browser, seed) {
   if ((await g.mode()) === 'choice') await g.act(0);
   await g.step(2);
   // a piece of 홍련 and pieces of 풍운객 arrive mid-run (as from 뽑기): this run keeps its snapshot
-  await g.eval(() =>
-    window.__g.loadProfile({ ...window.__g.profile, heroes: { pungun: 6, bicheon: 1, hongryeon: 1 } }),
-  );
+  await g.eval(() => window.__g.loadProfile({ ...window.__g.profile, heroes: { pungun: 6, hongryeon: 1 } }));
   check(f, (await g.state(() => window.__g.state.meta.heroes.pungun)) === 0, 'the run keeps the 성급 it started with');
   await g.eval(() => {
     window.__g.player.hp = 1;
@@ -1230,15 +1306,15 @@ async function scenarioF(browser, seed) {
   cards = await formation();
   check(
     f,
-    cards.filter(c => !c.locked).length === 3 && cards.slice(0, 3).every(c => !c.locked),
-    `next run: 3 owned first (${cards.map(c => c.name + (c.locked ? '×' : '')).join(' ')})`,
+    cards.filter(c => !c.locked).length === 2 && cards.slice(0, 2).every(c => !c.locked),
+    `next run: 2 owned first (${cards.map(c => c.name + (c.locked ? '×' : '')).join(' ')})`,
   );
   // the last run's hero is chosen again: 풍운객 in the info window
   const preview = await g.eval(() => document.querySelector('.party-info').textContent);
   check(
     f,
-    /풍운객/.test(preview) && /★★★☆☆/.test(preview) && /Lv 2/.test(preview) && /반경 100/.test(preview),
-    `풍운객 shows ★★★, Lv 2 and the stronger trait (${preview})`,
+    /풍운객/.test(preview) && /★★★☆☆/.test(preview) && /Lv 2/.test(preview) && /필살기 「광역」/.test(preview),
+    `풍운객 shows ★★★, Lv 2 and his 필살기 (${preview})`,
   );
   await g.party(0);
   await g.step(2);
@@ -1260,7 +1336,7 @@ async function scenarioG(browser, seed) {
     window.__g.loadProfile({
       ...window.__g.profile,
       bonds: { dosa: 4, yakseon: 1 },
-      heroes: { pungun: 1, bicheon: 1 },
+      heroes: { pungun: 1 },
     }),
   );
   const tile = await g.eval(() => document.getElementById('openCards').classList.contains('hidden'));
@@ -1722,7 +1798,7 @@ async function scenarioJ(browser, seed) {
   const run = await g.state(() => ({
     shot: window.__g.shots.find(s => s.basic)?.damage,
     hp: window.__g.state.heroHealth.pungun.maxHp,
-    other: window.__g.state.heroHealth.bicheon.maxHp,
+    other: window.__g.state.heroHealth.hongryeon.maxHp,
   }));
   check(
     f,

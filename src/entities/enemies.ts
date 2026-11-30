@@ -20,7 +20,7 @@ import { hasSkill } from '../systems/skill-state';
 import { difficulty, enemyHealth, region } from '../systems/flow';
 import { rowTiers, stepTier, strongTier } from '../systems/ladder';
 import { BASELINE } from '../data/baseline';
-import { coinsForKill, critical, onComboKill, onNearKill } from '../systems/hero-effects';
+import { coinsForKill, critical, onComboKill } from '../systems/hero-effects';
 import { catchElite } from '../systems/elite';
 
 const ENRAGE = ramp('#ffa475');
@@ -237,7 +237,6 @@ export function kill(e, byHyper = false) {
     if (!byHyper && !G.state.blasting) {
       if (G.player.y - e.y < TUNE.nearDy) {
         emit('nearKill', { e });
-        onNearKill();
       }
       emit('kill', { e });
     }

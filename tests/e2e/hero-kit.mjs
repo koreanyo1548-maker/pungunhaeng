@@ -131,7 +131,8 @@ try {
       trait: !!M.HEROES[id].trait.name,
     }));
   }, IDS);
-  for (const a of art) assert.deepEqual(a, { id: a.id, run: 4, portrait: true, entry: false, trait: true });
+  for (const a of art)
+    assert.deepEqual(a, { id: a.id, run: 4, portrait: true, entry: false, trait: a.id !== 'pungun' });
   const migration = await page.evaluate(() => {
     M.loadProfile({ v: 2, coins: 321, heroes: { pungun: 6, bicheon: 3 }, cards: { dosa: 1 } });
     const code = M.exportCode();
@@ -143,19 +144,18 @@ try {
   });
   assert.equal(migration.coins, 321);
   assert.equal(migration.heroes.pungun, 6);
-  console.log('PASS 12 heroes have art and a trait (no entry skill); save code keeps hero pieces');
+  console.log('PASS 12 heroes have art and a trait but 풍운객 (no entry skill); save code keeps hero pieces');
 
   // ---------------------------------------------------------------- traits
   const traits = await page.evaluate(() => {
     const { G } = M,
       out = {};
-    // 풍운객: a close kill clears bullets around him
+    // 풍운객: no trait (2026-11-30): a close kill leaves the bullets around him
     party('pungun');
     const near = hazard(40, -20),
-      far = hazard(150, -20),
       e = target(0, -60);
     M.kill(e);
-    out.pungun = { near: !!near.dead, far: !!far.dead };
+    out.pungun = { near: !!near.dead };
     // 철혈: +1 health from the start
     party('cheolhyeol');
     out.cheolhyeol = { hp: G.player.hp, max: G.player.maxHp };
@@ -197,18 +197,16 @@ try {
     // 운학: one more 필살기 at the start
     party('unhak');
     out.unhak = G.state.bombs;
-    // 황연청: a magnet while she fights; none for another hero
+    // 황연청: two 엽전 a kill while she fights (2026-11-30: no longer a magnet)
     party('yeoncheong');
-    const with_ = M.magnetReach();
-    party('pungun');
-    out.yeoncheong = { with: with_, without: M.magnetReach() };
+    out.yeoncheong = { coins: [M.coinsForKill(), M.coinsForKill()], magnet: M.magnetReach() };
     // another hero's trait stays off, on every road
     party('mukyoung');
     G.state.stage = 4; // a 운해 stage
     out.others = { graze: M.grazeReach(), crit: M.traitActive('hongryeon') };
     return out;
   });
-  assert.deepEqual(traits.pungun, { near: true, far: false }, '풍운객 clears bullets near a close kill');
+  assert.deepEqual(traits.pungun, { near: false }, '풍운객 has no trait');
   assert.deepEqual(traits.cheolhyeol, { hp: 2, max: 2 });
   assert.equal(traits.mukyoung, 1.4);
   assert.deepEqual(traits.bicheon, { off: 0, on: 1, power: 4 }, '비천: a sword on the 10th combo kill');
@@ -220,20 +218,19 @@ try {
   assert.equal(traits.yoran, true);
   assert.equal(traits.yoranTarget, 21, '정요란: a 조짐 of 30 (asks 25) asks 21');
   assert.equal(traits.unhak, 2, 'one 필살기 + 1');
-  // the magnet reaches BASELINE.magnet.graze (6) × the 스침 거리 while she fights
-  assert.ok(traits.yeoncheong.with > 100 && traits.yeoncheong.without === 0, JSON.stringify(traits.yeoncheong));
+  assert.deepEqual(traits.yeoncheong, { coins: [2, 2], magnet: 0 }, '황연청: 엽전 ×2, no magnet');
   assert.deepEqual(traits.others, { graze: 1.4, crit: false });
   console.log('PASS 12 traits, on only for the hero who fights, no road affinity');
 
   // ---------------------------------------------------------------- 성급, defeat, errors
   const star = await page.evaluate(() => {
-    M.loadProfile({ heroes: { pungun: 6 } });
-    party('pungun');
-    const hero = M.HEROES.pungun.trait.value(M.G.state.meta.heroes.pungun);
+    M.loadProfile({ heroes: { hongryeon: 6 } });
+    party('hongryeon');
+    const hero = M.HEROES.hongryeon.trait.value(M.G.state.meta.heroes.hongryeon);
     M.loadProfile({});
     return hero;
   });
-  assert.equal(star, 100, '풍운객 ★3: radius 100');
+  assert.equal(star, 0.2, '홍련 ★3: 치명타 20%');
   const defeat = await page.evaluate(() => {
     party('pungun');
     fell();

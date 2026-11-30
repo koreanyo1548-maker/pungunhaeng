@@ -40,6 +40,10 @@ export const ACTION_CALLOUTS = {
   magnet: { name: '자석', color: '#8fe3b0', seal: '磁' },
   double: { name: '점수 두 배', color: '#ffd36e', seal: '倍' },
   dual: { name: '듀얼샷', color: '#ff9a7a', seal: '雙' },
+  // the heroes' own 필살기 (data/blasts.ts; 광역 is `blast`)
+  timestop: { name: '타임 스톱', color: '#c9d8ff', seal: '停' },
+  gold: { name: '엽전 비', color: '#ffdf87', seal: '錢' },
+  volley: { name: '유도 다발', color: '#8ed6cc', seal: '連' },
 };
 /** 필살기, 무아지경, 자석 or 점수 두 배 went off: always shown (it takes the oldest line when both are busy). */
 export function actionCallout(kind: keyof typeof ACTION_CALLOUTS) {

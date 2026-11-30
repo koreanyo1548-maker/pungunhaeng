@@ -51,6 +51,12 @@ export interface RunState {
   double: number;
   /** seconds left of the 듀얼샷 item (two lines of basic shots) */
   dual: number;
+  /** 필살기 타임 스톱 (data/blasts.ts): seconds left of enemies, 운석 and the boss standing still */
+  timeStop: number;
+  /** 필살기 유도 다발: seconds left, the time to the next sword, and swords fired (they alternate sides) */
+  volley: number;
+  volleyTimer: number;
+  volleyCount?: number;
   hyperDrops: number;
   drops: { hyper: number; magnet: number; double: number; dual: number; chest: number };
   combo: number;

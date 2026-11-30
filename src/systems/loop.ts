@@ -11,7 +11,7 @@ import { burst, effects, impact } from '../render/fx';
 import { pfx } from '../render/pfx';
 import { draw } from '../render/renderer';
 import { updateSkills } from './abilities';
-import { graze, grazeEnemy } from './combat';
+import { graze, grazeEnemy, updateVolley } from './combat';
 import { difficulty, skyStage } from './flow';
 import { updatePhase } from './stage-phases';
 import { RUN_SCORE, addScore, runSpeed } from './score';
@@ -45,6 +45,7 @@ export function update(dt) {
   G.state.magnet = Math.max(0, G.state.magnet - dt);
   G.state.double = Math.max(0, G.state.double - dt);
   G.state.dual = Math.max(0, G.state.dual - dt);
+  G.state.timeStop = Math.max(0, G.state.timeStop - dt);
   G.player.inv = Math.max(0, G.player.inv - dt);
   G.player.muzzle = Math.max(0, G.player.muzzle - dt);
   G.shake = Math.max(0, G.shake - realDt * 22);
@@ -56,6 +57,7 @@ export function update(dt) {
   if (!updatePhase(dt)) return;
   updateSkills(dt);
   if (G.mode !== 'play') return;
+  updateVolley(dt);
   updateElite(dt);
   updateShots(dt);
   if (!updateEnemies(dt)) return;
@@ -147,11 +149,14 @@ function eraseHazard(s): boolean {
 }
 
 function updateEnemies(dt: number): boolean {
-  const descent = G.state.stage === 1 ? BASELINE.s1Descent : BASELINE.descent;
+  const descent = G.state.stage === 1 ? BASELINE.s1Descent : BASELINE.descent,
+    // 필살기 타임 스톱: every enemy and the boss stand still (they can still be hit, and touched)
+    frozen = G.state.timeStop > 0;
   for (const e of G.enemies) {
     if (e.dead) continue;
     e.hit = Math.max(0, e.hit - dt);
     e.recoil = Math.max(0, (e.recoil || 0) - dt);
+    if (frozen && (e.boss || e.elite)) continue;
     if (e.boss) {
       updateBoss(e, dt);
       if (G.mode !== 'play') return false;
@@ -162,8 +167,10 @@ function updateEnemies(dt: number): boolean {
       if (!moveElite(e, dt)) return false;
       continue;
     }
-    e.y += dt * descent * descentFactor() * (G.state.hyper > 0 ? BASELINE.hyper.descent : 1);
-    if (G.state.stage >= 3) e.x = e.baseX + Math.sin(G.state.stageTime * 1.1 + e.row) * 10;
+    if (!frozen) {
+      e.y += dt * descent * descentFactor() * (G.state.hyper > 0 ? BASELINE.hyper.descent : 1);
+      if (G.state.stage >= 3) e.x = e.baseX + Math.sin(G.state.stageTime * 1.1 + e.row) * 10;
+    }
     if (G.state.hyper > 0 && e.y > G.player.y - 220) {
       kill(e, true);
       continue;
@@ -195,15 +202,19 @@ function updateEnemies(dt: number): boolean {
 }
 
 function updateHazards(dt: number): boolean {
-  const grazeR = TUNE.grazeRadius * grazeReach();
+  const grazeR = TUNE.grazeRadius * grazeReach(),
+    // 필살기 타임 스톱: 운석 and their warnings stand still too
+    frozen = G.state.timeStop > 0;
   for (const h of G.hazards) {
     if (h.warn > 0) {
-      h.warn -= dt;
+      if (!frozen) h.warn -= dt;
       continue;
     }
-    // 운석 fall faster as the rows do (the same factor; their warning stays the same)
-    h.y += h.vy * dt * (h.kind === 'meteor' ? descentFactor() : 1);
-    h.x += (h.vx || 0) * dt;
+    if (!frozen) {
+      // 운석 fall faster as the rows do (the same factor; their warning stays the same)
+      h.y += h.vy * dt * (h.kind === 'meteor' ? descentFactor() : 1);
+      h.x += (h.vx || 0) * dt;
+    }
     const d = Math.hypot(h.x - G.player.x, h.y - G.player.y);
     if (!h.grazed && !h.dead && d >= h.r + 10 && d < h.r + 10 + grazeR && G.player.hp > 0) {
       graze(h);

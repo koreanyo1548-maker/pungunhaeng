@@ -120,6 +120,11 @@ export function draw() {
     ctx.shadowBlur = 0;
   }
   ctx.globalAlpha = 1;
+  // 필살기 타임 스톱: a cold tint over the field while everything stands still (fades out in its last half second)
+  if (G.state?.timeStop > 0) {
+    ctx.fillStyle = `rgba(120,140,200,${0.16 * Math.min(1, G.state.timeStop / 0.5)})`;
+    ctx.fillRect(0, 0, W, H);
+  }
   drawCallouts();
   drawFinisher();
   drawBossIntro();

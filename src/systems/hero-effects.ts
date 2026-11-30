@@ -23,18 +23,16 @@ export function traitActive(id: HeroId): boolean {
 /** The trait's number when it is on, or undefined when it is off. */
 export function traitValue(id: HeroId): number | undefined {
   if (!traitActive(id)) return undefined;
-  return HEROES[id].trait.value?.(heroLevel(id));
+  return HEROES[id].trait?.value?.(heroLevel(id));
 }
 
 /** graze reach multiplier: 묵영's trait, and the 스침 범위 factor (gear) */
 export const grazeReach = () => (traitValue('mukyoung') ?? 1) * (1 + factor('grazePct'));
 
-/** How far 엽전 are pulled in from: 0 without a magnet. 황연청's trait and the 자석 item are the same magnet:
- *  BASELINE.magnet.graze × the 스침 거리, raised by the 자석 범위 factor. */
+/** How far 엽전 are pulled in from: 0 without a magnet. The 자석 item: BASELINE.magnet.graze × the 스침 거리, raised by
+ *  the 자석 범위 factor. (2026-11-30: 황연청's trait is no longer a magnet.) */
 export const magnetReach = () =>
-  traitValue('yeoncheong') || G.state.magnet > 0
-    ? TUNE.grazeRadius * BASELINE.magnet.graze * (1 + factor('magnetPct'))
-    : 0;
+  G.state.magnet > 0 ? TUNE.grazeRadius * BASELINE.magnet.graze * (1 + factor('magnetPct')) : 0;
 /** 한소운: 무아지경 item duration multiplier. */
 export const hyperItemScale = () => 1 + (traitValue('soun') ?? 0);
 /** seconds of a 무아지경 item: the base × 한소운, + the 무아지경 시간 factor (gear) */
@@ -54,9 +52,9 @@ export function applyStartTraits() {
     id = s.hero;
   if (id === 'cheolhyeol') {
     const h = s.heroHealth.cheolhyeol;
-    h.maxHp = h.hp = 1 + HEROES.cheolhyeol.trait.value(heroLevel('cheolhyeol'));
+    h.maxHp = h.hp = 1 + HEROES.cheolhyeol.trait!.value!(heroLevel('cheolhyeol'));
   }
-  if (id === 'unhak') s.bombs += HEROES.unhak.trait.value(heroLevel('unhak'));
+  if (id === 'unhak') s.bombs += HEROES.unhak.trait!.value!(heroLevel('unhak'));
   // 최대 체력 and 필살기 from the hero's own gear
   const more = heroGearFactor(id, 'maxHp');
   if (more) {
@@ -69,10 +67,10 @@ export function applyStartTraits() {
 
 /** 엽전 a kill drops: one */
 export const KILL_COINS = 1;
-/** How many coins a kill drops: one, plus the bonus share (매설영's trait, the 엽전 획득 factor) carried between
- *  kills. */
+/** How many coins a kill drops: one, plus the bonus share (매설영's and 황연청's traits, the 엽전 획득 factor)
+ *  carried between kills. */
 export function coinsForKill(): number {
-  const bonus = (traitValue('seolyeong') ?? 0) + factor('coinPct');
+  const bonus = (traitValue('seolyeong') ?? 0) + (traitValue('yeoncheong') ?? 0) + factor('coinPct');
   if (!bonus) return KILL_COINS;
   const s = G.state;
   s.coinFrac = (s.coinFrac ?? 0) + KILL_COINS * bonus;
@@ -92,14 +90,6 @@ export function onComboKill() {
     color: HEROES.bicheon.color,
   });
   ring(G.player.x, G.player.y - 20, HEROES.bicheon.color, 6, 46, 0.25);
-}
-
-/** 풍운객: a close kill clears the bullets around him. */
-export function onNearKill() {
-  const r = traitValue('pungun');
-  if (r === undefined) return;
-  clearBullets(G.player.x, G.player.y, r);
-  ring(G.player.x, G.player.y, HEROES.pungun.color, 8, r, 0.3);
 }
 
 // Critical hits: 홍련's trait rolls a chance, 홍련화 makes every hit critical. 필살기 never crits.

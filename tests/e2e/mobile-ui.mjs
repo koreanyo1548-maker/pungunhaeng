@@ -30,7 +30,7 @@ try {
     // until 출발 (2026-11: one hero a run, no 편대)
     const hero = await g.state(() => window.__g.state.hero);
     const roster = g.page.locator('#choice .party-hero');
-    assert.equal(await roster.count(), 5);
+    assert.equal(await roster.count(), 4);
     await roster.nth(1).tap();
     assert.equal(await g.mode(), 'choice');
     assert.equal(await roster.nth(1).getAttribute('aria-pressed'), 'true');

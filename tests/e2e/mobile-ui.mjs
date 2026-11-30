@@ -82,7 +82,7 @@ try {
     assert.equal(await g.state(() => window.__g.state.bombs), before.bombs - 1);
     // a 권능 결정체 taken: the 권능 choice's three cards fit, and a choice is a tap
     await g.eval(() => window.__g.crystal());
-    await g.seconds(0.6);
+    await g.seconds(1.1); // the 1 s flight to the hero first
     assert.equal(await g.choiceTitle(), '권능');
     assert.equal(await g.page.locator('#toast.show').count(), 0, 'combat toast cannot cover the 권능 choice');
     const cards = g.page.locator('#choice button.card');

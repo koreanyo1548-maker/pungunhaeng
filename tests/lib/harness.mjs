@@ -84,12 +84,19 @@ export async function openGame(
         for (let k = 0; k < i; k++) document.getElementById('stageNext').click();
         document.getElementById('start').click();
       }, i),
-    /** the hero screen: pick the hero at grid index a, then 출발 (one hero a run since 2026-11). Older builds (the
-     *  편대 screen with two slots): clear the party, pick a and b (선봉, 후발), then 출발 */
+    /** the lobby's hero (2026-11-30: chosen in the lobby, 출전 starts at once): the a-th hero owned, in play order */
+    hero: a =>
+      page.evaluate(a => {
+        window.__g.profile.formation = [];
+        for (let k = 0; k < a; k++) document.getElementById('heroNext').click();
+      }, a),
+    /** Older builds only: the hero screen after 강호에 나서기 (pick the hero at grid index a, then 출발), or the 편대
+     *  screen with two slots (clear the party, pick a and b, then 출발). Newer builds have no such screen: nothing. */
     party: (a = 0, b = 1) =>
       page.evaluate(
         ([a, b]) => {
           const h = [...document.querySelectorAll('#choice .party-hero')];
+          if (!h.length) return;
           if (document.querySelector('#choice .party-slot')) {
             for (const el of [...document.querySelectorAll('#choice .party-hero.sel')].reverse()) el.click();
             h[a].click();

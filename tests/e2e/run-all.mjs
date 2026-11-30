@@ -47,16 +47,15 @@ const SKILL_NAMES = [
   '관창',
 ];
 
-/** lobby: the stage card (index, 0 = S1) → 강호에 나서기 → the hero → 출발: play starts */
+/** lobby: the hero and the stage card (index, 0 = S1) → 출전: play starts */
 async function setup(g, stage = 0, opts = {}) {
   await g.eval(() => window.__g.traceScenes());
   await setupFrom(g, stage, opts);
 }
-/** from the lobby: stage card → 강호에 나서기 → hero (grid index `hero`) → 출발 */
+/** from the lobby: the hero (the `hero`-th owned) and the stage card → 출전 */
 async function setupFrom(g, stage, { hero = 0 } = {}) {
+  await g.hero(hero);
   await g.setOut(stage);
-  await g.step(2);
-  await g.party(hero);
   await g.step(2);
 }
 
@@ -139,21 +138,21 @@ async function scenarioA(browser, stage, seed) {
     lobby.dots === 6 && lobby.on === 6 && /S6/.test(lobby.text) && /천마성/.test(lobby.text) && lobby.start,
     `lobby: six stages, S6 shown first (${JSON.stringify(lobby)})`,
   );
-  // the hero screen: one hero, no 선봉 · 후발 slots
+  // the hero is chosen in the lobby (2026-11-30): the arrows turn it, and 출전 starts with it, no screen between
+  await g.hero(1);
+  const lobbyHero = await g.eval(() => document.getElementById('heroPickName').textContent);
   await g.setOut(stage);
   await g.step(2);
-  const pickScreen = await g.eval(() => ({
-    title: document.getElementById('choiceTitle').textContent,
-    slots: document.querySelectorAll('#choice .party-slot').length,
-    chosen: document.querySelectorAll('#choice .party-hero.sel').length,
+  const setOut = await g.eval(() => ({
+    mode: window.__g.mode,
+    hero: window.__g.state.hero,
+    choice: !document.getElementById('choice').classList.contains('hidden'),
   }));
   check(
     f,
-    pickScreen.title === '영웅' && pickScreen.slots === 0 && pickScreen.chosen === 1,
-    `the hero screen: one hero chosen, no party slots (${JSON.stringify(pickScreen)})`,
+    lobbyHero === '홍련' && setOut.mode === 'play' && setOut.hero === 'hongryeon' && !setOut.choice,
+    `the lobby's hero sets out at once (${lobbyHero} ${JSON.stringify(setOut)})`,
   );
-  await g.party(1);
-  await g.step(2);
   let s = await g.state(S);
   check(f, s.seed === seed, `seed forced by URL (#seed=${seed})`);
   check(
@@ -1050,10 +1049,12 @@ async function scenarioE(browser, seed) {
 async function scenarioF(browser, seed) {
   const f = [];
   const g = await openGame(file, { browser, seed, roster: false });
-  const formation = () =>
-    g.page.$$eval('#choice .party-hero', els =>
-      els.map(e => ({ name: e.querySelector('h3').textContent, locked: e.classList.contains('locked') })),
-    );
+  // the lobby's hero: its name and whether the arrows show (only with two heroes owned or more)
+  const lobbyHero = () =>
+    g.eval(() => ({
+      name: document.getElementById('heroPickName').textContent,
+      arrows: !document.getElementById('heroNext').hidden,
+    }));
   // the 캐릭터 menu opens the 영웅 화면 at once (no grid since 2026-11-30); the arrows go through the 4 heroes in play,
   // joined first
   const walk = await g.eval(() => {
@@ -1136,33 +1137,20 @@ async function scenarioF(browser, seed) {
     `a locked hero's screen: only 성급, which says how to join (${JSON.stringify(locked0)})`,
   );
 
-  // the hero screen: owned first; a locked hero cannot be chosen
+  // the lobby: one hero owned, so no arrows (locked heroes are never shown there); 출전 sets out with 풍운객
+  const lobby0 = await lobbyHero();
+  check(
+    f,
+    lobby0.name === '풍운객' && !lobby0.arrows,
+    `lobby: 풍운객, no arrows with one owned (${JSON.stringify(lobby0)})`,
+  );
   await g.setOut(0); // S1 산길
   await g.step(2);
-  let cards = await formation();
   check(
     f,
-    cards.length === 4 && !cards[0].locked && cards.slice(1).every(c => c.locked),
-    `출전: 1 owned first, 3 locked (${cards.map(c => c.name + (c.locked ? '×' : '')).join(' ')})`,
+    (await g.mode()) === 'play' && (await g.state(() => window.__g.state.hero)) === 'pungun',
+    '출전 starts at once with 풍운객',
   );
-  // a locked hero is dim and does nothing; one hero is chosen and 출발 is ready
-  const stuck = await g.eval(() => {
-    const h = [...document.querySelectorAll('#choice .party-hero')];
-    h.at(-1).click();
-    return {
-      title: document.getElementById('choiceTitle').textContent,
-      disabled: document.getElementById('formationConfirm').disabled,
-      picked: [...document.querySelectorAll('#choice .party-hero.sel')].map(e => e.dataset.id),
-      lockedDisabled: h.at(-1).disabled,
-    };
-  });
-  check(
-    f,
-    stuck.title === '영웅' && !stuck.disabled && stuck.picked.join() === 'pungun' && stuck.lockedDisabled,
-    `a locked hero cannot be picked; the first hero is chosen (${JSON.stringify(stuck)})`,
-  );
-  await g.party(0);
-  await g.step(2);
   if ((await g.mode()) === 'choice') await g.act(0);
   await g.step(2);
   // a piece of 홍련 and pieces of 풍운객 arrive mid-run (as from 뽑기): this run keeps its snapshot
@@ -1223,30 +1211,17 @@ async function scenarioF(browser, seed) {
   await g.eval(() => document.querySelector('#heroScreen [data-act="close"]').click());
 
   // next run: 홍련 joined, 풍운객 ★3 (6 pieces) and Lv 2 in the preview and the snapshot
+  // the last run's hero (풍운객) sets out again
   await g.setOut(0);
   await g.step(2);
-  cards = await formation();
-  check(
-    f,
-    cards.filter(c => !c.locked).length === 2 && cards.slice(0, 2).every(c => !c.locked),
-    `next run: 2 owned first (${cards.map(c => c.name + (c.locked ? '×' : '')).join(' ')})`,
-  );
-  // the last run's hero is chosen again: 풍운객 in the info window
-  const preview = await g.eval(() => document.querySelector('.party-info').textContent);
-  check(
-    f,
-    /풍운객/.test(preview) && /★★★☆☆/.test(preview) && /Lv 2/.test(preview) && /필살기 「광역」/.test(preview),
-    `풍운객 shows ★★★, Lv 2 and his 필살기 (${preview})`,
-  );
-  await g.party(0);
-  await g.step(2);
+  check(f, (await g.state(() => window.__g.state.hero)) === 'pungun', 'next run: the last run’s hero again');
   const level = await g.state(() => window.__g.state.meta.heroes);
   check(f, level.pungun === 2 && level.hongryeon === 0, `snapshot has 성급 − 1 (${JSON.stringify(level)})`);
   const lv = await g.state(() => ({ level: window.__g.state.meta.levels.pungun, attack: window.__g.stats.attack }));
   check(f, lv.level === 2 && lv.attack === 11, `the run takes Lv 2: attack 11 (${JSON.stringify(lv)})`);
   check(f, g.errors.length === 0, 'no page errors: ' + g.errors.join(' | '));
   await g.page.close();
-  return { name: `F seed ${seed}`, failures: f, log: [`preview "${preview.slice(0, 60)}…"`] };
+  return { name: `F seed ${seed}`, failures: f, log: [] };
 }
 
 // Scenario G: 인연 are disconnected while 권능 replace them (2026-11): no 인연 tile on the title, a 권능 raises
@@ -1682,14 +1657,8 @@ async function scenarioJ(browser, seed) {
     document.querySelector('#heroScreen [data-act="close"]').click();
   });
   // a run: the fighting hero's gear is in the snapshot and in the shots and health
+  await g.eval(() => (window.__g.profile.formation = ['pungun']));
   await g.setOut(0);
-  await g.step(2);
-  await g.eval(() => {
-    const h = [...document.querySelectorAll('#choice .party-hero')],
-      ids = h.map(e => e.dataset.id);
-    h[ids.indexOf('pungun')].click();
-    document.getElementById('formationConfirm').click();
-  });
   await g.step(2);
   await g.seconds(0.5);
   const run = await g.state(() => ({

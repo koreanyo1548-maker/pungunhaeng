@@ -1,10 +1,15 @@
-// The lobby (title screen, docs/meta-progression-plan.md): the last run's hero (empty before the first run) and the
-// stage card, turned with the arrows. It shows the stages opened and the next locked
-// one; it opens on the highest open stage. 강호에 나서기 sets out to the stage on the card (systems/flow.ts start).
+// The lobby (title screen, docs/meta-progression-plan.md): the hero of the next run and the stage card, each turned
+// with its arrows. The stage card shows the stages opened and the next locked one; it opens on the highest open stage.
+// The hero arrows go through the heroes owned (2026-11-30: the hero is chosen here; the 영웅 고르기 screen after 출전
+// was removed), and the hero shown is kept as profile.formation. 출전 sets out with that hero to the stage on the card
+// (systems/flow.ts start).
 import { $ } from '../core/dom';
 import { heroPictures } from '../core/assets';
 import { fmt } from '../core/math';
-import { loadProfile, profile } from '../core/profile';
+import { heroOwned, loadProfile, profile, saveProfile } from '../core/profile';
+import { HEROES } from '../data/heroes';
+import { PLAYABLE_HEROES } from '../data/meta';
+import type { HeroId } from '../data/meta';
 import { showBank, showBest } from './hud';
 import { STAGES, STAGE_COUNT } from '../data/stages';
 
@@ -35,18 +40,43 @@ function draw() {
   start.classList.toggle('off', locked);
 }
 
-/** The lobby as it opens: the last hero's portrait and the highest open stage. */
+const ownedHeroes = (): HeroId[] => PLAYABLE_HEROES.filter(id => heroOwned(id));
+/** the hero of the next run: the one shown in the lobby (the last run's, or the first owned) */
+export function lobbyHero(): HeroId {
+  const owned = ownedHeroes(),
+    last = profile.formation[0];
+  return last && owned.includes(last) ? last : (owned[0] ?? 'pungun');
+}
+function drawHero() {
+  const hero = lobbyHero(),
+    img = $('heroArt') as HTMLImageElement,
+    many = ownedHeroes().length > 1;
+  img.src = heroPictures[hero];
+  img.alt = `출전 영웅 ${HEROES[hero].name}`;
+  // the second portrait of the old 편대 stays hidden
+  ($('heroArt2') as HTMLImageElement).hidden = true;
+  $('heroPickName').textContent = HEROES[hero].name;
+  // with one hero owned there is nothing to turn
+  $('heroPrev').hidden = $('heroNext').hidden = !many;
+}
+function turnHero(dir: number) {
+  const owned = ownedHeroes();
+  if (owned.length < 2) return;
+  const i = owned.indexOf(lobbyHero());
+  profile.formation = [owned[(i + dir + owned.length) % owned.length]];
+  saveProfile();
+  drawHero();
+}
+
+/** The lobby as it opens: the hero of the next run and the highest open stage. */
 export function showLobby() {
   shown = Math.min(profile.stages, STAGE_COUNT);
-  // the last run's hero (one a run since 2026-11; the second portrait of the old 편대 stays hidden)
-  const hero = profile.formation[0] || 'pungun',
-    img = $('heroArt') as HTMLImageElement;
-  img.hidden = !hero;
-  if (hero) img.src = heroPictures[hero];
-  ($('heroArt2') as HTMLImageElement).hidden = true;
+  drawHero();
   draw();
 }
 
+$('heroPrev').onclick = () => turnHero(-1);
+$('heroNext').onclick = () => turnHero(1);
 $('stagePrev').onclick = () => {
   if (shown > 1) shown--;
   draw();

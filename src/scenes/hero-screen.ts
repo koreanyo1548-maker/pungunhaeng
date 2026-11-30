@@ -1,13 +1,15 @@
 // 영웅 화면 (2026-11-30, the user's wireframe; docs/concept-ui.md): one hero at a time over the whole game area.
 //   - The base: the name with the level and the 성급 stars at the top, the hero's picture large in the middle, arrows
-//     on both sides to the previous and next hero, and at the bottom the 레벨, 장비 and 성급 buttons and ✕ (close).
-//   - A button raises its sheet from the bottom over the picture (the name and stars stay above it); ✕ on the sheet
-//     lowers it.
+//     on both sides to the previous and next hero, and at the bottom the 레벨, 장비 and 성급 buttons.
+//   - ← at the top left goes back one step, as on the other screens (뽑기, 설정, the gear dialog) and as Escape: a
+//     sheet first, then the screen. (2026-11-30: it was a ✕ beside the three buttons.)
+//   - A button raises its sheet from the bottom over the picture (the name and stars stay above it); ✕ in the
+//     sheet's top right corner, the same place on every sheet, lowers it.
 //   - 장비 sheet: the four slots the hero wears (a slot narrows the list to its kind), the sum of what is worn, and
 //     the gear held. A piece in the list opens the gear dialog (scenes/gear-screen.ts: its picture, 등급, effects,
 //     equip, 강화, 인챈트); the last one opened is framed in red. (2026-11-30: the info box above the slots was
 //     removed: it opened the dialog from the top, out of order with picking from the list.)
-// Opened from the 영웅 grid (scenes/roster.ts). Presentation only: level-ups and gear go through core/profile.
+// Opened from the 캐릭터 menu (scenes/roster.ts). Presentation only: level-ups and gear go through core/profile.
 import { heroPictures } from '../core/assets';
 import { $ } from '../core/dom';
 import { fmt } from '../core/math';
@@ -116,12 +118,13 @@ function render() {
     owned = heroOwned(hero),
     stars = heroStars(hero);
   root().innerHTML = `<div class="panel hero-screen${sheet ? ' sheet-open' : ''}${owned ? '' : ' locked'}" style="--c:${h.color}">
+    <button class="screen-back" data-act="close" aria-label="돌아가기">←</button>
     <header class="hero-screen-head"><h2 id="heroScreenName">${h.name}${owned ? ` <small>Lv ${profile.levels[hero]}</small>` : ''}</h2><span class="hero-screen-stars" aria-label="성급 ${stars}">${starText(stars)}</span></header>
     <div class="hero-screen-art"><img src="${heroPictures[hero]}" alt="" draggable="false">${owned ? '' : '<em>잠김 · 뽑기로 합류</em>'}</div>
     <button class="hero-arrow prev" data-act="prev" aria-label="이전 영웅">‹</button>
     <button class="hero-arrow next" data-act="next" aria-label="다음 영웅">›</button>
-    <nav class="hero-screen-menu">${SHEETS.map(s => `<button data-sheet="${s.id}" aria-pressed="${sheet === s.id}" ${!owned && s.id !== 'stars' ? 'disabled' : ''}>${s.label}</button>`).join('')}<button class="hero-screen-x" data-act="close" aria-label="닫기">✕</button></nav>
-    ${sheet ? `<section class="hero-sheet sheet-${sheet}${rising ? ' rising' : ''}" aria-label="${SHEETS.find(s => s.id === sheet)!.label}">${sheetHtml()}</section>` : ''}
+    <nav class="hero-screen-menu">${SHEETS.map(s => `<button data-sheet="${s.id}" aria-pressed="${sheet === s.id}" ${!owned && s.id !== 'stars' ? 'disabled' : ''}>${s.label}</button>`).join('')}</nav>
+    ${sheet ? `<section class="hero-sheet sheet-${sheet}${rising ? ' rising' : ''}" aria-label="${SHEETS.find(s => s.id === sheet)!.label}"><button class="hero-sheet-x" data-act="sheet-close" aria-label="패널 닫기">✕</button>${sheetHtml()}</section>` : ''}
   </div>`;
   bind();
 }
@@ -144,7 +147,7 @@ function levelSheet() {
     cost === null
       ? '<button class="primary" disabled>최대 레벨</button>'
       : `<button class="primary" data-act="levelup" ${profile.coins < cost ? 'disabled' : ''}>레벨업 · ${fmt(cost)}</button><small class="hero-sheet-note">Lv ${level} → ${level + 1} · 공격력 ${attackAt(level)} → ${attackAt(level + 1)} · 지닌 재화 ${fmt(profile.coins)}</small>`;
-  return `<div class="hero-sheet-top"><div class="hero-sheet-info"><img src="${shotPicture(hero)}" alt=""><div><b>Lv ${level} / ${cap}</b><p>공격력 ${attackAt(level)} · ${h.projectile} 한 번에 1발</p></div></div><button class="hero-sheet-x" data-act="sheet-close" aria-label="패널 닫기">✕</button></div>
+  return `<div class="hero-sheet-top"><div class="hero-sheet-info"><img src="${shotPicture(hero)}" alt=""><div><b>Lv ${level} / ${cap}</b><p>공격력 ${attackAt(level)} · ${h.projectile} 한 번에 1발</p></div></div></div>
     <div class="hero-sheet-body"><p><b>필살기 「${blast.name}」</b> ${blast.desc}</p>${h.trait ? `<p><b>특성 「${h.trait.name}」</b> ${h.trait.desc(L)}</p>` : ''}${button}</div>`;
 }
 
@@ -159,7 +162,7 @@ function starSheet() {
     : stars >= LEVEL_MAX
       ? `조각 ${pieces} · 최고 성급`
       : `조각 ${pieces} / ${goal} · 다음 성급까지 ${goal - pieces}개`;
-  return `<div class="hero-sheet-top"><div class="hero-sheet-info"><div><b>${starText(stars)}</b><p>${progress}</p></div></div><button class="hero-sheet-x" data-act="sheet-close" aria-label="패널 닫기">✕</button></div>
+  return `<div class="hero-sheet-top"><div class="hero-sheet-info"><div><b>${starText(stars)}</b><p>${progress}</p></div></div></div>
     <ol class="hero-sheet-track">${PIECE_STEPS.map(
       (need, i) =>
         `<li class="${i + 1 < stars ? 'done' : i + 1 === stars ? 'current' : 'next'}"><b>★${i + 1}</b><span>조각 ${need}개 · ${i ? '' : '합류 · '}최대 Lv ${(i + 1) * LEVELS_PER_STAR}${h.trait ? ' · ' + h.trait.desc(i) : ''}</span></li>`,
@@ -186,7 +189,7 @@ function gearSheet() {
   const empty = !profile.gear.length
     ? '장비가 없습니다. 정예 적 보상이나 뽑기의 장비 상자로 얻을 수 있어요.'
     : '이 부위의 장비가 없습니다.';
-  return `<div class="hero-gear-row"><div class="hero-gear-slots">${slots}</div><button class="hero-sheet-x" data-act="sheet-close" aria-label="패널 닫기">✕</button></div>
+  return `<div class="hero-gear-row"><div class="hero-gear-slots">${slots}</div></div>
     <p class="hero-gear-total" title="착용 효과 합계">${total}</p>
     <div class="hero-gear-list">${list
       .map(
@@ -216,7 +219,8 @@ function bind() {
     }
     switch (b.dataset.act) {
       case 'close':
-        return closeHeroScreen();
+        // back one step, as Escape: the sheet first, then the screen
+        return sheet ? setSheet(null) : closeHeroScreen();
       case 'prev':
         return step(-1);
       case 'next':

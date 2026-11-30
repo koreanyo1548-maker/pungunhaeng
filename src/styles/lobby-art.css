@@ -172,3 +172,48 @@
   object-position: center;
   padding: 0;
 }
+/* the hero of the next run, turned with these arrows (ui/lobby.ts, 2026-11-30: chosen here, no 영웅 고르기 screen).
+   Hidden while only one hero is owned. */
+.game #intro .hero-art .hero-pick {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 56px;
+  min-height: 0;
+  padding: 0 0 4px;
+  margin: 0;
+  border: 1px solid #e1c38a66;
+  border-radius: 8px;
+  background: #1b172db3;
+  box-shadow: none;
+  color: #f6d9a3;
+  font-size: 40px;
+  font-weight: bold;
+  line-height: 1;
+  text-shadow: 0 2px 3px #161027;
+  z-index: 2;
+}
+#intro .hero-pick.prev {
+  left: 4px;
+}
+#intro .hero-pick.next {
+  right: 4px;
+}
+#intro .hero-pick[hidden] {
+  display: none;
+}
+#intro .hero-pick-name {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 12px;
+  border: 1px solid #e1c38a88;
+  border-radius: 10px;
+  background: #1b172dd9;
+  color: #fff1d7;
+  font-size: 13px;
+  white-space: nowrap;
+  z-index: 2;
+}

@@ -44,8 +44,7 @@ try {
     await page.waitForFunction(() => !document.getElementById('start').disabled, null, { timeout: 120000 });
     await page.click('#start');
     await page.evaluate(() => {
-      document.querySelectorAll('.party-hero')[0].click();
-      document.getElementById('formationConfirm').click();
+      // (출전 starts with the lobby's hero at once, 2026-11-30)
       window.__step(180);
     });
     for (let k = 0; k < 5; k++) {

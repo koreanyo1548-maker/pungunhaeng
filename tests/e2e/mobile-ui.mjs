@@ -18,35 +18,34 @@ try {
       if (output) await g.page.screenshot({ path: `${output}/${name}-${viewport.width}.png` });
     };
     // the lobby: the stage card opens on the highest open stage (S6 in the debug roster); turn it to S4 부유암 (운해:
-    // left-right only) with the arrows, then 강호에 나서기
+    // left-right only) with the arrows
     assert.ok(await g.page.locator('#stageNext').isDisabled(), 'S6 first, nothing after it');
     await shot('lobby');
     for (let i = 0; i < 2; i++) await g.page.locator('#stagePrev').tap();
     assert.match(await g.page.locator('#stageCard').textContent(), /S4/);
-    await g.page.locator('#start').tap();
-    await g.step(2);
-    assert.equal(await g.choiceTitle(), '영웅');
-    // the hero screen: one hero chosen (the last run's, or the first); tapping another chooses it; nothing commits
-    // until 출발 (2026-11: one hero a run, no 편대)
-    const hero = await g.state(() => window.__g.state.hero);
-    const roster = g.page.locator('#choice .party-hero');
-    assert.equal(await roster.count(), 4);
-    await roster.nth(1).tap();
-    assert.equal(await g.mode(), 'choice');
-    assert.equal(await roster.nth(1).getAttribute('aria-pressed'), 'true');
-    assert.equal(await g.state(() => window.__g.state.hero), hero, 'picking must not commit');
+    // the hero is turned in the lobby with the arrows on the picture (2026-11-30, every hero owned in the debug roster)
+    const first = await g.page.locator('#heroPickName').textContent();
+    await g.page.locator('#heroNext').tap();
+    const second = await g.page.locator('#heroPickName').textContent();
+    assert.notEqual(first, second, 'the arrow turns the hero');
     assert.ok(
-      await g.page.locator('#formationConfirm').evaluate(el => {
-        const r = el.getBoundingClientRect(),
-          p = el.closest('.panel').getBoundingClientRect();
-        return r.top >= p.top && r.bottom <= p.bottom && !el.disabled;
+      await g.page.locator('#heroNext').evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return r.width >= 40 && r.height >= 44 && r.right <= window.innerWidth;
       }),
-      '출발 visible without scrolling, on with a hero chosen',
+      'the hero arrow is a touch target inside the screen',
     );
     await shot('hero');
-    await g.page.locator('#formationConfirm').tap();
+    // 출전 starts at once with that hero (no 영웅 고르기 screen)
+    await g.page.locator('#start').tap();
     await g.step(2);
-    assert.equal(await g.mode(), 'play', 'play starts after the hero is set');
+    assert.equal(await g.mode(), 'play', 'play starts at once');
+    assert.equal(await g.page.locator('#choice').isHidden(), true);
+    assert.equal(
+      await g.state(() => window.__g.state.hero),
+      await g.eval(() => window.__g.profile.formation[0]),
+      'the lobby hero fights',
+    );
     await g.eval(() => (window.__g.player.inv = 999)); // UI input checks do not depend on combat survival.
     await g.seconds(5);
     // A touch drag moves the player; tapping an action must not move it.
@@ -104,7 +103,7 @@ try {
     assert.deepEqual(g.errors, []);
     await g.page.close();
     console.log(
-      `PASS ${viewport.width}: lobby stage card, hero (one then 출발), touch drag, hidden swap slot, blast, 권능, no page errors`,
+      `PASS ${viewport.width}: lobby stage card, hero arrows then 출전, touch drag, hidden swap slot, blast, 권능, no page errors`,
     );
   }
 } finally {

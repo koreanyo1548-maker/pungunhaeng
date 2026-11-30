@@ -1,6 +1,7 @@
 /* 영웅 화면 (scenes/hero-screen.ts, 2026-11-30): the user's wireframe in the concept colors (concept.css).
-   Base: name · level · stars at the top, the picture in the middle, arrows on both sides, three buttons and ✕ at the
-   bottom. A sheet rises from the bottom over the picture; the name and stars stay above it. */
+   Base: ← at the top left (.screen-back, concept.css), name · level · stars beside it, the picture in the middle,
+   arrows on both sides, three buttons at the bottom. A sheet rises from the bottom over the picture; the name and
+   stars stay above it, and its ✕ sits in its top right corner. */
 .game #heroScreen > .panel.hero-screen {
   padding: 0;
   overflow: hidden;
@@ -8,8 +9,8 @@
 }
 .hero-screen-head {
   position: absolute;
-  top: 22px;
-  left: 24px;
+  top: 18px;
+  left: 58px;
   right: 24px;
   z-index: 2;
   text-align: left;
@@ -108,9 +109,12 @@
 .game .hero-screen-menu button:disabled {
   opacity: 0.4;
 }
-.game .hero-screen-menu .hero-screen-x,
+/* the sheet's ✕: always in its top right corner; the first row of each sheet leaves room for it */
 .game .hero-sheet-x {
-  flex: 0 0 44px;
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  z-index: 1;
   width: 44px;
   min-height: 44px;
   height: 44px;
@@ -150,6 +154,10 @@
   .hero-sheet.rising {
     animation: none;
   }
+}
+.hero-sheet-top,
+.hero-gear-row {
+  padding-right: 44px;
 }
 .hero-sheet-top {
   display: flex;

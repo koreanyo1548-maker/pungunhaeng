@@ -38,8 +38,7 @@ try {
     window.begin = () => {
       while (!document.getElementById('stagePrev').disabled) document.getElementById('stagePrev').click(); // S1
       M.start();
-      document.querySelectorAll('#choice .party-hero')[0].click();
-      document.getElementById('formationConfirm').click();
+      // (출전 starts with the lobby's hero at once, 2026-11-30)
       M.G.state.crystals.placed = 6;
       M.G.player.inv = 0;
       M.G.time = 10;

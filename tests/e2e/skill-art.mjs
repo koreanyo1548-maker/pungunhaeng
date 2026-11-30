@@ -45,9 +45,7 @@ try {
       );
       while (!document.getElementById('stagePrev').disabled) document.getElementById('stagePrev').click(); // S1
       document.getElementById('start').click();
-      // one hero a run (2026-11): the first
-      document.querySelectorAll('#choice .party-hero')[0].click();
-      document.getElementById('formationConfirm').click();
+      // (출전 starts with the lobby's hero at once, 2026-11-30)
       const { G } = M;
       G.banner = null;
       G.bossIntro = null;

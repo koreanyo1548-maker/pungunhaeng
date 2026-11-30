@@ -18,7 +18,7 @@ import { stageDistance } from './flow';
 export const CRYSTAL_COLOR = '#c9b6ff';
 /** seconds the crystal flies to the hero (render/crystal-art.ts) before its 권능 choice opens (2026-11-30: the
  *  choice waits for the flight, and the fight goes on meanwhile) */
-export const CRYSTAL_FLIGHT = 0.5;
+export const CRYSTAL_FLIGHT = 1; // (2026-11-30: 0.5 → 1 s, the user's call after playing)
 
 /** the distance the k-th crystal (0-based) comes at: the middle of its tier step */
 export const crystalAt = (k: number) => (stageDistance() * (k + 0.5)) / BASELINE.crystal.count;

@@ -52,8 +52,8 @@ try {
         const { gainCrystal } = await import('/src/systems/crystal.ts');
         const { G } = await import('/src/core/context.ts');
         gainCrystal(G.player);
-        // the crystal flies to the hero first (0.5 s), then the choice opens
-        window.__step(40);
+        // the crystal flies to the hero first (1 s), then the choice opens
+        window.__step(70);
         return {
           title: document.getElementById('choiceTitle').textContent,
           held: G.state.skills.length,

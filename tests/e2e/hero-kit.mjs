@@ -128,7 +128,7 @@ try {
       run: M.heroAnimations[id]?.length,
       portrait: M.heroPictures[id]?.startsWith('data:image/png'),
       entry: 'entry' in M.HEROES[id],
-      trait: !!M.HEROES[id].trait.name,
+      trait: !!M.HEROES[id].trait?.name,
     }));
   }, IDS);
   for (const a of art)

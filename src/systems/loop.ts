@@ -233,23 +233,52 @@ function updateHazards(dt: number): boolean {
   return true;
 }
 
+/** A coin caught by the 자석 (BASELINE.magnet): a hop away from the hero when caught (with some of its own speed),
+ *  then steered in, keeping its speed so it curves in; the pull is half at the edge of the reach and full at the hero, the sideways speed fades.
+ *  `p.pull` marks a caught coin (it stays caught). */
+function magnetPull(p, dx: number, dy: number, dist: number, reach: number, dt: number) {
+  const m = BASELINE.magnet,
+    ux = dx / Math.max(1, dist),
+    uy = dy / Math.max(1, dist);
+  if (p.pull === undefined) {
+    p.pull = 0;
+    p.vx = p.vx * m.keep - ux * m.kick;
+    p.vy = p.vy * m.keep - uy * m.kick;
+  }
+  const pull = m.accel * (0.5 + 0.5 * clamp(1 - dist / reach, 0, 1));
+  p.vx += ux * pull * dt;
+  p.vy += uy * pull * dt;
+  // the sideways part fades, so it curves in instead of circling
+  const along = p.vx * ux + p.vy * uy,
+    fade = Math.exp(-dt * m.side);
+  p.vx = ux * along + (p.vx - ux * along) * fade;
+  p.vy = uy * along + (p.vy - uy * along) * fade;
+  const speed = Math.hypot(p.vx, p.vy);
+  if (speed > m.max) {
+    p.vx *= m.max / speed;
+    p.vy *= m.max / speed;
+  }
+  // close enough to reach the hero this step: it lands on the hero (taken below)
+  if (along > 0 && along * dt >= dist) {
+    p.x = G.player.x;
+    p.y = G.player.y;
+    return;
+  }
+  p.x += p.vx * dt;
+  p.y += p.vy * dt;
+}
 function updatePickups(dt: number): void {
   for (const p of G.pickups) {
     p.life -= dt;
-    // no magnet by default (not in 무아지경 either): only 황연청 in the party or the 자석 item pull 엽전 in, from
-    // BASELINE.magnet.graze × the 스침 거리; caught, a coin is drawn in from rest, faster and faster, until it is taken
-    // (items are not pulled). Otherwise a pickup pops up from the kill and falls (entities/pickups.ts) and has to be
-    // caught.
+    // no magnet by default (not in 무아지경 either): only the 자석 item pulls 엽전 in, from BASELINE.magnet.graze × the
+    // 스침 거리 (items are not pulled). Otherwise a pickup pops up from the kill and falls (entities/pickups.ts) and has
+    // to be caught.
     const dx = G.player.x - p.x,
       dy = G.player.y - p.y,
       dist = Math.hypot(dx, dy),
       reach = magnetReach();
     if (reach > 0 && isCoinLike(p.kind) && (p.pull !== undefined || dist < reach)) {
-      p.pull = (p.pull ?? 0) + BASELINE.magnet.accel * dt;
-      const step = Math.min(p.pull * dt, dist);
-      p.x += (dx / Math.max(1, dist)) * step;
-      p.y += (dy / Math.max(1, dist)) * step;
-      p.vy = Math.max(0, p.vy);
+      magnetPull(p, dx, dy, dist, reach, dt);
     } else {
       p.pull = undefined;
       // an item hangs at the top of its pop (BASELINE.itemHang) before it falls

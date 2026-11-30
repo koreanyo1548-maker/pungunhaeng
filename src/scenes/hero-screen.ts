@@ -1,10 +1,10 @@
 // 영웅 화면 (2026-11-30, the user's wireframe; docs/concept-ui.md): one hero at a time over the whole game area.
 //   - The base: the name with the level and the 성급 stars at the top, the hero's picture large in the middle, arrows
 //     on both sides to the previous and next hero, and at the bottom the 레벨, 장비 and 성급 buttons.
-//   - ← at the top left goes back one step, as on the other screens (뽑기, 설정, the gear dialog) and as Escape: a
-//     sheet first, then the screen. (2026-11-30: it was a ✕ beside the three buttons.)
-//   - A button raises its sheet from the bottom over the picture (the name and stars stay above it); ✕ in the
-//     sheet's top right corner, the same place on every sheet, lowers it.
+//   - ✕ at the bottom right, where the thumb is and where it is on every screen (뽑기, 설정, the gear dialog), goes
+//     back one step, as Escape: a sheet first, then the screen. It stays above an open sheet, so the same ✕ lowers
+//     the sheet. (2026-11-30)
+//   - A button raises its sheet from the bottom over the picture (the name and stars stay above it).
 //   - 장비 sheet: the four slots the hero wears (a slot narrows the list to its kind), the sum of what is worn, and
 //     the gear held. A piece in the list opens the gear dialog (scenes/gear-screen.ts: its picture, 등급, effects,
 //     equip, 강화, 인챈트); the last one opened is framed in red. (2026-11-30: the info box above the slots was
@@ -118,13 +118,13 @@ function render() {
     owned = heroOwned(hero),
     stars = heroStars(hero);
   root().innerHTML = `<div class="panel hero-screen${sheet ? ' sheet-open' : ''}${owned ? '' : ' locked'}" style="--c:${h.color}">
-    <button class="screen-back" data-act="close" aria-label="돌아가기">←</button>
     <header class="hero-screen-head"><h2 id="heroScreenName">${h.name}${owned ? ` <small>Lv ${profile.levels[hero]}</small>` : ''}</h2><span class="hero-screen-stars" aria-label="성급 ${stars}">${starText(stars)}</span></header>
     <div class="hero-screen-art"><img src="${heroPictures[hero]}" alt="" draggable="false">${owned ? '' : '<em>잠김 · 뽑기로 합류</em>'}</div>
     <button class="hero-arrow prev" data-act="prev" aria-label="이전 영웅">‹</button>
     <button class="hero-arrow next" data-act="next" aria-label="다음 영웅">›</button>
     <nav class="hero-screen-menu">${SHEETS.map(s => `<button data-sheet="${s.id}" aria-pressed="${sheet === s.id}" ${!owned && s.id !== 'stars' ? 'disabled' : ''}>${s.label}</button>`).join('')}</nav>
-    ${sheet ? `<section class="hero-sheet sheet-${sheet}${rising ? ' rising' : ''}" aria-label="${SHEETS.find(s => s.id === sheet)!.label}"><button class="hero-sheet-x" data-act="sheet-close" aria-label="패널 닫기">✕</button>${sheetHtml()}</section>` : ''}
+    ${sheet ? `<section class="hero-sheet sheet-${sheet}${rising ? ' rising' : ''}" aria-label="${SHEETS.find(s => s.id === sheet)!.label}">${sheetHtml()}</section>` : ''}
+    <button class="close-x" data-act="close" aria-label="${sheet ? '패널 닫기' : '닫기'}">✕</button>
   </div>`;
   bind();
 }
@@ -219,14 +219,12 @@ function bind() {
     }
     switch (b.dataset.act) {
       case 'close':
-        // back one step, as Escape: the sheet first, then the screen
+        // ✕ goes back one step, as Escape: the sheet first, then the screen
         return sheet ? setSheet(null) : closeHeroScreen();
       case 'prev':
         return step(-1);
       case 'next':
         return step(1);
-      case 'sheet-close':
-        return setSheet(null);
       case 'levelup':
         if (levelUp(hero)) showBank();
         return render();

@@ -1,7 +1,7 @@
 /* 영웅 화면 (scenes/hero-screen.ts, 2026-11-30): the user's wireframe in the concept colors (concept.css).
-   Base: ← at the top left (.screen-back, concept.css), name · level · stars beside it, the picture in the middle,
-   arrows on both sides, three buttons at the bottom. A sheet rises from the bottom over the picture; the name and
-   stars stay above it, and its ✕ sits in its top right corner. */
+   Base: name · level · stars at the top left, the picture in the middle, arrows on both sides, three buttons at the
+   bottom and ✕ (.close-x, concept.css) at the bottom right. A sheet rises from the bottom over the picture; the name
+   and stars stay above it, and ✕ stays above it in the same place. */
 .game #heroScreen > .panel.hero-screen {
   padding: 0;
   overflow: hidden;
@@ -9,8 +9,8 @@
 }
 .hero-screen-head {
   position: absolute;
-  top: 18px;
-  left: 58px;
+  top: 22px;
+  left: 24px;
   right: 24px;
   z-index: 2;
   text-align: left;
@@ -85,7 +85,7 @@
 .hero-screen-menu {
   position: absolute;
   left: 14px;
-  right: 14px;
+  right: 70px;
   bottom: 14px;
   display: flex;
   gap: 8px;
@@ -94,7 +94,7 @@
 }
 .game .hero-screen-menu button {
   flex: 1;
-  min-height: 44px;
+  min-height: 48px;
   margin: 0;
   background: #242137;
   border: 1px solid #71617966;
@@ -109,23 +109,6 @@
 .game .hero-screen-menu button:disabled {
   opacity: 0.4;
 }
-/* the sheet's ✕: always in its top right corner; the first row of each sheet leaves room for it */
-.game .hero-sheet-x {
-  position: absolute;
-  top: 8px;
-  right: 6px;
-  z-index: 1;
-  width: 44px;
-  min-height: 44px;
-  height: 44px;
-  padding: 0;
-  margin: 0;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  color: #f3e7ce;
-  font-size: 26px;
-}
 /* the sheet: from under the name to the bottom, over the picture, arrows and buttons */
 .hero-sheet {
   position: absolute;
@@ -134,7 +117,8 @@
   top: 90px;
   bottom: 0;
   z-index: 3;
-  padding: 12px 12px 14px;
+  /* the bottom is left for ✕ */
+  padding: 12px 12px 76px;
   background: #171625;
   border-top: 1px solid #77648066;
   display: flex;
@@ -166,10 +150,6 @@
   .hero-sheet.rising {
     animation: none;
   }
-}
-.hero-sheet-top,
-.hero-gear-row {
-  padding-right: 44px;
 }
 .hero-sheet-top {
   display: flex;

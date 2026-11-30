@@ -1,4 +1,4 @@
-// 뽑기 screen (2026-11-30 정리): ← 뽑기 and the 엽전 held on one line at the top, then two sections, 영웅 뽑기 and
+// 뽑기 screen (2026-11-30 정리): 뽑기 and the 엽전 held on one line at the top, ✕ at the bottom right, then two sections, 영웅 뽑기 and
 // 장비 상자, each with a line on what it gives and its 1회 / 10회 buttons (the price beside a coin). What came out is
 // shown over the screen (확인 closes it, 한 번 더 repeats the same draw). Opened from the lobby. The save-code handlers
 // at the end belong to 설정 (index.html #settings).
@@ -123,7 +123,8 @@ $('boxTen').onclick = () => openBoxes(10);
 $('gachaOk').onclick = hideShow;
 $('gachaAgain').onclick = () => again?.run();
 $('openGacha').onclick = openGacha;
-$('gachaClose').onclick = closeGacha;
+// ✕ (bottom right, as on every screen) goes back one step: the results first, then the screen
+$('gachaClose').onclick = () => ($('gachaShow').classList.contains('hidden') ? closeGacha() : hideShow());
 $('saveCopy').onclick = async () => {
   const box = $('saveCode') as HTMLTextAreaElement;
   box.value = exportCode();

@@ -109,7 +109,8 @@ try {
       profile.gear = [];
       for (const h of Object.values(profile.equipped)) for (const k of Object.keys(h)) delete h[k];
       // leave and reopen the sheet to redraw it
-      document.querySelector('#heroScreen [data-act="sheet-close"]').click();
+      // (✕ at the bottom right lowers an open sheet first)
+      document.querySelector('#heroScreen [data-act="close"]').click();
       document.querySelector('#heroScreen [data-sheet="gear"]').click();
     });
     assert.match(await page.locator('.hero-gear-empty').innerText(), /장비가 없습니다/);

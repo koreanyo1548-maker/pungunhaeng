@@ -52,9 +52,12 @@
 }
 /* Nine-slice frames keep the hand-painted corners intact at narrow widths. */
 .game #intro #start {
-  min-height: 46px;
-  height: 46px;
-  padding: 5px 22px;
+  display: block;
+  width: min(72%, 280px);
+  min-height: 58px;
+  height: 58px;
+  margin-inline: auto;
+  padding: 8px 22px;
   border: 0 solid transparent;
   border-image-source: url('../assets/images/lobby/launch.webp');
   border-image-slice: 37 60 24 60 fill;

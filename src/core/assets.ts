@@ -1,3 +1,6 @@
+import lobbyCoin from '../assets/images/lobby/coin.webp';
+import lobbyCharacter from '../assets/images/lobby/character.webp';
+import lobbySummon from '../assets/images/lobby/summon.webp';
 import { loadBattleItemArt } from './battle-item-art';
 import { loadSlimeBattleArt, slimeFrames } from './slime-battle-art';
 import { loadGearArt } from '../render/gear-art';
@@ -268,9 +271,11 @@ export async function load() {
     showBank();
     showLobby();
     // title menu icons: a hero, an 인연 and a coin stand for 영웅, 인연 and 뽑기
-    $('hubHeroIcon').src = heroPictures.pungun;
+    $('hubHeroIcon').src = lobbyCharacter;
     $('hubCardIcon').src = npcPictures.yeonhyeop;
-    $('hubDrawIcon').src = $('bankIcon').src = $('runCoinIcon').src = coinImage();
+    $('hubDrawIcon').src = lobbySummon;
+    $('bankIcon').src = lobbyCoin;
+    $('runCoinIcon').src = coinImage();
   } catch (err) {
     $('start').textContent = '다시 불러오기';
     $('start').disabled = false;

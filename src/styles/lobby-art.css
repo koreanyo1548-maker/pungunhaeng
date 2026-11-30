@@ -1,0 +1,171 @@
+/* Approved garden mock, excluding the proposed logo. All artwork is lobby-only. */
+.game #intro {
+  background:
+    linear-gradient(180deg, #100e200d, transparent 60%, #0d091f44),
+    url('../assets/images/lobby/garden.webp') center / cover;
+}
+#intro::before {
+  background: none;
+}
+#intro .hero-art::after {
+  display: none;
+}
+#intro .hero-art #heroArt {
+  mask-image: none;
+  -webkit-mask-image: none;
+  margin: 0;
+  animation: none;
+  filter: drop-shadow(0 8px 12px #10092166);
+}
+#intro .hero-art .halo {
+  opacity: 0.12;
+}
+#intro .title-bar .coin-chip {
+  min-height: 34px;
+  padding: 3px 11px 3px 5px;
+  border: 1px solid #e1c38a;
+  border-radius: 10px;
+  background: #1b172dd9;
+  box-shadow:
+    inset 0 0 0 2px #dbc48816,
+    0 2px 5px #08051566;
+  font-size: 15px;
+  color: #fff1ce;
+}
+#intro #bankIcon {
+  width: 27px;
+  height: 27px;
+}
+#intro #openSettings {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#intro #openSettings img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* Nine-slice frames keep the hand-painted corners intact at narrow widths. */
+.game #intro #start {
+  min-height: 46px;
+  height: 46px;
+  padding: 5px 22px;
+  border: 0 solid transparent;
+  border-image-source: url('../assets/images/lobby/launch.webp');
+  border-image-slice: 37 60 24 60 fill;
+  border-image-width: 19px 30px 12px 30px;
+  border-image-repeat: stretch;
+  border-radius: 0;
+  background: none;
+  color: #33213e;
+  text-shadow: 0 1px #fff7e2;
+  box-shadow: none;
+  font-size: 17px;
+  letter-spacing: 2px;
+  overflow: visible;
+}
+.game #intro .stage-card {
+  padding: 10px 18px;
+  min-height: 62px;
+  border: 0 solid transparent;
+  border-image-source: url('../assets/images/lobby/stage.webp');
+  border-image-slice: 26 50 26 50 fill;
+  border-image-width: 13px 25px;
+  border-image-repeat: stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+#intro .stage-card .stage-no {
+  color: #e9c78a;
+}
+#intro .stage-card h3 {
+  color: #fff1d7;
+  text-shadow: 0 1px 2px #0d091d;
+}
+#intro .stage-card.locked {
+  opacity: 0.7;
+}
+#intro .stage-arrow {
+  color: #f6d9a3;
+  text-shadow: 0 2px 3px #161027;
+}
+.game #intro .hub-menu {
+  gap: 10px;
+  margin-top: 12px;
+}
+.game #intro .hub-tile {
+  min-height: 48px;
+  padding: 5px 14px;
+  border: 0 solid transparent;
+  border-image-source: url('../assets/images/lobby/menu.webp');
+  border-image-slice: 22 40 22 40 fill;
+  border-image-width: 11px 20px;
+  border-image-repeat: stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  gap: 8px;
+  color: #fff1d7;
+}
+#intro .hub-tile .hub-icon {
+  width: 33px;
+  height: 33px;
+}
+#intro .hub-tile b {
+  text-shadow: 0 1px 3px #120a20;
+}
+#intro :is(#start, .hub-tile, #openSettings, .stage-arrow) {
+  transition:
+    filter 0.12s,
+    transform 0.12s;
+}
+@media (hover: hover) {
+  #intro :is(#start, .hub-tile, #openSettings, .stage-arrow):not(:disabled):hover {
+    filter: brightness(1.12);
+  }
+}
+#intro :is(#start, .hub-tile, #openSettings, .stage-arrow):not(:disabled):active {
+  transform: translateY(1px);
+  filter: brightness(0.9);
+}
+#intro #start:disabled {
+  filter: grayscale(0.6) brightness(0.75);
+  opacity: 0.75;
+}
+#intro :is(#start, .hub-tile, #openSettings, .stage-arrow):focus-visible {
+  outline: 2px solid #a4edff;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #intro :is(#start, .hub-tile, #openSettings, .stage-arrow) {
+    transition: none;
+  }
+}
+@container (max-height:650px) {
+  .game #intro .stage-card {
+    min-height: 54px;
+    padding-block: 6px;
+  }
+  .game #intro .hub-menu {
+    margin-top: 8px;
+  }
+}
+#intro .hub-tile .hub-icon {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.game #intro .stage-card {
+  padding-inline: 30px;
+}
+#intro .hub-icon img {
+  object-fit: contain;
+  object-position: center;
+  padding: 0;
+}

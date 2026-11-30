@@ -229,6 +229,86 @@
       932
     ]
   },
+  "lobby/character.webp": {
+    "source": [
+      285,
+      290
+    ],
+    "runtime": [
+      142,
+      145
+    ]
+  },
+  "lobby/coin.webp": {
+    "source": [
+      285,
+      290
+    ],
+    "runtime": [
+      142,
+      145
+    ]
+  },
+  "lobby/garden.webp": {
+    "source": [
+      971,
+      1619
+    ],
+    "runtime": [
+      728,
+      1214
+    ]
+  },
+  "lobby/launch.webp": {
+    "source": [
+      1451,
+      201
+    ],
+    "runtime": [
+      726,
+      100
+    ]
+  },
+  "lobby/menu.webp": {
+    "source": [
+      705,
+      153
+    ],
+    "runtime": [
+      352,
+      76
+    ]
+  },
+  "lobby/settings.webp": {
+    "source": [
+      296,
+      296
+    ],
+    "runtime": [
+      148,
+      148
+    ]
+  },
+  "lobby/stage.webp": {
+    "source": [
+      1451,
+      178
+    ],
+    "runtime": [
+      726,
+      89
+    ]
+  },
+  "lobby/summon.webp": {
+    "source": [
+      298,
+      290
+    ],
+    "runtime": [
+      149,
+      145
+    ]
+  },
   "mobs.webp": {
     "source": [
       1774,

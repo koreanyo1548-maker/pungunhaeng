@@ -7,6 +7,7 @@ import './styles/choice.css';
 import './styles/mobile-game.css';
 import './styles/encounter.css';
 import './styles/concept.css';
+import './styles/lobby-art.css';
 import './ui/settings';
 import './ui/input';
 import './scenes/gacha';

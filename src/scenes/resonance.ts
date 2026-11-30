@@ -16,9 +16,10 @@ export function openResonance() {
   const offers = rollChoices();
   if (!offers.length) return done('resonance');
   openChoice({
+    resonance: true,
     eyebrow: `S${G.state.stage} ${region().name} · 권능 ${G.state.resonances + 1}`,
     title: '권능',
-    sub: `권능 하나를 고른다 · 권능 ${G.state.skills.length} / ${SKILL_SLOTS}`,
+    sub: `${G.state.skills.length} / ${SKILL_SLOTS}`,
     cards: offers.map(id => {
       const d = SKILLS[id],
         step = offerStep(id);

@@ -171,7 +171,7 @@ async function scenarioA(browser, stage, seed) {
     /^S\d .+ · 결정체 [\d,]+m$/.test(hud[0]) &&
       /권능 0번 · 보스까지/.test(hud[1]) &&
       hud[2] === '결정체' &&
-      hud[3] === '0 / 6',
+      hud[3] === '0/6',
     `stage box: the way to the next 결정체 and the boss, the 결정체 strip (${hud})`,
   );
 
@@ -300,7 +300,7 @@ async function scenarioA(browser, stage, seed) {
   await killBoss(g);
   s = await g.state(S);
   const title = await g.page.$eval('#resultTitle', e => e.textContent);
-  check(f, s.mode === 'result' && title === '강호행 승리', `beating the boss ends the run (${title})`);
+  check(f, s.mode === 'result' && title === '승리', `beating the boss ends the run (${title})`);
   const wantScenes = ['hero', 'stage', ...Array(4).fill(['resonance', 'stage']).flat(), 'result'];
   const got = await g.eval(() => window.__g.sceneLog);
   check(
@@ -317,8 +317,8 @@ async function scenarioA(browser, stage, seed) {
     f,
     /기본 점수/.test(result.score) &&
       !/정도|사도/.test(result.score + result.coins) &&
-      /남은 엽전/.test(result.coins) &&
-      /보스 처치\+300냥/.test(result.coins),
+      /획득 재화/.test(result.coins) &&
+      /보스 처치\+300/.test(result.coins),
     `the result shows the score and 엽전 with their bonuses (${JSON.stringify(result)})`,
   );
   check(f, g.errors.length === 0, 'no page errors: ' + g.errors.join(' | '));
@@ -673,7 +673,7 @@ async function scenarioC(browser, seed) {
   const title = await g.page.$eval('#resultTitle', e => e.textContent);
   const left = await g.state(() => window.__g.state.coins);
   const p = await P();
-  check(f, title === '강호행 실패', `defeat title (got ${title})`);
+  check(f, title === '전투 종료', `defeat title (got ${title})`);
   const run = await g.state(() => [window.__g.state.distance, window.__g.stageDistance]);
   check(f, run[0] <= run[1] + 1, `on defeat the run had not reached the boss (${run})`);
   check(
@@ -1159,8 +1159,8 @@ async function scenarioF(browser, seed) {
   const before = await button();
   check(
     f,
-    before && /레벨업 · 20냥/.test(before.text) && /공격력 10 → 11/.test(before.text) && !before.off,
-    `the 레벨업 button shows the price and the attack (${JSON.stringify(before)})`,
+    before && /레벨업 · 20$/.test(before.text) && !before.off,
+    `the 레벨업 button shows the price (${JSON.stringify(before)})`,
   );
   await g.eval(() => document.querySelector('#detailActions button').click());
   const after = await g.state(() => ({

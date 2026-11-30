@@ -20,6 +20,7 @@ export function openChoice(o) {
   box.classList.remove('party-cards');
   $('choice').classList.toggle('formation-screen', !!o.confirm);
   $('choice').classList.toggle('reward-screen', !!o.reward);
+  $('choice').classList.toggle('resonance-screen', !!o.resonance);
   $('choice').classList.toggle('encounter-screen', !!o.encounter);
   $('choice').onclick = null;
   $('choice').querySelector('.encounter-tap')?.remove();

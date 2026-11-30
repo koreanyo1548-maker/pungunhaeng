@@ -39,7 +39,7 @@ function draw() {
 export function showLobby() {
   shown = Math.min(profile.stages, STAGE_COUNT);
   // the last run's hero (one a run since 2026-11; the second portrait of the old 편대 stays hidden)
-  const hero = profile.formation[0],
+  const hero = profile.formation[0] || 'pungun',
     img = $('heroArt') as HTMLImageElement;
   img.hidden = !hero;
   if (hero) img.src = heroPictures[hero];

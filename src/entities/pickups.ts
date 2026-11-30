@@ -15,10 +15,8 @@ import { chime, tone } from '../core/audio';
 import { rnd } from '../core/math';
 import { W } from '../core/dom';
 import { random } from '../core/rng';
-import { burst, label, ring } from '../render/fx';
-import { actionCallout } from '../render/callout';
+import { burst, ring } from '../render/fx';
 import { pfx, ramp } from '../render/pfx';
-import { announce } from '../ui/hud';
 import { hyperSeconds } from '../systems/hero-effects';
 import { factor } from '../systems/factors';
 import { COIN_SCORE, addScore } from '../systems/score';
@@ -33,7 +31,6 @@ export const ITEMS = ['hyper', 'magnet', 'double', 'dual'] as const;
 export const ITEM_SECONDS = 5;
 /** seconds of 점수 두 배: ITEM_SECONDS + the 점수 두 배 시간 factor (gear) */
 export const doubleSeconds = () => ITEM_SECONDS + factor('doubleSeconds');
-const secs = (n: number) => +n.toFixed(1);
 /** how a pickup moves: it is thrown up at `pop` px/s (it rises about 90-145 px), sideways up to `spread` px/s
  *  (it bounces off the screen's sides), and gravity pulls it down faster and faster, up to `max` px/s (from the
  *  middle of the screen it reaches the hero about 1.1 s after the kill) */
@@ -104,30 +101,22 @@ export function collect(p) {
     if (!pfx('collect', p.x, p.y + 40, { palette: COIN })) burst(p.x, p.y, '#ffdf87', 3, 60);
   } else if (p.kind === 'magnet') {
     G.state.magnet = ITEM_SECONDS;
-    actionCallout('magnet');
     ring(G.player.x, G.player.y, '#8fe3b0', 10, 170, 0.4);
-    label('자석 ' + ITEM_SECONDS + '초', G.player.x, G.player.y - 60, '#8fe3b0', 18);
     chime();
   } else if (p.kind === 'double') {
     G.state.double = doubleSeconds();
-    actionCallout('double');
     ring(G.player.x, G.player.y, '#ffd36e', 10, 170, 0.4);
-    label('점수 두 배 ' + secs(G.state.double) + '초', G.player.x, G.player.y - 60, '#ffd36e', 18);
     chime();
   } else if (p.kind === 'dual') {
     G.state.dual = ITEM_SECONDS + factor('dualSeconds');
-    actionCallout('dual');
     ring(G.player.x, G.player.y, '#ff9a7a', 10, 170, 0.4);
-    label('듀얼샷 ' + secs(G.state.dual) + '초', G.player.x, G.player.y - 60, '#ff9a7a', 18);
     chime();
   } else {
     G.state.hyper = Math.max(G.state.hyper, hyperSeconds(BASELINE.hyper.seconds));
-    actionCallout('hyper');
     G.player.inv = Math.max(G.player.inv, G.state.hyper + 0.6);
     G.hazards = [];
     G.flash = 0.22;
     ring(G.player.x, G.player.y, '#c5f9ff', 10, 200, 0.45);
-    announce('無我之境', '무아지경', '잠시 무적 · 공격이 거세진다', '#c5ffff', 1.5);
     tone(160, 0.65, 'sawtooth', 0.14, 700);
   }
 }

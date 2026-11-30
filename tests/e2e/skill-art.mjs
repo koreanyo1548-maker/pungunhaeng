@@ -94,7 +94,8 @@ try {
     });
     const ids = await page.evaluate(() => Object.keys(M.SKILLS));
     assert.equal(ids.length, 10, 'ten 권능');
-    assert.equal(await page.evaluate(() => M.skillAnimationSnapshot().loaded), 14);
+    // 11 sheets since #72 (the unused heroine skill sheets were dropped; slot 7 is kept empty)
+    assert.equal(await page.evaluate(() => M.skillAnimationSnapshot().loaded), 11);
     for (const id of ids) {
       const result = await page.evaluate(id => {
         resetArtCase();
@@ -149,7 +150,7 @@ try {
       return M.skillAnimationSnapshot().cues.map(c => c.size);
     });
     assert.ok(area.includes(300), 'area cue missing after a blast that hit six targets');
-    // 초식 이름: a new skill announces itself three times, then stays quiet.
+    // 초식 이름: a 권능 is named once per level learned (#67: no more name every time it goes off).
     const names = await page.evaluate(() => {
       resetArtCase();
       const { G } = M;
@@ -168,9 +169,11 @@ try {
         }
         return shown;
       };
-      return { first: fire(5) };
+      const first = fire(5);
+      M.learn('janyoung');
+      return { first, raised: fire(5) - first };
     });
-    assert.equal(names.first, 5, 'a skill is called out every time it goes off (once a second at most)');
+    assert.deepEqual(names, { first: 1, raised: 1 }, 'a 권능 is named once per level learned');
     // every hero in play with the 권능 that stay on the hero (어검진's swords, 그림자 분신's clones)
     for (const hero of await page.evaluate(() => Object.keys(M.HEROES))) {
       await page.evaluate(hero => {

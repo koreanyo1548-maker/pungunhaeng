@@ -13,6 +13,7 @@ import { G } from '../core/context';
 import { emit } from '../core/events';
 import { chime, tone } from '../core/audio';
 import { rnd } from '../core/math';
+import { W } from '../core/dom';
 import { random } from '../core/rng';
 import { burst, ring } from '../render/fx';
 import { pfx, ramp } from '../render/pfx';
@@ -54,6 +55,21 @@ export function addPickup(kind: PickupKind, x: number, y: number, burst = false)
     vy: -rnd(PICKUP_FALL.pop[0], PICKUP_FALL.pop[1]) * (burst ? 1.15 : 1),
     hang: isCoinLike(kind) ? 0 : BASELINE.itemHang,
   });
+}
+/** 엽전 비 (a 필살기): `n` 엽전 fall from above the screen, spread across it and staggered in height. */
+export function rainCoins(n: number) {
+  for (let i = 0; i < n; i++)
+    G.pickups.push({
+      kind: 'coin',
+      x: ((i + 0.5) * W) / n + rnd(-12, 12),
+      y: -rnd(20, 700),
+      r: 12,
+      life: 10,
+      phase: rnd(0, 6),
+      vx: 0,
+      vy: rnd(0, 120),
+      hang: 0,
+    });
 }
 /** What a kill (not the boss) drops at (x, y): `coins` 엽전 and, with `items`, maybe one item. */
 export function dropLoot(x: number, y: number, coins: number, items = true) {

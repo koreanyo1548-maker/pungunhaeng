@@ -1,0 +1,333 @@
+/* 영웅 화면 (scenes/hero-screen.ts, 2026-11-30): the user's wireframe in the concept colors (concept.css).
+   Base: name · level · stars at the top, the picture in the middle, arrows on both sides, three buttons and ✕ at the
+   bottom. A sheet rises from the bottom over the picture; the name and stars stay above it. */
+.game #heroScreen > .panel.hero-screen {
+  padding: 0;
+  overflow: hidden;
+  display: block;
+}
+.hero-screen-head {
+  position: absolute;
+  top: 22px;
+  left: 24px;
+  right: 24px;
+  z-index: 2;
+  text-align: left;
+}
+.game .hero-screen-head h2 {
+  margin: 0;
+  text-align: left;
+  font-size: 24px;
+  color: #f7ead0;
+}
+.hero-screen-head h2 small {
+  font-size: 16px;
+  color: #d9cfe6;
+  margin-left: 4px;
+}
+.hero-screen-stars {
+  display: block;
+  margin-top: 4px;
+  font-size: 18px;
+  letter-spacing: 4px;
+  color: #ead4a0;
+}
+.hero-screen-art {
+  position: absolute;
+  inset: 90px 40px 86px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hero-screen-art img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px #0008);
+}
+.hero-screen.locked .hero-screen-art img {
+  filter: grayscale(0.8) brightness(0.55);
+}
+.hero-screen-art em {
+  position: absolute;
+  bottom: 12px;
+  font-style: normal;
+  font-size: 14px;
+  color: #d9cfe6;
+  background: #171625cc;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+.game .hero-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 64px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #f3e7ce;
+  font-size: 46px;
+  line-height: 1;
+  z-index: 2;
+}
+.hero-arrow.prev {
+  left: 4px;
+}
+.hero-arrow.next {
+  right: 4px;
+}
+.hero-screen-menu {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  z-index: 1;
+}
+.game .hero-screen-menu button {
+  flex: 1;
+  min-height: 44px;
+  margin: 0;
+  background: #242137;
+  border: 1px solid #71617966;
+  color: #d9d3e5;
+  border-radius: 6px;
+}
+.game .hero-screen-menu button[aria-pressed='true'] {
+  background: #393149;
+  border-color: #d2b477;
+  color: #fff0cb;
+}
+.game .hero-screen-menu button:disabled {
+  opacity: 0.4;
+}
+.game .hero-screen-menu .hero-screen-x,
+.game .hero-sheet-x {
+  flex: 0 0 44px;
+  width: 44px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: #f3e7ce;
+  font-size: 26px;
+}
+/* the sheet: from under the name to the bottom, over the picture, arrows and buttons */
+.hero-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 90px;
+  bottom: 0;
+  z-index: 3;
+  padding: 12px 12px 14px;
+  background: #171625;
+  border-top: 1px solid #77648066;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hero-sheet.rising {
+  animation: hero-sheet-up 0.18s ease-out;
+}
+@keyframes hero-sheet-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-sheet.rising {
+    animation: none;
+  }
+}
+.hero-sheet-top {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.hero-sheet-info,
+.game .hero-gear-info {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 84px;
+  padding: 10px;
+  margin: 0;
+  background: #211e31;
+  border: 1px solid #77648066;
+  border-radius: 8px;
+  text-align: left;
+  color: #f5f0e6;
+  box-shadow: none;
+}
+.hero-sheet-info img,
+.hero-gear-info img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.hero-gear-info img {
+  border: 2px solid var(--grade);
+  border-radius: 6px;
+  background: #171625;
+}
+.hero-sheet-info b,
+.hero-gear-info b {
+  font-size: 16px;
+  color: #f7ead0;
+}
+.hero-sheet-info p,
+.hero-gear-info p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #d9cfe6;
+}
+.hero-gear-stars {
+  display: block;
+  color: var(--grade);
+  letter-spacing: 2px;
+  font-size: 14px;
+}
+.hero-gear-info.empty p {
+  margin: 0;
+}
+.hero-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #e6def0;
+}
+.hero-sheet-body p {
+  margin: 0;
+  text-align: left;
+  padding: 10px;
+  background: #211e31;
+  border-radius: 8px;
+}
+.hero-sheet-note {
+  font-size: 11px;
+  color: #bdb3cc;
+  text-align: center;
+}
+.hero-sheet-track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hero-sheet-track li {
+  display: flex;
+  gap: 10px;
+  padding: 8px 10px;
+  background: #211e31;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #bdb3cc;
+}
+.hero-sheet-track li.done b,
+.hero-sheet-track li.current b {
+  color: #ead4a0;
+}
+.hero-sheet-track li.current {
+  border: 1px solid #d2b477;
+  color: #f5f0e6;
+}
+.hero-gear-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hero-gear-slots {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.game .hero-gear-slot,
+.game .hero-gear-item {
+  position: relative;
+  aspect-ratio: 1;
+  min-height: 0;
+  padding: 4px;
+  margin: 0;
+  background: #211e31;
+  border: 2px solid var(--grade);
+  border-radius: 6px;
+  box-shadow: none;
+}
+.game .hero-gear-slot.on {
+  outline: 2px solid #ead4a0;
+  outline-offset: 1px;
+}
+.hero-gear-slot img,
+.hero-gear-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.hero-gear-total {
+  margin: 0;
+  font-size: 11px;
+  color: #bdb3cc;
+  line-height: 1.4;
+}
+.hero-gear-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-content: start;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #77648066;
+  border-radius: 8px;
+}
+/* the gear picked: framed in red (the wireframe) */
+.game .hero-gear-item.picked {
+  border-color: #ff4d4d;
+  box-shadow: 0 0 0 2px #ff4d4d66;
+}
+.hero-gear-item i,
+.hero-gear-item em {
+  position: absolute;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: bold;
+  color: #fff0cb;
+  text-shadow: 0 1px 2px #000;
+}
+.hero-gear-item i {
+  right: 4px;
+  bottom: 2px;
+}
+.hero-gear-item em {
+  left: 4px;
+  top: 2px;
+  color: #9de8f0;
+}
+.hero-gear-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 12px;
+  color: #bdb3cc;
+}

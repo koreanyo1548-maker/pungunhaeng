@@ -68,6 +68,8 @@ export type Collection = {
   detail: (id: string) => Detail;
   /** portrait tiles: the name and grade sit small on the portrait; no note or bar (the 영웅 screen) */
   portraits?: boolean;
+  /** a tile opens this screen instead of the detail popup (the 영웅 screen, scenes/hero-screen.ts) */
+  open?: (id: string) => void;
 };
 
 let current: Collection | null = null,
@@ -202,7 +204,9 @@ function closeCollection() {
 
 $('collectionGrid').addEventListener('click', e => {
   const id = (e.target as HTMLElement).closest<HTMLElement>('.tile')?.dataset.id;
-  if (id) openDetail(id);
+  if (!id) return;
+  if (current?.open) current.open(id);
+  else openDetail(id);
 });
 $('collectionClose').onclick = closeCollection;
 $('detailBack').onclick = closeDetail;

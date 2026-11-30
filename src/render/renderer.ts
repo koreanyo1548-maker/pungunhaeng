@@ -5,11 +5,11 @@ import { G } from '../core/context';
 import { H, W, ctx, reduced } from '../core/dom';
 import { clamp, fxRnd } from '../core/math';
 import { drawEnemy, drawEnemyAura, drawMartialPlayer } from './actors';
+import { drawCrystalAura, drawCrystalMark } from './crystal-art';
 import { drawBoxFly, drawEliteAura, drawEliteBar } from './elite-art';
 import { drawBanner, drawBossWarnings } from './boss-ui';
 import { drawBossIntro, drawBossTrails, drawExtraFX, drawFinisher, drawPaintedFX, drawSkillFX } from './fx';
 import { drawMartialHazard, drawMartialShots, drawPickup } from './projectiles';
-import { drawQuestCue } from './quest-cues';
 import { roundRect } from './util';
 import { background, drawFootprints } from './world';
 
@@ -34,7 +34,9 @@ export function draw() {
       continue;
     }
     drawEnemyAura(e);
+    if (e.crystal) drawCrystalAura(e);
     drawEnemy(e);
+    if (e.crystal) drawCrystalMark(e);
     if (!e.boss && e.hp < e.maxHp) {
       ctx.fillStyle = '#061727aa';
       roundRect(e.x - 21, e.y + 34, 42, 4, 2);
@@ -83,7 +85,6 @@ export function draw() {
 
   for (const p of G.pickups) drawPickup(p);
   drawBossWarnings();
-  drawQuestCue();
   drawMartialPlayer();
   drawBoxFly();
   drawHeroEffect();
@@ -120,6 +121,11 @@ export function draw() {
     ctx.shadowBlur = 0;
   }
   ctx.globalAlpha = 1;
+  // 필살기 타임 스톱: a cold tint over the field while everything stands still (fades out in its last half second)
+  if (G.state?.timeStop > 0) {
+    ctx.fillStyle = `rgba(120,140,200,${0.16 * Math.min(1, G.state.timeStop / 0.5)})`;
+    ctx.fillRect(0, 0, W, H);
+  }
   drawCallouts();
   drawFinisher();
   drawBossIntro();

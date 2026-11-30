@@ -8,11 +8,13 @@ import { heroLevelCap, heroOwned, heroStars, levelUp, levelUpCost, profile } fro
 import { fmt } from '../core/math';
 import { showBank } from '../ui/hud';
 import { HEROES } from '../data/heroes';
+import { BLASTS } from '../data/blasts';
 import { PLAYABLE_HEROES, LEVEL_MAX, LEVELS_PER_STAR, PIECE_STEPS, starText } from '../data/meta';
 import { TUNE } from '../data/tune';
 import type { HeroId } from '../data/meta';
 import { openCollection, refreshCollection } from '../ui/collection';
 import { gearTab } from './gear-screen';
+import { openHeroScreen } from './hero-screen';
 import type { Collection, Detail, Tile } from '../ui/collection';
 
 const attackAt = (level: number) => TUNE.attack + level - 1;
@@ -38,7 +40,7 @@ function tile(id: HeroId): Tile {
   };
 }
 
-/** The 영웅 popup: the portrait, then the level, 성급 and trait; tabs 레벨 (the basic shot, attack,
+/** The 영웅 popup: the portrait, then the level, 성급, 필살기 and trait; tabs 레벨 (the basic shot, attack,
  *  레벨업) and 성급 (pieces, what each 성급 brings). A hero not joined yet shows how to join in the 레벨 tab. */
 function detail(id: HeroId): Detail {
   const h = HEROES[id],
@@ -52,16 +54,21 @@ function detail(id: HeroId): Detail {
       title: stars ? `Lv ${level} · <span class="stars">${starText(stars)}</span>` : '<span class="stars">☆☆☆☆☆</span>',
       body: '',
     },
-    {
-      title: `특성 「${h.trait.name}」`,
-      body: h.trait.desc(L) + (h.trait.pending ? ` (${h.trait.pending})` : ''),
-    },
+    { title: `필살기 「${BLASTS[h.blast ?? 'clear'].name}」`, body: BLASTS[h.blast ?? 'clear'].desc },
+    ...(h.trait
+      ? [
+          {
+            title: `특성 「${h.trait.name}」`,
+            body: h.trait.desc(L) + (h.trait.pending ? ` (${h.trait.pending})` : ''),
+          },
+        ]
+      : []),
   ];
   const track = {
     title: '',
     steps: PIECE_STEPS.map((need, i) => ({
       label: `★${i + 1}`,
-      text: `조각 ${need}개 · ${i ? '' : '합류 · '}최대 Lv ${(i + 1) * LEVELS_PER_STAR} · ${h.trait.desc(i)}`,
+      text: `조각 ${need}개 · ${i ? '' : '합류 · '}최대 Lv ${(i + 1) * LEVELS_PER_STAR}${h.trait ? ' · ' + h.trait.desc(i) : ''}`,
       state: (i + 1 < stars ? 'done' : i + 1 === stars ? 'current' : 'next') as 'done' | 'current' | 'next',
     })),
   };
@@ -123,6 +130,8 @@ const ROSTER: Collection = {
   tiles: () => [...PLAYABLE_HEROES].sort((a, b) => Number(heroOwned(b)) - Number(heroOwned(a))).map(tile),
   detail: id => detail(id as HeroId),
   portraits: true,
+  // 2026-11-30: a hero opens the full 영웅 화면 (scenes/hero-screen.ts); `detail` (the old popup) stays for reference
+  open: id => openHeroScreen(id as HeroId),
 };
 
 export const openRoster = () => openCollection(ROSTER);

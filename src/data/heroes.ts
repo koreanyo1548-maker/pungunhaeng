@@ -1,11 +1,13 @@
 import type { HeroArt, HeroId } from './roster';
+import type { BlastKind } from './blasts';
 
-// Each hero has a trait, on while that hero fights (one hero a run). `L` is the hero's 성급 minus one, 0 (★1) to
+// Each hero has a 필살기 (data/blasts.ts) and maybe a trait, on while that hero fights (one hero a run). `L` is the hero's 성급 minus one, 0 (★1) to
 // 4 (★5). The numbers the game uses live here (`value`) so the text and the effect cannot drift apart;
 // systems/hero-effects.ts applies them. See docs/ability-redesign-plan.md (3장).
 // (2026-11: the entry skills — a timed effect when the second hero of the party entered — went with the party;
-// 비천's 어검진, 홍련's 홍련화, 묵영's 그림자 분신 and 목청완's 관창 became 공명 기술, data/skills.ts. The two support
-// heroes' "party" traits now work for the hero alone.)
+// 비천's 어검진, 홍련's 홍련화, 묵영's 그림자 분신 and 목청완's 관창 became 권능, data/skills.ts. The two support
+// heroes' "party" traits now work for the hero alone. 2026-11-30: 필살기 by hero; 풍운객 has no trait, 황연청's
+// trait is 엽전 ×2 instead of a magnet.)
 
 export interface HeroTrait {
   name: string;
@@ -24,7 +26,10 @@ export interface Hero {
   art: HeroArt;
   /** what the hero's basic shots look like (all heroes shoot the same) */
   projectile: string;
-  trait: HeroTrait;
+  /** none for 풍운객 (2026-11-30: his 필살기 is enough) */
+  trait?: HeroTrait;
+  /** the hero's 필살기 (data/blasts.ts); 광역 when not given */
+  blast?: BlastKind;
 }
 
 const star5 = (L: number) => L >= 4;
@@ -38,11 +43,7 @@ export const HEROES: Record<HeroId, Hero> = {
     tint: null,
     color: '#ff8f6e',
     projectile: '검기',
-    trait: {
-      name: '질풍',
-      value: L => 80 + 10 * L,
-      desc: L => `근접 처치 시 주변 탄 제거 (반경 ${80 + 10 * L})`,
-    },
+    blast: 'clear',
   },
   cheolhyeol: {
     art: { frames: { sheet: 'hero-run', row: 1 }, portrait: { sheet: 'portraits', col: 1, row: 0 }, swapPose: 1 },
@@ -103,6 +104,7 @@ export const HEROES: Record<HeroId, Hero> = {
     tint: 'rgba(210,50,105,.4)',
     color: '#ff8fb0',
     projectile: '비도',
+    blast: 'timestop',
     trait: {
       name: '홍련',
       value: L => 0.15 + 0.025 * L,
@@ -116,11 +118,12 @@ export const HEROES: Record<HeroId, Hero> = {
     tint: null,
     color: '#9ddca8',
     projectile: '은침',
+    blast: 'gold',
     trait: {
-      name: '영민',
-      // the same magnet as the 자석 item (BASELINE.magnet), always on while she stands
+      name: '복전',
+      // 엽전 a kill drops, ×2 (2026-11-30: was a magnet; the 필살기 엽전 비 and this combine)
       value: () => 1,
-      desc: () => '자석: 가까운 엽전을 끌어당긴다',
+      desc: () => '처치 시 엽전 2배',
     },
   },
   cheongwan: {
@@ -172,6 +175,7 @@ export const HEROES: Record<HeroId, Hero> = {
     trait: {
       name: '정심',
       value: L => 0.15 + 0.03 * L,
+      // (hidden; its 조짐 went with the 권능 결정체, 2026-11-30: no effect now)
       desc: L => `공명의 조짐 목표 −${pct(0.15 + 0.03 * L)}`,
     },
   },
@@ -182,6 +186,7 @@ export const HEROES: Record<HeroId, Hero> = {
     tint: null,
     color: '#8ed6cc',
     projectile: '화살',
+    blast: 'volley',
     trait: {
       name: '명궁',
       value: L => 0.2 + 0.05 * L,

@@ -3,7 +3,7 @@ import type { Cell, NpcId } from './roster';
 // 인연 (docs/ability-redesign-plan.md, 4.3–4.6). 2026-11 (공명, docs/resonance-plan.md): not used in play any more —
 // no 만남, no 의뢰, no 인연 levels, no 정·사 (the side and MEET_ODDS rolled who came). The data stays for the 인연 rework
 // and for their portraits (core/assets.ts). `levels` are the ids of the 인연 skills they taught (removed, except
-// gitan, taeguk, bungsan, janyoung, art_dobeop and art_cheonma, which are 공명 기술 now); `quests` were their 의뢰
+// gitan, taeguk, bungsan, janyoung, art_dobeop and art_cheonma, which are 권능 now); `quests` were their 의뢰
 // (`n` its full target). `br` only colours their screens.
 export type Side = 'good' | 'evil';
 export const SIDE_NAME: Record<Side, string> = { good: '정파', evil: '사파' };

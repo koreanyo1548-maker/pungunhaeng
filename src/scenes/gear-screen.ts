@@ -22,6 +22,15 @@ let mode: 'detail' | 'plus' | 'enchant' = 'detail',
   material: number | null = null,
   message = '';
 let opener: HTMLElement | null = null;
+/** what redraws the screen under the dialog after a change: the 영웅 popup's tab, or the hero screen's 장비 sheet */
+let afterChange: (() => void) | null = null;
+const redraw = () => (afterChange ? afterChange() : refreshCollection());
+/** The gear dialog (equip, 강화, 인챈트) over the hero screen (scenes/hero-screen.ts): `onChange` redraws its sheet. */
+export function openGearFor(id: HeroId, uid: number, from: HTMLElement, onChange: () => void) {
+  hero = id;
+  afterChange = onChange;
+  openGear(uid, from);
+}
 const factors = (g: Gear) =>
   gearFactors(g)
     .map(f => factorText(f.factor, f.value))
@@ -122,7 +131,8 @@ function openGear(uid: number, from: HTMLElement) {
 function closeGear() {
   modal().classList.add('hidden');
   $('detail').inert = false;
-  refreshCollection();
+  redraw();
+  afterChange = null;
   const selector = opener?.dataset.slot ? `[data-slot="${opener.dataset.slot}"]` : `[data-gear="${selected}"]`;
   $('detailBody').querySelector(selector)?.focus();
   selected = null;
@@ -217,7 +227,7 @@ function renderGear(focus = true) {
               break;
           }
           showBank();
-          refreshCollection();
+          redraw();
           renderGear();
         }),
     );

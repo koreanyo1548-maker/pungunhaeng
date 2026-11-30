@@ -18,7 +18,7 @@ export const skillArtIds = groups.flat();
 const rows: Record<string, [number, number]> = {};
 groups.forEach((group, sheet) => group.forEach((id, row) => (rows[id] = [sheet, row])));
 const aliases = {
-  // 공명 기술 that were entry skills show their old art (eogeom: 어검진, hongryeonhwa: 홍련화, grimja: 그림자 분신)
+  // 권능 that were entry skills show their old art (eogeom: 어검진, hongryeonhwa: 홍련화, grimja: 그림자 분신)
   eogeom: 'geomu',
   hongryeonhwa: 'mancheon',
   grimja: 'muyoung',
@@ -32,7 +32,7 @@ const aliases = {
 };
 for (const [id, source] of Object.entries(aliases)) rows[id] = rows[source];
 for (const [id, sheet] of Object.entries(heroineSkillSheets)) rows[id] = [sheet, 0];
-/** 공명 기술 drawn from a heroine's own sheet (gwanchang: 관창, 목청완's) */
+/** 권능 drawn from a heroine's own sheet (gwanchang: 관창, 목청완's) */
 const heroineArt: Record<string, string> = { gwanchang: 'cheongwan' };
 for (const [id, hero] of Object.entries(heroineArt)) rows[id] = rows[hero];
 const flightRows: Record<string, number> = {
@@ -207,7 +207,7 @@ export function updateSkillAnimations(dt: number) {
     return;
   }
   if (G.mode === 'play' && ['flight', 'boss'].includes(G.state.phase)) {
-    // a 공명 기술 just learned or raised shows itself once at the hero
+    // a 권능 just learned or raised shows itself once at the hero
     for (const id of learned.splice(0)) skillCue(id, G.player.x, G.player.y, 110);
   }
   for (const [id, a] of auras)

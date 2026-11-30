@@ -93,7 +93,7 @@ try {
       };
     });
     const ids = await page.evaluate(() => Object.keys(M.SKILLS));
-    assert.equal(ids.length, 10, 'ten 공명 기술');
+    assert.equal(ids.length, 10, 'ten 권능');
     assert.equal(await page.evaluate(() => M.skillAnimationSnapshot().loaded), 14);
     for (const id of ids) {
       const result = await page.evaluate(id => {
@@ -171,7 +171,7 @@ try {
       return { first: fire(5) };
     });
     assert.equal(names.first, 5, 'a skill is called out every time it goes off (once a second at most)');
-    // every hero in play with the 공명 기술 that stay on the hero (어검진's swords, 그림자 분신's clones)
+    // every hero in play with the 권능 that stay on the hero (어검진's swords, 그림자 분신's clones)
     for (const hero of await page.evaluate(() => Object.keys(M.HEROES))) {
       await page.evaluate(hero => {
         resetArtCase();
@@ -184,7 +184,7 @@ try {
       }, hero);
       if (reducedMotion === 'no-preference') await page.screenshot({ path: `${out}/hero-${hero}.png` });
     }
-    console.log(`PASS ${reducedMotion}: 10 공명 기술, every hero with swords and clones, no-op guards and reset`);
+    console.log(`PASS ${reducedMotion}: 10 권능, every hero with swords and clones, no-op guards and reset`);
     await context.close();
   }
   assert.deepEqual(failures, []);

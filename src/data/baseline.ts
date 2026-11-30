@@ -53,19 +53,20 @@ export const BASELINE = {
   /** 무아지경: `seconds` long at `speed` × the running speed, it cuts through everything; at its end the screen
    *  bursts and the enemies left turn into 엽전 */
   hyper: { seconds: 2, speed: 6, descent: 2.5 },
-  /** 자석 (the item, 황연청's trait): 엽전 within `graze` × the 스침 거리 (TUNE.grazeRadius) are pulled in, from rest,
-   *  faster and faster (`accel` px/s²) until caught; items are not pulled (a later item option may) */
-  magnet: { graze: 6, accel: 3000 },
+  /** 자석 (the item): 엽전 within `graze` × the 스침 거리 (TUNE.grazeRadius) are caught. A coin caught keeps `keep` of
+   *  its speed and hops `kick` px/s away from the hero, then is steered in by up to `accel` px/s² (half at the edge of
+   *  the reach, all of it at the hero), so it curves in; its sideways speed fades at `side` a second and its speed is
+   *  capped at `max`. About 0.4 s from catch to hero. Items are not pulled (a later item option may). (2026-11-30: it
+   *  used to stop the coin dead and draw it straight in from rest at 3000 px/s².) */
+  magnet: { graze: 6, accel: 4000, keep: 0.4, kick: 260, side: 8, max: 1600 },
   /** a kill drops an item with `chance`; which one is picked by `weights` (자석 4 : 점수 두 배 4 : 듀얼샷 4 : 무아지경 2);
    *  a 무아지경 kill drops none */
   itemDrop: { chance: 0.03, weights: { magnet: 4, double: 4, dual: 4, hyper: 2 } },
   /** seconds an item (not 엽전) hangs at the top of its pop before it falls */
   itemHang: 0.45,
-  /** 공명의 조짐 (systems/encounter.ts): the first comes `first` s into the flight (at once, 2026-11: was 10); each
-   *  has `quest` s of flight. Met, the 공명 choice opens, its banner shows for `reward` s, then `after` s later the
-   *  next 조짐 comes; run out, the next comes `after` s later. It is announced for `arrive` s before its card opens
-   *  (not the first: it opens with the stage). */
-  meet: { first: 0, quest: 60, reward: 1.4, after: 3, arrive: 1.5 },
+  /** 권능 결정체 (systems/crystal.ts): `count` a run, one in the middle of each tier step (the stage's distance in
+   *  `count` even parts); it replaced the 공명의 조짐 (2026-11-30) */
+  crystal: { count: 6 },
   /** 보물상자: chance a row holds one (about 2 in the ~115 rows of a run); its health is the step's strong tier (k+1)
    *  and it bursts into `coins` 엽전 */
   chest: { perRow: 0.018, coins: 20 },

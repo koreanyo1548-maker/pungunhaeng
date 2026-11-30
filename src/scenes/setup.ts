@@ -4,16 +4,23 @@ import { artImage, heroPictures } from '../core/assets';
 import { $ } from '../core/dom';
 import { heroOwned, profile, saveProfile } from '../core/profile';
 import { HEROES } from '../data/heroes';
+import { BLASTS } from '../data/blasts';
 import { PLAYABLE_HEROES, pieceLevel, starText } from '../data/meta';
 import type { HeroId } from '../data/meta';
 
-/** "특성 「질풍」 근접 처치 시 …" with its scope; a trait that waits for a later step says so. */
+/** "특성 「명궁」 공격력 +25%"; a trait that waits for a later step says so; '' for a hero with none (풍운객). */
 export function traitText(id: HeroId, L: number) {
   const t = HEROES[id].trait;
+  if (!t) return '';
   return `<b>특성 「${t.name}」</b> ${t.desc(L)}${t.pending ? ` <i>(${t.pending})</i>` : ''}`;
 }
+/** "필살기 「타임 스톱」 5초 동안 …" (data/blasts.ts) */
+export function blastText(id: HeroId) {
+  const b = BLASTS[HEROES[id].blast ?? 'clear'];
+  return `<b>필살기 「${b.name}」</b> ${b.desc}`;
+}
 /** 영웅 고르기 (one screen, 2026-11: one hero a run, no more 편대 of two): an info window (the hero chosen: portrait,
- *  성급 stars, level, trait) and the roster grid. Tapping a hero chooses it; 출발 starts. The last run's hero is
+ *  성급 stars, level, 필살기, trait) and the roster grid. Tapping a hero chooses it; 출발 starts. The last run's hero is
  *  chosen to begin with (profile.formation). Locked heroes are dim and do nothing.
  *  (The party-* class names and styles are those of the old 편대 screen.) */
 export function openHeroPick() {
@@ -46,7 +53,7 @@ export function openHeroPick() {
       const h = HEROES[chosen],
         L = G.state.meta.heroes[chosen];
       info.innerHTML = `<div class="party-pic">${artImage(heroPictures[chosen], 'party-portrait')}<span class="stars">${starText(pieceLevel(profile.heroes[chosen]))}</span></div>
-        <div class="party-text"><h3>${h.name}<span class="party-level">Lv ${profile.levels[chosen]}</span></h3><span class="tag">${h.projectile}</span><p>${traitText(chosen, L)}</p></div>`;
+        <div class="party-text"><h3>${h.name}<span class="party-level">Lv ${profile.levels[chosen]}</span></h3><span class="tag">${h.projectile}</span><p>${[blastText(chosen), traitText(chosen, L)].filter(Boolean).join('<br>')}</p></div>`;
     } else info.innerHTML = '<p class="party-empty">함께 갈 영웅 하나를 고른다.</p>';
     for (const el of grid.children as HTMLCollectionOf<HTMLButtonElement>) {
       const on = el.dataset.id === chosen;

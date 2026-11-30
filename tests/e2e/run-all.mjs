@@ -60,10 +60,11 @@ async function setupFrom(g, stage, { hero = 0 } = {}) {
   await g.step(2);
 }
 
-/** take a 권능 결정체 (as killing its enemy would): the 권능 choice opens at the next step (left open) */
+/** take a 권능 결정체 (as killing its enemy would): the 권능 choice opens once its flight to the hero ends (0.5 s;
+ *  left open) */
 async function crystal(g) {
   await g.eval(() => window.__g.crystal());
-  await g.step(2);
+  await g.seconds(0.6);
 }
 /** the 권능 choice's cards: title, tag and text */
 const offers = g =>
@@ -740,8 +741,15 @@ async function scenarioD(browser, seed) {
   });
   let s = await g.state(S);
   check(f, s.crystals.got === 1 && s.crystals.pending === 1, `killed: taken at once (${JSON.stringify(s.crystals)})`);
-  await g.step(2);
-  check(f, (await g.mode()) === 'choice' && (await g.choiceTitle()) === '권능', 'then the 권능 choice');
+  // the crystal flies to the hero first (0.5 s, the fight goes on), then the choice opens
+  await g.seconds(0.4);
+  const flying = await g.mode();
+  await g.seconds(0.2);
+  check(
+    f,
+    flying === 'play' && (await g.mode()) === 'choice' && (await g.choiceTitle()) === '권능',
+    `the 권능 choice opens after the 0.5 s flight (${flying} at 0.4 s)`,
+  );
   await g.pick(0);
   await g.step(2);
   // one that gets away is lost; one that 무아지경 cuts down is taken
@@ -773,7 +781,7 @@ async function scenarioD(browser, seed) {
     lost.away.got === 1 && lost.away.placed === 2 && lost.hyper.got === 2 && lost.hyper.pending === 1,
     `a 결정체 that gets away is lost; one cut down by 무아지경 is taken (${JSON.stringify(lost)})`,
   );
-  await g.step(2);
+  await g.seconds(0.6);
   if ((await g.mode()) === 'choice') await g.pick(0);
   await g.step(2);
   // a 필살기 counts down with no charge

@@ -77,7 +77,7 @@ export interface RunState {
   meta: Meta;
   baseScore: number;
   /** 권능 결정체 (systems/crystal.ts): placed so far (of BASELINE.crystal.count), taken, and taken but not yet chosen */
-  crystals: { placed: number; got: number; pending: number };
+  crystals: { placed: number; got: number; pending: number; wait?: number };
   /** 권능 chosen so far this run */
   resonances: number;
   stats?: Record<string, number>;

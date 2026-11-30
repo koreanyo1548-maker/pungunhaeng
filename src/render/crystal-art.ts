@@ -2,17 +2,15 @@
 //   - the aura loop behind it (120 px, 4 fps; reduced motion holds the first frame),
 //   - the crystal above its head (32 px, bobbing),
 //   - when it is killed, the crystal flies to the hero on a curve and bursts there (CRYSTAL_FLIGHT s).
-// Display only: the crystal is taken the moment the enemy dies (gameplay does not wait for the flight), and the
+// The crystal is taken the moment the enemy dies; its 권능 choice opens when the flight ends (systems/crystal.ts). The
 // curve's random bend uses the effect stream. Until the art has loaded, the old shapes are drawn in code.
 import { G } from '../core/context';
 import { ctx, reduced } from '../core/dom';
 import { fxRnd } from '../core/math';
 import { CRYSTAL_AURA_FPS, CRYSTAL_AURA_SIZE, CRYSTAL_GEM_SIZE, crystalAura, crystalGem } from '../core/crystal-art';
-import { CRYSTAL_COLOR } from '../systems/crystal';
+import { CRYSTAL_COLOR, CRYSTAL_FLIGHT } from '../systems/crystal';
 import { burst, ring } from './fx';
 
-/** seconds the crystal takes to fly from the enemy to the hero */
-export const CRYSTAL_FLIGHT = 0.5;
 type Flight = { x: number; y: number; bend: number; age: number };
 const flights: Flight[] = [];
 

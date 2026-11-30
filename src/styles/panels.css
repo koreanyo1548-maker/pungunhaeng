@@ -168,16 +168,18 @@ button:disabled {
 .gacha-panel {
   position: relative;
 }
+/* ← stays where it is on every screen (.screen-back: 12 px from the top left corner, concept.css); the title and
+   the 엽전 sit on its line, beside it */
+.game #gacha .gacha-panel {
+  padding-top: 12px;
+}
 .gacha-head {
   display: flex;
   align-items: center;
   gap: 4px;
   min-height: 40px;
-  margin: -10px 0 14px;
-}
-.game .gacha-head .screen-back {
-  position: static;
-  flex: 0 0 40px;
+  margin: 0 0 14px;
+  padding-left: 42px;
 }
 .game #gacha .gacha-head h2 {
   flex: 1;

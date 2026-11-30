@@ -156,8 +156,7 @@
   gap: 8px;
   align-items: flex-start;
 }
-.hero-sheet-info,
-.game .hero-gear-info {
+.hero-sheet-info {
   flex: 1;
   display: flex;
   gap: 12px;
@@ -172,38 +171,21 @@
   color: #f5f0e6;
   box-shadow: none;
 }
-.hero-sheet-info img,
-.hero-gear-info img {
+.hero-sheet-info img {
   width: 64px;
   height: 64px;
   object-fit: contain;
   flex-shrink: 0;
 }
-.hero-gear-info img {
-  border: 2px solid var(--grade);
-  border-radius: 6px;
-  background: #171625;
-}
-.hero-sheet-info b,
-.hero-gear-info b {
+.hero-sheet-info b {
   font-size: 16px;
   color: #f7ead0;
 }
-.hero-sheet-info p,
-.hero-gear-info p {
+.hero-sheet-info p {
   margin: 3px 0 0;
   font-size: 12px;
   line-height: 1.45;
   color: #d9cfe6;
-}
-.hero-gear-stars {
-  display: block;
-  color: var(--grade);
-  letter-spacing: 2px;
-  font-size: 14px;
-}
-.hero-gear-info.empty p {
-  margin: 0;
 }
 .hero-sheet-body {
   display: flex;
@@ -302,7 +284,7 @@
   border: 1px solid #77648066;
   border-radius: 8px;
 }
-/* the gear picked: framed in red (the wireframe) */
+/* the gear last opened: framed in red (the wireframe) */
 .game .hero-gear-item.picked {
   border-color: #ff4d4d;
   box-shadow: 0 0 0 2px #ff4d4d66;

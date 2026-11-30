@@ -3,9 +3,10 @@
 //     on both sides to the previous and next hero, and at the bottom the 레벨, 장비 and 성급 buttons and ✕ (close).
 //   - A button raises its sheet from the bottom over the picture (the name and stars stay above it); ✕ on the sheet
 //     lowers it.
-//   - 장비 sheet: the gear picked (picture, name and 강화, 등급 stars up to ★★★, what it gives, and its buttons), the
-//     four slots the hero wears, and the gear held (the one picked framed in red). Equip, 강화 and 인챈트 go through
-//     the gear dialog (scenes/gear-screen.ts).
+//   - 장비 sheet: the four slots the hero wears (a slot narrows the list to its kind), the sum of what is worn, and
+//     the gear held. A piece in the list opens the gear dialog (scenes/gear-screen.ts: its picture, 등급, effects,
+//     equip, 강화, 인챈트); the last one opened is framed in red. (2026-11-30: the info box above the slots was
+//     removed: it opened the dialog from the top, out of order with picking from the list.)
 // Opened from the 영웅 grid (scenes/roster.ts). Presentation only: level-ups and gear go through core/profile.
 import { heroPictures } from '../core/assets';
 import { $ } from '../core/dom';
@@ -167,21 +168,11 @@ function starSheet() {
 
 // ---------------------------------------------------------------- 장비
 function gearSheet() {
+  // (2026-11-30: no info box above the slots any more; a piece in the list opens its dialog at once)
   const worn = equippedGear(hero);
-  // the gear picked: kept while it exists, else the first worn piece, else the first held
-  if (picked === null || !gearOf(picked)) picked = worn[0]?.uid ?? profile.gear[0]?.uid ?? null;
-  const g = picked === null ? undefined : gearOf(picked);
-  const who = g ? wearer(g.uid) : undefined;
-  const info = g
-    ? `<button class="hero-gear-info" data-act="gear-open" style="--grade:${GRADE_COLORS[g.grade - 1]}" aria-label="${gearTitle(g)} 자세히"><img src="${gearPicture(g.item, g.grade)}" alt=""><div><b>${gearTitle(g)}</b><span class="hero-gear-stars">${gradeStars(g)}</span><p>${gearFactors(
-        g,
-      )
-        .map(f => factorText(f.factor, f.value))
-        .join(' · ')}${who ? ` · ${who === hero ? '착용 중' : HEROES[who].name + ' 착용'}` : ''}</p></div></button>`
-    : '<div class="hero-gear-info empty"><p>장비가 없습니다. 정예 적 보상이나 뽑기의 장비 상자로 얻을 수 있어요.</p></div>';
   const slots = SLOTS.map(slot => {
     const s = gearOf(profile.equipped[hero][slot]);
-    return `<button class="hero-gear-slot${slotFilter === slot ? ' on' : ''}" data-slot="${slot}" style="--grade:${s ? GRADE_COLORS[s.grade - 1] : '#5d566e'}" aria-label="${SLOT_INFO[slot].name}: ${s ? gearTitle(s) : '비어 있음'}"><img src="${s ? gearPicture(s.item, s.grade) : slotPicture(slot)}" alt=""></button>`;
+    return `<button class="hero-gear-slot${slotFilter === slot ? ' on' : ''}" data-slot="${slot}" style="--grade:${s ? GRADE_COLORS[s.grade - 1] : '#5d566e'}" aria-label="${SLOT_INFO[slot].name}: ${s ? gearTitle(s) : '비어 있음'}" aria-pressed="${slotFilter === slot}"><img src="${s ? gearPicture(s.item, s.grade) : slotPicture(slot)}" alt=""></button>`;
   }).join('');
   const list = profile.gear
     .filter(x => !slotFilter || GEAR_ITEMS[x.item].slot === slotFilter)
@@ -192,15 +183,17 @@ function gearSheet() {
     Object.entries(sum)
       .map(([f, v]) => factorText(f as FactorId, v!))
       .join(' · ') || '착용한 장비가 없습니다';
-  return `<div class="hero-sheet-top">${info}</div>
-    <div class="hero-gear-row"><div class="hero-gear-slots">${slots}</div><button class="hero-sheet-x" data-act="sheet-close" aria-label="패널 닫기">✕</button></div>
+  const empty = !profile.gear.length
+    ? '장비가 없습니다. 정예 적 보상이나 뽑기의 장비 상자로 얻을 수 있어요.'
+    : '이 부위의 장비가 없습니다.';
+  return `<div class="hero-gear-row"><div class="hero-gear-slots">${slots}</div><button class="hero-sheet-x" data-act="sheet-close" aria-label="패널 닫기">✕</button></div>
     <p class="hero-gear-total" title="착용 효과 합계">${total}</p>
     <div class="hero-gear-list">${list
       .map(
         x =>
-          `<button class="hero-gear-item${x.uid === picked ? ' picked' : ''}" data-gear="${x.uid}" style="--grade:${GRADE_COLORS[x.grade - 1]}" aria-label="${gearTitle(x)} ${'★'.repeat(x.grade)}${wearer(x.uid) ? ' · 착용 중' : ''}" aria-pressed="${x.uid === picked}"><img src="${gearPicture(x.item, x.grade)}" alt="">${x.plus ? `<i>+${x.plus}</i>` : ''}${wearer(x.uid) ? '<em>E</em>' : ''}</button>`,
+          `<button class="hero-gear-item${x.uid === picked ? ' picked' : ''}" data-gear="${x.uid}" style="--grade:${GRADE_COLORS[x.grade - 1]}" aria-label="${gearTitle(x)} ${gradeStars(x)}${wearer(x.uid) ? ' · 착용 중' : ''}"><img src="${gearPicture(x.item, x.grade)}" alt="">${x.plus ? `<i>+${x.plus}</i>` : ''}${wearer(x.uid) ? '<em>E</em>' : ''}</button>`,
       )
-      .join('')}${!list.length ? '<p class="hero-gear-empty">이 부위의 장비가 없습니다.</p>' : ''}</div>`;
+      .join('')}${!list.length ? `<p class="hero-gear-empty">${empty}</p>` : ''}</div>`;
 }
 
 function bind() {
@@ -212,12 +205,14 @@ function bind() {
     if (b.dataset.slot) {
       const slot = b.dataset.slot as Slot;
       slotFilter = slotFilter === slot ? null : slot;
-      picked = profile.equipped[hero][slot] ?? picked;
       return render();
     }
     if (b.dataset.gear) {
+      // a piece in the list opens its dialog (equip, 강화, 인챈트); it stays framed in red when the dialog closes
       picked = Number(b.dataset.gear);
-      return render();
+      render();
+      const again = root().querySelector<HTMLElement>(`[data-gear="${picked}"]`) ?? b;
+      return openGearFor(hero, picked, again, render);
     }
     switch (b.dataset.act) {
       case 'close':
@@ -231,9 +226,6 @@ function bind() {
       case 'levelup':
         if (levelUp(hero)) showBank();
         return render();
-      case 'gear-open':
-        if (picked !== null) openGearFor(hero, picked, b, render);
-        return;
     }
   });
 }

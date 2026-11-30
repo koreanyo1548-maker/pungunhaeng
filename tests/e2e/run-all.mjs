@@ -1662,8 +1662,8 @@ async function scenarioJ(browser, seed) {
       document.querySelector('#heroScreen [data-act="next"]').click();
     document.querySelector('#heroScreen [data-sheet="gear"]').click();
     document.querySelector('#heroScreen [data-slot="weapon"]').click();
+    // a piece in the list opens its dialog at once (2026-11-30)
     document.querySelector('#heroScreen [data-gear="1"]').click();
-    document.querySelector('#heroScreen [data-act="gear-open"]').click();
     document.querySelector('[data-action="equip"]').click();
     document.querySelector('[data-action="plus"]').click();
   });

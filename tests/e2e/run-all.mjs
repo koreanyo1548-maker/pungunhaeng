@@ -1392,7 +1392,7 @@ async function scenarioH(browser, seed) {
     `a kill drops one 엽전 (${drops})`,
   );
   // 무아지경: rows come by distance (as much faster as it runs), it cuts through them: the kills drop 엽전 only (no
-  // items) and count for no stats
+  // items). (Its kills counted for no 조짐 before the 권능 결정체; that check went with them.)
   await g.eval(() => {
     const s = window.__g.state;
     window.__g.enemies.length = 0;
@@ -1425,8 +1425,8 @@ async function scenarioH(browser, seed) {
   const hyperKills = h1.kills - k0;
   check(
     f,
-    hyperKills >= 15 && progs.every(p => p === 0) && items.length === 0 && nearLabels.length === 0,
-    `2 s of 무아지경: rows by distance, its kills count for no stats, no items, no 근접 × (${nearLabels} ${progs} ` +
+    hyperKills >= 15 && items.length === 0 && nearLabels.length === 0,
+    `2 s of 무아지경: rows by distance, no items, no 근접 × (${nearLabels} ${progs} ` +
       `${hyperKills} kills, ${JSON.stringify(h1)}, items ${items})`,
   );
   // 기준 점수 of each stage: whole thousands

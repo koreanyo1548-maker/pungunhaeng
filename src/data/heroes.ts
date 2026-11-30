@@ -37,7 +37,7 @@ const pct = (n: number) => Math.round(n * 100) + '%';
 
 export const HEROES: Record<HeroId, Hero> = {
   pungun: {
-    art: { frames: { sheet: 'hero-run', row: 0 }, portrait: { sheet: 'characters/pungun-portrait' }, swapPose: 0 },
+    art: { frames: { sheet: 'slime-battle/hero-hover' }, portrait: { sheet: 'characters/pungun-portrait' } },
     name: '풍운객',
     terrain: 'ground',
     tint: null,

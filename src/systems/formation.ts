@@ -9,7 +9,7 @@ export function activeHeroId(): HeroId {
   return G.state && G.mode !== 'title' ? G.state.hero : 'pungun';
 }
 export function activeFrames() {
-  return heroAnimations[activeHeroId()] || G.heroFrames;
+  return heroAnimations[activeHeroId()] || heroAnimations.pungun || [];
 }
 /** The hero's 성급 minus one (0 = ★1 to 4 = ★5), as the run started with it. */
 export function heroLevel(id: HeroId = activeHeroId()) {

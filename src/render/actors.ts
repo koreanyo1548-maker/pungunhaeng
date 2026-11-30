@@ -1,5 +1,4 @@
 import { CHEST_ORIGIN_Y } from '../core/battle-item-art';
-import { drawSwapPose } from './skill-animation';
 import { enemyArt } from './enemy-art';
 import { G } from '../core/context';
 import { projectileArt, propArt, rockHitArt } from '../core/assets';
@@ -103,7 +102,6 @@ export function drawEnemy(e) {
 }
 export function drawHeroSprite(pose, x, y, angle = 0, alpha = 1, ghost = false) {
   const slime = activeHeroId() === 'pungun';
-  if (!slime && !ghost && drawSwapPose(activeHeroId(), x, y, angle, alpha)) return;
   if (slime) pose = reduced ? 0 : Math.floor(G.time * SLIME_HOVER_FPS) % 4;
   const im = activeFrames()[pose];
   if (!im) return;

@@ -63,7 +63,13 @@ def main():
     args = parser.parse_args()
     if not features.check('webp'):
         raise RuntimeError('Pillow must include WebP support')
-    profiles = json.loads(PROFILE.read_text(encoding='utf-8'))['images']
+    profile_data = json.loads(PROFILE.read_text(encoding='utf-8'))
+    profiles = profile_data['images']
+    # Retired assets retain their already-converted resolution without being shipped.
+    # They still undergo exact RGBA validation against the original PNG below.
+    inactive = profile_data.get('inactive', {})
+    if set(profiles) & set(inactive):
+        raise RuntimeError('An image cannot have both active and inactive profiles')
     included = build_images()
     if included != set(profiles):
         raise RuntimeError(f'Build/profile mismatch; add explicit decisions for new assets: '
@@ -74,6 +80,9 @@ def main():
     sources = sorted(ORIGINALS.rglob('*.png'))
     if not sources:
         raise RuntimeError('No original PNG files found')
+    source_keys = {source.relative_to(ORIGINALS).with_suffix('.webp').as_posix() for source in sources}
+    if set(inactive) - source_keys:
+        raise RuntimeError(f'Inactive profiles without originals: {sorted(set(inactive) - source_keys)}')
     expected_paths = {RUNTIME / source.relative_to(ORIGINALS).with_suffix('.webp') for source in sources}
     if set(RUNTIME.rglob('*.webp')) != expected_paths or list(RUNTIME.rglob('*.png')):
         raise RuntimeError('Original/runtime file sets differ')
@@ -87,7 +96,7 @@ def main():
             if getattr(original, 'n_frames', 1) != 1 or original.mode not in ('RGB', 'RGBA', 'P', 'L', 'LA', '1'):
                 raise ValueError(f'Unsupported image mode/animation: {relative}')
             rgba = original.convert('RGBA')
-            size = target_size(rgba.size, profiles.get(key))
+            size = target_size(rgba.size, profiles.get(key) or inactive.get(key))
             metadata = {k: original.info[k] for k in ('icc_profile', 'exif', 'xmp') if k in original.info}
             # Pillow resamples RGBA using premultiplied alpha to avoid transparent-edge fringes.
             reference = rgba if size == rgba.size else rgba.resize(size, Image.Resampling.LANCZOS)
@@ -105,7 +114,7 @@ def main():
                         temporary.unlink(missing_ok=True)
             verify(target, reference, metadata)
             previous = baseline_rows[runtime_path]
-            if key not in included and digest(target) != previous['webpSha256']:
+            if key not in included and key not in inactive and digest(target) != previous['webpSha256']:
                 raise ValueError(f'Out-of-build image changed: {key}')
             row = {
                 'source': source.relative_to(ROOT).as_posix(), 'runtime': runtime_path,

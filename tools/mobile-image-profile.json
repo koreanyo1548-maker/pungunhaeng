@@ -8,22 +8,6 @@
       ],
       "reason": "작은 표시 크기에 비해 충분한 원본 해상도"
     },
-    "ambient/passers-grateful.webp": {
-      "scale": 0.5,
-      "grid": [
-        2,
-        2
-      ],
-      "reason": "작은 표시 크기에 비해 충분한 원본 해상도"
-    },
-    "ambient/passers-neutral.webp": {
-      "scale": 0.5,
-      "grid": [
-        2,
-        2
-      ],
-      "reason": "작은 표시 크기에 비해 충분한 원본 해상도"
-    },
     "battle-items.webp": {
       "scale": 0.5,
       "grid": [
@@ -57,30 +41,6 @@
       "reason": "장비 격자 48px와 상세 96px에 사용할 4×5 아이콘 시트"
     },
     "hero-fly.webp": {
-      "scale": 0.75,
-      "grid": [
-        4,
-        3
-      ],
-      "reason": "동작/큰 연출의 프레임 선명도 유지"
-    },
-    "hero-run.webp": {
-      "scale": 0.75,
-      "grid": [
-        4,
-        3
-      ],
-      "reason": "동작/큰 연출의 프레임 선명도 유지"
-    },
-    "heroines/cast-a.webp": {
-      "scale": 0.75,
-      "grid": [
-        4,
-        3
-      ],
-      "reason": "동작/큰 연출의 프레임 선명도 유지"
-    },
-    "heroines/cast-b.webp": {
       "scale": 0.75,
       "grid": [
         4,
@@ -128,31 +88,7 @@
       ],
       "reason": "동작/큰 연출의 프레임 선명도 유지"
     },
-    "heroines/skill-seolyeong.webp": {
-      "scale": 0.75,
-      "grid": [
-        6,
-        3
-      ],
-      "reason": "동작/큰 연출의 프레임 선명도 유지"
-    },
-    "heroines/skill-soun.webp": {
-      "scale": 0.75,
-      "grid": [
-        6,
-        3
-      ],
-      "reason": "동작/큰 연출의 프레임 선명도 유지"
-    },
     "heroines/skill-yeoncheong.webp": {
-      "scale": 0.75,
-      "grid": [
-        6,
-        3
-      ],
-      "reason": "동작/큰 연출의 프레임 선명도 유지"
-    },
-    "heroines/skill-yoran.webp": {
       "scale": 0.75,
       "grid": [
         6,
@@ -172,14 +108,6 @@
       "scale": 0.5,
       "grid": [
         4,
-        2
-      ],
-      "reason": "작은 표시 크기에 비해 충분한 원본 해상도"
-    },
-    "npc-portraits.webp": {
-      "scale": 0.5,
-      "grid": [
-        3,
         2
       ],
       "reason": "작은 표시 크기에 비해 충분한 원본 해상도"
@@ -280,14 +208,6 @@
       ],
       "reason": "동작/큰 연출의 프레임 선명도 유지"
     },
-    "skills/swap-poses.webp": {
-      "scale": 1,
-      "grid": [
-        4,
-        6
-      ],
-      "reason": "이미 프레임 해상도가 작아 유지"
-    },
     "sky-enemies-motion.webp": {
       "scale": 0.75,
       "grid": [
@@ -296,30 +216,6 @@
       ],
       "reason": "동작/큰 연출의 프레임 선명도 유지"
     },
-    "sky-enemies.webp": {
-      "scale": 0.5,
-      "grid": [
-        3,
-        1
-      ],
-      "reason": "작은 표시 크기에 비해 충분한 원본 해상도"
-    },
-    "title-art.webp": {
-      "scale": 0.75,
-      "grid": [
-        1,
-        1
-      ],
-      "reason": "동작/큰 연출의 프레임 선명도 유지"
-    },
-    "title-journey.webp": {
-      "scale": 0.75,
-      "grid": [
-        1,
-        1
-      ],
-      "reason": "모바일 타이틀 배경의 선명도와 용량 절충"
-    },
     "utility.webp": {
       "scale": 0.5,
       "grid": [
@@ -327,14 +223,6 @@
         2
       ],
       "reason": "작은 표시 크기에 비해 충분한 원본 해상도"
-    },
-    "world.webp": {
-      "scale": 1,
-      "grid": [
-        3,
-        1
-      ],
-      "reason": "배경 한 구간 너비 418px로 480px 전장보다 작아 유지"
     },
     "slime-battle/hero-hover.webp": {
       "scale": 1,
@@ -439,6 +327,120 @@
         1,
         1
       ]
+    }
+  },
+  "inactive": {
+    "ambient/passers-grateful.webp": {
+      "scale": 0.5,
+      "grid": [
+        2,
+        2
+      ],
+      "reason": "작은 표시 크기에 비해 충분한 원본 해상도"
+    },
+    "ambient/passers-neutral.webp": {
+      "scale": 0.5,
+      "grid": [
+        2,
+        2
+      ],
+      "reason": "작은 표시 크기에 비해 충분한 원본 해상도"
+    },
+    "hero-run.webp": {
+      "scale": 0.75,
+      "grid": [
+        4,
+        3
+      ],
+      "reason": "동작/큰 연출의 프레임 선명도 유지"
+    },
+    "heroines/cast-a.webp": {
+      "scale": 0.75,
+      "grid": [
+        4,
+        3
+      ],
+      "reason": "동작/큰 연출의 프레임 선명도 유지"
+    },
+    "heroines/cast-b.webp": {
+      "scale": 0.75,
+      "grid": [
+        4,
+        3
+      ],
+      "reason": "동작/큰 연출의 프레임 선명도 유지"
+    },
+    "heroines/skill-seolyeong.webp": {
+      "scale": 0.75,
+      "grid": [
+        6,
+        3
+      ],
+      "reason": "동작/큰 연출의 프레임 선명도 유지"
+    },
+    "heroines/skill-soun.webp": {
+      "scale": 0.75,
+      "grid": [
+        6,
+        3
+      ],
+      "reason": "동작/큰 연출의 프레임 선명도 유지"
+    },
+    "heroines/skill-yoran.webp": {
+      "scale": 0.75,
+      "grid": [
+        6,
+        3
+      ],
+      "reason": "동작/큰 연출의 프레임 선명도 유지"
+    },
+    "npc-portraits.webp": {
+      "scale": 0.5,
+      "grid": [
+        3,
+        2
+      ],
+      "reason": "작은 표시 크기에 비해 충분한 원본 해상도"
+    },
+    "skills/swap-poses.webp": {
+      "scale": 1,
+      "grid": [
+        4,
+        6
+      ],
+      "reason": "이미 프레임 해상도가 작아 유지"
+    },
+    "sky-enemies.webp": {
+      "scale": 0.5,
+      "grid": [
+        3,
+        1
+      ],
+      "reason": "작은 표시 크기에 비해 충분한 원본 해상도"
+    },
+    "title-art.webp": {
+      "scale": 0.75,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "동작/큰 연출의 프레임 선명도 유지"
+    },
+    "title-journey.webp": {
+      "scale": 0.75,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "모바일 타이틀 배경의 선명도와 용량 절충"
+    },
+    "world.webp": {
+      "scale": 1,
+      "grid": [
+        3,
+        1
+      ],
+      "reason": "배경 한 구간 너비 418px로 480px 전장보다 작아 유지"
     }
   }
 }

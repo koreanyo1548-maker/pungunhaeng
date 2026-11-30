@@ -22,7 +22,7 @@ export function enemyArt(e) {
   if (skyStage() && !e.boss) {
     const rank = Math.min(2, e.rank);
     const pose = reduced ? 0 : Math.floor(G.time * 5 + (e.phase || 0)) % 4,
-      image = G.skyEnemyFrames?.[rank]?.[pose] || G.skyEnemies?.[rank],
+      image = G.skyEnemyFrames?.[rank]?.[pose] || G.skyEnemyFrames?.[rank]?.[0],
       // sky tiers above 3 share tier 3's art: tiers 5 and 6 are tinted
       tint = RANKS[e.rank]?.tint;
     return {

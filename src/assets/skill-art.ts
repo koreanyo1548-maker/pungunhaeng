@@ -8,10 +8,9 @@ import passive from './images/skills/passive.webp';
 import energy from './images/skills/energy.webp';
 import secret from './images/skills/secret.webp';
 import flight from './images/skills/flight.webp';
-import swapPoses from './images/skills/swap-poses.webp';
 
 export const heroineSkillSheets: Record<string, number> = Object.fromEntries(
-  ['yeoncheong', 'cheongwan', 'seolyeong', 'soun', 'yoran', 'ayeong'].map((id, i) => [id, 8 + i]),
+  ['yeoncheong', 'cheongwan', 'ayeong'].map((id, i) => [id, 8 + i]),
 );
 const sheets = [
   signature,
@@ -21,7 +20,7 @@ const sheets = [
   energy,
   secret,
   flight,
-  swapPoses,
+  null, // reserved legacy swap slot; heroine sheets still start at index 8
   ...Object.keys(heroineSkillSheets).map(id => IMG[`heroines/skill-${id}`]),
 ];
 const sourceKeys = [
@@ -109,7 +108,7 @@ function slice(im: HTMLImageElement, sheet: number) {
 export async function loadSkillArt() {
   await Promise.all(
     sheets.map(async (src, i) => {
-      frames[i] = slice(await loadImage(src), i);
+      if (src) frames[i] = slice(await loadImage(src), i);
     }),
   );
 }

@@ -6,11 +6,11 @@
     "method": 6,
     "exact": true
   },
-  "fileCount": 48,
-  "originalBytes": 82308719,
-  "webpBytes": 53954868,
-  "savedBytes": 28353851,
-  "reductionPercent": 34.45,
+  "fileCount": 51,
+  "originalBytes": 82669654,
+  "webpBytes": 54237364,
+  "savedBytes": 28432290,
+  "reductionPercent": 34.39,
   "files": [
     {
       "source": "art/originals/ambient/inn-collection.png",
@@ -491,6 +491,36 @@
       "webpBytes": 1512796,
       "sourceSha256": "a40d2f4842a9030cb068280c228e7d39967db75d8a334a09a18b66e63c451850",
       "webpSha256": "f5f827b7e1549acca37803d0e491da99a91129f0e8571137ab8b233e291057df"
+    },
+    {
+      "source": "art/originals/power-crystal/aura-loop.png",
+      "runtime": "src/assets/images/power-crystal/aura-loop.webp",
+      "width": 1024,
+      "height": 256,
+      "originalBytes": 239293,
+      "webpBytes": 195782,
+      "sourceSha256": "aea4b3c821588af597a4e7d8dbc3b4258168d58cb3f714b1f3d3104d9954b0fb",
+      "webpSha256": "435c96dee96f9d5f07df9eb227a7d3e2c660687bf117fec54955f5878e97a0de"
+    },
+    {
+      "source": "art/originals/power-crystal/crystal.png",
+      "runtime": "src/assets/images/power-crystal/crystal.webp",
+      "width": 128,
+      "height": 128,
+      "originalBytes": 12883,
+      "webpBytes": 10272,
+      "sourceSha256": "4ea8f124e40ac88a83c84b5b93f6c5f452934b4b7f7891b4ba885b87afde4ae0",
+      "webpSha256": "48834fa211ca57bc188ac47fb455b6dc0371beacfefbb766243292805a06e559"
+    },
+    {
+      "source": "art/originals/power-crystal/hud-icon.png",
+      "runtime": "src/assets/images/power-crystal/hud-icon.webp",
+      "width": 256,
+      "height": 256,
+      "originalBytes": 108759,
+      "webpBytes": 76442,
+      "sourceSha256": "9f8f282725bf65b421a112da325eddb1f758383ba37680f60ba4ff8637de5d07",
+      "webpSha256": "ece9e7b507a364760e8783a38fac40827a9661a84a473f04c72e7ac80d4ef505"
     }
   ]
 }

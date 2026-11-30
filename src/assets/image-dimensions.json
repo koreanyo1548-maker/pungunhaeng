@@ -259,6 +259,36 @@
       1024
     ]
   },
+  "power-crystal/aura-loop.webp": {
+    "source": [
+      1024,
+      256
+    ],
+    "runtime": [
+      1024,
+      256
+    ]
+  },
+  "power-crystal/crystal.webp": {
+    "source": [
+      128,
+      128
+    ],
+    "runtime": [
+      128,
+      128
+    ]
+  },
+  "power-crystal/hud-icon.webp": {
+    "source": [
+      256,
+      256
+    ],
+    "runtime": [
+      256,
+      256
+    ]
+  },
   "projectile.webp": {
     "source": [
       1774,

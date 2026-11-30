@@ -57,6 +57,32 @@
   outline: 2px solid #9de8f0;
   outline-offset: 2px;
 }
+/* ✕: closing or going back one step, on every screen in the same place, the bottom right where the thumb is
+   (2026-11-30: the user's call; it was ← at the top left). Outside the scrolling content, above any sheet. */
+.game .close-x {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 6;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid #d2b47766;
+  border-radius: 10px;
+  background: #242137;
+  box-shadow: 0 4px 12px #0007;
+  color: #f3e7ce;
+  font-size: 22px;
+  line-height: 1;
+}
+/* the screens with ✕ leave room for it at the bottom */
+.game #gacha > .panel,
+.game #settings > .panel {
+  padding-top: 24px;
+  padding-bottom: 76px;
+}
 .game .screen-back,
 .game .detail-panel.equipment-view #detailBack {
   position: absolute;
@@ -175,10 +201,14 @@
   margin: 0;
   padding-inline: 8px;
 }
-.equipment-dialog-actions > [data-action='back'] {
-  width: 40px;
-  flex-shrink: 0;
-  margin: 0;
+/* the action row ends where ✕ begins, on its line */
+.game .equipment-dialog-actions {
+  margin-right: 56px;
+  min-height: 48px;
+}
+.game .equipment-dialog-actions button {
+  min-height: 48px;
+  white-space: nowrap;
 }
 .settings-panel {
   text-align: left;
@@ -636,7 +666,7 @@
   z-index: 3;
 }
 .game #gearDetail > .panel {
-  padding: 12px 20px 18px;
+  padding: 12px 14px 14px 20px;
 }
 .game .title-screen #start {
   padding: 10px 16px;
@@ -681,58 +711,49 @@
   display: flex;
   flex-direction: column;
 }
+/* 2026-11-30: the three 권능 side by side (they were stacked); each card is a column: icon, tag, name, effect */
 .game #choice.resonance-screen .cards {
   flex: 1;
   min-height: 0;
-  grid-template-columns: 1fr;
-  grid-template-rows: repeat(3, minmax(140px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: none;
+  align-items: center;
+  gap: 8px;
 }
 .game #choice.resonance-screen .card {
-  display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
-  grid-template-rows: auto auto auto;
-  column-gap: 16px;
-  padding: 18px;
-  text-align: left;
-  align-content: center;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
+  min-height: 240px;
+  padding: 14px 8px;
+  text-align: center;
   background: linear-gradient(120deg, #302b43, #211d31);
   border: 1px solid color-mix(in srgb, var(--c) 50%, #5b4e6a);
   border-radius: 8px;
 }
 .game #choice.resonance-screen .card img {
-  grid-column: 1;
-  grid-row: 1/4;
-  width: 88px;
-  height: 88px;
-  margin: 0;
+  width: 72px;
+  height: 72px;
+  margin: 0 0 10px;
 }
 .game #choice.resonance-screen .card .tag {
-  grid-column: 2;
   font-size: 10px;
 }
 .game #choice.resonance-screen .card h3 {
-  grid-column: 2;
-  font-size: 18px;
+  font-size: 16px;
   margin: 4px 0 8px;
   color: #f5e4bf;
 }
 .game #choice.resonance-screen .card p {
-  grid-column: 2;
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 11px;
+  line-height: 1.5;
   color: #ddd2e6;
 }
 @container (max-height:650px) {
-  .game #choice.resonance-screen .cards {
-    grid-template-rows: repeat(3, minmax(120px, 1fr));
-    gap: 8px;
-  }
   .game #choice.resonance-screen .card {
-    grid-template-columns: 64px minmax(0, 1fr);
-    column-gap: 12px;
-    padding: 12px;
+    min-height: 200px;
+    padding: 10px 6px;
   }
   .game #choice.resonance-screen .card img {
     width: 62px;

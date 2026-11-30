@@ -134,5 +134,12 @@ const ROSTER: Collection = {
   open: id => openHeroScreen(id as HeroId),
 };
 
-export const openRoster = () => openCollection(ROSTER);
+/** The 캐릭터 menu (2026-11-30): straight to the 영웅 화면 on the last run's hero (or the first joined); the arrows
+ *  go through the others. The grid (ROSTER) is no longer opened from the menu. */
+export const openRoster = () => {
+  const last = profile.formation[0];
+  openHeroScreen(last && heroOwned(last) ? last : (PLAYABLE_HEROES.find(heroOwned) ?? 'pungun'));
+};
+/** the grid of heroes (no longer opened from the menu since 2026-11-30; kept for reference) */
+export const openRosterGrid = () => openCollection(ROSTER);
 $('openRoster').onclick = openRoster;

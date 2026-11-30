@@ -1,6 +1,7 @@
 /* 영웅 화면 (scenes/hero-screen.ts, 2026-11-30): the user's wireframe in the concept colors (concept.css).
-   Base: name · level · stars at the top, the picture in the middle, arrows on both sides, three buttons and ✕ at the
-   bottom. A sheet rises from the bottom over the picture; the name and stars stay above it. */
+   Base: name · level · stars at the top left, the picture in the middle, arrows on both sides, three buttons at the
+   bottom and ✕ (.close-x, concept.css) at the bottom right. A sheet rises from the bottom over the picture; the name
+   and stars stay above it, and ✕ stays above it in the same place. */
 .game #heroScreen > .panel.hero-screen {
   padding: 0;
   overflow: hidden;
@@ -84,7 +85,7 @@
 .hero-screen-menu {
   position: absolute;
   left: 14px;
-  right: 14px;
+  right: 70px;
   bottom: 14px;
   display: flex;
   gap: 8px;
@@ -93,7 +94,7 @@
 }
 .game .hero-screen-menu button {
   flex: 1;
-  min-height: 44px;
+  min-height: 48px;
   margin: 0;
   background: #242137;
   border: 1px solid #71617966;
@@ -108,20 +109,6 @@
 .game .hero-screen-menu button:disabled {
   opacity: 0.4;
 }
-.game .hero-screen-menu .hero-screen-x,
-.game .hero-sheet-x {
-  flex: 0 0 44px;
-  width: 44px;
-  min-height: 44px;
-  height: 44px;
-  padding: 0;
-  margin: 0;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  color: #f3e7ce;
-  font-size: 26px;
-}
 /* the sheet: from under the name to the bottom, over the picture, arrows and buttons */
 .hero-sheet {
   position: absolute;
@@ -130,12 +117,25 @@
   top: 90px;
   bottom: 0;
   z-index: 3;
-  padding: 12px 12px 14px;
+  /* the bottom is left for ✕ */
+  padding: 12px 12px 76px;
   background: #171625;
   border-top: 1px solid #77648066;
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+/* 레벨 and 성급 need little room: they rise only as high as their content, and the picture stays above them
+   (2026-11-30; the 장비 sheet keeps the full height for its list) */
+.hero-sheet.sheet-level,
+.hero-sheet.sheet-stars {
+  top: auto;
+  max-height: calc(100% - 90px);
+  overflow-y: auto;
+  border-radius: 14px 14px 0 0;
+  border: 1px solid #77648066;
+  border-bottom: 0;
+  box-shadow: 0 -10px 24px #0008;
 }
 .hero-sheet.rising {
   animation: hero-sheet-up 0.18s ease-out;
@@ -156,8 +156,7 @@
   gap: 8px;
   align-items: flex-start;
 }
-.hero-sheet-info,
-.game .hero-gear-info {
+.hero-sheet-info {
   flex: 1;
   display: flex;
   gap: 12px;
@@ -172,38 +171,21 @@
   color: #f5f0e6;
   box-shadow: none;
 }
-.hero-sheet-info img,
-.hero-gear-info img {
+.hero-sheet-info img {
   width: 64px;
   height: 64px;
   object-fit: contain;
   flex-shrink: 0;
 }
-.hero-gear-info img {
-  border: 2px solid var(--grade);
-  border-radius: 6px;
-  background: #171625;
-}
-.hero-sheet-info b,
-.hero-gear-info b {
+.hero-sheet-info b {
   font-size: 16px;
   color: #f7ead0;
 }
-.hero-sheet-info p,
-.hero-gear-info p {
+.hero-sheet-info p {
   margin: 3px 0 0;
   font-size: 12px;
   line-height: 1.45;
   color: #d9cfe6;
-}
-.hero-gear-stars {
-  display: block;
-  color: var(--grade);
-  letter-spacing: 2px;
-  font-size: 14px;
-}
-.hero-gear-info.empty p {
-  margin: 0;
 }
 .hero-sheet-body {
   display: flex;
@@ -302,7 +284,7 @@
   border: 1px solid #77648066;
   border-radius: 8px;
 }
-/* the gear picked: framed in red (the wireframe) */
+/* the gear last opened: framed in red (the wireframe) */
 .game .hero-gear-item.picked {
   border-color: #ff4d4d;
   box-shadow: 0 0 0 2px #ff4d4d66;

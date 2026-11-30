@@ -50,7 +50,7 @@ try {
       window.__g.profile.formation = [id];
     }, id);
     await page.locator('#start').click();
-    await page.locator('#formationConfirm').click();
+    // (출전 starts with the lobby's hero at once, 2026-11-30)
     await page.waitForFunction(() => window.__g.mode === 'play');
     await page.evaluate(async () => {
       (await import('/src/render/renderer.ts')).draw();

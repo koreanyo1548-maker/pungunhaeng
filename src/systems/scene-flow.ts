@@ -4,7 +4,7 @@ import { rollElite } from './elite';
 // (done), and this file alone decides what comes next, so changing the order of a run means editing the
 // transitions below, not the scenes.
 //
-//   title (the stage card, ui/lobby.ts) ─강호에 나서기→ hero (the one hero of the run) → stage
+//   title (the hero and the stage card, ui/lobby.ts) ─출전→ hero (the lobby's hero is set, no screen) → stage
 //   stage: flight → warning → boss → clear (phases, see systems/stage-phases.ts)
 //            ├ a 권능 결정체 taken → resonance (choose a 권능) → back to the same stage
 //            └ death → result
@@ -13,7 +13,8 @@ import { rollElite } from './elite';
 // App-level modes (loading, title, pause) stay in systems/flow.ts; G.mode still says what the frame loop runs.
 import { G } from '../core/context';
 import { resumePlay } from '../scenes/choice';
-import { openHeroPick } from '../scenes/setup';
+import { profile, saveProfile } from '../core/profile';
+import { lobbyHero } from '../ui/lobby';
 import { openResonance } from '../scenes/resonance';
 import { beginStage, end } from './flow';
 
@@ -28,8 +29,14 @@ function enter(scene: Scene) {
 export function go(scene: Scene, arg?: any): void {
   enter(scene);
   switch (scene) {
-    case 'hero':
-      return openHeroPick();
+    case 'hero': {
+      // the hero shown in the lobby (2026-11-30: no 영웅 고르기 screen any more)
+      const hero = lobbyHero();
+      G.state.hero = hero;
+      profile.formation = [hero];
+      saveProfile();
+      return done('hero');
+    }
     case 'stage':
       resumePlay();
       beginStage();

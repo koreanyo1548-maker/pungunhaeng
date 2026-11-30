@@ -1,5 +1,6 @@
 import { battleChestFrame, CHEST_ORIGIN_Y } from '../core/battle-item-art';
 import { updateSkillAnimations, drawSkillFrame } from '../render/skill-animation';
+import { updateCrystalFlights } from './crystal-art';
 import { updateContactFX, drawContactFX } from './contact-fx';
 import { G } from '../core/context';
 import { projectileArt, combatProjectileArt } from '../core/assets';
@@ -39,6 +40,7 @@ export function impact(x, y, color, size = 40) {
 }
 export function effects(dt) {
   updateSkillAnimations(dt);
+  updateCrystalFlights(dt);
   updateCallouts(dt);
   updatePaintedFX(dt);
   updateContactFX(dt);

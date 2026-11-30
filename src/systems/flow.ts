@@ -2,6 +2,7 @@ import { lobbyStage, lobbyStageOpen, showLobby } from '../ui/lobby';
 import { createRunState, createPlayer, createRunTransient } from '../core/run-state';
 import { clearSkillAnimations } from '../render/skill-animation';
 import { clearCallouts } from '../render/callout';
+import { clearCrystalFlights } from '../render/crystal-art';
 import { go } from './scene-flow';
 import { seedRun } from '../core/rng';
 import { G } from '../core/context';
@@ -64,6 +65,7 @@ export function start() {
   clearPfx();
   clearSkillAnimations();
   clearCallouts();
+  clearCrystalFlights();
   // Everything a run takes from the profile, fixed for the whole run (see core/profile.ts).
   const meta = metaSnapshot();
   G.state = createRunState(meta);

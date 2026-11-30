@@ -327,6 +327,30 @@
         1,
         1
       ]
+    },
+    "power-crystal/aura-loop.webp": {
+      "scale": 1,
+      "grid": [
+        4,
+        1
+      ],
+      "reason": "권능 결정체 기운: 칸당 256px를 120px로 표시 (약 2배 해상도)"
+    },
+    "power-crystal/crystal.webp": {
+      "scale": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "머리 위 결정 32px, 흡수 연출에서 40px까지 확대"
+    },
+    "power-crystal/hud-icon.webp": {
+      "scale": 0.5,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "HUD 띠 아이콘 (128px로 충분)"
     }
   },
   "inactive": {

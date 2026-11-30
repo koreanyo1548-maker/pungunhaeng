@@ -67,7 +67,7 @@ export function update(dt) {
   G.enemies = G.enemies.filter(e => !e.dead);
   G.hazards = G.hazards.filter(h => !h.dead && h.y < H + 80 && h.x > -90 && h.x < W + 90);
   G.pickups = G.pickups.filter(p => !p.dead && p.y < H + 30 && p.life > 0);
-  if (!updateEncounter()) return;
+  if (!updateEncounter(dt)) return;
   G.hudClock -= realDt;
   if (G.hudClock <= 0) {
     syncHUD();

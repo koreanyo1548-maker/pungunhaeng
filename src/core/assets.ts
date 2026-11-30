@@ -2,6 +2,7 @@ import lobbyCoin from '../assets/images/lobby/coin.webp';
 import lobbyCharacter from '../assets/images/lobby/character.webp';
 import lobbySummon from '../assets/images/lobby/summon.webp';
 import { loadBattleItemArt } from './battle-item-art';
+import { loadCrystalArt } from './crystal-art';
 import { loadSlimeBattleArt, slimeFrames } from './slime-battle-art';
 import { loadGearArt } from '../render/gear-art';
 import { showLobby } from '../ui/lobby';
@@ -205,6 +206,7 @@ export async function load() {
       loadAmbientArt(),
       loadGearArt(),
       loadBattleItemArt(),
+      loadCrystalArt(),
     ]);
     heroAnimations.pungun = slimeFrames;
     G.loaded = true;

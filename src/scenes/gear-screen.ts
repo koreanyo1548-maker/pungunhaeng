@@ -98,9 +98,10 @@ function modal() {
     };
     el.onkeydown = e => {
       if (e.key === 'Escape') {
+        // as ✕: back one step
         e.preventDefault();
         e.stopPropagation();
-        closeGear();
+        modal().querySelector<HTMLButtonElement>('[data-action="close"]')?.click();
       }
       if (e.key === 'Tab') {
         const buttons = [...el!.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
@@ -179,13 +180,13 @@ function renderGear(focus = true) {
     content = `<p>영웅 능력치 효과 하나를 무작위로 부여합니다.${g.enchant ? '<br>현재 인챈트는 새 효과로 교체됩니다.' : ''}</p><p>비용: ${ENCHANT_COST} · 지닌 엽전 ${fmt(profile.coins)}</p>${m ? `<div class="equipment-consume"><b>소모: ${gearName(m)}</b><p>${factors(m)}<br>확정하면 이 장비가 사라집니다.</p></div>` : '<p>소모할 미착용 장비 1개를 선택하세요.</p>'}<div class="equipment-grid material-grid">${mats.map(x => tile(x, `data-material="${x.uid}"`, x.uid === material)).join('')}</div>${!mats.length ? '<p>사용할 미착용 장비가 없습니다.</p>' : ''}`;
     actions = `<button class="primary" data-action="confirm-enchant" ${!m || profile.coins < ENCHANT_COST ? 'disabled' : ''}>인챈트</button>`;
   }
-  modal().innerHTML = `<div class="panel equipment-dialog mode-${mode}"><header><small>${HEROES[hero].name} · ${SLOT_INFO[slot].name}${mode !== 'detail' ? ` · ${mode === 'plus' ? '강화' : '인챈트'}` : ''}</small><button data-action="close" aria-label="장비 상세 닫기">←</button></header><div class="equipment-dialog-scroll"><div class="equipment-detail-art" style="--grade:${GRADE_COLORS[g.grade - 1]}"><img src="${gearPicture(g.item, g.grade)}" alt=""></div><h3 id="gearTitle">${gearName(g)}</h3><div class="equipment-stats">${gearFactors(
+  modal().innerHTML = `<div class="panel equipment-dialog mode-${mode}"><header><small>${HEROES[hero].name} · ${SLOT_INFO[slot].name}${mode !== 'detail' ? ` · ${mode === 'plus' ? '강화' : '인챈트'}` : ''}</small></header><div class="equipment-dialog-scroll"><div class="equipment-detail-art" style="--grade:${GRADE_COLORS[g.grade - 1]}"><img src="${gearPicture(g.item, g.grade)}" alt=""></div><h3 id="gearTitle">${gearName(g)}</h3><div class="equipment-stats">${gearFactors(
     g,
   )
     .map((f, i) => `<p><small>${i ? '인챈트' : '기본 효과'}</small>${factorText(f.factor, f.value)}</p>`)
     .join(
       '',
-    )}</div><p class="equipment-message" role="status">${message}</p>${content}</div><div class="equipment-dialog-actions">${actions}${mode !== 'detail' ? '<button class="secondary" data-action="back" aria-label="장비 정보로">←</button>' : ''}</div></div>`;
+    )}</div><p class="equipment-message" role="status">${message}</p>${content}</div><div class="equipment-dialog-actions">${actions}</div><button class="close-x" data-action="close" aria-label="${mode === 'detail' ? '장비 상세 닫기' : '장비 정보로'}">✕</button></div>`;
   modal()
     .querySelectorAll<HTMLButtonElement>('[data-action]')
     .forEach(
@@ -193,11 +194,11 @@ function renderGear(focus = true) {
         (b.onclick = () => {
           switch (b.dataset.action) {
             case 'close':
-              closeGear();
-              return;
-            case 'back':
+              // ✕ (bottom right, as on every screen) goes back one step: 강화 or 인챈트 to the piece, then closed
+              if (mode === 'detail') return closeGear();
               mode = 'detail';
               material = null;
+              message = '';
               break;
             case 'equip':
               equip(hero, slot, mine ? null : g.uid);

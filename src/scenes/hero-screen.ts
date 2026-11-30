@@ -1,12 +1,15 @@
 // 영웅 화면 (2026-11-30, the user's wireframe; docs/concept-ui.md): one hero at a time over the whole game area.
 //   - The base: the name with the level and the 성급 stars at the top, the hero's picture large in the middle, arrows
-//     on both sides to the previous and next hero, and at the bottom the 레벨, 장비 and 성급 buttons and ✕ (close).
-//   - A button raises its sheet from the bottom over the picture (the name and stars stay above it); ✕ on the sheet
-//     lowers it.
-//   - 장비 sheet: the gear picked (picture, name and 강화, 등급 stars up to ★★★, what it gives, and its buttons), the
-//     four slots the hero wears, and the gear held (the one picked framed in red). Equip, 강화 and 인챈트 go through
-//     the gear dialog (scenes/gear-screen.ts).
-// Opened from the 영웅 grid (scenes/roster.ts). Presentation only: level-ups and gear go through core/profile.
+//     on both sides to the previous and next hero, and at the bottom the 레벨, 장비 and 성급 buttons.
+//   - ✕ at the bottom right, where the thumb is and where it is on every screen (뽑기, 설정, the gear dialog), goes
+//     back one step, as Escape: a sheet first, then the screen. It stays above an open sheet, so the same ✕ lowers
+//     the sheet. (2026-11-30)
+//   - A button raises its sheet from the bottom over the picture (the name and stars stay above it).
+//   - 장비 sheet: the four slots the hero wears (a slot narrows the list to its kind), the sum of what is worn, and
+//     the gear held. A piece in the list opens the gear dialog (scenes/gear-screen.ts: its picture, 등급, effects,
+//     equip, 강화, 인챈트); the last one opened is framed in red. (2026-11-30: the info box above the slots was
+//     removed: it opened the dialog from the top, out of order with picking from the list.)
+// Opened from the 캐릭터 menu (scenes/roster.ts). Presentation only: level-ups and gear go through core/profile.
 import { heroPictures } from '../core/assets';
 import { $ } from '../core/dom';
 import { fmt } from '../core/math';
@@ -119,8 +122,9 @@ function render() {
     <div class="hero-screen-art"><img src="${heroPictures[hero]}" alt="" draggable="false">${owned ? '' : '<em>잠김 · 뽑기로 합류</em>'}</div>
     <button class="hero-arrow prev" data-act="prev" aria-label="이전 영웅">‹</button>
     <button class="hero-arrow next" data-act="next" aria-label="다음 영웅">›</button>
-    <nav class="hero-screen-menu">${SHEETS.map(s => `<button data-sheet="${s.id}" aria-pressed="${sheet === s.id}" ${!owned && s.id !== 'stars' ? 'disabled' : ''}>${s.label}</button>`).join('')}<button class="hero-screen-x" data-act="close" aria-label="닫기">✕</button></nav>
+    <nav class="hero-screen-menu">${SHEETS.map(s => `<button data-sheet="${s.id}" aria-pressed="${sheet === s.id}" ${!owned && s.id !== 'stars' ? 'disabled' : ''}>${s.label}</button>`).join('')}</nav>
     ${sheet ? `<section class="hero-sheet sheet-${sheet}${rising ? ' rising' : ''}" aria-label="${SHEETS.find(s => s.id === sheet)!.label}">${sheetHtml()}</section>` : ''}
+    <button class="close-x" data-act="close" aria-label="${sheet ? '패널 닫기' : '닫기'}">✕</button>
   </div>`;
   bind();
 }
@@ -143,7 +147,7 @@ function levelSheet() {
     cost === null
       ? '<button class="primary" disabled>최대 레벨</button>'
       : `<button class="primary" data-act="levelup" ${profile.coins < cost ? 'disabled' : ''}>레벨업 · ${fmt(cost)}</button><small class="hero-sheet-note">Lv ${level} → ${level + 1} · 공격력 ${attackAt(level)} → ${attackAt(level + 1)} · 지닌 재화 ${fmt(profile.coins)}</small>`;
-  return `<div class="hero-sheet-top"><div class="hero-sheet-info"><img src="${shotPicture(hero)}" alt=""><div><b>Lv ${level} / ${cap}</b><p>공격력 ${attackAt(level)} · ${h.projectile} 한 번에 1발</p></div></div><button class="hero-sheet-x" data-act="sheet-close" aria-label="패널 닫기">✕</button></div>
+  return `<div class="hero-sheet-top"><div class="hero-sheet-info"><img src="${shotPicture(hero)}" alt=""><div><b>Lv ${level} / ${cap}</b><p>공격력 ${attackAt(level)} · ${h.projectile} 한 번에 1발</p></div></div></div>
     <div class="hero-sheet-body"><p><b>필살기 「${blast.name}」</b> ${blast.desc}</p>${h.trait ? `<p><b>특성 「${h.trait.name}」</b> ${h.trait.desc(L)}</p>` : ''}${button}</div>`;
 }
 
@@ -158,7 +162,7 @@ function starSheet() {
     : stars >= LEVEL_MAX
       ? `조각 ${pieces} · 최고 성급`
       : `조각 ${pieces} / ${goal} · 다음 성급까지 ${goal - pieces}개`;
-  return `<div class="hero-sheet-top"><div class="hero-sheet-info"><div><b>${starText(stars)}</b><p>${progress}</p></div></div><button class="hero-sheet-x" data-act="sheet-close" aria-label="패널 닫기">✕</button></div>
+  return `<div class="hero-sheet-top"><div class="hero-sheet-info"><div><b>${starText(stars)}</b><p>${progress}</p></div></div></div>
     <ol class="hero-sheet-track">${PIECE_STEPS.map(
       (need, i) =>
         `<li class="${i + 1 < stars ? 'done' : i + 1 === stars ? 'current' : 'next'}"><b>★${i + 1}</b><span>조각 ${need}개 · ${i ? '' : '합류 · '}최대 Lv ${(i + 1) * LEVELS_PER_STAR}${h.trait ? ' · ' + h.trait.desc(i) : ''}</span></li>`,
@@ -167,21 +171,11 @@ function starSheet() {
 
 // ---------------------------------------------------------------- 장비
 function gearSheet() {
+  // (2026-11-30: no info box above the slots any more; a piece in the list opens its dialog at once)
   const worn = equippedGear(hero);
-  // the gear picked: kept while it exists, else the first worn piece, else the first held
-  if (picked === null || !gearOf(picked)) picked = worn[0]?.uid ?? profile.gear[0]?.uid ?? null;
-  const g = picked === null ? undefined : gearOf(picked);
-  const who = g ? wearer(g.uid) : undefined;
-  const info = g
-    ? `<button class="hero-gear-info" data-act="gear-open" style="--grade:${GRADE_COLORS[g.grade - 1]}" aria-label="${gearTitle(g)} 자세히"><img src="${gearPicture(g.item, g.grade)}" alt=""><div><b>${gearTitle(g)}</b><span class="hero-gear-stars">${gradeStars(g)}</span><p>${gearFactors(
-        g,
-      )
-        .map(f => factorText(f.factor, f.value))
-        .join(' · ')}${who ? ` · ${who === hero ? '착용 중' : HEROES[who].name + ' 착용'}` : ''}</p></div></button>`
-    : '<div class="hero-gear-info empty"><p>장비가 없습니다. 정예 적 보상이나 뽑기의 장비 상자로 얻을 수 있어요.</p></div>';
   const slots = SLOTS.map(slot => {
     const s = gearOf(profile.equipped[hero][slot]);
-    return `<button class="hero-gear-slot${slotFilter === slot ? ' on' : ''}" data-slot="${slot}" style="--grade:${s ? GRADE_COLORS[s.grade - 1] : '#5d566e'}" aria-label="${SLOT_INFO[slot].name}: ${s ? gearTitle(s) : '비어 있음'}"><img src="${s ? gearPicture(s.item, s.grade) : slotPicture(slot)}" alt=""></button>`;
+    return `<button class="hero-gear-slot${slotFilter === slot ? ' on' : ''}" data-slot="${slot}" style="--grade:${s ? GRADE_COLORS[s.grade - 1] : '#5d566e'}" aria-label="${SLOT_INFO[slot].name}: ${s ? gearTitle(s) : '비어 있음'}" aria-pressed="${slotFilter === slot}"><img src="${s ? gearPicture(s.item, s.grade) : slotPicture(slot)}" alt=""></button>`;
   }).join('');
   const list = profile.gear
     .filter(x => !slotFilter || GEAR_ITEMS[x.item].slot === slotFilter)
@@ -192,15 +186,17 @@ function gearSheet() {
     Object.entries(sum)
       .map(([f, v]) => factorText(f as FactorId, v!))
       .join(' · ') || '착용한 장비가 없습니다';
-  return `<div class="hero-sheet-top">${info}</div>
-    <div class="hero-gear-row"><div class="hero-gear-slots">${slots}</div><button class="hero-sheet-x" data-act="sheet-close" aria-label="패널 닫기">✕</button></div>
+  const empty = !profile.gear.length
+    ? '장비가 없습니다. 정예 적 보상이나 뽑기의 장비 상자로 얻을 수 있어요.'
+    : '이 부위의 장비가 없습니다.';
+  return `<div class="hero-gear-row"><div class="hero-gear-slots">${slots}</div></div>
     <p class="hero-gear-total" title="착용 효과 합계">${total}</p>
     <div class="hero-gear-list">${list
       .map(
         x =>
-          `<button class="hero-gear-item${x.uid === picked ? ' picked' : ''}" data-gear="${x.uid}" style="--grade:${GRADE_COLORS[x.grade - 1]}" aria-label="${gearTitle(x)} ${'★'.repeat(x.grade)}${wearer(x.uid) ? ' · 착용 중' : ''}" aria-pressed="${x.uid === picked}"><img src="${gearPicture(x.item, x.grade)}" alt="">${x.plus ? `<i>+${x.plus}</i>` : ''}${wearer(x.uid) ? '<em>E</em>' : ''}</button>`,
+          `<button class="hero-gear-item${x.uid === picked ? ' picked' : ''}" data-gear="${x.uid}" style="--grade:${GRADE_COLORS[x.grade - 1]}" aria-label="${gearTitle(x)} ${gradeStars(x)}${wearer(x.uid) ? ' · 착용 중' : ''}"><img src="${gearPicture(x.item, x.grade)}" alt="">${x.plus ? `<i>+${x.plus}</i>` : ''}${wearer(x.uid) ? '<em>E</em>' : ''}</button>`,
       )
-      .join('')}${!list.length ? '<p class="hero-gear-empty">이 부위의 장비가 없습니다.</p>' : ''}</div>`;
+      .join('')}${!list.length ? `<p class="hero-gear-empty">${empty}</p>` : ''}</div>`;
 }
 
 function bind() {
@@ -212,28 +208,26 @@ function bind() {
     if (b.dataset.slot) {
       const slot = b.dataset.slot as Slot;
       slotFilter = slotFilter === slot ? null : slot;
-      picked = profile.equipped[hero][slot] ?? picked;
       return render();
     }
     if (b.dataset.gear) {
+      // a piece in the list opens its dialog (equip, 강화, 인챈트); it stays framed in red when the dialog closes
       picked = Number(b.dataset.gear);
-      return render();
+      render();
+      const again = root().querySelector<HTMLElement>(`[data-gear="${picked}"]`) ?? b;
+      return openGearFor(hero, picked, again, render);
     }
     switch (b.dataset.act) {
       case 'close':
-        return closeHeroScreen();
+        // ✕ goes back one step, as Escape: the sheet first, then the screen
+        return sheet ? setSheet(null) : closeHeroScreen();
       case 'prev':
         return step(-1);
       case 'next':
         return step(1);
-      case 'sheet-close':
-        return setSheet(null);
       case 'levelup':
         if (levelUp(hero)) showBank();
         return render();
-      case 'gear-open':
-        if (picked !== null) openGearFor(hero, picked, b, render);
-        return;
     }
   });
 }

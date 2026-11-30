@@ -5,7 +5,7 @@ import { G } from '../core/context';
 import { H, W, ctx, reduced } from '../core/dom';
 import { clamp, fxRnd } from '../core/math';
 import { drawEnemy, drawEnemyAura, drawMartialPlayer } from './actors';
-import { drawCrystalAura, drawCrystalMark } from './crystal-art';
+import { drawCrystalAura, drawCrystalFlights, drawCrystalMark } from './crystal-art';
 import { drawBoxFly, drawEliteAura, drawEliteBar } from './elite-art';
 import { drawBanner, drawBossWarnings } from './boss-ui';
 import { drawBossIntro, drawBossTrails, drawExtraFX, drawFinisher, drawPaintedFX, drawSkillFX } from './fx';
@@ -87,6 +87,7 @@ export function draw() {
   drawBossWarnings();
   drawMartialPlayer();
   drawBoxFly();
+  drawCrystalFlights();
   drawHeroEffect();
   drawSkillAnimations();
   for (const p of G.particles) {

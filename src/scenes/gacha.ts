@@ -1,22 +1,28 @@
+// 뽑기 screen (2026-11-30 정리): 뽑기 and the 엽전 held on one line at the top, ✕ at the bottom right, then two sections, 영웅 뽑기 and
+// 장비 상자, each with a line on what it gives and its 1회 / 10회 buttons (the price beside a coin). What came out is
+// shown over the screen (확인 closes it, 한 번 더 repeats the same draw). Opened from the lobby. The save-code handlers
+// at the end belong to 설정 (index.html #settings).
+import coin from '../assets/images/lobby/coin.webp';
 import { ambientPictures } from '../core/ambient-art';
-// 뽑기 screen: draw hero pieces once or ten times with banked 엽전, and see what came out. Opened from the title and the
-// result screen. Also holds the save code (export / import), which lived in the old 수련 screen.
 import { heroPictures } from '../core/assets';
 import { chime, tone } from '../core/audio';
 import { $ } from '../core/dom';
 import { fmt } from '../core/math';
 import { exportCode, importCode, profile } from '../core/profile';
 import { HEROES } from '../data/heroes';
-import { DRAW_COST, DRAW_TEN_COST, PIECE_STEPS, starText } from '../data/meta';
+import { DRAW_COST, DRAW_TEN_COST, PIECE_STEPS } from '../data/meta';
 import { draw, drawable } from '../systems/gacha';
 import type { Drawn } from '../systems/gacha';
 import { showBank, showBest } from '../ui/hud';
 import { showLobby } from '../ui/lobby';
-import { GEAR_BOX_COST, gearFactors, gearName } from '../data/gear';
+import { BOX_ODDS, GEAR_BOX_COST, gearFactors, gearName } from '../data/gear';
 import type { Gear } from '../data/gear';
 import { factorText } from '../data/factors';
 import { gearPicture, GRADE_COLORS } from '../render/gear-art';
 import { buyBoxes } from '../systems/gear';
+
+/** a price: the coin and the amount */
+const price = (n: number) => `<span class="gacha-price"><img src="${coin}" alt="">${fmt(n)}</span>`;
 
 /** a 장비 상자 result: the piece, its 등급 and what it gives */
 function gearResult(g: Gear) {
@@ -27,67 +33,98 @@ function gearResult(g: Gear) {
     .join(' · ')}</small></div>`;
 }
 
+/** a 영웅 result: the hero, what the piece did (joined, a new 성급, or one more piece) and the pieces now */
 function result(d: Drawn) {
   const h = HEROES[d.id],
     next = PIECE_STEPS[d.to];
   const what = d.from === 0 ? '새 영웅 합류' : d.to > d.from ? `★${d.to} 달성` : '조각 +1';
-  return `<div class="tile draw-result${d.to > d.from ? ' up' : ''}" style="--c:${h.color}"><span class="tile-art"><img alt="" src="${heroPictures[d.id]}" draggable="false"></span><b>${h.name}</b><span class="tile-grade">${starText(d.to)}</span><small class="draw-what">${what}</small><small class="piece-count"><img class="piece-icon" src="${ambientPictures['hero-piece']}" alt="" draggable="false">영웅 조각 ${d.pieces}${next ? ' / ' + next : ''}</small></div>`;
+  return `<div class="tile draw-result${d.to > d.from ? ' up' : ''}" style="--c:${h.color}"><span class="tile-art"><img alt="" src="${heroPictures[d.id]}" draggable="false"></span><b>${h.name}</b><small class="draw-what">${what}</small><small class="piece-count"><img class="piece-icon" src="${ambientPictures['hero-piece']}" alt="" draggable="false">조각 ${d.pieces}${next ? '/' + next : ''}</small></div>`;
 }
 
+/** the last draw, for 한 번 더 */
+let again: { cost: number; can: () => boolean; run: () => void } | null = null;
+
 function render() {
-  $('gachaBank').innerHTML = `<b>${fmt(profile.coins)}</b>`;
-  const one = drawable(1) >= 1,
-    ten = drawable(10) >= 10 && profile.coins >= DRAW_TEN_COST;
-  ($('drawOne') as HTMLButtonElement).disabled = !one;
-  ($('drawTen') as HTMLButtonElement).disabled = !ten;
+  $('gachaBank').innerHTML = `<img src="${coin}" alt=""><b>${fmt(profile.coins)}</b>`;
+  ($('drawOne') as HTMLButtonElement).disabled = drawable(1) < 1;
+  ($('drawTen') as HTMLButtonElement).disabled = !canTen();
   ($('boxOne') as HTMLButtonElement).disabled = profile.coins < GEAR_BOX_COST;
   ($('boxTen') as HTMLButtonElement).disabled = profile.coins < GEAR_BOX_COST * 10;
   ($('saveCode') as HTMLTextAreaElement).value = exportCode();
-}
-function showGear(got: Gear[] | null) {
-  if (!got) {
-    tone(140, 0.12, 'square', 0.06, 90);
-    return;
+  if (again) {
+    $('gachaAgain').innerHTML = `한 번 더 ${price(again.cost)}`;
+    ($('gachaAgain') as HTMLButtonElement).disabled = !again.can();
   }
-  chime();
-  $('gachaResults').innerHTML = got.map(gearResult).join('');
-  $('gachaResults').classList.remove('hidden');
-  render();
 }
-function show(drawn: Drawn[] | null) {
-  if (!drawn) {
-    tone(140, 0.12, 'square', 0.06, 90);
-    return;
-  }
+const canTen = () => drawable(10) >= 10 && profile.coins >= DRAW_TEN_COST;
+
+/** what came out, over the screen */
+function reveal(title: string, tiles: string[]) {
   chime();
-  $('gachaResults').innerHTML = drawn.map(result).join('');
-  $('gachaResults').classList.toggle('hidden', !drawn.length);
+  $('gachaShowTitle').textContent = title;
+  $('gachaResults').innerHTML = tiles.join('');
+  $('gachaResults').classList.toggle('single', tiles.length === 1);
+  $('gachaShow').classList.remove('hidden');
   render();
+  ($('gachaOk') as HTMLButtonElement).focus({ preventScroll: true });
+}
+const refuse = () => tone(140, 0.12, 'square', 0.06, 90);
+
+function drawHeroes(n: 1 | 10) {
+  const got = n === 1 ? draw(1) : draw(10, DRAW_TEN_COST);
+  if (!got) return refuse();
+  again = {
+    cost: n === 1 ? DRAW_COST : DRAW_TEN_COST,
+    can: n === 1 ? () => drawable(1) >= 1 : canTen,
+    run: () => drawHeroes(n),
+  };
+  reveal(`영웅 뽑기 ${n}회`, got.map(result));
+}
+function openBoxes(n: 1 | 10) {
+  const got = buyBoxes(n);
+  if (!got) return refuse();
+  again = {
+    cost: GEAR_BOX_COST * n,
+    can: () => profile.coins >= GEAR_BOX_COST * n,
+    run: () => openBoxes(n),
+  };
+  reveal(`장비 상자 ${n}회`, got.map(gearResult));
+}
+function hideShow() {
+  $('gachaShow').classList.add('hidden');
 }
 
 export function openGacha() {
   $('saveMsg').textContent = '';
   $('gachaResults').innerHTML = '';
-  $('gachaResults').classList.add('hidden');
-  $('drawOne').innerHTML = `캐릭터 ×1<small>${fmt(DRAW_COST)}</small>`;
-  $('drawTen').innerHTML = `캐릭터 ×10<small>${fmt(DRAW_TEN_COST)}</small>`;
-  $('boxOne').innerHTML = `장비 ×1<small>${fmt(GEAR_BOX_COST)}</small>`;
-  $('boxTen').innerHTML = `장비 ×10<small>${fmt(GEAR_BOX_COST * 10)}</small>`;
+  hideShow();
+  again = null;
+  const odds = BOX_ODDS.shop.map((p, i) => `${'★'.repeat(i + 1)} ${Math.round(p * 100)}%`).join(' · ');
+  $('gachaHeroNote').textContent = '영웅 조각 1개. 처음 1개면 합류하고, 모으면 성급이 오른다.';
+  $('gachaGearNote').textContent = `장비 1개. 등급 ${odds}`;
+  $('drawOne').innerHTML = `1회${price(DRAW_COST)}`;
+  $('drawTen').innerHTML = `10회${price(DRAW_TEN_COST)}`;
+  $('boxOne').innerHTML = `1회${price(GEAR_BOX_COST)}`;
+  $('boxTen').innerHTML = `10회${price(GEAR_BOX_COST * 10)}`;
   render();
   $('gacha').classList.remove('hidden');
   $('gacha').querySelector('.panel').scrollTop = 0;
 }
 function closeGacha() {
+  hideShow();
   $('gacha').classList.add('hidden');
   showBank();
 }
 
-$('drawOne').onclick = () => show(draw(1));
-$('drawTen').onclick = () => show(draw(10, DRAW_TEN_COST));
-$('boxOne').onclick = () => showGear(buyBoxes(1));
-$('boxTen').onclick = () => showGear(buyBoxes(10));
+$('drawOne').onclick = () => drawHeroes(1);
+$('drawTen').onclick = () => drawHeroes(10);
+$('boxOne').onclick = () => openBoxes(1);
+$('boxTen').onclick = () => openBoxes(10);
+$('gachaOk').onclick = hideShow;
+$('gachaAgain').onclick = () => again?.run();
 $('openGacha').onclick = openGacha;
-$('gachaClose').onclick = closeGacha;
+// ✕ (bottom right, as on every screen) goes back one step: the results first, then the screen
+$('gachaClose').onclick = () => ($('gachaShow').classList.contains('hidden') ? closeGacha() : hideShow());
 $('saveCopy').onclick = async () => {
   const box = $('saveCode') as HTMLTextAreaElement;
   box.value = exportCode();

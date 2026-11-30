@@ -1064,47 +1064,54 @@ async function scenarioF(browser, seed) {
       !/Lv 1 ★/.test(tiles[0].text),
     `portrait tiles: the name, Lv and 성급 on joined heroes, 잠김 on the rest (${tiles[0].text} | ${tiles[2].text})`,
   );
-  // the 영웅 popup: portrait, then Lv · 성급, trait (no entry skill since 2026-11); tabs 레벨 (shot, attack, 레벨업), 장비 and 성급 (pieces,
-  // track); a locked hero has no 장비 tab
+  // the 영웅 화면 (2026-11-30): name · Lv · 성급 on top, the picture, arrows, and 레벨 · 장비 · 성급 sheets; a locked hero
+  // has only 성급
   const popup = i =>
     g.eval(i => {
       document.querySelectorAll('#collectionGrid .tile')[i].click();
-      const body = () => document.getElementById('detailBody');
+      const hs = () => document.getElementById('heroScreen');
       const out = {
-        head: body().querySelector('.detail-head').textContent,
-        summary: [...body().querySelectorAll(':scope > .detail-section')].map(e => e.textContent).join(' | '),
-        tabs: [...body().querySelectorAll('.detail-tabs button')].map(b => b.textContent).join(),
-        level: body().querySelector('.detail-tab').textContent,
-        shot: !!body().querySelector('.detail-figure img'),
-        action: document.getElementById('detailActions').textContent,
+        head: hs().querySelector('.hero-screen-head').textContent,
+        art: hs().querySelector('.hero-screen-art').textContent,
+        menu: [...hs().querySelectorAll('.hero-screen-menu [data-sheet]')]
+          .map(b => b.textContent + (b.disabled ? '×' : ''))
+          .join(),
+        level: '',
+        shot: false,
+        action: '',
       };
-      [...body().querySelectorAll('.detail-tabs button')].find(b => b.textContent === '성급').click();
-      out.stars = body().querySelector('.detail-tab .detail-progress')?.textContent ?? '';
-      out.track = [...body().querySelectorAll('.detail-track li')].map(li => li.className).join();
-      document.getElementById('detailBack').click();
+      if (!hs().querySelector('[data-sheet="level"]').disabled) {
+        hs().querySelector('[data-sheet="level"]').click();
+        out.level = hs().querySelector('.hero-sheet').textContent;
+        out.shot = !!hs().querySelector('.hero-sheet-info img');
+        out.action = hs().querySelector('.hero-sheet .primary').textContent;
+      }
+      hs().querySelector('[data-sheet="stars"]').click();
+      out.stars = hs().querySelector('.hero-sheet').textContent;
+      out.track = [...hs().querySelectorAll('.hero-sheet-track li')].map(li => li.className).join();
+      hs().querySelector('[data-act="close"]').click();
       return out;
     }, i);
   const owned0 = await popup(0),
     locked0 = await popup(2);
   check(
     f,
-    /Lv 1/.test(owned0.summary) &&
-      /★☆☆☆☆/.test(owned0.summary) &&
-      /필살기 「광역」/.test(owned0.summary) &&
-      !/특성/.test(owned0.summary) &&
-      !/등장 기술/.test(owned0.summary) &&
-      owned0.tabs === '레벨,장비,성급' &&
+    /Lv 1/.test(owned0.head) &&
+      /★☆☆☆☆/.test(owned0.head) &&
+      owned0.menu === '레벨,장비,성급' &&
+      /필살기 「광역」/.test(owned0.level) &&
+      !/특성/.test(owned0.level) &&
       owned0.shot &&
       /공격력 10/.test(owned0.level) &&
       /레벨업/.test(owned0.action) &&
-      /조각1 \/ 3/.test(owned0.stars) &&
+      /조각 1 \/ 3/.test(owned0.stars) &&
       owned0.track === 'current,next,next,next,next',
-    `a joined hero's popup: summary, 레벨 tab (shot, attack, 레벨업), 성급 tab (pieces, track) (${JSON.stringify(owned0)})`,
+    `a joined hero's screen: name · Lv · 성급, 레벨 sheet (shot, attack, 필살기, 레벨업), 성급 sheet (${JSON.stringify(owned0)})`,
   );
   check(
     f,
-    /잠김/.test(locked0.head) && /1개면 합류/.test(locked0.stars) && !locked0.shot && !/레벨업/.test(locked0.action),
-    `a locked hero's popup: no shot or 레벨업, the 성급 tab says how to join (${JSON.stringify(locked0)})`,
+    /잠김/.test(locked0.art) && locked0.menu === '레벨×,장비×,성급' && /1개면 합류/.test(locked0.stars),
+    `a locked hero's screen: only 성급, which says how to join (${JSON.stringify(locked0)})`,
   );
   await g.eval(() => document.getElementById('collectionClose').click());
 
@@ -1152,33 +1159,37 @@ async function scenarioF(browser, seed) {
   await g.eval(() => document.getElementById('openRoster').click());
   const button = () =>
     g.eval(() => {
-      const b = document.querySelector('#detailActions button');
+      const b = document.querySelector('#heroScreen .hero-sheet .primary');
       return b ? { text: b.textContent, off: b.disabled } : null;
     });
-  await g.eval(() => document.querySelectorAll('#collectionGrid .tile')[0].click());
+  await g.eval(() => {
+    document.querySelectorAll('#collectionGrid .tile')[0].click();
+    document.querySelector('#heroScreen [data-sheet="level"]').click();
+  });
   const before = await button();
   check(
     f,
     before && /레벨업 · 20$/.test(before.text) && !before.off,
     `the 레벨업 button shows the price (${JSON.stringify(before)})`,
   );
-  await g.eval(() => document.querySelector('#detailActions button').click());
+  await g.eval(() => document.querySelector('#heroScreen [data-act="levelup"]').click());
   const after = await g.state(() => ({
     level: window.__g.profile.levels.pungun,
     coins: window.__g.profile.coins,
-    detail: document.getElementById('detailBody').textContent,
+    detail: document.getElementById('heroScreen').textContent,
   }));
   check(
     f,
-    after.level === 2 && after.coins === 980 && /레벨 2 \/ 30/.test(after.detail) && /공격력 11/.test(after.detail),
-    `레벨업: Lv 2 for 20냥, the popup follows (${JSON.stringify({ ...after, detail: after.detail.slice(0, 60) })})`,
+    after.level === 2 && after.coins === 980 && /Lv 2 \/ 30/.test(after.detail) && /공격력 11/.test(after.detail),
+    `레벨업: Lv 2 for 20냥, the screen follows (${JSON.stringify({ ...after, detail: after.detail.slice(0, 60) })})`,
   );
   await g.eval(() =>
     window.__g.loadProfile({ ...window.__g.profile, levels: { ...window.__g.profile.levels, pungun: 30 } }),
   );
   await g.eval(() => {
-    document.getElementById('detailBack').click();
+    document.querySelector('#heroScreen [data-act="close"]').click();
     document.querySelectorAll('#collectionGrid .tile')[0].click();
+    document.querySelector('#heroScreen [data-sheet="level"]').click();
   });
   const capped = await button();
   check(
@@ -1189,7 +1200,10 @@ async function scenarioF(browser, seed) {
   await g.eval(() =>
     window.__g.loadProfile({ ...window.__g.profile, levels: { ...window.__g.profile.levels, pungun: 2 } }),
   );
-  await g.eval(() => document.getElementById('collectionClose').click());
+  await g.eval(() => {
+    document.querySelector('#heroScreen [data-act="close"]').click();
+    document.getElementById('collectionClose').click();
+  });
 
   // next run: 홍련 joined, 풍운객 ★3 (6 pieces) and Lv 2 in the preview and the snapshot
   await g.setOut(0);
@@ -1623,29 +1637,30 @@ async function scenarioJ(browser, seed) {
       nextUid: 4,
     }),
   );
-  // the 장비 tab: put 청강검 ★3 +5 on 풍운객 (강화 is off: it is at +5)
+  // the 장비 sheet of the 영웅 화면: put 청강검 ★3 +5 on 풍운객 (강화 is off: it is at +5)
   await g.eval(() => document.getElementById('openRoster').click());
   await g.eval(() => {
     document.querySelector('#collectionGrid .tile[data-id="pungun"]').click();
-    [...document.querySelectorAll('.detail-tabs button')].find(b => b.textContent === '장비').click();
-    document.querySelector('[data-filter="weapon"]').click();
-    document.querySelector('[data-gear="1"]').click();
+    document.querySelector('#heroScreen [data-sheet="gear"]').click();
+    document.querySelector('#heroScreen [data-slot="weapon"]').click();
+    document.querySelector('#heroScreen [data-gear="1"]').click();
+    document.querySelector('#heroScreen [data-act="gear-open"]').click();
     document.querySelector('[data-action="equip"]').click();
     document.querySelector('[data-action="plus"]').click();
   });
   const tab = await g.eval(() => ({
     worn: JSON.stringify(window.__g.profile.equipped.pungun),
-    sum: document.querySelector('.equipment-summary p').textContent,
+    sum: document.querySelector('#heroScreen .hero-gear-total').textContent,
     plus: document.querySelector('[data-action="confirm-plus"]').disabled,
   }));
-  await g.eval(() => document.querySelector('[data-action="close"]').click());
+  await g.eval(() => document.querySelector('#gearDetail [data-action="close"]').click());
   check(
     f,
     tab.worn === '{"robe":2,"weapon":1}' && /공격력 \+30%/.test(tab.sum) && /최대 체력 \+1/.test(tab.sum) && tab.plus,
-    `장비 tab: worn, the sum of its factors, 강화 off at +5 (${JSON.stringify(tab)})`,
+    `장비 sheet: worn, the sum of its factors, 강화 off at +5 (${JSON.stringify(tab)})`,
   );
   await g.eval(() => {
-    document.getElementById('detailBack').click();
+    document.querySelector('#heroScreen [data-act="close"]').click();
     document.getElementById('collectionClose').click();
   });
   // a run: the fighting hero's gear is in the snapshot and in the shots and health

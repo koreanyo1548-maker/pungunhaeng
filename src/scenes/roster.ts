@@ -14,6 +14,7 @@ import { TUNE } from '../data/tune';
 import type { HeroId } from '../data/meta';
 import { openCollection, refreshCollection } from '../ui/collection';
 import { gearTab } from './gear-screen';
+import { openHeroScreen } from './hero-screen';
 import type { Collection, Detail, Tile } from '../ui/collection';
 
 const attackAt = (level: number) => TUNE.attack + level - 1;
@@ -129,6 +130,8 @@ const ROSTER: Collection = {
   tiles: () => [...PLAYABLE_HEROES].sort((a, b) => Number(heroOwned(b)) - Number(heroOwned(a))).map(tile),
   detail: id => detail(id as HeroId),
   portraits: true,
+  // 2026-11-30: a hero opens the full 영웅 화면 (scenes/hero-screen.ts); `detail` (the old popup) stays for reference
+  open: id => openHeroScreen(id as HeroId),
 };
 
 export const openRoster = () => openCollection(ROSTER);

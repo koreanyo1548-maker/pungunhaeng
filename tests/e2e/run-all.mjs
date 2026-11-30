@@ -1054,29 +1054,43 @@ async function scenarioF(browser, seed) {
     g.page.$$eval('#choice .party-hero', els =>
       els.map(e => ({ name: e.querySelector('h3').textContent, locked: e.classList.contains('locked') })),
     );
-  // 영웅 screen: grid, joined first; popups
-  await g.eval(() => document.getElementById('openRoster').click());
-  const tiles = await g.page.$$eval('#collectionGrid .tile', els =>
-    els.map(e => ({ locked: e.classList.contains('locked'), text: e.textContent })),
-  );
+  // the 캐릭터 menu opens the 영웅 화면 at once (no grid since 2026-11-30); the arrows go through the 4 heroes in play,
+  // joined first
+  const walk = await g.eval(() => {
+    document.getElementById('openRoster').click();
+    const out = [];
+    for (let k = 0; k < 5; k++) {
+      const hs = document.getElementById('heroScreen');
+      out.push({
+        name: hs.querySelector('#heroScreenName').textContent,
+        locked: hs.querySelector('.hero-screen').classList.contains('locked'),
+      });
+      hs.querySelector('[data-act="next"]').click();
+    }
+    document.querySelector('#heroScreen [data-act="close"]').click();
+    return {
+      out,
+      grid: !document.getElementById('collection').classList.contains('hidden'),
+      mode: window.__g.mode,
+    };
+  });
   check(
     f,
-    tiles.length === 4 && tiles.filter(t => t.locked).length === 3 && !tiles[0].locked,
-    `영웅 grid (4 heroes in play): 1 joined, then 3 locked (${tiles.map(t => t.locked)})`,
-  );
-  check(
-    f,
-    tiles.slice(1).every(t => /잠김/.test(t.text)) &&
-      /Lv 1/.test(tiles[0].text) &&
-      /★☆☆☆☆/.test(tiles[0].text) &&
-      !/Lv 1 ★/.test(tiles[0].text),
-    `portrait tiles: the name, Lv and 성급 on joined heroes, 잠김 on the rest (${tiles[0].text} | ${tiles[2].text})`,
+    !walk.grid &&
+      walk.mode === 'title' &&
+      walk.out.length === 5 &&
+      /풍운객/.test(walk.out[0].name) &&
+      !walk.out[0].locked &&
+      walk.out.slice(1, 4).every(h => h.locked) &&
+      walk.out[4].name === walk.out[0].name,
+    `캐릭터: the 영웅 화면 at once, 4 heroes by the arrows (1 joined, 3 locked), back to the first (${JSON.stringify(walk)})`,
   );
   // the 영웅 화면 (2026-11-30): name · Lv · 성급 on top, the picture, arrows, and 레벨 · 장비 · 성급 sheets; a locked hero
   // has only 성급
   const popup = i =>
     g.eval(i => {
-      document.querySelectorAll('#collectionGrid .tile')[i].click();
+      document.getElementById('openRoster').click();
+      for (let k = 0; k < i; k++) document.querySelector('#heroScreen [data-act="next"]').click();
       const hs = () => document.getElementById('heroScreen');
       const out = {
         head: hs().querySelector('.hero-screen-head').textContent,
@@ -1121,7 +1135,6 @@ async function scenarioF(browser, seed) {
     /잠김/.test(locked0.art) && locked0.menu === '레벨×,장비×,성급' && /1개면 합류/.test(locked0.stars),
     `a locked hero's screen: only 성급, which says how to join (${JSON.stringify(locked0)})`,
   );
-  await g.eval(() => document.getElementById('collectionClose').click());
 
   // the hero screen: owned first; a locked hero cannot be chosen
   await g.setOut(0); // S1 산길
@@ -1164,14 +1177,13 @@ async function scenarioF(browser, seed) {
   // 레벨업 on the 영웅 screen: 엽전 for one level, capped by 성급 (풍운객 is ★3 now: up to Lv 30)
   await g.eval(() => document.getElementById('retry').click());
   await g.eval(() => window.__g.loadProfile({ ...window.__g.profile, coins: 1000 }));
-  await g.eval(() => document.getElementById('openRoster').click());
   const button = () =>
     g.eval(() => {
       const b = document.querySelector('#heroScreen .hero-sheet .primary');
       return b ? { text: b.textContent, off: b.disabled } : null;
     });
   await g.eval(() => {
-    document.querySelectorAll('#collectionGrid .tile')[0].click();
+    document.getElementById('openRoster').click();
     document.querySelector('#heroScreen [data-sheet="level"]').click();
   });
   const before = await button();
@@ -1196,7 +1208,7 @@ async function scenarioF(browser, seed) {
   );
   await g.eval(() => {
     document.querySelector('#heroScreen [data-act="close"]').click();
-    document.querySelectorAll('#collectionGrid .tile')[0].click();
+    document.getElementById('openRoster').click();
     document.querySelector('#heroScreen [data-sheet="level"]').click();
   });
   const capped = await button();
@@ -1208,10 +1220,7 @@ async function scenarioF(browser, seed) {
   await g.eval(() =>
     window.__g.loadProfile({ ...window.__g.profile, levels: { ...window.__g.profile.levels, pungun: 2 } }),
   );
-  await g.eval(() => {
-    document.querySelector('#heroScreen [data-act="close"]').click();
-    document.getElementById('collectionClose').click();
-  });
+  await g.eval(() => document.querySelector('#heroScreen [data-act="close"]').click());
 
   // next run: 홍련 joined, 풍운객 ★3 (6 pieces) and Lv 2 in the preview and the snapshot
   await g.setOut(0);
@@ -1646,9 +1655,11 @@ async function scenarioJ(browser, seed) {
     }),
   );
   // the 장비 sheet of the 영웅 화면: put 청강검 ★3 +5 on 풍운객 (강화 is off: it is at +5)
-  await g.eval(() => document.getElementById('openRoster').click());
   await g.eval(() => {
-    document.querySelector('#collectionGrid .tile[data-id="pungun"]').click();
+    document.getElementById('openRoster').click();
+    // to 풍운객 by the arrows
+    for (let k = 0; k < 4 && !/풍운객/.test(document.getElementById('heroScreenName').textContent); k++)
+      document.querySelector('#heroScreen [data-act="next"]').click();
     document.querySelector('#heroScreen [data-sheet="gear"]').click();
     document.querySelector('#heroScreen [data-slot="weapon"]').click();
     document.querySelector('#heroScreen [data-gear="1"]').click();
@@ -1669,7 +1680,6 @@ async function scenarioJ(browser, seed) {
   );
   await g.eval(() => {
     document.querySelector('#heroScreen [data-act="close"]').click();
-    document.getElementById('collectionClose').click();
   });
   // a run: the fighting hero's gear is in the snapshot and in the shots and health
   await g.setOut(0);

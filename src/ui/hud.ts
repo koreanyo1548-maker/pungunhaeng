@@ -116,11 +116,12 @@ export function syncQuestHUD() {
     $('comboMult').textContent = '점수 ×' + Math.min(5, 1 + Math.floor(G.state.combo / 10));
   }
   syncSwapHUD();
-  // the strip (where the 공명의 조짐 was): the 권능 결정체 taken of the run's six; it glows while one is on the field
+  // the strip (where the 공명의 조짐 was) is hidden since 2026-11-30 (no 결정체 gauge in play; the pause and result
+  // screens still say how many were taken). Its contents are kept up to date for when it comes back.
   const c = G.state.crystals,
     el = $('questHud'),
     all = BASELINE.crystal.count;
-  el.classList.remove('hidden');
+  el.classList.add('hidden');
   el.style.setProperty('--c', CRYSTAL_COLOR);
   $('questTitle').textContent = '결정체';
   el.classList.toggle(

@@ -37,7 +37,11 @@ try {
       document.querySelector('#openRoster').click();
     });
     // the 영웅 화면's 장비 sheet (2026-11-30): the gear picked, the four slots worn, the gear held
-    await page.click('#collectionGrid [data-id="pungun"]');
+    // the 캐릭터 menu opens the 영웅 화면 at once (2026-11-30); to 풍운객 by the arrows
+    await page.evaluate(() => {
+      for (let k = 0; k < 4 && !/풍운객/.test(document.getElementById('heroScreenName').textContent); k++)
+        document.querySelector('#heroScreen [data-act="next"]').click();
+    });
     await page.click('#heroScreen [data-sheet="gear"]');
     assert.equal(await page.locator('.hero-gear-list > .hero-gear-item').count(), 30);
     assert.equal(await page.locator('.hero-gear-slot').count(), 4);

@@ -1,5 +1,5 @@
-// Visual/interaction regression for the encounter layout, now the 공명의 조짐 card (2026-11: one card, a tap takes
-// it; no 인연, passer-by or choice of two); no balance simulation.
+// Visual/interaction regression for the in-run choice screen, now the 권능 choice (2026-11-30: the 공명의 조짐 card
+// was removed with the 권능 결정체): three cards, each with its picture, a tap picks; no balance simulation.
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -46,46 +46,51 @@ try {
     await page.evaluate(() => {
       document.querySelectorAll('.party-hero')[0].click();
       document.getElementById('formationConfirm').click();
-      window.__step(2);
-      // the first 조짐 opens with the stage: take it, then fly a while
-      document.querySelector('#choice .card').click();
       window.__step(180);
     });
-    for (const t of ['graze', 'step', 'nearKill', 'rowClear', 'combo']) {
-      const expected = await page.evaluate(async t => {
+    for (let k = 0; k < 5; k++) {
+      const opened = await page.evaluate(async () => {
+        const { gainCrystal } = await import('/src/systems/crystal.ts');
         const { G } = await import('/src/core/context.ts');
-        const { openEncounter } = await import('/src/scenes/encounter.ts');
-        G.state.quest = null;
-        G.state.meetArrive = undefined;
-        G.state.forceSign = t;
-        openEncounter();
-        return { title: document.getElementById('choiceTitle').textContent };
-      }, t);
-      assert.equal(expected.title, '공명의 조짐');
-      const offers = page.locator('.encounter-offer');
-      assert.equal(await offers.count(), 1, `${t}: one 조짐`);
-      assert.equal(await page.locator('#choice .act').count(), 0, `${t}: no buttons`);
-      assert.ok((await offers.first().innerText()).includes('공명'), `${t}: what meeting it brings`);
-      assert.ok(
-        await page
-          .locator('#choice .card img')
-          .first()
-          .evaluate(img => img.complete && img.naturalWidth > 0),
-        `${t}: card image loaded`,
-      );
+        gainCrystal(G.player);
+        window.__step(2);
+        return {
+          title: document.getElementById('choiceTitle').textContent,
+          held: G.state.skills.length,
+        };
+      });
+      assert.equal(opened.title, '권능', `choice ${k + 1}: the 권능 choice`);
+      const cards = page.locator('#choice button.card');
+      assert.equal(await cards.count(), 3, `choice ${k + 1}: three 권능`);
+      for (let i = 0; i < 3; i++)
+        assert.ok(
+          await cards
+            .nth(i)
+            .locator('img')
+            .evaluate(img => img.complete && img.naturalWidth > 0),
+          `choice ${k + 1}: picture ${i + 1} loaded`,
+        );
       const geometry = await page.locator('#choice .panel').evaluate(el => ({
         overflow: el.scrollWidth > el.clientWidth,
-        tap: !!el.querySelector('.encounter-tap'),
+        cards: [...el.querySelectorAll('button.card')].map(b => {
+          const r = b.getBoundingClientRect();
+          return { h: r.height, b: r.bottom };
+        }),
+        bottom: el.getBoundingClientRect().bottom,
       }));
-      assert.deepEqual(geometry, { overflow: false, tap: true }, `${t}: fits, with its countdown`);
-      if (t === 'graze') await page.screenshot({ path: `${output}/sign-${viewport.width}.png` });
-      await page.locator('#choice').click();
-      const q = await page.evaluate(async () => {
+      assert.equal(geometry.overflow, false);
+      assert.ok(
+        geometry.cards.every(r => r.h >= 44 && r.b <= geometry.bottom + 1),
+        `choice ${k + 1}: cards visible ${JSON.stringify(geometry)}`,
+      );
+      if (k === 0) await page.screenshot({ path: `${output}/power-${viewport.width}.png` });
+      await cards.nth(k % 3).click();
+      const after = await page.evaluate(async () => {
         const { G } = await import('/src/core/context.ts');
-        return { t: G.state.quest.t, target: G.state.quest.target, mode: G.mode };
+        return { mode: G.mode, levels: G.state.skills.reduce((a, s) => a + s.level, 0) };
       });
-      assert.equal(q.t, t);
-      assert.equal(q.mode, 'play');
+      assert.equal(after.mode, 'play');
+      assert.equal(after.levels, k + 1, `choice ${k + 1}: one level more`);
     }
     // The encounter skin must not leak into the hero screen / other choices.
     await page.evaluate(async () => {
@@ -94,7 +99,7 @@ try {
     assert.equal(await page.locator('#choice.encounter-screen').count(), 0);
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(`PASS ${viewport.width}: the 조짐 card for every condition, a tap takes it, geometry`);
+    console.log(`PASS ${viewport.width}: five 권능 choices, pictures, a tap picks, geometry`);
   }
 } finally {
   await browser.close();

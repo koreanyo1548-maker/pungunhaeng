@@ -7,7 +7,7 @@ import { SIMMA } from '../data/stages';
 import { openChoice } from './choice';
 
 export function openFinalGate(onEnter: () => void) {
-  // (2026-11: it listed the 인연 met; 인연 are not used since 공명, so it lists the 공명 기술 held)
+  // (2026-11: it listed the 인연 met; 인연 are not used since 공명, so it lists the 권능 held)
   const list = G.state.skills.length
     ? G.state.skills
         .map(s => `<b style="color:${BR[SKILLS[s.id].br].color}">${SKILLS[s.id].name}</b> (Lv ${s.level})`)
@@ -20,9 +20,9 @@ export function openFinalGate(onEnter: () => void) {
     cards: [
       {
         color: SIMMA.color,
-        tag: '지난 공명',
+        tag: '지난 권능',
         title: SIMMA.enter,
-        desc: '<b>공명 기술:</b> ' + list,
+        desc: '<b>권능:</b> ' + list,
         onPick: onEnter,
       },
     ],

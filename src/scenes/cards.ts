@@ -58,7 +58,7 @@ function detail(id: NpcId): Detail {
       now,
       goal,
     },
-    // the 인연 skills were removed (공명 기술 replaced them); only their levels are listed
+    // the 인연 skills were removed (권능 replaced them); only their levels are listed
     sections: n.levels.map((_, i) => ({ title: `${i + 1}단계`, body: `인연 ${shown}단계 · 쉬는 중` })),
     track: {
       title: '인연 단계 · 호감도로 오른다',

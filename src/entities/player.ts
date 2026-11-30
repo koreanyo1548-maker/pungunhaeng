@@ -48,7 +48,7 @@ export function shoot() {
   if (activeHeroId() !== 'pungun' && G.player.swingCount % 3 === 0)
     paintFX(1, G.player.x + 15, G.player.y - 35, 82, 0.22, -0.55, 0, 0.5);
   // Every hero shoots the same: one shot a volley at every level (the level raises its power), two lines side by side
-  // while the 듀얼샷 item lasts; traits and gear add piercing, 그림자 분신 (a 공명 기술) clones.
+  // while the 듀얼샷 item lasts; traits and gear add piercing, 그림자 분신 (a 권능) clones.
   const extra = basicShotOptions(),
     lines = G.state.dual > 0 ? [-9, 9] : [0];
   for (const from of [0, ...cloneOffsets()])

@@ -13,8 +13,8 @@ export type { HeroId, NpcId };
 /** 엽전 added to the bank for beating a stage's boss. */
 export const CLEAR_BONUS = 300;
 
-/** Heroes given for free on a new save (one that fits each road). */
-export const STARTERS: readonly HeroId[] = ['pungun', 'bicheon'];
+/** Heroes given for free on a new save (2026-11-30: 풍운객 alone; 비천 is out of play). */
+export const STARTERS: readonly HeroId[] = ['pungun'];
 
 // ---- pieces → 성급, 호감도 → 인연 level (the same steps)
 /** total pieces (or 호감도) needed for levels 1 to 5 (a hero's level 1 = unlocked) */

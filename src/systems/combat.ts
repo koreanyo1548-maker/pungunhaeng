@@ -11,6 +11,11 @@ import { burst, impact, label, paintFX, ring } from '../render/fx';
 import { pfx, ramp } from '../render/pfx';
 import { hasSkill } from './skill-state';
 import { attackBonus, heroAttack } from './hero-effects';
+import { activeHeroId } from './formation';
+import { HEROES } from '../data/heroes';
+import { BLASTS, GOLD_RAIN, TIME_STOP_SECONDS, VOLLEY } from '../data/blasts';
+import type { BlastKind } from '../data/blasts';
+import { rainCoins } from '../entities/pickups';
 import { notify, syncHUD } from '../ui/hud';
 
 const BLAST = ramp('#7fe6cf'),
@@ -21,10 +26,34 @@ const BLAST = ramp('#7fe6cf'),
 export function shotPower() {
   return heroAttack() * (1 + attackBonus());
 }
+/** 필살기 (data/blasts.ts): the hero's own; one less to use. */
 export function blast() {
   if (G.mode !== 'play' || G.state.bombs <= 0 || ['clear', 'warning'].includes(G.state.phase)) return;
   G.state.bombs--;
-  actionCallout('blast');
+  const kind: BlastKind = HEROES[activeHeroId()].blast ?? 'clear';
+  actionCallout(kind === 'clear' ? 'blast' : kind);
+  if (kind === 'clear') clearBlast();
+  else if (kind === 'timestop') {
+    G.state.timeStop = TIME_STOP_SECONDS;
+    ring(G.player.x, G.player.y, '#c9d8ff', 20, 950, 0.7);
+    G.flash = 0.15;
+    tone(220, 0.5, 'sine', 0.12, 110);
+  } else if (kind === 'gold') {
+    rainCoins(GOLD_RAIN);
+    ring(G.player.x, G.player.y, '#ffdf87', 16, 700, 0.6);
+    chime();
+  } else {
+    G.state.volley = VOLLEY.seconds;
+    G.state.volleyTimer = 0;
+    ring(G.player.x, G.player.y, '#8ed6cc', 14, 260, 0.45);
+    tone(660, 0.2, 'triangle', 0.1, 990);
+  }
+  if (kind !== 'clear') emit('blast', { killed: 0 });
+  notify(BLASTS[kind].name, 0.8);
+  syncHUD();
+}
+/** 광역: every enemy and 운석 on screen is gone, the boss takes a big hit, 1.5 s of invulnerability */
+function clearBlast() {
   G.hazards = [];
   const before = G.state.kills;
   G.state.blasting = true;
@@ -49,9 +78,24 @@ export function blast() {
   G.shake = 10;
   G.flash = 0.2;
   boom(true);
-  notify('필살기', 0.8);
-  syncHUD();
 }
+/** 유도 다발: while it lasts, homing swords of one basic shot's power, VOLLEY.perSecond a second. */
+export function updateVolley(dt: number) {
+  if (!(G.state.volley > 0)) return;
+  G.state.volley -= dt;
+  G.state.volleyTimer -= dt;
+  while (G.state.volleyTimer <= 0 && G.state.volley > -dt) {
+    G.state.volleyTimer += 1 / VOLLEY.perSecond;
+    const side = (G.state.volleyCount = (G.state.volleyCount ?? 0) + 1) % 2 ? 1 : -1;
+    fireShot(G.player.x + side * 14, G.player.y - 36, side * 260, D(), {
+      kind: 'sword',
+      homing: true,
+      vy: 760,
+      color: '#8ed6cc',
+    });
+  }
+}
+
 /** the damage of one basic shot; skills hit for multiples of it */
 export const D = () => shotPower();
 export interface ShotOptions {

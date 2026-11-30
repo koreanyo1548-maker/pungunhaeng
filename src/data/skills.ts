@@ -5,8 +5,8 @@ import { D, aoe, column, fan, fireShot } from '../systems/combat';
 import { WINDOWS } from '../systems/skill-state';
 import { visualSkill } from '../core/skill-context';
 
-// 공명 기술 (2026-11, docs/resonance-plan.md): what the protagonist's 공명 gives in a run. A met 공명의 조짐 offers
-// three of these (a new one, or the next level of one held); a run holds SKILL_SLOTS of them, each up to
+// 권능 (2026-11, docs/resonance-plan.md; called 공명 기술 until 2026-11-30): what the protagonist passes on to the
+// daughter in a run. A 권능 결정체 (systems/crystal.ts) offers three of these (a new one, or the next level of one held); a run holds SKILL_SLOTS of them, each up to
 // SKILL_LEVEL_MAX. Each grows along one way (`axis`): projectiles, power, reach, cooldown or time on.
 // They came from the 인연 skills (기탄, 태극운검, 녹림도법, 잔영검, 붕산권, 천마군림) and the old entry skills of 비천,
 // 홍련, 묵영 and 목청완 (어검진, 홍련화, 그림자 분신, 관창), which went with the party (편대).

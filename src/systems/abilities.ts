@@ -9,7 +9,7 @@ import { targetable } from '../entities/enemies';
 import { syncHUD } from '../ui/hud';
 import type { SkillInstance } from '../core/state-types';
 
-// 공명 기술 at work (definitions in data/skills.ts). Event skills fire from combat events, tick skills on their
+// 권능 at work (definitions in data/skills.ts). Event skills fire from combat events, tick skills on their
 // period while the stage fights, aura skills every frame, and window skills (systems/skill-state.ts) are read
 // where the game uses them; their clock only runs while the stage fights.
 export { hasSkill } from './skill-state';
@@ -41,7 +41,7 @@ export function updateSkills(dt) {
     executeSkill(s, cooldown(d, s.level), () => d.fx(null, s.level, s));
   }
 }
-/** 공명: a new skill (level 1), or the next level of one held. It lasts for the run. */
+/** A 권능 chosen: a new one (level 1), or the next level of one held. It lasts for the run. */
 export function learn(id: SkillId) {
   const held = G.state.skills.find(s => s.id === id);
   if (held) {

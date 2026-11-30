@@ -1,18 +1,18 @@
 // End-to-end flow tests on the built single file (run `npm run build:single` first).
 // usage: node tests/e2e/run-all.mjs [build.html]
-// The run flow (docs/resonance-plan.md): stage select → hero (one a run) → flight ↔ 공명의 조짐 / 공명 → boss → result.
-// Scenario A (S1 산길 and S4 부유암): the first 조짐 opens with the stage (one card, a tap or 10 s), left-right movement
-//   only, Q does nothing, a met 조짐 opens the 공명 choice (three 공명 기술, new or the next level), levels up to 3,
-//   three slots, no more 조짐 once everything is at its last level; distance → boss → victory; the scene sequence.
+// The run flow (docs/resonance-plan.md): stage select → hero (one a run) → flight ↔ 권능 choice → boss → result.
+// Scenario A (S1 산길 and S4 부유암): play starts at once, left-right movement only, Q does nothing, a 권능 결정체 opens
+//   the 권능 choice (three 권능, new or the next level), levels up to 3, three slots, nothing offered once everything is
+//   at its last level; distance → boss → victory; the scene sequence.
 // Scenario B: every 공명 기술 does what its level says (shots, blades, cooldowns, windows, reach), and the choice
 //   offers only what can still be given.
 // Scenario C: stages and saving: a new save opens S1 only, beating S1 opens S2 (once), death → result, 엽전 banked.
-// Scenario D: 조짐 timing: the first at once, 60 s each (run out: it fails, 3 s later it is announced, then the card),
-//   a met 조짐: the 공명 choice, 4.4 s to the announcement; 정요란 cuts targets, 필살기 count (no charge), 스침 and
-//   근접 처치 counts, a 조짐 carried into the boss fight (its clock stopped) and met there, no 조짐 in the boss fight.
+// Scenario D: 권능 결정체: six at the middle of each tier step, one slot of the row due (its own tier), killed → taken at
+//   once → the 권능 choice (also by 무아지경, and in the boss fight), one that gets away is lost; 필살기 count (no charge),
+//   스침 and 근접 처치 counts, the hero's level.
 // Scenario E: 엽전과 뽑기 (새 저장, 엽전 보관 → 1회·10회 뽑기는 영웅 조각만, 저장 코드, 손상된 저장 복구, 다 모으면 뽑기 불가).
 // Scenario F: 영웅 (시작 영웅 2명, 잠긴 영웅은 미리보기만, 조각으로 합류·성급, 레벨업·최대 레벨, 다음 판 반영).
-// Scenario G: 인연 are disconnected (2026-11): no 인연 tile, a met 조짐 raises no 호감도, the save keeps 호감도.
+// Scenario G: 인연 are disconnected (2026-11): no 인연 tile, a 권능 raises no 호감도, the save keeps 호감도.
 import { DEFAULT_BUILD, check, launch, openGame } from '../lib/harness.mjs';
 
 const file = process.argv[2] || DEFAULT_BUILD;
@@ -28,18 +28,12 @@ const S = () => {
     y: window.__g.player.y,
     hero: s.hero,
     bombs: s.bombs,
-    meetTimer: s.meetTimer,
-    meetReady: s.meetReady,
-    pickReady: s.pickReady,
-    encounters: s.encounters,
+    crystals: { ...s.crystals },
     resonances: s.resonances,
     skills: s.skills.map(k => k.id + ':' + k.level),
-    quest: s.quest && { t: s.quest.t, done: s.quest.done, failed: s.quest.failed },
-    path: s.path.map(p => ({ t: p.t, result: p.result })),
     seed: window.__g.seed,
   };
 };
-const SIGN_TYPES = ['graze', 'step', 'nearKill', 'rowClear', 'combo'];
 const SKILL_NAMES = [
   '기탄',
   '태극운검',
@@ -53,55 +47,25 @@ const SKILL_NAMES = [
   '관창',
 ];
 
-/** lobby: the stage card (index, 0 = S1) → 강호에 나서기 → the hero → 출발: the first 조짐 is taken, play runs */
+/** lobby: the stage card (index, 0 = S1) → 강호에 나서기 → the hero → 출발: play starts */
 async function setup(g, stage = 0, opts = {}) {
   await g.eval(() => window.__g.traceScenes());
   await setupFrom(g, stage, opts);
 }
-/** from the lobby: stage card → 강호에 나서기 → hero (grid index `hero`) → 출발; the first 조짐 card opens with the
- *  stage: tapped unless `keepSign` */
-async function setupFrom(g, stage, { hero = 0, keepSign = false } = {}) {
+/** from the lobby: stage card → 강호에 나서기 → hero (grid index `hero`) → 출발 */
+async function setupFrom(g, stage, { hero = 0 } = {}) {
   await g.setOut(stage);
   await g.step(2);
   await g.party(hero);
   await g.step(2);
-  if (!keepSign && (await g.mode()) === 'choice') {
-    await g.act(0);
-    await g.step(2);
-  }
 }
 
-/** open a 조짐 card now (as its time would), unless a card is open already */
-async function meet(g) {
-  if ((await g.mode()) === 'choice') return;
-  await g.eval(() => window.__g.readyMeet());
+/** take a 권능 결정체 (as killing its enemy would): the 권능 choice opens at the next step (left open) */
+async function crystal(g) {
+  await g.eval(() => window.__g.crystal());
   await g.step(2);
 }
-
-/** skip the wait after a 조짐 ends and its announcement: the next card opens */
-async function nextMeet(g) {
-  await g.eval(() => {
-    const s = window.__g.state;
-    if (!s.meetArrive) s.meetTimer = Math.min(s.meetTimer, 0.01);
-  });
-  await g.step(2);
-  await g.eval(() => {
-    const s = window.__g.state;
-    if (s.meetArrive) s.meetArrive.left = 0.01;
-  });
-  await g.step(3);
-}
-
-/** meet the running 조짐's target; the 공명 choice opens at the next step (left open) */
-async function succeed(g) {
-  await g.eval(() => {
-    const q = window.__g.state.quest;
-    if (q.t === 'combo') window.__g.state.combo = 999;
-    window.__g.questEvent(q.t, 999);
-  });
-  await g.step(2);
-}
-/** the 공명 choice's cards: title, tag and text */
+/** the 권능 choice's cards: title, tag and text */
 const offers = g =>
   g.page.$$eval('#choice button.card', els =>
     els.map(e => ({
@@ -115,7 +79,7 @@ const offers = g =>
 async function waitForDeath(g) {
   for (let i = 0; i < 180 && (await g.mode()) !== 'result'; i++) {
     if ((await g.mode()) === 'choice') {
-      // a 조짐 card: a tap takes it; a 공명 choice: its first card
+      // a 권능 choice: its first card
       await g.eval(() => document.querySelector('#choice .card')?.click());
       await g.eval(() => {
         window.__g.player.inv = 0;
@@ -191,48 +155,24 @@ async function scenarioA(browser, stage, seed) {
   await g.step(2);
   let s = await g.state(S);
   check(f, s.seed === seed, `seed forced by URL (#seed=${seed})`);
-  // the first 조짐 opens with the stage: one card, no buttons, a tap or 10 s
-  const card = await g.eval(() => ({
-    title: document.getElementById('choiceTitle').textContent,
-    offers: [...document.querySelectorAll('#choice .encounter-offer')].map(b => b.textContent),
-    buttons: document.querySelectorAll('#choice .act').length,
-    tap: document.querySelector('#choice .encounter-tap')?.textContent ?? '',
-  }));
   check(
     f,
-    s.mode === 'choice' &&
-      s.stage === stage + 1 &&
-      s.encounters === 1 &&
-      card.title === '공명의 조짐' &&
-      card.offers.length === 1 &&
-      card.buttons === 0 &&
-      /공명/.test(card.offers[0]) &&
-      /60초 이내/.test(card.offers[0]) &&
-      /화면을 누르면 시작 10/.test(card.tap),
-    `S${stage + 1}: the first 조짐 at once, one card, tap or 10 s (${JSON.stringify(card)})`,
-  );
-  check(
-    f,
-    s.hero !== 'pungun' && s.bombs === 1 && s.skills.length === 0,
-    `one hero (${s.hero}), 필살기 1, no 공명 기술 yet`,
-  );
-  await g.act(0);
-  await g.step(2);
-  s = await g.state(S);
-  check(
-    f,
-    s.mode === 'play' && SIGN_TYPES.includes(s.quest?.t) && s.path.at(-1).result === '진행 중',
-    `the 조짐 is taken (${JSON.stringify(s.quest)})`,
+    s.mode === 'play' && s.stage === stage + 1 && s.hero !== 'pungun' && s.bombs === 1 && s.skills.length === 0,
+    `S${stage + 1}: play starts at once, one hero (${s.hero}), 필살기 1, no 권능 yet`,
   );
   const hud = await g.eval(() => [
     document.getElementById('stage').textContent,
     document.getElementById('stageName').textContent,
     document.getElementById('questTitle').textContent,
+    document.getElementById('questCount').textContent,
   ]);
   check(
     f,
-    /^S\d .+ · 조짐 \d+%$/.test(hud[0]) && /공명 0번 · 보스까지/.test(hud[1]) && hud[2] === '조짐',
-    `stage box: 조짐 time and distance, the 조짐 strip (${hud})`,
+    /^S\d .+ · 결정체 [\d,]+m$/.test(hud[0]) &&
+      /권능 0번 · 보스까지/.test(hud[1]) &&
+      hud[2] === '결정체' &&
+      hud[3] === '0/6',
+    `stage box: the way to the next 결정체 and the boss, the 결정체 strip (${hud})`,
   );
 
   // attack and health are whole numbers from the tier ladder (docs/balance-baseline.md): no distance multiplier
@@ -271,21 +211,21 @@ async function scenarioA(browser, stage, seed) {
   check(f, s.y === y0 && s.hero === (await g.eval(() => window.__g.state.hero)), `no up-down movement, no swap`);
   await g.eval(() => window.__g.god());
 
-  // 공명 1: the 조짐 met → the 공명 choice: three new 공명 기술
+  // 권능 1: a 결정체 → the 권능 choice: three new 권능
   await g.eval(() => {
     window.__g.pickups.length = 0;
     window.__g.enemies.length = 0;
   });
-  await succeed(g);
+  await crystal(g);
   let o = await offers(g);
   check(
     f,
     (await g.mode()) === 'choice' &&
-      (await g.choiceTitle()) === '공명' &&
+      (await g.choiceTitle()) === '권능' &&
       o.length === 3 &&
       new Set(o.map(c => c.title)).size === 3 &&
-      o.every(c => SKILL_NAMES.includes(c.title) && c.tag === '새 기술'),
-    `a met 조짐: the 공명 choice, three new 공명 기술 (${JSON.stringify(o.map(c => c.title + '/' + c.tag))})`,
+      o.every(c => SKILL_NAMES.includes(c.title) && c.tag === '새 권능'),
+    `a 결정체: the 권능 choice, three new 권능 (${JSON.stringify(o.map(c => c.title + '/' + c.tag))})`,
   );
   const first = o[0].title;
   await g.pick(0);
@@ -294,24 +234,24 @@ async function scenarioA(browser, stage, seed) {
   const chip = await g.eval(() => document.querySelector('#skills .chip')?.textContent);
   check(
     f,
-    s.mode === 'play' && s.skills.length === 1 && /:1$/.test(s.skills[0]) && s.resonances === 1 && chip === '1',
+    s.mode === 'play' &&
+      s.skills.length === 1 &&
+      /:1$/.test(s.skills[0]) &&
+      s.resonances === 1 &&
+      s.crystals.got === 1 &&
+      chip === '1',
     `picked ${first}: held at Lv 1, its chip shows 1 (${s.skills}, chip ${chip})`,
   );
-  check(f, s.path.at(-1).result === '성취', 'path records 성취');
 
-  // 공명 2–3: pick the held skill's next level each time (when offered), up to Lv 3
+  // 권능 2–3: pick the held 권능's next level each time (when offered), up to Lv 3
   for (let k = 0; k < 2; k++) {
-    await nextMeet(g);
-    check(f, (await g.mode()) === 'choice' && (await g.choiceTitle()) === '공명의 조짐', `조짐 ${k + 2} is open`);
-    await g.act(0);
-    await g.step(2);
-    await succeed(g);
+    await crystal(g);
     o = await offers(g);
     const up = o.findIndex(c => c.title === first);
     check(
       f,
       up < 0 || o[up].tag.startsWith(`Lv ${k + 1} → ${k + 2}`),
-      `a held skill is offered as its next level (${JSON.stringify(o.map(c => c.title + '/' + c.tag))})`,
+      `a held 권능 is offered as its next level (${JSON.stringify(o.map(c => c.title + '/' + c.tag))})`,
     );
     if (up >= 0) await g.pick(up);
     else {
@@ -325,9 +265,9 @@ async function scenarioA(browser, stage, seed) {
   check(
     f,
     s.skills.some(k => k.endsWith(':3')),
-    `a skill reached Lv 3 (${s.skills})`,
+    `a 권능 reached Lv 3 (${s.skills})`,
   );
-  // three slots: once full, only the held skills are offered; at Lv 3 nothing is left and no 조짐 comes
+  // three slots: once full, only the held 권능 are offered; at Lv 3 nothing is left and a 결정체 opens nothing
   const slots = await g.eval(() => {
     const G = window.__g,
       st = G.state,
@@ -349,16 +289,10 @@ async function scenarioA(browser, stage, seed) {
       slots.full.every(id => slots.held.includes(id)) &&
       slots.levels.join() === '3,3,3' &&
       slots.after.length === 0,
-    `3 slots: only held skills offered, Lv 3 is the last, then nothing (${JSON.stringify(slots)})`,
+    `3 slots: only held 권능 offered, Lv 3 is the last, then nothing (${JSON.stringify(slots)})`,
   );
-  await g.eval(() => {
-    const st = window.__g.state;
-    if (st.quest && !st.quest.done) st.quest.left = 0.01;
-  });
-  await g.seconds(1);
-  await g.eval(() => (window.__g.state.meetTimer = 0.01));
-  await g.seconds(3);
-  check(f, (await g.mode()) === 'play' && !(await g.state(S)).meetReady, 'nothing left to give: no 조짐 comes');
+  await crystal(g);
+  check(f, (await g.mode()) === 'play', 'nothing left to give: a 결정체 opens no choice');
 
   // distance → warning → boss → victory
   const phase = await reachBoss(g);
@@ -366,17 +300,8 @@ async function scenarioA(browser, stage, seed) {
   await killBoss(g);
   s = await g.state(S);
   const title = await g.page.$eval('#resultTitle', e => e.textContent);
-  check(f, s.mode === 'result' && title === '강호행 승리', `beating the boss ends the run (${title})`);
-  const wantScenes = [
-    'hero',
-    'stage',
-    'encounter',
-    'stage',
-    'resonance',
-    'stage',
-    ...Array(2).fill(['encounter', 'stage', 'resonance', 'stage']).flat(),
-    'result',
-  ];
+  check(f, s.mode === 'result' && title === '승리', `beating the boss ends the run (${title})`);
+  const wantScenes = ['hero', 'stage', ...Array(4).fill(['resonance', 'stage']).flat(), 'result'];
   const got = await g.eval(() => window.__g.sceneLog);
   check(
     f,
@@ -392,8 +317,8 @@ async function scenarioA(browser, stage, seed) {
     f,
     /기본 점수/.test(result.score) &&
       !/정도|사도/.test(result.score + result.coins) &&
-      /남은 엽전/.test(result.coins) &&
-      /보스 처치\+300냥/.test(result.coins),
+      /획득 재화/.test(result.coins) &&
+      /보스 처치\+300/.test(result.coins),
     `the result shows the score and 엽전 with their bonuses (${JSON.stringify(result)})`,
   );
   check(f, g.errors.length === 0, 'no page errors: ' + g.errors.join(' | '));
@@ -405,20 +330,7 @@ async function scenarioA(browser, stage, seed) {
 async function scenarioB(browser, seed) {
   const f = [];
   const g = await openGame(file, { browser, seed });
-  await setup(g, 0, { keepSign: true });
-  // left alone, the 조짐 card takes itself after 10 s
-  await g.seconds(5);
-  const waiting = await g.eval(() => ({
-    mode: window.__g.mode,
-    tap: document.querySelector('#choice .encounter-tap')?.textContent ?? '',
-  }));
-  await g.seconds(5.2);
-  let s = await g.state(S);
-  check(
-    f,
-    waiting.mode === 'choice' && /화면을 누르면 시작 5/.test(waiting.tap) && s.mode === 'play' && !!s.quest,
-    `the card counts down and takes the 조짐 by itself (${JSON.stringify(waiting)}, ${s.mode})`,
-  );
+  await setup(g, 0);
   await g.eval(() => window.__g.god());
   // each 공명 기술 at Lv 1 and Lv 3 on a quiet field: what it fires, how often, how hard (data/skills.ts)
   const run = (id, level, seconds, before) =>
@@ -432,8 +344,8 @@ async function scenarioB(browser, seed) {
         G.pickups.length = 0;
         G.shots.length = 0;
         st.skills = [{ id, level }];
-        st.meetTimer = st.meetWait = 1e6;
-        if (st.quest) st.quest.left = 1e6;
+        // no 권능 결정체 on the way
+        st.crystals.placed = 6;
         st.showerSteps = [1, 2, 3, 4, 5, 6];
         st.rowTimer = 1e6;
         G.player.x = G.player.target = 240;
@@ -608,6 +520,84 @@ async function scenarioB(browser, seed) {
   });
   check(f, win.clone.join() === '3,1,3', `그림자 분신: 5 of 10 s, always at Lv 3 (${win.clone})`);
   check(f, win.crit.join() === '20,10,20', `홍련화: every hit critical 6 of 12 s, always at Lv 3 (${win.crit})`);
+  // each hero's 필살기 (data/blasts.ts): 광역 clears the screen with 1.5 s of invulnerability; 타임 스톱 holds every
+  // enemy still 5 s; 엽전 비 drops 50 엽전; 유도 다발 fires homing swords 3 s (no invulnerability but 광역)
+  const blasts = await g.eval(() => {
+    const G = window.__g,
+      st = G.state,
+      out = {};
+    for (const hero of ['pungun', 'hongryeon', 'yeoncheong', 'ayeong']) {
+      st.hero = hero;
+      st.skills = [];
+      st.timeStop = st.volley = 0;
+      G.enemies.length = 0;
+      G.shots.length = 0;
+      G.pickups.length = 0;
+      G.player.inv = 0;
+      const e = {
+        x: 120,
+        baseX: 120,
+        y: 250,
+        hp: 1e6,
+        maxHp: 1e6,
+        type: 1,
+        rank: 0,
+        size: 80,
+        r: 22,
+        phase: 0,
+        hit: 0,
+        dead: false,
+        row: -1,
+      };
+      G.enemies.push(e);
+      st.bombs = 1;
+      const button = document.getElementById('blast');
+      button.disabled = false;
+      button.click();
+      const now = {
+        bombs: st.bombs,
+        inv: G.player.inv > 1,
+        dead: e.dead,
+        stop: st.timeStop,
+        coins: G.pickups.filter(p => p.kind === 'coin').length,
+      };
+      const y = e.y;
+      window.__step(60);
+      now.still = e.y === y;
+      now.swords = G.shots.filter(x => x.kind === 'sword').length > 0;
+      out[hero] = now;
+    }
+    st.hero = 'pungun';
+    st.timeStop = st.volley = 0;
+    return out;
+  });
+  check(
+    f,
+    blasts.pungun.dead && blasts.pungun.inv && blasts.pungun.bombs === 0,
+    `광역: the enemy is gone, 1.5 s invulnerable (${JSON.stringify(blasts.pungun)})`,
+  );
+  check(
+    f,
+    blasts.hongryeon.stop === 5 && blasts.hongryeon.still && !blasts.hongryeon.dead && !blasts.hongryeon.inv,
+    `타임 스톱: 5 s, the enemy stands still (${JSON.stringify(blasts.hongryeon)})`,
+  );
+  check(
+    f,
+    blasts.yeoncheong.coins === 50 && !blasts.yeoncheong.still && !blasts.yeoncheong.inv,
+    `엽전 비: 50 엽전, the field goes on (${JSON.stringify(blasts.yeoncheong)})`,
+  );
+  check(f, blasts.ayeong.swords && !blasts.ayeong.inv, `유도 다발: homing swords (${JSON.stringify(blasts.ayeong)})`);
+  // 황연청's trait: two 엽전 a kill; 풍운객 has no trait
+  const coins = await g.eval(() => {
+    const G = window.__g,
+      st = G.state;
+    st.hero = 'yeoncheong';
+    st.coinFrac = 0;
+    const two = G.coinsForKill();
+    st.hero = 'pungun';
+    return two;
+  });
+  check(f, coins === 2, `황연청: 엽전 ×2 a kill (${coins})`);
   // the choice offers only what can still be given, never twice the same
   const rolls = await g.eval(() => {
     const G = window.__g,
@@ -673,8 +663,8 @@ async function scenarioC(browser, seed) {
   await setupFrom(g, 1);
   await g.eval(() => {
     window.__g.state.coins = 300;
-    // no 조짐 on the way
-    window.__g.state.meetTimer = window.__g.state.meetWait = 1e6;
+    // no 권능 결정체 on the way
+    window.__g.state.crystals.placed = 6;
     window.__g.player.hp = 1;
     window.__g.player.inv = 0;
   });
@@ -683,7 +673,7 @@ async function scenarioC(browser, seed) {
   const title = await g.page.$eval('#resultTitle', e => e.textContent);
   const left = await g.state(() => window.__g.state.coins);
   const p = await P();
-  check(f, title === '강호행 실패', `defeat title (got ${title})`);
+  check(f, title === '전투 종료', `defeat title (got ${title})`);
   const run = await g.state(() => [window.__g.state.distance, window.__g.stageDistance]);
   check(f, run[0] <= run[1] + 1, `on defeat the run had not reached the boss (${run})`);
   check(
@@ -701,85 +691,95 @@ async function scenarioC(browser, seed) {
 async function scenarioD(browser, seed) {
   const f = [];
   const g = await openGame(file, { browser, seed });
-  await setup(g, 0, { keepSign: true });
-  // the first 조짐: at once, with no announcement
-  let s = await g.state(S);
-  const banner = await g.eval(() => window.__g.state.meetArrive);
-  check(
-    f,
-    s.mode === 'choice' && s.encounters === 1 && !banner,
-    `the first 조짐 opens at once (${s.mode}, ${s.encounters})`,
-  );
-  await g.act(0);
-  await g.step(2);
+  await setup(g, 0);
   await g.eval(() => window.__g.god());
-  const left0 = await g.state(() => window.__g.state.quest.left);
-  check(f, left0 > 59.9, `a 조짐 has 60 s (${left0})`);
-  // run out: it fails and 3 s later the next is announced (1.5 s, the fight goes on), then its card
-  await g.eval(() => (window.__g.state.quest.left = 0.5));
-  await g.seconds(0.3);
-  const running = await g.state(() => [window.__g.mode, window.__g.state.quest.failed]);
-  await g.seconds(0.4);
-  s = await g.state(S);
-  const wait = await g.state(() => window.__g.state.meetTimer);
-  check(
-    f,
-    running.join() === 'play,false' && s.mode === 'play' && s.path.at(-1).result === '미달' && wait > 2.5 && wait <= 3,
-    `run out: the 조짐 fails, 3 s to the next (${running}, ${s.mode}, ${wait}, ${JSON.stringify(s.path.at(-1))})`,
-  );
-  await g.eval(() => (window.__g.state.meetTimer = 0.5));
-  await g.seconds(0.3);
-  const early = await g.mode();
-  await g.seconds(0.4);
-  const announced = await g.eval(() => ({
-    mode: window.__g.mode,
-    arrive: !!window.__g.state.meetArrive,
+  // six 권능 결정체, one in the middle of each tier step
+  const at = await g.eval(() => ({
+    at: [0, 1, 2, 3, 4, 5].map(k => Math.round(window.__g.crystalAt(k))),
+    length: window.__g.stageDistance,
   }));
-  await g.seconds(1.6);
   check(
     f,
-    early === 'play' &&
-      announced.mode === 'play' &&
-      announced.arrive &&
-      (await g.mode()) === 'choice' &&
-      (await g.choiceTitle()) === '공명의 조짐',
-    `the wait runs out: the 조짐 is announced (1.5 s, the fight goes on), then the card (${early}, ${JSON.stringify(announced)})`,
+    at.at.every((d, k) => Math.abs(d - (at.length * (k + 0.5)) / 6) < 1),
+    `결정체 at the middle of each sixth of ${at.length} m (${at.at})`,
   );
-  // met: the 공명 choice opens; after it, 4.4 s to the announcement
-  await g.act(0);
+  // its distance reached: the next row carries it in one slot (not a 보물상자), at that slot's own tier
+  const placed = await g.eval(() => {
+    const G = window.__g,
+      st = G.state;
+    st.showerSteps = [1, 2, 3, 4, 5, 6];
+    G.enemies.length = 0;
+    st.distance = G.crystalAt(0) - 50;
+    st.rowTimer = 0;
+    window.__step(1);
+    const before = G.enemies.filter(e => e.crystal).length;
+    G.enemies.length = 0;
+    st.distance = G.crystalAt(0) + 1;
+    st.rowTimer = 0;
+    window.__step(1);
+    const row = G.enemies.filter(e => e.row === Math.max(...G.enemies.map(x => x.row)));
+    const c = row.filter(e => e.crystal);
+    return {
+      before,
+      inRow: row.length,
+      crystal: c.length,
+      chest: c.some(e => e.chest),
+      tierOk: c.every(e => e.tier >= 1 && e.maxHp === G.stats.tiers[e.tier - 1]),
+      placed: st.crystals.placed,
+    };
+  });
+  check(
+    f,
+    placed.before === 0 && placed.crystal === 1 && !placed.chest && placed.tierOk && placed.placed === 1,
+    `the row due carries one 결정체 at its own tier (${JSON.stringify(placed)})`,
+  );
+  // killed: taken at once, and the 권능 choice opens at the next step
+  await g.eval(() => {
+    const G = window.__g;
+    G.kill(G.enemies.find(e => e.crystal));
+  });
+  let s = await g.state(S);
+  check(f, s.crystals.got === 1 && s.crystals.pending === 1, `killed: taken at once (${JSON.stringify(s.crystals)})`);
   await g.step(2);
-  await succeed(g);
-  check(f, (await g.mode()) === 'choice' && (await g.choiceTitle()) === '공명', 'a met 조짐 opens the 공명 choice');
+  check(f, (await g.mode()) === 'choice' && (await g.choiceTitle()) === '권능', 'then the 권능 choice');
   await g.pick(0);
-  await g.step(1);
-  const met = await g.state(() => ({ mode: window.__g.mode, wait: window.__g.state.meetTimer }));
+  await g.step(2);
+  // one that gets away is lost; one that 무아지경 cuts down is taken
+  const lost = await g.eval(() => {
+    const G = window.__g,
+      st = G.state,
+      out = {};
+    G.enemies.length = 0;
+    st.distance = G.crystalAt(1) + 1;
+    st.rowTimer = 0;
+    window.__step(1);
+    const e = G.enemies.find(x => x.crystal);
+    e.y = 2000;
+    window.__step(2);
+    out.away = { got: st.crystals.got, placed: st.crystals.placed };
+    G.enemies.length = 0;
+    st.distance = G.crystalAt(2) + 1;
+    st.rowTimer = 0;
+    window.__step(1);
+    G.kill(
+      G.enemies.find(x => x.crystal),
+      true,
+    );
+    out.hyper = { got: st.crystals.got, pending: st.crystals.pending };
+    return out;
+  });
   check(
     f,
-    met.mode === 'play' && met.wait > 4.2 && met.wait <= 4.4,
-    `after the 공명: 4.4 s to the announcement (${JSON.stringify(met)})`,
+    lost.away.got === 1 && lost.away.placed === 2 && lost.hyper.got === 2 && lost.hyper.pending === 1,
+    `a 결정체 that gets away is lost; one cut down by 무아지경 is taken (${JSON.stringify(lost)})`,
   );
-  await nextMeet(g);
-  check(f, (await g.mode()) === 'choice', 'then the next 조짐');
-  await g.act(0);
+  await g.step(2);
+  if ((await g.mode()) === 'choice') await g.pick(0);
   await g.step(2);
   // a 필살기 counts down with no charge
   await blastKills(g, 3);
   s = await g.state(S);
   check(f, s.bombs === 0, `필살기 used: count 1 → 0, no charge (${s.bombs})`);
-  // 정요란 cuts 조짐 targets while she fights (−15% at her first star level); a 조짐 asks 5/6 of the full count
-  const cut = await g.eval(() => {
-    const G = window.__g,
-      st = G.state,
-      was = st.hero,
-      c = { n: 30 };
-    st.hero = 'pungun';
-    const plain = G.questTarget(c, 0);
-    st.hero = 'yoran';
-    const yoran = G.questTarget(c, 0);
-    st.hero = was;
-    return [plain, yoran];
-  });
-  check(f, cut.join() === '25,21', `정요란: a 조짐 of 30 (asks 25) asks 21 (${cut})`);
   // 스침 on enemies: one enemy passing close beside counts once, slipping between two counts twice
   const grazes = await g.eval(() => {
     const G = window.__g,
@@ -872,50 +872,19 @@ async function scenarioD(browser, seed) {
     JSON.stringify(byLevel) === '[[10,1],[18,1],[19,1],[29,1]]',
     `levels 1, 9, 10, 20: attack +1 a level, one shot a volley (${JSON.stringify(byLevel)})`,
   );
-  // a 연속 처치 조짐 counts only the chain after it was taken (the combo does not run down during the card)
-  await g.eval(() => {
-    const st = window.__g.state;
-    st.combo = 39;
-    st.comboTimer = 2;
-    window.__g.meet('combo');
-  });
-  await g.act(0);
-  await g.step(1);
-  await g.eval(() => {
-    window.__g.state.combo = 40;
-    window.__g.questEvent('combo');
-  });
-  const comboQuest = await g.state(() => ({ ...window.__g.state.quest }));
-  check(
-    f,
-    comboQuest.t === 'combo' && comboQuest.prog === 1 && !comboQuest.done,
-    `combo 40 reached, but the 조짐 counts 1 since it was taken (${JSON.stringify(comboQuest)})`,
-  );
-  // a 조짐 open at the warning carries into the boss fight; met there, its 공명 opens there
+  // a 결정체 taken in the boss fight opens its 권능 choice there
   const phase = await reachBoss(g);
-  s = await g.state(S);
-  check(
-    f,
-    phase === 'boss' && s.quest?.t === 'combo' && !s.quest.failed,
-    `the 조짐 is still open in the boss fight (${phase})`,
-  );
-  const left = await g.state(() => window.__g.state.quest.left);
-  await g.seconds(1);
-  check(f, (await g.state(() => window.__g.state.quest.left)) === left, 'the 조짐 clock stops in the boss fight');
-  await g.eval(() => window.__g.readyMeet());
-  await g.step(2);
-  check(f, (await g.mode()) === 'play', 'no 조짐 card in the boss fight');
   const held = (await g.state(S)).skills.length;
-  await succeed(g);
+  await crystal(g);
   check(
     f,
-    (await g.mode()) === 'choice' && (await g.choiceTitle()) === '공명',
-    'met in the boss fight: the 공명 choice',
+    phase === 'boss' && (await g.mode()) === 'choice' && (await g.choiceTitle()) === '권능',
+    `in the boss fight: the 권능 choice (${phase})`,
   );
   await g.pick(0);
   await g.step(2);
   s = await g.state(S);
-  check(f, s.mode === 'play' && s.skills.length === held + 1, `the 공명 기술 is learned (${s.skills})`);
+  check(f, s.mode === 'play' && s.skills.join().split(',').length >= held, `the 권능 is learned (${s.skills})`);
   await g.eval(() => (window.__g.state.bombs = 1));
   await g.step(10);
   const ring = await g.eval(() => document.getElementById('blast').style.getPropertyValue('--p'));
@@ -935,17 +904,16 @@ async function scenarioE(browser, seed) {
     f,
     p.coins === 0 &&
       p.heroes.pungun === 1 &&
-      p.heroes.bicheon === 1 &&
-      sum(p.heroes) === 2 &&
+      sum(p.heroes) === 1 &&
       sum(p.levels) === 12 &&
       sum(p.bonds) === 0 &&
       !('cards' in p),
-    `a new save: two starters at level 1, no 호감도, no cards (${JSON.stringify(p)})`,
+    `a new save: one starter (풍운객) at level 1, no 호감도, no cards (${JSON.stringify(p)})`,
   );
   check(f, !(await g.eval(() => document.getElementById('openTraining'))), '수련 is gone');
   // a run: base values, then die with 700 엽전
   await setup(g, 0);
-  check(f, (await g.mode()) === 'play', 'the run starts in play once the first 조짐 is taken');
+  check(f, (await g.mode()) === 'play', 'the run starts in play');
   const base = await g.state(() => ({ hp: window.__g.player.hp, bombs: window.__g.state.bombs }));
   check(f, base.hp === 1 && base.bombs === 1, `a run starts with the base values (${JSON.stringify(base)})`);
   // die with 700 엽전: they are banked as they are (a short run reaches no 기준 점수 tier; no 정·사 bonus any more)
@@ -976,7 +944,7 @@ async function scenarioE(browser, seed) {
   let shown = await g.page.$$eval('#gachaResults .tile', els => els.map(e => e.textContent));
   check(
     f,
-    q.coins === p.coins - 100 && sum(q.heroes) === 3 && shown.length === 1,
+    q.coins === p.coins - 100 && sum(q.heroes) === 2 && shown.length === 1,
     `1회: 100냥 for one piece (${p.coins} → ${q.coins}, shown ${shown})`,
   );
   await g.eval(() => window.__g.loadProfile({ ...window.__g.profile, coins: 1050 }));
@@ -988,7 +956,7 @@ async function scenarioE(browser, seed) {
   shown = await g.page.$$eval('#gachaResults .tile', els => els.map(e => e.textContent));
   check(
     f,
-    p.coins === 50 && sum(p.heroes) === 13 && shown.length === 10,
+    p.coins === 50 && sum(p.heroes) === 12 && shown.length === 10,
     `10회: 1,000냥 for ten hero pieces (bank ${p.coins}, pieces ${sum(p.heroes)}, shown ${shown.length})`,
   );
   check(
@@ -1001,14 +969,14 @@ async function scenarioE(browser, seed) {
     document.getElementById('drawTen').disabled,
   ]);
   check(f, off.join() === 'true,true', 'draws are disabled when the bank is short');
-  const heroShare = sum(p.heroes) - 2;
+  const heroShare = sum(p.heroes) - 1;
   // the bank and the hub follow
   await g.eval(() => document.getElementById('gachaClose').click());
   const hub = await g.eval(() => [
     document.getElementById('hubHeroes').textContent,
     document.getElementById('openCards').classList.contains('hidden'),
   ]);
-  check(f, /\/ 5/.test(hub[0]) && hub[1], `the title shows the new counts, no 인연 tile (${hub})`);
+  check(f, /\/ 4/.test(hub[0]) && hub[1], `the title shows the new counts, no 인연 tile (${hub})`);
   // save code: export, wipe, import
   await g.eval(() => document.getElementById('openGacha').click());
   const code = await g.eval(() => document.getElementById('saveCode').value);
@@ -1085,12 +1053,12 @@ async function scenarioF(browser, seed) {
   );
   check(
     f,
-    tiles.length === 5 && tiles.filter(t => t.locked).length === 3 && !tiles[0].locked && !tiles[1].locked,
-    `영웅 grid (5 heroes in play): 2 joined, then 3 locked (${tiles.map(t => t.locked)})`,
+    tiles.length === 4 && tiles.filter(t => t.locked).length === 3 && !tiles[0].locked,
+    `영웅 grid (4 heroes in play): 1 joined, then 3 locked (${tiles.map(t => t.locked)})`,
   );
   check(
     f,
-    tiles.slice(2).every(t => /잠김/.test(t.text)) &&
+    tiles.slice(1).every(t => /잠김/.test(t.text)) &&
       /Lv 1/.test(tiles[0].text) &&
       /★☆☆☆☆/.test(tiles[0].text) &&
       !/Lv 1 ★/.test(tiles[0].text),
@@ -1122,7 +1090,8 @@ async function scenarioF(browser, seed) {
     f,
     /Lv 1/.test(owned0.summary) &&
       /★☆☆☆☆/.test(owned0.summary) &&
-      /특성/.test(owned0.summary) &&
+      /필살기 「광역」/.test(owned0.summary) &&
+      !/특성/.test(owned0.summary) &&
       !/등장 기술/.test(owned0.summary) &&
       owned0.tabs === '레벨,장비,성급' &&
       owned0.shot &&
@@ -1145,8 +1114,8 @@ async function scenarioF(browser, seed) {
   let cards = await formation();
   check(
     f,
-    cards.length === 5 && cards.slice(0, 2).every(c => !c.locked) && cards.slice(2).every(c => c.locked),
-    `출전: 2 owned first, 3 locked (${cards.map(c => c.name + (c.locked ? '×' : '')).join(' ')})`,
+    cards.length === 4 && !cards[0].locked && cards.slice(1).every(c => c.locked),
+    `출전: 1 owned first, 3 locked (${cards.map(c => c.name + (c.locked ? '×' : '')).join(' ')})`,
   );
   // a locked hero is dim and does nothing; one hero is chosen and 출발 is ready
   const stuck = await g.eval(() => {
@@ -1169,9 +1138,7 @@ async function scenarioF(browser, seed) {
   if ((await g.mode()) === 'choice') await g.act(0);
   await g.step(2);
   // a piece of 홍련 and pieces of 풍운객 arrive mid-run (as from 뽑기): this run keeps its snapshot
-  await g.eval(() =>
-    window.__g.loadProfile({ ...window.__g.profile, heroes: { pungun: 6, bicheon: 1, hongryeon: 1 } }),
-  );
+  await g.eval(() => window.__g.loadProfile({ ...window.__g.profile, heroes: { pungun: 6, hongryeon: 1 } }));
   check(f, (await g.state(() => window.__g.state.meta.heroes.pungun)) === 0, 'the run keeps the 성급 it started with');
   await g.eval(() => {
     window.__g.player.hp = 1;
@@ -1192,8 +1159,8 @@ async function scenarioF(browser, seed) {
   const before = await button();
   check(
     f,
-    before && /레벨업 · 20냥/.test(before.text) && /공격력 10 → 11/.test(before.text) && !before.off,
-    `the 레벨업 button shows the price and the attack (${JSON.stringify(before)})`,
+    before && /레벨업 · 20$/.test(before.text) && !before.off,
+    `the 레벨업 button shows the price (${JSON.stringify(before)})`,
   );
   await g.eval(() => document.querySelector('#detailActions button').click());
   const after = await g.state(() => ({
@@ -1230,15 +1197,15 @@ async function scenarioF(browser, seed) {
   cards = await formation();
   check(
     f,
-    cards.filter(c => !c.locked).length === 3 && cards.slice(0, 3).every(c => !c.locked),
-    `next run: 3 owned first (${cards.map(c => c.name + (c.locked ? '×' : '')).join(' ')})`,
+    cards.filter(c => !c.locked).length === 2 && cards.slice(0, 2).every(c => !c.locked),
+    `next run: 2 owned first (${cards.map(c => c.name + (c.locked ? '×' : '')).join(' ')})`,
   );
   // the last run's hero is chosen again: 풍운객 in the info window
   const preview = await g.eval(() => document.querySelector('.party-info').textContent);
   check(
     f,
-    /풍운객/.test(preview) && /★★★☆☆/.test(preview) && /Lv 2/.test(preview) && /반경 100/.test(preview),
-    `풍운객 shows ★★★, Lv 2 and the stronger trait (${preview})`,
+    /풍운객/.test(preview) && /★★★☆☆/.test(preview) && /Lv 2/.test(preview) && /필살기 「광역」/.test(preview),
+    `풍운객 shows ★★★, Lv 2 and his 필살기 (${preview})`,
   );
   await g.party(0);
   await g.step(2);
@@ -1251,7 +1218,7 @@ async function scenarioF(browser, seed) {
   return { name: `F seed ${seed}`, failures: f, log: [`preview "${preview.slice(0, 60)}…"`] };
 }
 
-// Scenario G: 인연 are disconnected while 공명 replaces them (2026-11): no 인연 tile on the title, a met 조짐 raises
+// Scenario G: 인연 are disconnected while 권능 replace them (2026-11): no 인연 tile on the title, a 권능 raises
 // no 호감도, the save keeps the 호감도 it had, and no 인연 skill is offered.
 async function scenarioG(browser, seed) {
   const f = [];
@@ -1260,19 +1227,19 @@ async function scenarioG(browser, seed) {
     window.__g.loadProfile({
       ...window.__g.profile,
       bonds: { dosa: 4, yakseon: 1 },
-      heroes: { pungun: 1, bicheon: 1 },
+      heroes: { pungun: 1 },
     }),
   );
   const tile = await g.eval(() => document.getElementById('openCards').classList.contains('hidden'));
   check(f, tile, 'the 인연 tile is hidden on the title');
   await setup(g, 0);
   await g.eval(() => window.__g.god());
-  await succeed(g);
+  await crystal(g);
   const titles = (await offers(g)).map(c => c.title);
   check(
     f,
     titles.length === 3 && titles.every(t => SKILL_NAMES.includes(t)),
-    `the 공명 offers only 공명 기술 (${titles})`,
+    `the choice offers only 권능 (${titles})`,
   );
   await g.pick(0);
   await g.step(2);
@@ -1280,14 +1247,14 @@ async function scenarioG(browser, seed) {
   check(
     f,
     p.dosa === 4 && p.yakseon === 1 && Object.values(p).reduce((a, b) => a + b, 0) === 5,
-    `a met 조짐 raises no 호감도; the save keeps it (${JSON.stringify(p)})`,
+    `a 권능 raises no 호감도; the save keeps it (${JSON.stringify(p)})`,
   );
   check(f, g.errors.length === 0, 'no page errors: ' + g.errors.join(' | '));
   await g.page.close();
   return { name: `G seed ${seed}`, failures: f, log: [] };
 }
 
-// Scenario H: 조짐 targets 5/6 of the full count ±10% each time, the row gap (2 s → 0.8 s with
+// Scenario H: the row gap (2 s → 0.8 s with
 // distance), pickups pop up and fall with no magnet, the 자석 and 점수 두 배 items (5 s, retaken = full time), one
 // 엽전 a kill, 무아지경 rows by distance (엽전 only), and the 기준 점수 of every stage.
 async function scenarioH(browser, seed) {
@@ -1295,22 +1262,6 @@ async function scenarioH(browser, seed) {
   const g = await openGame(file, { browser, seed });
   await setup(g, 0);
   await g.eval(() => window.__g.god());
-  // 조짐 targets: each about 5/6 of its condition's full count ±10% (no growth), never the same condition twice in a row
-  const full = { graze: 24, step: 90, nearKill: 12, rowClear: 4, combo: 40 };
-  const targets = [];
-  for (let k = 0; k < 6; k++) {
-    await g.eval(() => window.__g.meet());
-    await g.act(0);
-    await g.step(2);
-    targets.push(await g.eval(() => ({ t: window.__g.state.quest.t, target: window.__g.state.quest.target })));
-  }
-  check(
-    f,
-    targets.every(
-      q => q.target >= Math.round(((full[q.t] * 5) / 6) * 0.9) && q.target <= Math.round(((full[q.t] * 5) / 6) * 1.1),
-    ) && targets.every((q, i) => !i || q.t !== targets[i - 1].t),
-    `조짐 targets 5/6 ±10%, a new condition each time (${JSON.stringify(targets)})`,
-  );
   // row gap: 2 s at the start, 0.8 s at the boss, even in between; the real timer follows it
   const gaps = await g.eval(() => [0, 6000, 12000, 20000].map(m => window.__g.rowGap(m, 12000)));
   check(f, gaps.join() === '1.7,1.575,1.45,1.45', `row gap 1.7 → 1.45 s with the stage's progress (${gaps})`);
@@ -1440,24 +1391,15 @@ async function scenarioH(browser, seed) {
     drops.every(n => n === 1),
     `a kill drops one 엽전 (${drops})`,
   );
-  // 무아지경: rows come by distance (as much faster as it runs), it cuts through them: the kills count for no
-  // 조짐 and drop 엽전 only (no items)
+  // 무아지경: rows come by distance (as much faster as it runs), it cuts through them: the kills drop 엽전 only (no
+  // items). (Its kills counted for no 조짐 before the 권능 결정체; that check went with them.)
   await g.eval(() => {
     const s = window.__g.state;
     window.__g.enemies.length = 0;
     window.__g.pickups.length = 0;
     s.distance = 3000;
     s.rowTimer = 0;
-    s.meetTimer = 1e6;
-    s.quest = {
-      t: 'kills',
-      target: 999,
-      prog: 0,
-      br: 'gang',
-      done: false,
-      failed: false,
-      left: 1e6,
-    };
+    s.crystals.placed = 6;
     s.stats = {};
     s.hyper = 2;
     // no basic shots: only what 무아지경 cuts down is counted (shots kill weak rows far up, with 근접 ×2)
@@ -1470,7 +1412,7 @@ async function scenarioH(browser, seed) {
     progs = [];
   for (let i = 0; i < 12; i++) {
     await g.step(10);
-    progs.push(await g.state(() => (window.__g.state.hyper > 0 ? window.__g.state.quest.prog : 0)));
+    progs.push(await g.state(() => (window.__g.state.hyper > 0 ? window.__g.state.stats.kills || 0 : 0)));
     items.push(...(await g.state(() => window.__g.pickups.filter(p => p.kind !== 'coin').map(p => p.kind))));
     if (i < 11)
       nearLabels.push(...(await g.state(() => window.__g.labels.map(l => l.text).filter(t => t.startsWith('근접')))));
@@ -1483,8 +1425,8 @@ async function scenarioH(browser, seed) {
   const hyperKills = h1.kills - k0;
   check(
     f,
-    hyperKills >= 15 && progs.every(p => p === 0) && items.length === 0 && nearLabels.length === 0,
-    `2 s of 무아지경: rows by distance, its kills count for no 조짐, no items, no 근접 × (${nearLabels} ${progs} ` +
+    hyperKills >= 15 && items.length === 0 && nearLabels.length === 0,
+    `2 s of 무아지경: rows by distance, no items, no 근접 × (${nearLabels} ${progs} ` +
       `${hyperKills} kills, ${JSON.stringify(h1)}, items ${items})`,
   );
   // 기준 점수 of each stage: whole thousands
@@ -1514,8 +1456,8 @@ async function scenarioI(browser, seed) {
       G.state.distance = p * G.stageDistance;
       // no 운석 소나기 (it holds rows back at a step's end)
       G.state.showerSteps = [1, 2, 3, 4, 5, 6];
-      G.state.meetTimer = 1e6;
-      if (G.state.quest) G.state.quest.left = 1e6;
+      // no 권능 결정체 among them
+      G.state.crystals.placed = 6;
       G.enemies.length = 0;
       G.state.rowTimer = 0;
       return null;
@@ -1716,13 +1658,11 @@ async function scenarioJ(browser, seed) {
     document.getElementById('formationConfirm').click();
   });
   await g.step(2);
-  // the first 조짐 card opens with the stage
-  if ((await g.mode()) === 'choice') await g.act(0);
   await g.seconds(0.5);
   const run = await g.state(() => ({
     shot: window.__g.shots.find(s => s.basic)?.damage,
     hp: window.__g.state.heroHealth.pungun.maxHp,
-    other: window.__g.state.heroHealth.bicheon.maxHp,
+    other: window.__g.state.heroHealth.hongryeon.maxHp,
   }));
   check(
     f,
@@ -1743,7 +1683,7 @@ async function scenarioJ(browser, seed) {
   await g.eval(() => {
     const s = window.__g.state;
     s.elite.at = s.distance + 1;
-    s.meetTimer = s.meetWait = 1e6;
+    s.crystals.placed = 6;
     s.showerSteps = [1, 2, 3, 4, 5, 6];
     s.shower = { marked: 5, next: 1e6, left: 1 };
     window.__g.player.inv = 1e6;

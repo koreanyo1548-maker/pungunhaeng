@@ -14,12 +14,12 @@ import './scenes/roster';
 // (scenes/cards.ts, the 인연 screen, is not loaded while 인연 are not used: 2026-11, 공명 replaced them)
 import './debug/debug';
 import { load } from './core/assets';
-import { registerQuestListeners } from './systems/quest';
+import { registerStatListeners } from './systems/stats';
 import { registerAbilityListeners } from './systems/abilities';
 import { frame } from './systems/loop';
 
-// order matters: 조짐 progress is counted before 공명 기술 react to the same event
-registerQuestListeners();
+// order matters: the stats count an event before the 권능 react to it
+registerStatListeners();
 registerAbilityListeners();
 load();
 requestAnimationFrame(frame);

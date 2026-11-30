@@ -90,8 +90,7 @@ try {
     M.skillAura('muyoung', 2);
     M.G.player.hp = 1;
     M.G.state.coins = 42;
-    Object.assign(M.G.state, { meetTimer: 3, encounters: 3, resonances: 2, pickReady: true });
-    M.G.state.meetReady = true;
+    Object.assign(M.G.state, { crystals: { placed: 3, got: 2, pending: 1 }, resonances: 2 });
     M.start();
     return {
       hp: M.G.player.hp,
@@ -102,13 +101,7 @@ try {
       best: M.profile.best,
       cues: M.skillAnimationSnapshot().cues.length,
       auras: M.skillAnimationSnapshot().auras.length,
-      run: [
-        M.G.state.meetTimer,
-        M.G.state.meetReady,
-        M.G.state.pickReady,
-        M.G.state.encounters,
-        M.G.state.resonances,
-      ].join(),
+      run: [...Object.values(M.G.state.crystals), M.G.state.resonances].join(),
     };
   });
   assert.deepEqual(reset, {
@@ -120,11 +113,11 @@ try {
     best: 100000,
     cues: 0,
     auras: 0,
-    run: '0,false,false,0,0',
+    run: '0,0,0,0',
   });
   assert.deepEqual(errors, []);
   console.log(
-    'PASS imported best display/persistence, lower and higher run settlement, nested skill scope, real restart (공명 기술, 조짐 wait reset)',
+    'PASS imported best display/persistence, lower and higher run settlement, nested skill scope, real restart (권능, 결정체 reset)',
   );
 } finally {
   await b.close();

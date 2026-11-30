@@ -141,6 +141,18 @@
   flex-direction: column;
   gap: 10px;
 }
+/* 레벨 and 성급 need little room: they rise only as high as their content, and the picture stays above them
+   (2026-11-30; the 장비 sheet keeps the full height for its list) */
+.hero-sheet.sheet-level,
+.hero-sheet.sheet-stars {
+  top: auto;
+  max-height: calc(100% - 90px);
+  overflow-y: auto;
+  border-radius: 14px 14px 0 0;
+  border: 1px solid #77648066;
+  border-bottom: 0;
+  box-shadow: 0 -10px 24px #0008;
+}
 .hero-sheet.rising {
   animation: hero-sheet-up 0.18s ease-out;
 }

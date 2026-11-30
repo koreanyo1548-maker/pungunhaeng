@@ -141,17 +141,38 @@
         </div>
         <div class="overlay modal hidden" id="gacha">
           <div class="panel training-panel gacha-panel">
-            <h2>뽑기</h2>
-            <p class="bank" id="gachaBank"></p>
-            <div class="gacha-buttons">
-              <button class="primary" id="drawOne"></button><button class="primary" id="drawTen"></button>
+            <header class="gacha-head">
+              <button class="screen-back" id="gachaClose" aria-label="돌아가기">←</button>
+              <h2>뽑기</h2>
+              <span class="coin-chip gacha-bank" id="gachaBank"></span>
+            </header>
+            <section class="gacha-kind" aria-labelledby="gachaHeroTitle">
+              <h3 id="gachaHeroTitle">영웅 뽑기</h3>
+              <p id="gachaHeroNote"></p>
+              <div class="gacha-buttons">
+                <button class="primary" id="drawOne"></button><button class="primary" id="drawTen"></button>
+              </div>
+            </section>
+            <section class="gacha-kind" aria-labelledby="gachaGearTitle">
+              <h3 id="gachaGearTitle">장비 상자</h3>
+              <p id="gachaGearNote"></p>
+              <div class="gacha-buttons">
+                <button class="primary" id="boxOne"></button><button class="primary" id="boxTen"></button>
+              </div>
+            </section>
+            <div
+              class="gacha-show hidden"
+              id="gachaShow"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="gachaShowTitle"
+            >
+              <h3 id="gachaShowTitle"></h3>
+              <div class="collection-grid gacha-results" id="gachaResults" aria-live="polite"></div>
+              <div class="gacha-show-actions">
+                <button class="secondary" id="gachaAgain"></button><button class="primary" id="gachaOk">확인</button>
+              </div>
             </div>
-            <div class="gacha-buttons">
-              <button class="primary" id="boxOne"></button><button class="primary" id="boxTen"></button>
-            </div>
-            <div class="collection-grid gacha-results hidden" id="gachaResults" aria-live="polite"></div>
-
-            <button class="screen-back" id="gachaClose" aria-label="돌아가기">←</button>
           </div>
         </div>
         <div class="overlay modal hidden" id="collection">

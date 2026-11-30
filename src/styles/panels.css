@@ -160,41 +160,83 @@ button:disabled {
   margin-top: 16px;
 }
 
-/* 뽑기: bank, rates, the two draw buttons, then what came out (as collection tiles). */
+/* 뽑기 (scenes/gacha.ts, 2026-11-30 정리): ← 뽑기 and the 엽전 on one line, two sections (영웅 뽑기, 장비 상자) with
+   a note and 1회 / 10회, and what came out over the screen. */
 .training-panel {
   padding: 22px 16px;
 }
-.training-panel h2 {
-  margin: 8px 0 8px;
+.gacha-panel {
+  position: relative;
 }
-.training-panel .bank {
-  margin: 0 0 4px;
-  font-size: 14px;
-  color: #d9e6dc;
+.gacha-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  margin: -10px 0 14px;
 }
-.training-panel .bank b {
+.game .gacha-head .screen-back {
+  position: static;
+  flex: 0 0 40px;
+}
+.game #gacha .gacha-head h2 {
+  flex: 1;
+  margin: 0;
+  line-height: 40px;
+  text-align: left;
+}
+.game .gacha-bank {
+  flex: none;
+  font-size: 15px;
+}
+.gacha-bank b {
   color: #ffd77a;
-  font-size: 17px;
 }
-.gacha-rates {
+.gacha-kind {
   margin: 0 0 12px;
-  font-size: 10px;
-  color: #9fb5aa;
+  padding: 12px;
+  text-align: left;
+  background: #211e31;
+  border: 1px solid #77648044;
+  border-radius: 10px;
+}
+.game .gacha-kind h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  color: #f7ead0;
+}
+.gacha-kind p {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #bdb3cc;
 }
 .gacha-buttons {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  margin-bottom: 12px;
 }
 .gacha-buttons .primary {
-  padding: 12px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 6px;
   font-size: 16px;
 }
-.gacha-buttons .primary small {
-  display: block;
-  font-size: 11px;
+.gacha-price {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 12px;
   font-weight: normal;
+}
+.gacha-price img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
 }
 .gacha-buttons .primary:disabled {
   background: #1b2f2a;
@@ -202,8 +244,82 @@ button:disabled {
   color: #8fa59a;
   box-shadow: none;
 }
-.gacha-results {
-  margin-bottom: 10px;
+.gacha-buttons .primary:disabled .gacha-price img {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+/* what came out: over the whole screen, five to a row (one larger), 확인 and 한 번 더 at the bottom */
+.gacha-show {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px 12px;
+  background: #171625f5;
+}
+.gacha-show.hidden {
+  display: none;
+}
+.game .gacha-show h3 {
+  margin: 0;
+  text-align: center;
+  font-size: 18px;
+  color: #f7ead0;
+}
+.game .gacha-show .gacha-results {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+.game .gacha-show .gacha-results.single {
+  grid-template-columns: minmax(0, 140px);
+  justify-content: center;
+}
+.gacha-show .tile-art {
+  height: 56px;
+}
+.gacha-show .single .tile-art {
+  height: 110px;
+}
+.gacha-show .tile > b {
+  font-size: 11px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+}
+.gacha-show .tile small {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+}
+.gacha-show .piece-icon {
+  width: 14px;
+  height: 14px;
+}
+.gacha-show-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.game .gacha-show-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  margin: 0;
+}
+.game .gacha-show-actions .secondary {
+  background: #242137;
+  border: 1px solid #d2b47799;
+  border-radius: 8px;
+  color: #f3e7ce;
+}
+.game .gacha-show-actions .secondary:disabled {
+  opacity: 0.45;
 }
 .draw-result {
   animation: draw-in 0.35s ease-out both;

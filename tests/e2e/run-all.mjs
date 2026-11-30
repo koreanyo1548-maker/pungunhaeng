@@ -968,7 +968,8 @@ async function scenarioE(browser, seed) {
   );
   check(
     f,
-    shown.every(t => /새 영웅 합류|달성|조각 \+1/.test(t) && /영웅 조각/.test(t)),
+    // (2026-11-30: the piece count reads "조각 2/3" in the result layer)
+    shown.every(t => /새 영웅 합류|달성|조각 \+1/.test(t) && /조각 \d+/.test(t)),
     `each result says what it did (${shown.join(' | ')})`,
   );
   const off = await g.eval(() => [
@@ -976,6 +977,19 @@ async function scenarioE(browser, seed) {
     document.getElementById('drawTen').disabled,
   ]);
   check(f, off.join() === 'true,true', 'draws are disabled when the bank is short');
+  // what came out is shown over the screen, with 한 번 더 off when the bank is short; 확인 closes it
+  const layer = await g.eval(() => ({
+    open: !document.getElementById('gachaShow').classList.contains('hidden'),
+    title: document.getElementById('gachaShowTitle').textContent,
+    again: document.getElementById('gachaAgain').disabled,
+  }));
+  await g.eval(() => document.getElementById('gachaOk').click());
+  const closed = await g.eval(() => document.getElementById('gachaShow').classList.contains('hidden'));
+  check(
+    f,
+    layer.open && layer.title === '영웅 뽑기 10회' && layer.again && closed,
+    `results over the screen, 한 번 더 off, 확인 closes (${JSON.stringify(layer)}, closed ${closed})`,
+  );
   const heroShare = sum(p.heroes) - 1;
   // the bank and the hub follow
   await g.eval(() => document.getElementById('gachaClose').click());

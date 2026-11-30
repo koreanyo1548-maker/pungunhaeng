@@ -19,9 +19,8 @@ try {
     page.on('pageerror', e => errors.push(e.message));
     await page.goto('http://127.0.0.1:5199/');
     await page.waitForFunction(
-      () =>
-        window.__g?.loaded ||
-        (!document.querySelector('#start').disabled && document.querySelector('#start').textContent.includes('강호')),
+      // (the start button's words changed with the concept UI, #67: only its being ready is waited for)
+      () => window.__g?.loaded || !document.querySelector('#start').disabled,
       null,
       { timeout: 120000 },
     );
@@ -37,18 +36,25 @@ try {
       equip('bicheon', 'robe', 9);
       document.querySelector('#openRoster').click();
     });
+    // the 영웅 화면's 장비 sheet (2026-11-30): the gear picked, the four slots worn, the gear held
     await page.click('#collectionGrid [data-id="pungun"]');
-    await page.click('[data-tab="1"]');
-    assert.equal(await page.locator('.equipment-grid > button').count(), 30);
-    assert.equal(await page.locator('.loadout-slot').count(), 4);
+    await page.click('#heroScreen [data-sheet="gear"]');
+    assert.equal(await page.locator('.hero-gear-list > .hero-gear-item').count(), 30);
+    assert.equal(await page.locator('.hero-gear-slot').count(), 4);
+    // the first worn piece is picked to begin with (framed in red), its 등급 out of ★★★
+    assert.equal(await page.locator('.hero-gear-item.picked').getAttribute('data-gear'), '1');
+    assert.match(await page.locator('.hero-gear-stars').innerText(), /^★★☆$/);
     await page.screenshot({ path: `${screenshots}/overview-${width}.png` });
     await page.click('[data-gear="7"]');
+    assert.equal(await page.locator('.hero-gear-item.picked').getAttribute('data-gear'), '7');
+    await page.click('[data-act="gear-open"]');
     assert.match(await page.locator('.equipment-compare').innerText(), /공격력 −10%/);
     await page.screenshot({ path: `${screenshots}/detail-${width}.png` });
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#gearDetail').isVisible(), false);
-    assert.equal(await page.locator('#detail').isVisible(), true);
-    await page.click('.loadout-slot[data-slot="weapon"]');
+    assert.equal(await page.locator('#heroScreen').isVisible(), true);
+    await page.click('.hero-gear-slot[data-slot="weapon"]');
+    await page.click('[data-act="gear-open"]');
     await page.click('[data-action="plus"]');
     const before = await page.evaluate(async () => {
       const { profile } = await import('/src/core/profile.ts');
@@ -72,10 +78,13 @@ try {
     await page.click('[data-action="confirm-enchant"]');
     assert.match(await page.locator('.equipment-message').innerText(), /완료/);
     assert.equal(await page.evaluate(async () => (await import('/src/core/profile.ts')).profile.gear.length), 28);
-    await page.click('[data-action="close"]');
-    await page.click('[data-filter="robe"]');
-    assert.equal(await page.locator('.equipment-grid > button').count(), 6);
+    await page.click('#gearDetail [data-action="close"]');
+    // a slot narrows the list to its kind (tap again for all)
+    await page.click('.hero-gear-slot[data-slot="weapon"]');
+    await page.click('.hero-gear-slot[data-slot="robe"]');
+    assert.equal(await page.locator('.hero-gear-list > .hero-gear-item').count(), 6);
     await page.click('[data-gear="9"]');
+    await page.click('[data-act="gear-open"]');
     assert.match(await page.locator('[data-action="equip"]').innerText(), /비천/);
     await page.click('[data-action="equip"]');
     assert.equal(
@@ -87,21 +96,22 @@ try {
     );
     await page.click('[data-action="equip"]');
     assert.match(await page.locator('.equipment-message').innerText(), /해제/);
-    await page.click('[data-action="close"]');
-    const overflow = await page.locator('#detail .panel').evaluate(el => el.scrollWidth > el.clientWidth);
+    await page.click('#gearDetail [data-action="close"]');
+    const overflow = await page.locator('#heroScreen .panel').evaluate(el => el.scrollWidth > el.clientWidth);
     assert.equal(overflow, false);
     await page.evaluate(async () => {
       const { profile } = await import('/src/core/profile.ts');
       profile.gear = [];
       for (const h of Object.values(profile.equipped)) for (const k of Object.keys(h)) delete h[k];
-      const { refreshCollection } = await import('/src/ui/collection.ts');
-      refreshCollection();
+      // leave and reopen the sheet to redraw it
+      document.querySelector('#heroScreen [data-act="sheet-close"]').click();
+      document.querySelector('#heroScreen [data-sheet="gear"]').click();
     });
-    assert.match(await page.locator('.equipment-empty').innerText(), /장비가 없습니다/);
+    assert.match(await page.locator('.hero-gear-info').innerText(), /장비가 없습니다/);
     await page.screenshot({ path: `${screenshots}/empty-${width}.png` });
     assert.deepEqual(errors, []);
     console.log(
-      `PASS ${width}: grid, comparison, staged upgrade/enchant, transfer, unequip, empty, Escape, no overflow`,
+      `PASS ${width}: 영웅 화면 장비 sheet: list, slots, picked, comparison, upgrade/enchant, transfer, unequip, empty, Escape`,
     );
     await page.close();
   }

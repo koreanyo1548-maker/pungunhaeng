@@ -9,6 +9,7 @@ import { DRAW_COST, PLAYABLE_HEROES } from '../data/meta';
 import { SKILLS } from '../data/skills';
 import { region, stageDistance } from '../systems/flow';
 import { CRYSTAL_COLOR, crystalLeft, crystalProgress } from '../systems/crystal';
+import { crystalIconUrl } from '../core/crystal-art';
 import { BASELINE } from '../data/baseline';
 import { windowOn } from '../systems/skill-state';
 
@@ -126,7 +127,7 @@ export function syncQuestHUD() {
     'hot',
     G.enemies.some(e => e.crystal && !e.dead),
   );
-  const qp = skillImage('sign');
+  const qp = crystalIconUrl;
   if ($('questImg').dataset.src !== qp) {
     $('questImg').dataset.src = qp;
     $('questImg').src = qp;

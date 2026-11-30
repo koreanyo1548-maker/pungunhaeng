@@ -8,7 +8,8 @@ import { G } from '../core/context';
 import { chime } from '../core/audio';
 import { random } from '../core/rng';
 import { BASELINE } from '../data/baseline';
-import { label, ring } from '../render/fx';
+import { label } from '../render/fx';
+import { startCrystalFlight } from '../render/crystal-art';
 import { syncHUD } from '../ui/hud';
 import { go } from './scene-flow';
 import { stageDistance } from './flow';
@@ -34,7 +35,8 @@ export function gainCrystal(e: { x: number; y: number }) {
   c.got++;
   c.pending++;
   label('권능 결정체', e.x, e.y - 30, CRYSTAL_COLOR, 18);
-  ring(e.x, e.y, CRYSTAL_COLOR, 10, 120, 0.5);
+  // the crystal flies to the hero (display only; it is already taken)
+  startCrystalFlight(e.x, e.y);
   chime();
   syncHUD();
 }

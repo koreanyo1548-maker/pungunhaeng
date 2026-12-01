@@ -28,8 +28,8 @@ export const BASELINE = {
    *  `slots` equal parts and 1, 2, … `slots` slots of a row are tier k+1, at random places (no slot is kept weak);
    *  tiers above 6 are 6 */
   stepRise: { from: 0.5, slots: 5 },
-  /** the boss takes this many seconds of the reference growth's basic attack */
-  bossSeconds: 30,
+  /** the boss takes this many seconds of the reference growth's basic attack (2026-12-01: 30 → 90, three times) */
+  bossSeconds: 90,
   /** the basic attack: one shot every `fireInterval` s (8 a second) at every level, shots fly `shotSpeed` px/s */
   fireInterval: 0.125,
   shotSpeed: 1760,

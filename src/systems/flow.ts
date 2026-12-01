@@ -47,7 +47,9 @@ export function stageDistance() {
 }
 /** health of an enemy tier (1 to 6): the shots of the reference growth (Lv1, no 권능) × its attack. No distance
  *  multiplier: health grows only with the tier ladder (systems/ladder.ts). */
-export const enemyHealth = (tier: number) => tierHealth(tier, TUNE.attack);
+/** a tier's health on this stage (the stage's `health` factor, data/stages.ts) */
+export const enemyHealth = (tier: number) =>
+  Math.max(1, Math.round(tierHealth(tier, TUNE.attack) * (region().health ?? 1)));
 /** the boss's health: BASELINE.bossSeconds of the reference basic attack (one shot a volley) */
 export function bossHealth() {
   return Math.round((BASELINE.bossSeconds * TUNE.attack) / BASELINE.fireInterval);

@@ -187,11 +187,14 @@ async function scenarioA(browser, stage, seed) {
     G.state.distance = d;
     return out;
   });
+  // 2026-12-01: S1 enemies have half the health, S2 20% more than S1 (others as the ladder); the boss 90 s (7200)
+  const factor = { 1: 0.5, 2: 0.6 }[stage + 1] ?? 1,
+    tiers = [1, 3, 4, 6, 8, 12].map(n => Math.max(1, Math.round(n * 10 * factor)));
   check(
     f,
-    JSON.stringify(stats.start) === JSON.stringify({ attack: 10, tiers: [10, 30, 40, 60, 80, 120], boss: 2400 }) &&
+    JSON.stringify(stats.start) === JSON.stringify({ attack: 10, tiers, boss: 7200 }) &&
       JSON.stringify(stats.at10km) === JSON.stringify(stats.start),
-    `attack 10, tier health 1·3·4·6·8·12 shots, boss 30 s (2400), no distance multiplier (${JSON.stringify(stats)})`,
+    `attack 10, tier health ×${factor} of 1·3·4·6·8·12 shots, boss 90 s (7200), no distance multiplier (${JSON.stringify(stats)})`,
   );
   await g.seconds(3);
   const spawned = await g.eval(() => window.__g.enemies.filter(e => !e.boss).map(e => e.maxHp));

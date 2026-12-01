@@ -3,10 +3,12 @@ import heroUrl from '../assets/images/slime-battle/hero-hover.webp';
 import shotUrl from '../assets/images/slime-battle/shot.webp';
 import worldUrl from '../assets/images/slime-battle/world.webp';
 import { cropArt, loadImage, makeWhite } from './image';
+import { TUNE } from '../data/tune';
 
-/** Presentation only: six ranks share one draw size, independent of their hit radii. */
-export const BAT_DRAW_SIZE = 96;
-export const SLIME_SHOT_SIZE = 80;
+/** Presentation only: six ranks share one draw size, independent of their hit radii. 96 px and 80 px before
+ *  2026-12-01, now TUNE.sizeScale times (15% larger). */
+export const BAT_DRAW_SIZE = Math.round(96 * TUNE.sizeScale);
+export const SLIME_SHOT_SIZE = Math.round(80 * TUNE.sizeScale);
 export const SLIME_HOVER_FPS = 5;
 export const BAT_WING_FPS = 7;
 export const WORLD_OVERLAP = 0.06;

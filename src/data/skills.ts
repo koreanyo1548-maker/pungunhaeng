@@ -2,14 +2,17 @@ import { G } from '../core/context';
 import { BR } from './branches';
 import { strongestEnemy, hitEnemy } from '../entities/enemies';
 import { D, aoe, column, fan, fireShot } from '../systems/combat';
-import { WINDOWS } from '../systems/skill-state';
+import { EOGEOM_CYCLE, GRIMJA, eogeomOn } from '../systems/skill-state';
 import { visualSkill } from '../core/skill-context';
 
 // 권능 (2026-11, docs/resonance-plan.md; called 공명 기술 until 2026-11-30): what the protagonist passes on to the
 // daughter in a run. A 권능 결정체 (systems/crystal.ts) offers three of these (a new one, or the next level of one held); a run holds SKILL_SLOTS of them, each up to
 // SKILL_LEVEL_MAX. Each grows along one way (`axis`): projectiles, power, reach, cooldown or time on.
 // They came from the 인연 skills (기탄, 태극운검, 녹림도법, 잔영검, 붕산권, 천마군림) and the old entry skills of 비천,
-// 홍련, 묵영 and 목청완 (어검진, 홍련화, 그림자 분신, 관창), which went with the party (편대).
+// 묵영 and 목청완 (어검진, 그림자 분신, 관창), which went with the party (편대). 홍련화 was removed 2026-12-01.
+// What sets each off (2026-12-01, the user's list): most fire on their own every few seconds (잔영검, 태극운검,
+// 녹림도법, 관창, 어검진's cycle); 기탄 on a sideways step, 그림자 분신 on a 스침, 붕산권 when a basic shot hits inside
+// the 근접 ×3 line, 천마군림 on every 10th kill of a 연속 처치.
 // All numbers are provisional (docs/workflow.md 8장: balance is set by play). D() is one basic shot's damage.
 // (The 인연 skills not kept — 회춘단, 유수파, 철갑공, 만천화우, 의협난도, 검우 — were removed with the 인연 levels.)
 
@@ -21,7 +24,6 @@ export const SKILL_IDS = [
   'bungsan',
   'art_cheonma',
   'eogeom',
-  'hongryeonhwa',
   'grimja',
   'gwanchang',
 ] as const;
@@ -36,12 +38,12 @@ export interface SkillDef {
   /** only colours the skill (chip, callout) */
   br: string;
   axis: SkillAxis;
-  /** tick: every `cd`; graze, step, nearKill: on that event, at most once a `cd`; aura: every frame;
-   *  window: on for part of a cycle (systems/skill-state.ts WINDOWS), read where the game uses it */
-  trig: 'tick' | 'graze' | 'step' | 'nearKill' | 'aura' | 'window';
+  /** tick: every `cd`; graze, step, nearHit, combo: on that event (core/events.ts), at most once a `cd`;
+   *  aura: every frame while the stage fights */
+  trig: 'tick' | 'graze' | 'step' | 'nearHit' | 'combo' | 'aura';
   /** seconds between two uses at a level */
   cd?: (L: number) => number;
-  fx?: (d: any, L: number, s: { angle?: number }) => void;
+  fx?: (d: any, L: number, s: { angle?: number; until?: number }) => void;
   /** what it does at a level (1 to SKILL_LEVEL_MAX) */
   effect: (L: number) => string;
 }
@@ -51,12 +53,12 @@ const at = <T>(list: readonly T[], L: number) => list[Math.max(1, Math.min(list.
 const pct = (n: number) => Math.round(n * 100) + '%';
 
 // ---- per-level numbers (provisional)
-const GITAN = { shots: [2, 3, 4], power: 2, every: 1 };
-const TAEGUK = { power: [4, 6, 8], gap: 0.6 };
+const GITAN = { shots: [2, 3, 4], power: 2, gap: 0.6 };
+const TAEGUK = { power: [4, 6, 8], every: 1.5 };
 const DOBEOP = { blades: [5, 7, 9], power: 1.7, every: 1.2, spread: 0.12 };
-const JANYOUNG = { shots: [2, 3, 4], power: 2, gap: 0.6 };
-const BUNGSAN = { radius: [80, 100, 120], power: 5 };
-const CHEONMA = { every: [3, 2, 1.5], power: 9 };
+const JANYOUNG = { shots: 2, power: [2, 3, 4], every: 1 };
+const BUNGSAN = { radius: [80, 100, 120], power: 5, gap: 1 };
+const CHEONMA = { kills: 10, power: [9, 13, 18] };
 const EOGEOM = { swords: [3, 4, 5], power: 1.4, radius: 62, again: 0.22 };
 const GWANCHANG = { every: [1.2, 0.8, 0.6], power: 4.8 };
 
@@ -78,9 +80,10 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     name: '기탄',
     br: 'gi',
     axis: '발사체',
-    trig: 'tick',
-    cd: () => GITAN.every,
-    effect: L => `${GITAN.every}초마다 추적 기탄 ${at(GITAN.shots, L)}발 · 위력 ${pct(GITAN.power)}`,
+    trig: 'step',
+    cd: () => GITAN.gap,
+    effect: L =>
+      `좌우로 움직일 때 추적 기탄 ${at(GITAN.shots, L)}발 · 위력 ${pct(GITAN.power)} (${GITAN.gap}초에 한 번)`,
     fx: (_, L) => {
       const n = at(GITAN.shots, L);
       for (let i = 0; i < n; i++)
@@ -96,9 +99,9 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     name: '태극운검',
     br: 'yu',
     axis: '공격력',
-    trig: 'graze',
-    cd: () => TAEGUK.gap,
-    effect: L => `스칠 때 추적탄 · 위력 ${pct(at(TAEGUK.power, L))} (${TAEGUK.gap}초에 한 번)`,
+    trig: 'tick',
+    cd: () => TAEGUK.every,
+    effect: L => `${TAEGUK.every}초마다 큰 추적탄 · 위력 ${pct(at(TAEGUK.power, L))}`,
     fx: (_, L) =>
       fireShot(G.player.x, G.player.y - 30, 0, D() * at(TAEGUK.power, L), {
         kind: 'orb',
@@ -119,15 +122,14 @@ export const SKILLS: Record<SkillId, SkillDef> = {
   janyoung: {
     name: '잔영검',
     br: 'yu',
-    axis: '발사체',
-    trig: 'step',
-    cd: () => JANYOUNG.gap,
-    effect: L =>
-      `좌우로 움직일 때 검기 ${at(JANYOUNG.shots, L)}발 · 위력 ${pct(JANYOUNG.power)} (${JANYOUNG.gap}초에 한 번)`,
-    fx: (d, L) => {
-      const n = at(JANYOUNG.shots, L);
+    axis: '공격력',
+    trig: 'tick',
+    cd: () => JANYOUNG.every,
+    effect: L => `${JANYOUNG.every}초마다 정면 검기 ${JANYOUNG.shots}발 · 위력 ${pct(at(JANYOUNG.power, L))}`,
+    fx: (_, L) => {
+      const n = JANYOUNG.shots;
       for (let i = 0; i < n; i++)
-        fireShot(d.x + (i - (n - 1) / 2) * 12, G.player.y - 25, 0, D() * JANYOUNG.power, {
+        fireShot(G.player.x + (i - (n - 1) / 2) * 12, G.player.y - 25, 0, D() * at(JANYOUNG.power, L), {
           kind: 'qi',
           color: BR.yu.color,
         });
@@ -137,21 +139,22 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     name: '붕산권',
     br: 'gang',
     axis: '범위',
-    trig: 'nearKill',
-    cd: () => 0.1,
-    effect: L => `근접 처치한 자리에 충격파 · 반경 ${at(BUNGSAN.radius, L)} · 위력 ${pct(BUNGSAN.power)}`,
+    trig: 'nearHit',
+    cd: () => BUNGSAN.gap,
+    effect: L =>
+      `근접 ×3 거리 안의 적을 맞히면 그 자리에 충격파 · 반경 ${at(BUNGSAN.radius, L)} · 위력 ${pct(BUNGSAN.power)} (${BUNGSAN.gap}초에 한 번)`,
     fx: (d, L) => aoe(d.e.x, d.e.y, at(BUNGSAN.radius, L), D() * BUNGSAN.power, BR.gang.color),
   },
   art_cheonma: {
     name: '천마군림',
     br: 'art',
-    axis: '쿨타임',
-    trig: 'tick',
-    cd: L => at(CHEONMA.every, L),
-    effect: L => `${at(CHEONMA.every, L)}초마다 가장 강한 적에게 천마 검강 · 위력 ${pct(CHEONMA.power)}`,
-    fx: () => {
+    axis: '공격력',
+    trig: 'combo',
+    effect: L =>
+      `연속 처치 ${CHEONMA.kills}회마다 가장 강한 적의 세로줄에 천마 검강 · 위력 ${pct(at(CHEONMA.power, L))}`,
+    fx: (_, L) => {
       const e = strongestEnemy();
-      if (e) column(e.x, D() * CHEONMA.power, '#f6bc83', 36, 'cheonma');
+      if (e) column(e.x, D() * at(CHEONMA.power, L), '#f6bc83', 36, 'cheonma');
     },
   },
   eogeom: {
@@ -159,9 +162,11 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     br: 'yu',
     axis: '발사체',
     trig: 'aura',
-    effect: L => `비검 ${at(EOGEOM.swords, L)}자루가 주위를 돌며 닿는 적을 벤다 · 위력 ${pct(EOGEOM.power)}`,
+    effect: L =>
+      `${EOGEOM_CYCLE.every}초마다 ${EOGEOM_CYCLE.on}초 동안 비검 ${at(EOGEOM.swords, L)}자루가 주위를 돌며 닿는 적을 벤다 · 위력 ${pct(EOGEOM.power)}`,
     fx: (dt: number, L, s) => {
       s.angle = (s.angle ?? 0) + dt * 4.2;
+      if (!eogeomOn()) return;
       for (const p of swordPositions(L, s.angle))
         for (const e of [...G.enemies]) {
           if (e.dead || (e.orbHit || 0) > G.time) continue;
@@ -172,30 +177,15 @@ export const SKILLS: Record<SkillId, SkillDef> = {
         }
     },
   },
-  hongryeonhwa: {
-    name: '홍련화',
-    br: 'gang',
-    axis: '지속 시간',
-    trig: 'window',
-    effect: L => {
-      const w = WINDOWS.hongryeonhwa,
-        on = at(w.on, L);
-      return on >= w.period
-        ? '모든 공격이 늘 치명타 (피해 2배)'
-        : `${w.period}초 중 ${on}초 동안 모든 공격이 치명타 (피해 2배)`;
-    },
-  },
   grimja: {
     name: '그림자 분신',
     br: 'yu',
     axis: '지속 시간',
-    trig: 'window',
-    effect: L => {
-      const w = WINDOWS.grimja,
-        on = at(w.on, L);
-      return on >= w.period
-        ? '분신 2개가 늘 기본 공격을 따라 쏜다'
-        : `${w.period}초 중 ${on}초 동안 분신 2개가 기본 공격을 따라 쏜다`;
+    trig: 'graze',
+    cd: () => GRIMJA.cd,
+    effect: L => `스칠 때 ${at(GRIMJA.on, L)}초 동안 분신 2개가 기본 공격을 따라 쏜다 (다시 쓰기까지 ${GRIMJA.cd}초)`,
+    fx: (_, L, s) => {
+      s.until = G.time + at(GRIMJA.on, L);
     },
   },
   gwanchang: {

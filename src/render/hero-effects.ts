@@ -6,6 +6,7 @@ import { reduced } from '../core/dom';
 import { swordPositions } from '../data/skills';
 import { heroPose } from '../entities/player';
 import { cloneOffsets } from '../systems/hero-effects';
+import { eogeomOn } from '../systems/skill-state';
 import { drawHeroSprite } from './actors';
 import { drawSkillFrame } from './skill-animation';
 
@@ -15,7 +16,7 @@ export function drawHeroEffect() {
     y = G.player.y;
   for (const dx of cloneOffsets()) drawHeroSprite(heroPose(), x + dx, y, G.player.tilt, 0.38, true);
   const swords = G.state.skills.find(s => s.id === 'eogeom');
-  if (swords)
+  if (swords && eogeomOn())
     for (const p of swordPositions(swords.level, swords.angle ?? 0))
       drawSkillFrame(
         'hoeseon',

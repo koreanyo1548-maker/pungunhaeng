@@ -91,7 +91,7 @@ try {
       };
     });
     const ids = await page.evaluate(() => Object.keys(M.SKILLS));
-    assert.equal(ids.length, 10, 'ten 권능');
+    assert.equal(ids.length, 9, 'nine 권능 (홍련화 removed 2026-12-01)');
     // 11 sheets since #72 (the unused heroine skill sheets were dropped; slot 7 is kept empty)
     assert.equal(await page.evaluate(() => M.skillAnimationSnapshot().loaded), 11);
     for (const id of ids) {
@@ -102,7 +102,7 @@ try {
         const d = SKILLS[id],
           e = G.enemies[0];
         // learning shows the skill once at the hero; then it goes off by its trigger
-        if (['tick', 'aura', 'window'].includes(d.trig)) M.updateSkills(1 / 60);
+        if (['tick', 'aura'].includes(d.trig)) M.updateSkills(1 / 60);
         else M.trig(d.trig, { x: e.x, y: e.y, e });
         M.updateSkillAnimations(0.12);
         M.draw();
@@ -125,7 +125,8 @@ try {
       M.updateSkillAnimations(0); // the learning cue
       M.clearSkillAnimations();
       G.enemies = [];
-      M.updateSkills(1 / 60);
+      // (천마군림 goes off on the 10th kill of a 연속 처치 since 2026-12-01)
+      M.trig('combo', { combo: 10 });
       M.updateSkillAnimations(0);
       const noTarget = M.skillAnimationSnapshot().cues.length + G.strikes.length;
       M.clearSkillAnimations();
@@ -152,7 +153,7 @@ try {
     const names = await page.evaluate(() => {
       resetArtCase();
       const { G } = M;
-      M.learn('janyoung');
+      M.learn('gitan');
       const skill = G.state.skills[0];
       let shown = 0;
       const fire = n => {
@@ -168,7 +169,7 @@ try {
         return shown;
       };
       const first = fire(5);
-      M.learn('janyoung');
+      M.learn('gitan');
       return { first, raised: fire(5) - first };
     });
     assert.deepEqual(names, { first: 1, raised: 1 }, 'a 권능 is named once per level learned');
@@ -179,13 +180,17 @@ try {
         M.G.state.hero = hero;
         M.learn('eogeom');
         M.learn('grimja');
-        M.G.state.skills.find(s => s.id === 'grimja').level = 3;
+        // (the clones are out for a while after a 스침, 2026-12-01)
+        Object.assign(
+          M.G.state.skills.find(s => s.id === 'grimja'),
+          { level: 3, until: M.G.time + 5 },
+        );
         M.updateSkillAnimations(0.12);
         M.draw();
       }, hero);
       if (reducedMotion === 'no-preference') await page.screenshot({ path: `${out}/hero-${hero}.png` });
     }
-    console.log(`PASS ${reducedMotion}: 10 권능, every hero with swords and clones, no-op guards and reset`);
+    console.log(`PASS ${reducedMotion}: 9 권능, every hero with swords and clones, no-op guards and reset`);
     await context.close();
   }
   assert.deepEqual(failures, []);

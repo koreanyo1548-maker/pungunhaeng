@@ -141,7 +141,6 @@ export const skillIconIndex = {
   art_cheonma: 9,
   // 권능 that were entry skills (어검진, 홍련화, 그림자 분신, 관창) use the icons nearest them
   eogeom: 10,
-  hongryeonhwa: 6,
   grimja: 0,
   gwanchang: 7,
 };

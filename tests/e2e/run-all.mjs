@@ -391,13 +391,22 @@ async function scenarioB(browser, seed) {
       [id, level, seconds, before],
     );
   const count = (r, kind) => r.shots.filter(x => x.kind === kind).length;
-  // 기탄: every 1 s, 2 / 4 homing orbs of 200%
-  const gitan1 = await run('gitan', 1, 1.5),
-    gitan3 = await run('gitan', 3, 1.5);
+  // (2026-12-01: what sets each 권능 off was reorganised, docs/resonance-plan.md 3장; 홍련화 was removed)
+  // 잔영검: every 1 s, two 검기 of 200% → 400% (Lv 3)
+  const jan1 = await run('janyoung', 1, 1.5),
+    jan3 = await run('janyoung', 3, 1.5);
   check(
     f,
-    count(gitan1, 'orb') === 4 && count(gitan3, 'orb') === 8 && gitan1.shots.every(x => x.damage === 2),
-    `기탄: 2 → 4 orbs a second, 200% (${count(gitan1, 'orb')}, ${count(gitan3, 'orb')})`,
+    count(jan1, 'qi') === 4 && jan1.shots.every(x => x.damage === 2) && jan3.shots.every(x => x.damage === 4),
+    `잔영검: 2 검기 a second, 200% → 400% (${count(jan1, 'qi')}, ${jan1.shots[0]?.damage} → ${jan3.shots[0]?.damage})`,
+  );
+  // 태극운검: every 1.5 s, one homing orb of 400% → 800%
+  const tae1 = await run('taeguk', 1, 1.6),
+    tae3 = await run('taeguk', 3, 1.6);
+  check(
+    f,
+    count(tae1, 'orb') === 2 && tae1.shots.every(x => x.damage === 4) && tae3.shots.every(x => x.damage === 8),
+    `태극운검: an orb every 1.5 s, 400% → 800% (${count(tae1, 'orb')}, ${tae3.shots[0]?.damage})`,
   );
   // 녹림도법: every 1.2 s, 5 / 9 blades of 170%
   const dobeop1 = await run('art_dobeop', 1, 1),
@@ -415,15 +424,35 @@ async function scenarioB(browser, seed) {
     count(lance1, 'gang') === 3 && count(lance3, 'gang') === 5 && Math.abs(lance1.shots[0].damage - 4.8) < 1e-9,
     `관창: lances in 2.45 s at Lv 1 / Lv 3 (${count(lance1, 'gang')}, ${count(lance3, 'gang')})`,
   );
-  // 천마군림: the strongest enemy's column, 900%, every 3 s → 1.5 s
-  const cheonma1 = await run('art_cheonma', 1, 3.05, 'ctx.dummy(120, 300); ctx.dummy(360, 300, 2e6);'),
-    cheonma3 = await run('art_cheonma', 3, 3.05, 'ctx.dummy(120, 300); ctx.dummy(360, 300, 2e6);');
+  // 어검진: for 2 of every 4 s the swords circle the hero and cut an enemy beside him; off, they cut nothing
+  const beside = 'ctx.dummy(ctx.G.player.x + 62, ctx.G.player.y - 10);';
+  const eogeomOn = await run('eogeom', 1, 1, beside),
+    eogeomOff = await run('eogeom', 1, 1, 'ctx.G.state.skills[0].clock = 2.5; ' + beside);
   check(
     f,
-    cheonma1.enemies[0] === 0 && cheonma1.enemies[1] === 18 && cheonma3.enemies[1] === 27,
-    `천마군림: hits the strongest only, 2 strikes in 3 s at Lv 1, 3 at Lv 3 (${cheonma1.enemies}, ${cheonma3.enemies})`,
+    eogeomOn.enemies[0] > 0 && eogeomOff.enemies[0] === 0,
+    `어검진: cuts while out, nothing while away (${eogeomOn.enemies}, ${eogeomOff.enemies})`,
   );
-  // event skills: 태극운검 (스침), 잔영검 (좌우 전환), 붕산권 (근접 처치), each at most once a gap
+  // 붕산권: a basic shot landing inside the 근접 ×3 line bursts (500%, once a second); one further up does not.
+  // The second dummy stands behind the first, where only the burst reaches it.
+  const burstNear = await run(
+      'bungsan',
+      1,
+      0.5,
+      'ctx.dummy(240, ctx.G.player.y - 100); ctx.dummy(240, ctx.G.player.y - 160);',
+    ),
+    burstFar = await run(
+      'bungsan',
+      1,
+      0.5,
+      'ctx.dummy(240, ctx.G.player.y - 300); ctx.dummy(240, ctx.G.player.y - 360);',
+    );
+  check(
+    f,
+    burstNear.enemies[1] === 5 && burstFar.enemies[1] === 0,
+    `붕산권: one burst of 500% from a hit inside the 근접 ×3 line only (${burstNear.enemies}, ${burstFar.enemies})`,
+  );
+  // event skills: 기탄 (a step, once a 0.6 s), 붕산권's reach (80 → 120), 천마군림 (every 10th kill of a 연속 처치)
   const ev = await g.eval(() => {
     const G = window.__g,
       st = G.state,
@@ -436,17 +465,14 @@ async function scenarioB(browser, seed) {
       G.trig(type, data); // again at once: within the gap, nothing
       return G.shots.filter(x => !x.basic).map(x => x.damage / D);
     };
-    out.taeguk = [fire('taeguk', 1, 'graze', {}), fire('taeguk', 3, 'graze', {})];
-    out.janyoung = [fire('janyoung', 1, 'step', { x: 240 }), fire('janyoung', 3, 'step', { x: 240 })];
-    // 붕산권: a 근접 처치 at (240, 500) bursts; an enemy 90 px away is hit at Lv 1 (radius 80) only from Lv 3 (120)
-    const reach = level => {
-      G.enemies.length = 0;
+    out.gitan = [fire('gitan', 1, 'step', { x: 240 }), fire('gitan', 3, 'step', { x: 240 })];
+    const dummy = (x, y, hp = 1e6) => {
       const e = {
-        x: 330,
-        baseX: 330,
-        y: 500,
-        hp: 1e6,
-        maxHp: 1e6,
+        x,
+        baseX: x,
+        y,
+        hp,
+        maxHp: hp,
         type: 1,
         rank: 0,
         size: 80,
@@ -457,69 +483,85 @@ async function scenarioB(browser, seed) {
         row: -1,
       };
       G.enemies.push(e);
+      return e;
+    };
+    // 붕산권: a burst at (240, 500); an enemy 90 px away is reached at Lv 3 (radius 120), not at Lv 1 (80)
+    const reach = level => {
+      G.enemies.length = 0;
+      const e = dummy(330, 500);
       st.skills = [{ id: 'bungsan', level }];
-      G.trig('nearKill', { e: { x: 240, y: 500 } });
+      G.trig('nearHit', { e: { x: 240, y: 500 } });
       return +((e.maxHp - e.hp) / D).toFixed(2);
     };
     out.bungsan = [reach(1), reach(3)];
+    // 천마군림: the 10th kill of a 연속 처치 strikes the strongest enemy's column (900% → 1800%); the 9th does not
+    const cheonma = level => {
+      G.enemies.length = 0;
+      G.shots.length = 0;
+      st.skills = [{ id: 'art_cheonma', level }];
+      const weak = dummy(120, 300, 0.01),
+        strong = dummy(360, 300, 2e6),
+        ninth = dummy(200, 300, 0.01);
+      st.combo = 8;
+      st.comboTimer = 2;
+      G.kill(ninth);
+      const at9 = strong.maxHp - strong.hp;
+      G.kill(weak);
+      return [at9, +((strong.maxHp - strong.hp) / D).toFixed(2), st.combo];
+    };
+    out.cheonma = [cheonma(1), cheonma(3)];
     return out;
   });
   check(
     f,
-    ev.taeguk[0].join() === '4' && ev.taeguk[1].join() === '8',
-    `태극운검: one orb a 스침 (gap 0.6 s), 400% → 800% (${JSON.stringify(ev.taeguk)})`,
-  );
-  check(
-    f,
-    ev.janyoung[0].length === 2 && ev.janyoung[1].length === 4 && ev.janyoung[0].every(d => d === 2),
-    `잔영검: 2 → 4 검기 a move, 200% (${JSON.stringify(ev.janyoung)})`,
+    ev.gitan[0].length === 2 && ev.gitan[1].length === 4 && ev.gitan[0].every(d => d === 2),
+    `기탄: 2 → 4 orbs a step, 200% (${JSON.stringify(ev.gitan)})`,
   );
   check(f, ev.bungsan.join() === '0,5', `붕산권: radius 80 → 120, 500% (${ev.bungsan})`);
-  // 어검진: swords circle the hero and cut an enemy beside him; more swords at Lv 3
-  const eogeom = await run('eogeom', 1, 1, 'ctx.dummy(ctx.G.player.x + 62, ctx.G.player.y - 10);');
-  check(f, eogeom.enemies[0] > 0, `어검진: an enemy beside the hero is cut (${eogeom.enemies})`);
-  // window skills: 그림자 분신 adds two clones to each basic volley for 5 of 10 s (Lv 3: always); 홍련화 makes every
-  // hit critical for 6 of 12 s (Lv 3: always)
-  const win = await g.eval(() => {
+  check(
+    f,
+    JSON.stringify(ev.cheonma) === '[[0,9,10],[0,18,10]]',
+    `천마군림: the 10th kill of a 연속 처치, the strongest only, 900% → 1800% (${JSON.stringify(ev.cheonma)})`,
+  );
+  // 그림자 분신: a 스침 calls two clones for 3 s (Lv 3: 5 s); a 스침 while on or within 8 s of the call does nothing
+  const clone = await g.eval(() => {
     const G = window.__g,
       st = G.state,
-      out = {};
-    const volley = (id, level, clock) => {
-      st.skills = [{ id, level, clock }];
+      out = [];
+    const volley = () => {
       G.enemies.length = 0;
       G.shots.length = 0;
       G.player.fire = 0;
       window.__step(1);
       return G.shots.filter(x => x.basic).length;
     };
-    out.clone = [volley('grimja', 1, 1), volley('grimja', 1, 6), volley('grimja', 3, 6)];
-    const crit = (level, clock) => {
-      st.skills = [{ id: 'hongryeonhwa', level, clock }];
-      G.enemies.length = 0;
-      const e = {
-        x: 240,
-        baseX: 240,
-        y: 300,
-        hp: 1e6,
-        maxHp: 1e6,
-        type: 1,
-        rank: 0,
-        size: 80,
-        r: 22,
-        phase: 0,
-        hit: 0,
-        dead: false,
-        row: -1,
-      };
-      G.enemies.push(e);
-      G.hitEnemy(e, 10);
-      return e.maxHp - e.hp;
+    const wait = s => {
+      for (let i = 0; i < Math.round(s * 60); i++) {
+        G.enemies.length = 0;
+        window.__step(1);
+      }
     };
-    out.crit = [crit(1, 1), crit(1, 7), crit(3, 7)];
+    for (const level of [1, 3]) {
+      st.skills = [{ id: 'grimja', level }];
+      const row = [volley()];
+      G.trig('graze', {});
+      row.push(volley());
+      wait(level === 1 ? 3.1 : 5.1);
+      row.push(volley());
+      G.trig('graze', {}); // within 8 s of the call: nothing
+      row.push(volley());
+      wait(5); // past 8 s since the call
+      G.trig('graze', {});
+      row.push(volley());
+      out.push(row);
+    }
     return out;
   });
-  check(f, win.clone.join() === '3,1,3', `그림자 분신: 5 of 10 s, always at Lv 3 (${win.clone})`);
-  check(f, win.crit.join() === '20,10,20', `홍련화: every hit critical 6 of 12 s, always at Lv 3 (${win.crit})`);
+  check(
+    f,
+    JSON.stringify(clone) === '[[1,3,1,1,3],[1,3,1,1,3]]',
+    `그림자 분신: a 스침 calls clones for 3 s / 5 s, again after 8 s (${JSON.stringify(clone)})`,
+  );
   // each hero's 필살기 (data/blasts.ts): 광역 clears the screen with 1.5 s of invulnerability; 타임 스톱 holds every
   // enemy still 5 s; 엽전 비 drops 50 엽전; 유도 다발 fires homing swords 3 s (no invulnerability but 광역)
   const blasts = await g.eval(() => {

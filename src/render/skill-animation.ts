@@ -17,9 +17,8 @@ export const skillArtIds = groups.flat();
 const rows: Record<string, [number, number]> = {};
 groups.forEach((group, sheet) => group.forEach((id, row) => (rows[id] = [sheet, row])));
 const aliases = {
-  // 권능 that were entry skills show their old art (eogeom: 어검진, hongryeonhwa: 홍련화, grimja: 그림자 분신)
+  // 권능 that were entry skills show their old art (eogeom: 어검진, grimja: 그림자 분신)
   eogeom: 'geomu',
-  hongryeonhwa: 'mancheon',
   grimja: 'muyoung',
   pungun: 'yeonhwan',
   cheolhyeol: 'bungsan',

@@ -11,7 +11,7 @@ import { region, stageDistance } from '../systems/flow';
 import { CRYSTAL_COLOR, crystalLeft, crystalProgress } from '../systems/crystal';
 import { crystalIconUrl } from '../core/crystal-art';
 import { BASELINE } from '../data/baseline';
-import { windowOn } from '../systems/skill-state';
+import { eogeomOn, grimjaOn } from '../systems/skill-state';
 
 export function notify(text, duration = 1.5, portrait?: string) {
   $('toast').textContent = text;
@@ -106,7 +106,8 @@ export function syncQuestHUD() {
       sk = G.state.skills.find(x => x.id === id);
     el.classList.toggle(
       'lit',
-      !!sk && (G.time - (sk.flash ?? -9) < 0.3 || ((id === 'hongryeonhwa' || id === 'grimja') && windowOn(id))),
+      // (어검진 and 그림자 분신 stay lit while they are out)
+      !!sk && (G.time - (sk.flash ?? -9) < 0.3 || (id === 'eogeom' && eogeomOn()) || (id === 'grimja' && grimjaOn())),
     );
   }
   {

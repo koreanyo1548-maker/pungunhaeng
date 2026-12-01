@@ -11,6 +11,10 @@ export interface GameEvents {
   graze: { x: number; y: number; h?: any; e?: any };
   /** killed an enemy right in front of the player */
   nearKill: { e: any };
+  /** a basic shot hit an enemy inside the 근접 ×3 line (TUNE.nearDy above the player) */
+  nearHit: { e: any };
+  /** the 연속 처치 reached a multiple of 10 */
+  combo: { combo: number };
   /** any non-boss kill that is not from a blast or 무아지경 */
   kill: { e: any };
   /** a full row cleared without any enemy slipping past */

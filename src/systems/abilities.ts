@@ -9,9 +9,9 @@ import { targetable } from '../entities/enemies';
 import { syncHUD } from '../ui/hud';
 import type { SkillInstance } from '../core/state-types';
 
-// 권능 at work (definitions in data/skills.ts). Event skills fire from combat events, tick skills on their
-// period while the stage fights, aura skills every frame, and window skills (systems/skill-state.ts) are read
-// where the game uses them; their clock only runs while the stage fights.
+// 권능 at work (definitions in data/skills.ts). Event skills fire from combat events (a step, a 스침, a hit inside
+// the 근접 ×3 line, every 10th kill of a 연속 처치), tick skills on their period while the stage fights, and aura
+// skills (어검진) every frame while it fights; 어검진's clock (systems/skill-state.ts) runs only then.
 export { hasSkill } from './skill-state';
 const fighting = () => ['flight', 'boss'].includes(G.state.phase);
 
@@ -29,11 +29,8 @@ export function updateSkills(dt) {
   if (!fighting()) return;
   for (const s of [...G.state.skills]) {
     const d = SKILLS[s.id];
-    if (d.trig === 'window') {
-      s.clock = (s.clock ?? 0) + dt;
-      continue;
-    }
     if (d.trig === 'aura') {
+      s.clock = (s.clock ?? 0) + dt;
       withSkill(s.id, () => d.fx(dt, s.level, s));
       continue;
     }
@@ -56,7 +53,8 @@ export function learn(id: SkillId) {
 export function registerAbilityListeners() {
   on('graze', d => trig('graze', d));
   on('step', d => trig('step', d));
-  on('nearKill', d => trig('nearKill', d));
+  on('nearHit', d => trig('nearHit', d));
+  on('combo', d => trig('combo', d));
 }
 
 /** Visuals are emitted only for actual effects; the gameplay callback still always runs. False when it did nothing. */

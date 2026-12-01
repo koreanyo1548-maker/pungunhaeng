@@ -1,5 +1,6 @@
 import { G } from '../core/context';
 import { tone } from '../core/audio';
+import { emit } from '../core/events';
 import { H, W } from '../core/dom';
 import { clamp } from '../core/math';
 import { TUNE } from '../data/tune';
@@ -112,6 +113,8 @@ function updateShots(dt: number): void {
       const r = (e.boss ? 58 : e.r) + (s.w || 0);
       if (Math.abs(s.x - e.x) < r && s.prevY >= e.y - r && s.y <= e.y + r) {
         hitEnemy(e, s.damage, s.skill);
+        // a basic shot landing inside the 근접 ×3 line (붕산권)
+        if (s.basic && G.player.y - e.y < TUNE.nearDy) emit('nearHit', { e });
         if (s.pierce) {
           (s.hits ??= new Set()).add(e);
           continue;

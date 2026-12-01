@@ -12,7 +12,7 @@ import { burst, label, ring } from '../render/fx';
 import { D, aoe, clearBullets, fireShot } from './combat';
 import { activeHeroId, heroLevel } from './formation';
 import { factor, heroGearFactor } from './factors';
-import { windowOn } from './skill-state';
+import { grimjaOn } from './skill-state';
 
 // ---------------------------------------------------------------- traits
 
@@ -92,13 +92,12 @@ export function onComboKill() {
   ring(G.player.x, G.player.y - 20, HEROES.bicheon.color, 6, 46, 0.25);
 }
 
-// Critical hits: 홍련's trait rolls a chance, 홍련화 makes every hit critical. 필살기 never crits.
+// Critical hits: 홍련's trait rolls a chance. 필살기 never crits. (홍련화, the 권능 that made every hit critical, was
+// removed 2026-12-01.)
 /** Damage after a possible critical hit, with its feedback. */
 export function critical(e, damage: number): number {
   if (G.state.blasting) return damage;
-  // 홍련화 (a 권능) makes every hit critical while it is on
-  const all = windowOn('hongryeonhwa'),
-    chance = all ? 1 : factor('critChance');
+  const chance = factor('critChance');
   if (chance <= 0 || (chance < 1 && rnd(0, 1) >= chance)) return damage;
   // ×2, + the 치명타 피해 factor (gear)
   const mult = 2 + factor('critDamage');
@@ -109,9 +108,9 @@ export function critical(e, damage: number): number {
   return damage * mult;
 }
 
-/** 그림자 분신 (a 권능): x offsets of the clones that copy each basic attack while it is on. */
+/** 그림자 분신 (a 권능): x offsets of the clones that copy each basic attack while it is on (a 스침 calls them). */
 export function cloneOffsets(): number[] {
-  return windowOn('grimja') ? [56, -56] : [];
+  return grimjaOn() ? [56, -56] : [];
 }
 
 /** Extra properties of a basic shot: piercing (목청완's trait, the 관통 factor). */

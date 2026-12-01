@@ -7,8 +7,10 @@ export interface SkillInstance {
   level: number;
   ready?: number;
   flash?: number;
-  /** window skills: seconds fought since it was learned (systems/skill-state.ts) */
+  /** 어검진: seconds fought since it was learned (systems/skill-state.ts EOGEOM_CYCLE) */
   clock?: number;
+  /** 그림자 분신: the game time its clones go away */
+  until?: number;
   /** 어검진: the swords' angle */
   angle?: number;
 }

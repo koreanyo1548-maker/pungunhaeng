@@ -238,6 +238,8 @@ export function kill(e, byHyper = false) {
     if (G.state.combo % 10 === 0) {
       if (!G.state.blasting) label(G.state.combo + ' 연속!', 240, 205, '#fff3b8', 22);
       tone(720, 0.15, 'triangle', 0.13, 1100);
+      // every 10th kill of a 연속 처치 (천마군림); not from the 필살기, which clears the screen at once
+      if (!G.state.blasting) emit('combo', { combo: G.state.combo });
     }
     if (!byHyper && !G.state.blasting) {
       if (G.player.y - e.y < TUNE.nearDy) {

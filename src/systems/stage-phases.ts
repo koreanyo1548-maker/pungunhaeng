@@ -98,7 +98,8 @@ function updateFlight(dt) {
     G.state.spearTimer -= dt;
     if (G.state.spearTimer <= 0) {
       spear();
-      G.state.spearTimer = terrain === 'gate' ? rnd(1, 1.5) : rnd(0.5, 0.85);
+      const gap = region().spearGap ?? [0.5, 0.85];
+      G.state.spearTimer = terrain === 'gate' ? rnd(1, 1.5) : rnd(gap[0], gap[1]);
     }
   }
   if (!shower && terrain === 'cloud' && G.state.rowTimer > 0.5) G.state.rowTimer -= dt * 0.25;

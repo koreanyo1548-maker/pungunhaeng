@@ -18,6 +18,12 @@ export interface Stage {
   patterns: string[];
   /** metres to run before the boss comes (data/baseline.ts `stageLength`: about 3 minutes with 무아지경) */
   distance: number;
+  /** enemy health × this (the tier ladder's health; not the boss, not the 정예 적's hits). 2026-12-01: S1 half,
+   *  S2 20% above S1 */
+  health?: number;
+  /** 죽창 (bamboo terrain): seconds between two, at random in this range (default 0.5 to 0.85). 2026-12-01: S2 five
+   *  times as far apart (80% fewer) */
+  spearGap?: [number, number];
 }
 
 /** Enemy health comes from the tier ladder (data/baseline.ts `tierHealth`, systems/ladder.ts): the same tiers on
@@ -34,6 +40,7 @@ export const STAGES: Stage[] = [
     hint: '',
     patterns: ['fan', 'dive', 'lanes'],
     distance: stageLength(1),
+    health: 0.5,
   },
   {
     name: '청죽림',
@@ -45,6 +52,8 @@ export const STAGES: Stage[] = [
     hint: '',
     patterns: ['lanes', 'fan', 'dive'],
     distance: stageLength(2),
+    health: 0.6,
+    spearGap: [2.5, 4.25],
   },
   {
     name: '폐사',

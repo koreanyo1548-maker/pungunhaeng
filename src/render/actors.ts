@@ -1,3 +1,4 @@
+import { TUNE } from '../data/tune';
 import { CHEST_ORIGIN_Y } from '../core/battle-item-art';
 import { enemyArt } from './enemy-art';
 import { G } from '../core/context';
@@ -118,7 +119,9 @@ export function drawHeroSprite(pose, x, y, angle = 0, alpha = 1, ghost = false) 
     ctx.shadowBlur = 3;
   }
   // Fixed atlas cells keep feet and body scale stable; cloth motion is painted into each frame.
-  ctx.drawImage(im, -57, -57, 114, 114);
+  // 114 px, TUNE.sizeScale times (2026-12-01)
+  const size = 114 * TUNE.sizeScale;
+  ctx.drawImage(im, -size / 2, -size / 2, size, size);
   ctx.restore();
 }
 export function drawMartialPlayer() {

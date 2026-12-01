@@ -8,7 +8,7 @@ import { G } from '../core/context';
 import { boom, tone } from '../core/audio';
 import { W, reduced } from '../core/dom';
 import { clamp, fxRnd, rnd } from '../core/math';
-import { RANKS } from '../data/enemies';
+import { RANKS, scaled } from '../data/enemies';
 import { TUNE } from '../data/tune';
 import { dropChestCoins, dropLoot } from './pickups';
 import { recordStat } from '../systems/stats';
@@ -52,8 +52,8 @@ export function spawnRow() {
         rank: strongTier() - 1,
         tier: strongTier(),
         chest: true,
-        size: 88,
-        r: 28,
+        size: scaled(88),
+        r: scaled(28),
         color: '#e8b45a',
         phase: rnd(0, 6.28),
         hit: 0,
@@ -78,8 +78,8 @@ export function spawnRow() {
         rank: 2,
         tier: strongTier(),
         rock: true,
-        size: 74,
-        r: 27,
+        size: scaled(74),
+        r: scaled(27),
         color: '#c9b391',
         phase: rnd(0, 6.28),
         hit: 0,

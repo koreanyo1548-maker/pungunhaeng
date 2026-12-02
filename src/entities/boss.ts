@@ -2,12 +2,17 @@ import { atPlane, enemyFace, planeRules, touches } from '../systems/plane';
 import { enemyR, heroR } from '../core/view';
 import { G } from '../core/context';
 import { boom, tone } from '../core/audio';
-import { BOSS_Y, W, reduced } from '../core/dom';
+import { BOSS_Y, H, W, reduced } from '../core/dom';
 import { clamp } from '../core/math';
 import { TUNE } from '../data/tune';
 import { damagePlayer } from './player';
 import { label, paintFX, ring } from '../render/fx';
 import { bossHealth, difficulty, region } from '../systems/flow';
+
+/** where the boss stands, and where it comes in and back from: in the perspective view far away, at about 19% of the
+ *  screen (the user, 2026-12-02); in the top view as before */
+const REST_Y = planeRules ? -30 : BOSS_Y,
+  FAR_Y = planeRules ? -260 : -140;
 
 /** warning phase: clear the field and show the boss intro (entered via setPhase('warning')) */
 export function bossSpawn() {
@@ -28,7 +33,7 @@ export function createBoss() {
   const hp = bossHealth();
   G.enemies.push({
     x: 240,
-    y: -140,
+    y: FAR_Y,
     hp,
     maxHp: hp,
     type: region().type,
@@ -143,16 +148,17 @@ export function updateBoss(e, dt) {
   e.cast = Math.max(0, (e.cast || 0) - dt);
   e.trailClock = (e.trailClock || 0) - dt;
   if (e.action === 'enter') {
-    e.y += (BOSS_Y - e.y) * (1 - Math.exp(-dt * 3));
+    e.y += (REST_Y - e.y) * (1 - Math.exp(-dt * 3));
     if (e.timer <= 0) {
-      e.y = BOSS_Y;
+      e.y = REST_Y;
       telegraphBoss(e);
     }
   } else if (e.action === 'telegraph') {
     if (e.pattern === 'dive') e.x += (e.targetX - e.x) * (1 - Math.exp(-dt * 6));
     if (e.timer <= 0) {
       e.action = 'attack';
-      e.timer = e.pattern === 'dive' ? 0.82 : e.pattern === 'fan' ? 1.2 : 1.5;
+      // (원근: from far away the charge runs on till it is out past the hero)
+      e.timer = e.pattern === 'dive' ? (planeRules ? (H + 140 - e.y) / 920 : 0.82) : e.pattern === 'fan' ? 1.2 : 1.5;
       e.attackTimer = 0;
       if (e.pattern === 'dive') {
         e.cast = 0.4;
@@ -188,12 +194,12 @@ export function updateBoss(e, dt) {
       if (e.pattern === 'dive') {
         e.action = 'return';
         e.timer = 1.1;
-        e.y = -140;
+        e.y = FAR_Y;
         e.x = 240;
         G.hazards = [];
         // it comes back from far away: a burst of dust where it rises (drawn faded in, render/renderer.ts)
-        ring(240, -60, region().color, 14, 160, 0.6);
-        paintFX(6, 240, -60, 260, 0.6, 0, 0, 0.6);
+        ring(240, REST_Y - 30, region().color, 14, 160, 0.6);
+        paintFX(6, 240, REST_Y - 30, 260, 0.6, 0, 0, 0.6);
       } else {
         e.action = 'recover';
         e.timer = 2.2;
@@ -201,9 +207,9 @@ export function updateBoss(e, dt) {
       }
     }
   } else if (e.action === 'return') {
-    e.y += (BOSS_Y - e.y) * (1 - Math.exp(-dt * 4));
+    e.y += (REST_Y - e.y) * (1 - Math.exp(-dt * 4));
     if (e.timer <= 0) {
-      e.y = BOSS_Y;
+      e.y = REST_Y;
       e.action = 'recover';
       e.timer = 2.5;
       label('빈틈!', e.x, e.y + 95, '#bdffe8', 21);

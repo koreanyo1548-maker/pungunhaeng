@@ -40,7 +40,7 @@ export function draw() {
   // far first, so that in perspective the near enemies hide the ones behind (the top view keeps the list's order)
   for (const e of farFirst(G.enemies)) {
     if (e.dead) continue;
-    atWorld(e.x, e.y, () => drawEnemyEntry(e), true);
+    atWorld(e.x, e.y, () => drawEnemyEntry(e), e.boss ? 'boss' : 'enemy');
   }
   drawExtraFX();
   drawPaintedFX();

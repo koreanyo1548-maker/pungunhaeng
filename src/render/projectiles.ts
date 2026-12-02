@@ -26,8 +26,8 @@ export function blade(x, y, angle, length, color) {
   drawVfxSprite(projectileArt[6], x, y, length, length, angle);
 }
 export function drawMartialShots() {
-  // (원근 시점 테스트: each shot at its projected place, render/perspective.ts)
-  for (const s of G.shots) atWorld(s.x, s.y, () => drawShot(s));
+  // (원근 시점 테스트: each shot at its projected place, as large as the hero is drawn, render/perspective.ts)
+  for (const s of G.shots) atWorld(s.x, s.y, () => drawShot(s), 'hero');
 }
 function drawShot(s) {
   {

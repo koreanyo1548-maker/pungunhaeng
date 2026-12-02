@@ -46,6 +46,8 @@ type Cfg = {
   horizon?: number;
   hero?: number;
   enemy?: number;
+  /** the boss's draw scale (instead of `enemy`) */
+  boss?: number;
 };
 const VIEWS: Record<Exclude<View, 'top'>, Cfg> = {
   weak: { h: 100, s0: 0.65 },
@@ -63,6 +65,7 @@ const VIEWS: Record<Exclude<View, 'top'>, Cfg> = {
     horizon: 190,
     hero: 1.45,
     enemy: 1.45,
+    boss: 2.1,
   },
 };
 export const view: View = ((typeof location !== 'undefined' &&
@@ -118,12 +121,23 @@ export function project(x: number, y: number) {
   return { x: W / 2 + (x - W / 2) * (d.sx ?? d.s), y: d.y, s: d.s };
 }
 
-/** Draws something anchored at logical (x, y) as before, moved to its projected place and scaled there (an enemy
- *  also by the view's `enemy` scale). */
-export function atWorld(x: number, y: number, draw: () => void, enemy = false) {
+/** what an object is, for the view's extra draw scale: an enemy (`enemy`), the boss (`boss`), or the hero's own
+ *  shots and what stays on the hero (`hero`) */
+export type Kind = 'enemy' | 'boss' | 'hero';
+/** Draws something anchored at logical (x, y) as before, moved to its projected place and scaled there (and by the
+ *  view's scale for its kind). */
+export function atWorld(x: number, y: number, draw: () => void, kind?: Kind | boolean) {
   if (!perspectiveOn()) return draw();
-  const p = project(x, y),
-    k = p.s * (enemy ? (cfg!.enemy ?? 1) : 1);
+  const extra =
+      kind === 'boss'
+        ? (cfg!.boss ?? cfg!.enemy ?? 1)
+        : kind === 'hero'
+          ? (cfg!.hero ?? 1)
+          : kind
+            ? (cfg!.enemy ?? 1)
+            : 1,
+    p = project(x, y),
+    k = p.s * extra;
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.scale(k, k);
@@ -144,11 +158,10 @@ export function worldVerticalLine(x: number) {
   ctx.moveTo(a.x, a.y);
   ctx.lineTo(b.x, b.y);
 }
-/** A vertical band from x0 to x1 over the whole field, as the projected trapezoid (a path to fill). */
-export function worldVerticalBand(x0: number, x1: number) {
-  const top = -400,
-    bottom = H + 100,
-    a = project(x0, top),
+/** A vertical band from x0 to x1 over the whole field (or from logical `top` to `bottom`), as the projected
+ *  trapezoid (a path to fill). */
+export function worldVerticalBand(x0: number, x1: number, top = -400, bottom = H + 100) {
+  const a = project(x0, top),
     b = project(x1, top),
     c = project(x1, bottom),
     d = project(x0, bottom);

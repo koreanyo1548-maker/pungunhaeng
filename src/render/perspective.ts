@@ -8,11 +8,12 @@
 // depth, so a row stays spread over the floor even far away, as the reference's swarm. From where enemies appear
 // (y −70) to the hero,
 //   u = (y + 70) / (PLAYER_Y + 70), f = u / (u + c(1 − u)) (c = 1.571),
-//   y′ = 240 + 460·f, size and width s = 0.5 + 0.5·f, x′ = 240 + (x − 240)·s.
+//   y′ = 136 + 540·f, size and width s = 0.5 + 0.5·f, x′ = 240 + (x − 240)·s.
 // (2026-12-02: size and width shrink alike, so faces, lanes and hits agree at every depth; before, the size went down
-// to 0.3 and the width to 0.5.) A row appears at screen y 240 at half size over half the screen, the boss (y 310) stands at about y 430, the hero
-// at y 700 full size and width (dragging is the same). Above y −70 the mapping goes on along its slope (toward the
-// horizon at 190); below the hero it is unchanged.
+// to 0.3 and the width to 0.5.) A row appears at screen y 136 (17%) at half size over half the screen, the boss stands
+// far away (y 180, entities/boss.ts) at about y 272 (34%, its head just below the boss bar), the hero at y 676 (3% above where it was) full size and
+// width (dragging is the same). Above y −70 the mapping goes on along its slope (toward the horizon 50 px above the
+// row); below the hero it is unchanged.
 //
 // Each object is drawn as before inside a transform that moves its anchor to the projected point and scales it there
 // (atWorld). Extra draw scales by kind: the hero, its shots and what stays on it 1.45×, enemies 1.45×, the boss
@@ -36,14 +37,15 @@ export type View = 'top' | 'ref';
 export const view: View = perspectiveView ? 'ref' : 'top';
 const ON = view === 'ref';
 /** the floor mapping (see above) */
+// (2026-12-02, the user: enemies appear and the boss stands at about 17-19% of the screen, the hero 3% off the bottom)
 const Y0 = -70,
-  TOP = 240,
-  PY = 700,
+  TOP = 136,
+  PY = 676,
   C = 1.571,
   // size and width shrink alike (docs/perspective-world.md 2장: faces, lanes and hits agree at every depth)
   S0 = 0.5,
   SX0 = 0.5,
-  HORIZON = 190;
+  HORIZON = TOP - 50;
 /** extra draw scales: the hero (and its shots), enemies, the boss; and how flat what lies on the floor is drawn */
 const SCALE = DRAW_SCALE,
   FLAT = 0.42;
@@ -211,7 +213,7 @@ export function projectBackground() {
 }
 
 // ---- 무아지경 and the 필살기 on the floor
-/** streaks out from the vanishing point of the floor's lines (screen (240, −220)): a few faint ones while running,
+/** streaks out from the vanishing point of the floor's lines (screen (240, −404)): a few faint ones while running,
  *  many bright fast ones in 무아지경 */
 function drawSpeedLines(horizon: number) {
   const hyper = G.mode === 'play' && G.state.hyper > 0,

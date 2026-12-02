@@ -6,6 +6,7 @@
 // the hero, then goes on down out of the bottom of the screen; touching it is a hit. Every hit takes one of its health, whatever the damage, so what
 // counts is how often it is hit. Caught, it gives a 장비 상자 at once, opened on the result screen. Rows keep coming
 // while it is out. Gameplay random only.
+import { enemyR, heroR } from '../core/view';
 import { G } from '../core/context';
 import { H, W } from '../core/dom';
 import { clamp, rnd } from '../core/math';
@@ -91,7 +92,7 @@ export function moveElite(e: Enemy, dt: number): boolean {
   } else {
     e.y = p.stopY + speed * (t - p.down - p.stop);
   }
-  if (Math.abs(e.x - G.player.x) < e.r + 10 && Math.abs(e.y - G.player.y) < e.r + 12) {
+  if (Math.abs(e.x - G.player.x) < enemyR(e) + heroR(10) && Math.abs(e.y - G.player.y) < enemyR(e) + heroR(12)) {
     damagePlayer();
     if (G.mode !== 'play') return false;
   }

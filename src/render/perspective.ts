@@ -26,10 +26,12 @@
 import { G } from '../core/context';
 import { on } from '../core/events';
 import { H, PLAYER_Y, W, ctx } from '../core/dom';
+import { DRAW_SCALE, perspectiveView } from '../core/view';
 
 export type View = 'top' | 'ref';
-// (2026-12-02: the perspective view is the default, the user's call; `#view=top` in the address shows the old top view)
-export const view: View = typeof location !== 'undefined' && /[#&]view=top\b/.test(location.hash) ? 'top' : 'ref';
+// (2026-12-02: the perspective view is the default, the user's call; `#view=top` in the address shows the old top
+// view. Which view it is, and the hit sizes that go with it, live in core/view.ts.)
+export const view: View = perspectiveView ? 'ref' : 'top';
 const ON = view === 'ref';
 /** the floor mapping (see above) */
 const Y0 = -70,
@@ -40,7 +42,7 @@ const Y0 = -70,
   SX0 = 0.5,
   HORIZON = 190;
 /** extra draw scales: the hero (and its shots), enemies, the boss; and how flat what lies on the floor is drawn */
-const SCALE = { hero: 1.45, enemy: 1.45, boss: 2.1 },
+const SCALE = DRAW_SCALE,
   FLAT = 0.42;
 
 /** Whether the field is drawn in perspective now (a run is on screen and the ref view is chosen). */
@@ -99,12 +101,46 @@ export function atShot(sh: { x: number; y: number; vx?: number; vy?: number }, d
   atWorld(sh.x, sh.y, draw, 'hero', turn);
 }
 
+/** how high a 운석 flies above the floor where enemies appear (screen px); it comes down to the floor at the hero's
+ *  line, where it hits */
+const AIR = 230;
+const liftAt = (y: number) => {
+  const u = (y - Y0) / (P - Y0);
+  return AIR * Math.min(1, Math.max(0, 1 - u));
+};
+/** Something falling from the sky (a 운석): its shadow on the floor where it is, and itself lifted above it, turned
+ *  to the way it moves on screen; it lands at the hero's line. In the top view it is drawn as before. */
+export function atAir(h: { x: number; y: number; vx?: number; vy?: number }, draw: () => void) {
+  if (!perspectiveOn()) return draw();
+  const p = project(h.x, h.y),
+    vx = h.vx ?? 0,
+    vy = h.vy ?? 600,
+    q = project(h.x + vx * 0.03, h.y + vy * 0.03),
+    from = { x: p.x, y: p.y - liftAt(h.y) },
+    to = { x: q.x, y: q.y - liftAt(h.y + vy * 0.03) },
+    turn = Math.atan2(to.x - from.x, from.y - to.y) - Math.atan2(vx, -vy);
+  // the shadow: darker and tighter as it comes down
+  const lift = liftAt(h.y),
+    k = 1 - lift / AIR;
+  ctx.save();
+  ctx.fillStyle = `rgba(10,6,18,${0.18 + 0.3 * k})`;
+  ctx.beginPath();
+  ctx.ellipse(p.x, p.y, 34 * p.s * (0.6 + 0.4 * k), 34 * p.s * FLAT * (0.6 + 0.4 * k), 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.translate(from.x, from.y);
+  ctx.rotate(turn);
+  ctx.scale(p.s, p.s);
+  ctx.translate(-h.x, -h.y);
+  draw();
+  ctx.restore();
+}
+
 /** Draws the hero (and what stays on it) at its projected place, larger (SCALE.hero). */
 export function atHero(draw: () => void) {
   atWorld(G.player.x, G.player.y, draw, 'hero');
 }
-/** how flat a ring around the hero lies (1 in the top view) */
-export const groundSquash = () => (perspectiveOn() ? FLAT : 1);
 
 /** A copy of the list ordered far to near (the game's own list is never reordered). */
 export const farFirst = <T extends { y: number }>(list: T[]): T[] =>

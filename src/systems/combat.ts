@@ -1,3 +1,4 @@
+import { bossR, enemyR } from '../core/view';
 import { actionCallout } from '../render/callout';
 import { skillCue, skillBurst } from '../render/skill-animation';
 import { visualSkill } from '../core/skill-context';
@@ -138,7 +139,7 @@ export function fan(n, spread, dmg, color, kind = 'knife', art?: string) {
 export function aoe(x, y, r, dmg, color, areaBurst = true) {
   for (const e of [...G.enemies]) {
     if (e.dead) continue;
-    if (Math.hypot(e.x - x, e.y - y) < r + (e.boss ? 40 : e.r * 0.5)) hitEnemy(e, dmg, visualSkill);
+    if (Math.hypot(e.x - x, e.y - y) < r + (e.boss ? bossR(40) : enemyR(e) * 0.5)) hitEnemy(e, dmg, visualSkill);
   }
   if (areaBurst && (!visualSkill || !skillCue(visualSkill, x, y, r * 2, true, false, true))) {
     paintFX(color === BR.yu.color ? 4 : 2, x, y, r * 2, 0.38, 0, 0, 0.72);
@@ -148,10 +149,10 @@ export function aoe(x, y, r, dmg, color, areaBurst = true) {
 export function column(x, dmg, color, w = 36, art = 'generic') {
   for (const e of [...G.enemies]) {
     if (e.dead) continue;
-    if (Math.abs(e.x - x) < w + (e.boss ? 40 : e.r * 0.5)) hitEnemy(e, dmg, visualSkill);
+    if (Math.abs(e.x - x) < w + (e.boss ? bossR(40) : enemyR(e) * 0.5)) hitEnemy(e, dmg, visualSkill);
   }
   const skill = visualSkill || (art === 'rain' ? 'geomu' : art === 'cheonma' ? 'art_cheonma' : undefined);
-  const target = G.enemies.find(e => Math.abs(e.x - x) < w + e.r && e.y > 0);
+  const target = G.enemies.find(e => Math.abs(e.x - x) < w + enemyR(e) && e.y > 0);
   // How long the strike stays on screen (display only; the damage above is already done).
   const show = art === 'rain' ? 0.6 : art === 'cheonma' ? 0.55 : 0.32;
   G.strikes.push({ x, y: target?.y ?? 280, skill, w, color, art, life: show, total: show });

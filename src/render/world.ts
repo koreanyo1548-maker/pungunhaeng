@@ -1,4 +1,4 @@
-import { atWorld } from './perspective';
+import { atWorld, perspectiveOn } from './perspective';
 import { G } from '../core/context';
 import { H, W, ctx } from '../core/dom';
 import { movementTier } from '../systems/flow';
@@ -19,6 +19,8 @@ export function drawWorld(tier, alpha = 1) {
   ctx.restore();
 }
 export function background() {
+  // (the perspective view draws its own sky and floor over the whole screen: render/perspective.ts)
+  if (perspectiveOn()) return;
   const tier = G.state && G.mode !== 'title' ? movementTier() : 0;
   ctx.fillStyle = '#292735';
   ctx.fillRect(0, 0, W, H);

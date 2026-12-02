@@ -36,8 +36,11 @@ export async function openGame(
     if (m.type() === 'error') errors.push('console: ' + m.text());
   });
   await page.addInitScript(clockScript(frameMs, seed));
-  // `hash`: more of the address's hash, e.g. '&view=medium' (render/perspective.ts)
-  await page.goto('file://' + path.resolve(file) + '#debug&seed=' + seed + (roster ? '&roster' : '') + hash);
+  // `hash`: more of the address's hash, e.g. '&view=ref'. Without a view the tests play the top view (2026-12-02: the
+  // perspective view is the game's default and its hits follow its larger drawing, core/view.ts; the rule checks
+  // here are written for the top view's sizes, tests/e2e/perspective.mjs checks the perspective view's)
+  const view = /view=/.test(hash) ? '' : '&view=top';
+  await page.goto('file://' + path.resolve(file) + '#debug&seed=' + seed + (roster ? '&roster' : '') + view + hash);
   await page.waitForFunction(() => !document.getElementById('start').disabled, null, { timeout: 120000, polling: 200 });
 
   const step = n => page.evaluate(n => window.__step(n), n);

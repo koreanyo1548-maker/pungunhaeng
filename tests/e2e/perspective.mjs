@@ -1,6 +1,10 @@
-// 원근 시점 테스트 (render/perspective.ts): the same seeded run in the top view and the ref view
-// must play the same (score, kills, health, 엽전, 결정체, what is on the field and where), since only drawing changes.
-// Screenshots of each view go to SCREENSHOT_DIR (S1 mid-run, S2 with 죽창). Run by hand (docs/workflow.md 3장).
+// 원근 시점 (render/perspective.ts, core/view.ts): the game's default view since 2026-12-02. Its hits follow its
+// larger drawing (the user's call "B"): an enemy's reach × 1.45 and the hero's × 1.45, so touching and 스침 happen
+// further out than in the top view. Checks:
+//   - the same enemy beside the hero at 50 px is a 스침 in the top view and a touch in the perspective view; at 80 px
+//     it is nothing in the top view and a 스침 in the perspective view;
+//   - the perspective view is reproducible (the same seed plays the same twice);
+//   - screenshots of both views (S1 mid-run, S2) go to SCREENSHOT_DIR. Run by hand (docs/workflow.md 3장).
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -12,24 +16,68 @@ const browser = await chromium.launch({
   ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
   args: ['--no-sandbox'],
 });
-const views = ['top', 'ref'];
-const snapshot = () =>
-  window.__g && {
-    mode: window.__g.mode,
-    score: window.__g.state.score,
-    kills: window.__g.state.kills,
-    coins: window.__g.state.coins,
-    hp: window.__g.player.hp,
-    crystals: JSON.stringify(window.__g.state.crystals),
-    enemies: window.__g.enemies.map(e => `${e.x.toFixed(2)},${e.y.toFixed(2)},${e.hp}`).join(';'),
-    hazards: window.__g.hazards.map(h => `${h.kind},${h.x.toFixed(2)},${h.y.toFixed(2)}`).join(';'),
-    shots: window.__g.shots.length,
-    pickups: window.__g.pickups.length,
+const snapshot = () => ({
+  score: window.__g.state.score,
+  kills: window.__g.state.kills,
+  coins: window.__g.state.coins,
+  hp: window.__g.player.hp,
+  enemies: window.__g.enemies.map(e => `${e.x.toFixed(2)},${e.y.toFixed(2)},${e.hp}`).join(';'),
+  hazards: window.__g.hazards.map(h => `${h.kind},${h.x.toFixed(2)},${h.y.toFixed(2)}`).join(';'),
+});
+/** one tier-1 enemy beside the hero at `dx`: [스침 counted, touched (it is gone)] */
+const beside = dx => {
+  const G = window.__g,
+    st = G.state;
+  G.enemies.length = 0;
+  G.hazards.length = 0;
+  G.player.x = G.player.target = 240;
+  G.player.fire = 99;
+  const e = {
+    x: 240 + dx,
+    baseX: 240 + dx,
+    y: G.player.y - 4,
+    hp: 1e6,
+    maxHp: 1e6,
+    type: 1,
+    rank: 0,
+    tier: 1,
+    size: 101,
+    r: 28,
+    phase: 0,
+    hit: 0,
+    dead: false,
+    row: -1,
   };
+  G.enemies.push(e);
+  const before = st.grazes;
+  window.__step(1);
+  G.player.fire = 0;
+  return [st.grazes - before, e.dead];
+};
 try {
+  const results = {};
+  for (const view of ['top', 'ref']) {
+    const g = await openGame(DEFAULT_BUILD, {
+      browser,
+      seed: 21,
+      viewport: { width: 390, height: 844 },
+      hash: `&view=${view}`,
+    });
+    await g.setOut(0);
+    await g.step(2);
+    await g.eval(() => window.__g.god());
+    results[view] = { at50: await g.eval(beside, 50), at80: await g.eval(beside, 80) };
+    await g.page.close();
+  }
+  assert.deepEqual(results.top, { at50: [1, false], at80: [0, false] }, `top view: ${JSON.stringify(results.top)}`);
+  assert.deepEqual(results.ref, { at50: [0, true], at80: [1, false] }, `perspective: ${JSON.stringify(results.ref)}`);
+  console.log(
+    `PASS hits follow the drawing: top ${JSON.stringify(results.top)}, perspective ${JSON.stringify(results.ref)}`,
+  );
+
   for (const stage of [0, 1]) {
-    const results = [];
-    for (const view of views) {
+    const runs = [];
+    for (const view of ['ref', 'ref', 'top']) {
       const g = await openGame(DEFAULT_BUILD, {
         browser,
         seed: 21,
@@ -38,7 +86,6 @@ try {
       });
       await g.setOut(stage);
       await g.step(2);
-      // the hero keeps going (a fall would end the comparison early); every 권능 choice takes the first card
       await g.eval(() => window.__g.god());
       const marks = [];
       for (let k = 0; k < 6; k++) {
@@ -46,14 +93,13 @@ try {
         if ((await g.mode()) === 'choice') await g.pick(0);
         marks.push(await g.eval(snapshot));
       }
-      await g.page.screenshot({ path: `${out}/S${stage + 1}-${view}.png` });
+      if (runs.length !== 1) await g.page.screenshot({ path: `${out}/S${stage + 1}-${view}.png` });
       assert.deepEqual(g.errors, [], `${view}: page errors`);
-      results.push({ view, marks });
+      runs.push(marks);
       await g.page.close();
     }
-    for (const r of results.slice(1))
-      assert.deepEqual(r.marks, results[0].marks, `S${stage + 1} ${r.view}: the run differs from the top view`);
-    console.log(`PASS S${stage + 1}: top and ref play the same for 30 s (screenshots in ${out})`);
+    assert.deepEqual(runs[1], runs[0], `S${stage + 1}: the perspective view is not reproducible`);
+    console.log(`PASS S${stage + 1}: the perspective view plays the same twice (screenshots in ${out})`);
   }
 } finally {
   await browser.close();

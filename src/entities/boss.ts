@@ -1,3 +1,4 @@
+import { enemyR, heroR } from '../core/view';
 import { G } from '../core/context';
 import { boom, tone } from '../core/audio';
 import { BOSS_Y, W, reduced } from '../core/dom';
@@ -133,7 +134,8 @@ export function updateBoss(e, dt) {
         G.bossTrails.push({ type: e.type, x: e.x, y: e.y, size: e.size, pose: 2, life: 0.28, total: 0.28 });
       }
       e.y += dt * 920;
-      if (Math.abs(G.player.x - e.x) < e.r + 10 && Math.abs(G.player.y - e.y) < e.r + 12) damagePlayer();
+      if (Math.abs(G.player.x - e.x) < enemyR(e) + heroR(10) && Math.abs(G.player.y - e.y) < enemyR(e) + heroR(12))
+        damagePlayer();
     } else {
       e.attackTimer -= dt;
       if (e.attackTimer <= 0) {

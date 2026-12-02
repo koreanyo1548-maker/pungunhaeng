@@ -1,3 +1,4 @@
+import { drawHitboxes } from './debug-hitbox';
 import { drawSkillAnimations } from '../render/skill-animation';
 import { drawCallouts } from './callout';
 import { drawHeroEffect } from './hero-effects';
@@ -13,6 +14,7 @@ import { drawMartialHazard, drawMartialShots, drawPickup } from './projectiles';
 import { roundRect } from './util';
 import { background, drawFootprints } from './world';
 import {
+  atAir,
   atHero,
   atWorld,
   farFirst,
@@ -77,12 +79,14 @@ export function draw() {
     }
   }
 
-  for (const p of G.pickups) atWorld(p.x, p.y, () => drawPickup(p));
+  // (엽전 and items as large as the hero's things in the perspective view, as their pick-up reach: core/view.ts)
+  for (const p of G.pickups) atWorld(p.x, p.y, () => drawPickup(p), 'hero');
   drawBossWarnings();
   atHero(drawMartialPlayer);
   drawBoxFly();
   drawCrystalFlights();
-  atHero(drawHeroEffect);
+  // (the clones and swords each at their own place: render/hero-effects.ts)
+  drawHeroEffect();
   drawSkillAnimations();
   for (const p of G.particles) {
     ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
@@ -113,7 +117,10 @@ export function draw() {
     );
   }
   ctx.globalAlpha = 1;
-  for (const h of farFirst(G.hazards)) if (h.warn <= 0) atWorld(h.x, h.y, () => drawMartialHazard(h));
+  // (a 운석 falls from the sky in the perspective view; the rest moves on the floor)
+  for (const h of farFirst(G.hazards))
+    if (h.warn <= 0)
+      h.kind === 'meteor' ? atAir(h, () => drawMartialHazard(h)) : atWorld(h.x, h.y, () => drawMartialHazard(h));
   for (const l of G.labels) {
     if (l.delay > 0) continue;
     ctx.globalAlpha = Math.min(1, l.life * 3);
@@ -133,6 +140,7 @@ export function draw() {
     ctx.fillStyle = `rgba(120,140,200,${0.16 * Math.min(1, G.state.timeStop / 0.5)})`;
     ctx.fillRect(0, 0, W, H);
   }
+  drawHitboxes();
   drawCallouts();
   drawFinisher();
   drawBossIntro();

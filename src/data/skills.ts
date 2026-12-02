@@ -1,3 +1,4 @@
+import { bossR, enemyR, heroR } from '../core/view';
 import { G } from '../core/context';
 import { BR } from './branches';
 import { strongestEnemy, hitEnemy } from '../entities/enemies';
@@ -170,7 +171,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
       for (const p of swordPositions(L, s.angle))
         for (const e of [...G.enemies]) {
           if (e.dead || (e.orbHit || 0) > G.time) continue;
-          if (Math.hypot(e.x - p.x, e.y - p.y) < (e.boss ? 60 : e.r) + 10) {
+          if (Math.hypot(e.x - p.x, e.y - p.y) < (e.boss ? bossR(60) : enemyR(e)) + heroR(10)) {
             e.orbHit = G.time + EOGEOM.again;
             hitEnemy(e, D() * EOGEOM.power, visualSkill);
           }

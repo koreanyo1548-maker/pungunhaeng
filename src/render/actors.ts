@@ -1,5 +1,6 @@
 import { fxPlus } from './fx-plus';
 import { TUNE } from '../data/tune';
+import { perspectiveView } from '../core/view';
 import { CHEST_ORIGIN_Y } from '../core/battle-item-art';
 import { enemyArt } from './enemy-art';
 import { G } from '../core/context';
@@ -131,16 +132,18 @@ export function drawMartialPlayer() {
   const tier = movementTier(),
     hop = tier === 1 ? Math.max(0, Math.sin(G.state.jumpPhase)) * 12 : 0,
     bob = tier === 0 ? Math.sin(G.state.runPhase * 2) * 1.5 : Math.sin(G.time * 5) * 2;
-  ctx.save();
-  ctx.fillStyle = tier === 2 ? '#14364133' : '#1a322951';
-  ctx.beginPath();
-  ctx.ellipse(G.player.x, G.player.y + 40, 22 - hop * 0.45, 7 - hop * 0.12, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+  if (!perspectiveView) {
+    ctx.save();
+    ctx.fillStyle = tier === 2 ? '#14364133' : '#1a322951';
+    ctx.beginPath();
+    ctx.ellipse(G.player.x, G.player.y + 40, 22 - hop * 0.45, 7 - hop * 0.12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
   for (const a of G.afterimages) drawHeroSprite(a.pose, a.x, a.y, a.angle, (a.life / a.total) * 0.32, true);
   ctx.save();
   if (G.player.inv > 0 && G.state.hyper <= 0) ctx.globalAlpha = 0.6 + Math.abs(Math.sin(G.time * 20)) * 0.4;
-  if (tier === 1) {
+  if (tier === 1 && !perspectiveView) {
     ctx.save();
     ctx.strokeStyle = '#e1fdd6';
     ctx.globalAlpha *= 0.36 * (1 - hop / 16);
@@ -221,7 +224,7 @@ export function drawMartialPlayer() {
 }
 export function drawEnemyAura(e) {
   ctx.save();
-  if (!e.boss) {
+  if (!e.boss && !perspectiveView) {
     ctx.fillStyle = '#16292d44';
     ctx.beginPath();
     ctx.ellipse(

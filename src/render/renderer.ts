@@ -1,4 +1,5 @@
-import { drawFxPlus, drawHeroFloor, fxPlus } from './fx-plus';
+import { drawFxPlus, fxPlus } from './fx-plus';
+import { hazardFace } from '../systems/plane';
 import { drawHitboxes } from './debug-hitbox';
 import { drawSkillAnimations } from '../render/skill-animation';
 import { drawCallouts } from './callout';
@@ -15,6 +16,8 @@ import { drawMartialHazard, drawMartialShots, drawPickup } from './projectiles';
 import { roundRect } from './util';
 import { background, drawFootprints } from './world';
 import {
+  drawLaneLines,
+  perspectiveOn,
   atAir,
   atPickup,
   atHero,
@@ -62,6 +65,11 @@ export function draw() {
       ctx.restore();
       continue;
     }
+    if (h.warn > 0 && perspectiveOn()) {
+      // (원근: the lane it will come down, drawn on the floor as a road's lane lines, docs/perspective-world.md)
+      drawLaneLines(h.x, hazardFace(h).edge, '#ffb57c', 0.55 + Math.sin(h.warn * 18) * 0.25);
+      continue;
+    }
     if (h.warn > 0) {
       const alpha = 0.25 + Math.sin(h.warn * 24) * 0.12;
       ctx.fillStyle = `rgba(255,115,70,${alpha})`;
@@ -85,7 +93,6 @@ export function draw() {
   for (const p of G.pickups) atPickup(p, () => drawPickup(p));
   drawBossWarnings();
   // (#fx=plus: the hero's floor disc here, the hero itself above the effects, below)
-  drawHeroFloor();
   if (!fxPlus) atHero(drawMartialPlayer);
   drawBoxFly();
   drawCrystalFlights();
@@ -124,7 +131,9 @@ export function draw() {
   // (a 운석 falls from the sky in the perspective view; the rest moves on the floor)
   for (const h of farFirst(G.hazards))
     if (h.warn <= 0)
-      h.kind === 'meteor' ? atAir(h, () => drawMartialHazard(h)) : atWorld(h.x, h.y, () => drawMartialHazard(h));
+      h.kind === 'meteor'
+        ? atAir(h, () => drawMartialHazard(h))
+        : atWorld(h.x, h.y, () => drawMartialHazard(h), h.kind === 'orb' ? 'enemy' : undefined);
   drawFxPlus();
   if (fxPlus) atHero(drawMartialPlayer);
   for (const l of G.labels) {
@@ -160,6 +169,8 @@ export function draw() {
 
 /** One enemy as before: its aura, the 결정체's aura and mark, the enemy, its health bar (the 정예 적: aura and bar). */
 function drawEnemyEntry(e) {
+  // (the boss coming back from far away after its charge fades in)
+  if (e.boss && e.action === 'return') ctx.globalAlpha = Math.min(1, Math.max(0, (1.1 - e.timer) / 0.5));
   if (e.elite) {
     drawEliteAura(e);
     drawEnemy(e);

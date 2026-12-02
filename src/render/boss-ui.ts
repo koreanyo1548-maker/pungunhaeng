@@ -2,12 +2,21 @@ import { G } from '../core/context';
 import { H, W, ctx } from '../core/dom';
 import { clamp } from '../core/math';
 import { region } from '../systems/flow';
-import { atWorld, project, worldVerticalBand } from './perspective';
+import { atWorld, drawLaneLines, perspectiveOn, project, worldVerticalBand } from './perspective';
+import { HERO_BODY, enemyFace } from '../systems/plane';
 
 export function drawBossWarnings() {
   const e = G.enemies.find(e => e.boss && !e.dead);
   if (!e) return;
   const color = region().color;
+  // 원근 (docs/perspective-world.md): the charge's lane and a wall's gap are shown as lane lines on the field
+  if (perspectiveOn() && (e.action === 'telegraph' || (e.action === 'attack' && e.pattern === 'lanes'))) {
+    const pulse = 0.55 + Math.sin(G.time * 12) * 0.25;
+    if (e.pattern === 'dive') drawLaneLines(e.targetX, enemyFace(e).body + HERO_BODY, color, pulse);
+    else if (e.pattern === 'lanes' && e.action === 'telegraph')
+      drawLaneLines(48 + e.safeLane * 96, 44, '#8effd5', pulse);
+    return;
+  }
   if (e.action === 'telegraph' || (e.action === 'attack' && e.pattern === 'lanes')) {
     ctx.save();
     ctx.strokeStyle = color;

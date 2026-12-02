@@ -359,6 +359,22 @@
         1
       ],
       "reason": "정예 적 4프레임, 일반 박쥐와 같은 표시 크기 및 원근 확대 대응"
+    },
+    "perspective/sky.webp": {
+      "scale": 0.75,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "480×800 하늘 전장, 약 1.5배 해상도로 모바일 가독성과 용량 절충"
+    },
+    "perspective/clouds.webp": {
+      "scale": 1,
+      "grid": [
+        2,
+        1
+      ],
+      "reason": "가장자리 저농도 패럴랙스 구름 2종, 256px 셀"
     }
   },
   "inactive": {

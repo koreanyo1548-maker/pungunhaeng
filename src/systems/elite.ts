@@ -6,6 +6,7 @@
 // the hero, then goes on down out of the bottom of the screen; touching it is a hit. Every hit takes one of its health, whatever the damage, so what
 // counts is how often it is hit. Caught, it gives a 장비 상자 at once, opened on the result screen. Rows keep coming
 // while it is out. Gameplay random only.
+import { atPlane, enemyFace, planeRules, touches } from './plane';
 import { enemyR, heroR } from '../core/view';
 import { G } from '../core/context';
 import { H, W } from '../core/dom';
@@ -78,7 +79,8 @@ export function updateElite(dt: number) {
 /** The 정예 적's path: down swaying at one steady speed, a stop in front of the hero, then on down out of the
  *  bottom at the same speed. Returns false when it touched the hero and the run ended. */
 export function moveElite(e: Enemy, dt: number): boolean {
-  const t = (e.timer = (e.timer ?? 0) + dt),
+  const prevY = e.y,
+    t = (e.timer = (e.timer ?? 0) + dt),
     p = E().path,
     sway = Math.sin((t / p.swayPeriod) * Math.PI * 2),
     // one speed for the whole way down: from y −80 to the stop in `down` s
@@ -92,7 +94,12 @@ export function moveElite(e: Enemy, dt: number): boolean {
   } else {
     e.y = p.stopY + speed * (t - p.down - p.stop);
   }
-  if (Math.abs(e.x - G.player.x) < enemyR(e) + heroR(10) && Math.abs(e.y - G.player.y) < enemyR(e) + heroR(12)) {
+  // (원근: judged as it crosses the hero's face, systems/plane.ts)
+  if (
+    planeRules
+      ? atPlane(prevY, e.y) && touches(e.x, enemyFace(e))
+      : Math.abs(e.x - G.player.x) < enemyR(e) + heroR(10) && Math.abs(e.y - G.player.y) < enemyR(e) + heroR(12)
+  ) {
     damagePlayer();
     if (G.mode !== 'play') return false;
   }

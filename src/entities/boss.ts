@@ -1,12 +1,18 @@
+import { atPlane, enemyFace, planeRules, touches } from '../systems/plane';
 import { enemyR, heroR } from '../core/view';
 import { G } from '../core/context';
 import { boom, tone } from '../core/audio';
-import { BOSS_Y, W, reduced } from '../core/dom';
+import { BOSS_Y, H, W, reduced } from '../core/dom';
 import { clamp } from '../core/math';
 import { TUNE } from '../data/tune';
 import { damagePlayer } from './player';
 import { label, paintFX, ring } from '../render/fx';
 import { bossHealth, difficulty, region } from '../systems/flow';
+
+/** where the boss stands, and where it comes in and back from: in the perspective view far away, its head just below
+ *  the boss bar (centre at about 34% of the screen; the user, 2026-12-02); in the top view as before */
+const REST_Y = planeRules ? 180 : BOSS_Y,
+  FAR_Y = planeRules ? -260 : -140;
 
 /** warning phase: clear the field and show the boss intro (entered via setPhase('warning')) */
 export function bossSpawn() {
@@ -27,7 +33,7 @@ export function createBoss() {
   const hp = bossHealth();
   G.enemies.push({
     x: 240,
-    y: -140,
+    y: FAR_Y,
     hp,
     maxHp: hp,
     type: region().type,
@@ -63,10 +69,43 @@ export function telegraphBoss(e) {
   if (e.pattern === 'lanes') e.safeLane = clamp(Math.round((G.player.x - 48) / 96) + (e.cycle % 2 ? 1 : -1), 0, 4);
   tone(240, 0.17, 'triangle', 0.1, 390);
 }
+/** 원근 (docs/perspective-world.md): the boss stays where it is and throws orbs — faces that grow as they come and are
+ *  judged at the hero's face (systems/plane.ts), to be dodged only. Simplified 탄막: a wall with a gap (the 'lanes'
+ *  pattern; each volley moves the gap, so later walls come in layers), a fan spreading over the lanes and a burst
+ *  aimed at the hero (the 'fan' pattern, by turns). */
+const ORB_R = 20;
+function orb(x: number, y: number, vx: number, vy: number) {
+  G.hazards.push({ kind: 'orb', x, y, vx, vy, r: ORB_R, warn: 0, color: region().color });
+}
+function orbAttack(e) {
+  const speed = 210 + Math.min(70, difficulty() * 14),
+    originY = e.y + 40,
+    // seconds an orb takes from the boss to the hero's line: sideways speeds are set so it arrives where meant
+    time = (G.player.y - originY) / speed;
+  if (e.pattern === 'lanes') {
+    // the gap moves each volley (a wall, then another with its gap beside it)
+    const gap = clamp(e.safeLane + (e.volley % 2 ? (e.safeLane >= 4 ? -1 : 1) : 0), 0, 4);
+    for (let lane = 0; lane < 5; lane++) {
+      if (lane === gap) continue;
+      for (const offset of [-24, 24]) orb(48 + lane * 96 + offset, originY, 0, speed * 0.9);
+    }
+  } else if (e.volley % 2 === 0) {
+    // a fan: from the boss out over the five lanes
+    const n = e.hp < e.maxHp * 0.45 ? 9 : 7;
+    for (let i = 0; i < n; i++) {
+      const tx = clamp(e.targetX + (i - (n - 1) / 2) * (420 / (n - 1)), 24, W - 24);
+      orb(e.x, originY, (tx - e.x) / time, speed);
+    }
+  } else {
+    // a burst of three at where the hero is now, one after another
+    for (let i = 0; i < 3; i++) orb(e.x, originY - i * 46, (G.player.x - e.x) / (time + (i * 46) / speed), speed);
+  }
+}
 export function bossAttack(e) {
   const speed = 200 + Math.min(80, difficulty() * 16),
     originY = e.y + 60;
-  if (e.pattern === 'fan') {
+  if (planeRules) orbAttack(e);
+  else if (e.pattern === 'fan') {
     const aim = Math.atan2(e.targetY - originY, e.targetX - e.x),
       count = e.hp < e.maxHp * 0.45 ? 7 : 5;
     for (let i = 0; i < count; i++) {
@@ -109,16 +148,17 @@ export function updateBoss(e, dt) {
   e.cast = Math.max(0, (e.cast || 0) - dt);
   e.trailClock = (e.trailClock || 0) - dt;
   if (e.action === 'enter') {
-    e.y += (BOSS_Y - e.y) * (1 - Math.exp(-dt * 3));
+    e.y += (REST_Y - e.y) * (1 - Math.exp(-dt * 3));
     if (e.timer <= 0) {
-      e.y = BOSS_Y;
+      e.y = REST_Y;
       telegraphBoss(e);
     }
   } else if (e.action === 'telegraph') {
     if (e.pattern === 'dive') e.x += (e.targetX - e.x) * (1 - Math.exp(-dt * 6));
     if (e.timer <= 0) {
       e.action = 'attack';
-      e.timer = e.pattern === 'dive' ? 0.82 : e.pattern === 'fan' ? 1.2 : 1.5;
+      // (원근: from far away the charge runs on till it is out past the hero)
+      e.timer = e.pattern === 'dive' ? (planeRules ? (H + 140 - e.y) / 920 : 0.82) : e.pattern === 'fan' ? 1.2 : 1.5;
       e.attackTimer = 0;
       if (e.pattern === 'dive') {
         e.cast = 0.4;
@@ -133,8 +173,15 @@ export function updateBoss(e, dt) {
         e.trailClock = 0.07;
         G.bossTrails.push({ type: e.type, x: e.x, y: e.y, size: e.size, pose: 2, life: 0.28, total: 0.28 });
       }
+      const prevY = e.y;
       e.y += dt * 920;
-      if (Math.abs(G.player.x - e.x) < enemyR(e) + heroR(10) && Math.abs(G.player.y - e.y) < enemyR(e) + heroR(12))
+      // (원근: the charge is judged as the boss crosses the hero's face, as any enemy, systems/plane.ts; it goes on
+      // past the hero and out, and comes back from far away)
+      if (
+        planeRules
+          ? atPlane(prevY, e.y) && touches(e.x, enemyFace(e))
+          : Math.abs(G.player.x - e.x) < enemyR(e) + heroR(10) && Math.abs(G.player.y - e.y) < enemyR(e) + heroR(12)
+      )
         damagePlayer();
     } else {
       e.attackTimer -= dt;
@@ -147,9 +194,12 @@ export function updateBoss(e, dt) {
       if (e.pattern === 'dive') {
         e.action = 'return';
         e.timer = 1.1;
-        e.y = -140;
+        e.y = FAR_Y;
         e.x = 240;
         G.hazards = [];
+        // it comes back from far away: a burst of dust where it rises (drawn faded in, render/renderer.ts)
+        ring(240, REST_Y - 30, region().color, 14, 160, 0.6);
+        paintFX(6, 240, REST_Y - 30, 260, 0.6, 0, 0, 0.6);
       } else {
         e.action = 'recover';
         e.timer = 2.2;
@@ -157,9 +207,9 @@ export function updateBoss(e, dt) {
       }
     }
   } else if (e.action === 'return') {
-    e.y += (BOSS_Y - e.y) * (1 - Math.exp(-dt * 4));
+    e.y += (REST_Y - e.y) * (1 - Math.exp(-dt * 4));
     if (e.timer <= 0) {
-      e.y = BOSS_Y;
+      e.y = REST_Y;
       e.action = 'recover';
       e.timer = 2.5;
       label('빈틈!', e.x, e.y + 95, '#bdffe8', 21);

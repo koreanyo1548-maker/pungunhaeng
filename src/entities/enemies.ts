@@ -1,3 +1,4 @@
+import { BAT_DRAW_SIZE } from '../core/slime-battle-art';
 import { skillCue } from '../render/skill-animation';
 import { enemyArt } from '../render/enemy-art';
 import { contactFX } from '../render/contact-fx';
@@ -101,6 +102,8 @@ export function spawnRow() {
       tier,
       size: r.size,
       r: r.r,
+      // its face in the perspective view: bats on the ground stages are drawn at one size (systems/plane.ts)
+      face: region().world === 2 ? undefined : BAT_DRAW_SIZE,
       color: r.color,
       phase: rnd(0, 6.28),
       hit: 0,

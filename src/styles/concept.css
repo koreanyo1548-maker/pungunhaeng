@@ -582,7 +582,8 @@
   visibility: hidden;
 }
 #bossbar {
-  top: 116px;
+  /* right under the hearts: the boss stands higher in the perspective view (2026-12-02) */
+  top: 62px;
   left: 20px;
   right: 20px;
   width: auto;

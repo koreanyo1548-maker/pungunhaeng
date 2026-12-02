@@ -4,10 +4,11 @@
 // hundred particles at most. Display only: the effect stream (fxRnd), never the game's randomness, and nothing here
 // changes the game.
 //   - 광역 (풍운객's 필살기): a black hole opens mid-field; motes spiral into it faster and faster (0.55 s), then
-//     it bursts outward with a flash and a ring lying on the floor.
+//     it bursts outward with a flash and a ring. (2026-12-02: the field is open sky now, so the hole faces the
+//     camera as a round face, docs/perspective-world.md, instead of lying flat on a floor.)
 //   - a kill: a few four-point star sparkles in additive light.
-//   - the hero: a soft dark disc on the floor under it, a cool rim of light around it, and it is drawn above the
-//     effects, so it never drowns in them.
+//   - the hero: a cool rim of light around it, and it is drawn above the effects, so it never drowns in them. (The
+//     dark disc under it went with the floor, 2026-12-02.)
 // In the perspective view every point goes through the projection (render/perspective.ts).
 import { G } from '../core/context';
 import { ctx, reduced } from '../core/dom';
@@ -61,8 +62,8 @@ function drawHole() {
     for (const m of hole.motes) {
       const r = m.r0 * (1 - ease) + 4,
         a = m.a + m.spin * k * k * 1.6,
-        // the swirl lies on the floor: flatter up and down
-        p = at(hole.x + Math.cos(a) * r, hole.y + Math.sin(a) * r * 0.55);
+        // the swirl faces the camera (round)
+        p = at(hole.x + Math.cos(a) * r, hole.y + Math.sin(a) * r);
       const lum = 55 + 35 * k;
       ctx.strokeStyle = `hsla(${m.hue},95%,${lum}%,${0.35 + 0.6 * k})`;
       ctx.lineWidth = m.size * p.s * 1.6;
@@ -78,7 +79,7 @@ function drawHole() {
     const R = (26 + 30 * (1 - k)) * c.s;
     ctx.fillStyle = 'rgba(6,2,16,0.85)';
     ctx.beginPath();
-    ctx.ellipse(c.x, c.y, R, R * 0.7, 0, 0, Math.PI * 2);
+    ctx.arc(c.x, c.y, R, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalCompositeOperation = 'lighter';
     const rim = ctx.createRadialGradient(c.x, c.y, R * 0.7, c.x, c.y, R * 1.9);
@@ -87,10 +88,10 @@ function drawHole() {
     rim.addColorStop(1, 'rgba(110,200,255,0)');
     ctx.fillStyle = rim;
     ctx.beginPath();
-    ctx.ellipse(c.x, c.y, R * 1.9, R * 1.9 * 0.7, 0, 0, Math.PI * 2);
+    ctx.arc(c.x, c.y, R * 1.9, 0, Math.PI * 2);
     ctx.fill();
   } else {
-    // bursting out: a white flash, the motes thrown outward, a ring running out along the floor
+    // bursting out: a white flash, the motes thrown outward, a ring running out
     const k = (age - PULL) / BURST,
       fade = 1 - k;
     const flash = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, 220 * c.s * (0.5 + k));
@@ -101,8 +102,8 @@ function drawHole() {
     ctx.fillRect(c.x - 400, c.y - 400, 800, 800);
     for (const m of hole.motes) {
       const r = 10 + m.r0 * 1.8 * Math.sqrt(k),
-        p = at(hole.x + Math.cos(m.a * 3) * r, hole.y + Math.sin(m.a * 3) * r * 0.55),
-        q = at(hole.x + Math.cos(m.a * 3) * r * 0.85, hole.y + Math.sin(m.a * 3) * r * 0.85 * 0.55);
+        p = at(hole.x + Math.cos(m.a * 3) * r, hole.y + Math.sin(m.a * 3) * r),
+        q = at(hole.x + Math.cos(m.a * 3) * r * 0.85, hole.y + Math.sin(m.a * 3) * r * 0.85);
       ctx.strokeStyle = `hsla(${m.hue},95%,75%,${0.8 * fade})`;
       ctx.lineWidth = m.size * p.s * 1.4;
       ctx.beginPath();
@@ -114,7 +115,7 @@ function drawHole() {
     ctx.lineWidth = 4 * fade + 1;
     const R = (40 + 420 * k) * c.s;
     ctx.beginPath();
-    ctx.ellipse(c.x, c.y, R, R * 0.42, 0, 0, Math.PI * 2);
+    ctx.arc(c.x, c.y, R, 0, Math.PI * 2);
     ctx.stroke();
   }
   ctx.restore();
@@ -173,19 +174,4 @@ export function drawFxPlus() {
   if (!fxPlus || !G.state) return;
   drawHole();
   drawSparks();
-}
-
-/** the hero's soft dark disc on the floor, drawn before the hero (only with `#fx=plus`) */
-export function drawHeroFloor() {
-  if (!fxPlus || !G.player || G.player.hp <= 0) return;
-  const p = project(G.player.x, G.player.y + 30);
-  ctx.save();
-  const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 80 * p.s * 1.45);
-  g.addColorStop(0, 'rgba(8,4,18,0.55)');
-  g.addColorStop(1, 'rgba(8,4,18,0)');
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.ellipse(p.x, p.y, 80 * p.s * 1.45, 30 * p.s * 1.45, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
 }

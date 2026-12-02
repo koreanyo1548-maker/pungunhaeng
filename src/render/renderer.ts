@@ -1,3 +1,4 @@
+import { drawFxPlus, fxPlus } from './fx-plus';
 import { hazardFace } from '../systems/plane';
 import { drawHitboxes } from './debug-hitbox';
 import { drawSkillAnimations } from '../render/skill-animation';
@@ -91,7 +92,8 @@ export function draw() {
   // (엽전 and items: in the perspective view on the floor, hopping out of the kill, as large as the hero's things)
   for (const p of G.pickups) atPickup(p, () => drawPickup(p));
   drawBossWarnings();
-  atHero(drawMartialPlayer);
+  // (#fx=plus: the hero's floor disc here, the hero itself above the effects, below)
+  if (!fxPlus) atHero(drawMartialPlayer);
   drawBoxFly();
   drawCrystalFlights();
   // (the clones and swords each at their own place: render/hero-effects.ts)
@@ -132,6 +134,8 @@ export function draw() {
       h.kind === 'meteor'
         ? atAir(h, () => drawMartialHazard(h))
         : atWorld(h.x, h.y, () => drawMartialHazard(h), h.kind === 'orb' ? 'enemy' : undefined);
+  drawFxPlus();
+  if (fxPlus) atHero(drawMartialPlayer);
   for (const l of G.labels) {
     if (l.delay > 0) continue;
     ctx.globalAlpha = Math.min(1, l.life * 3);

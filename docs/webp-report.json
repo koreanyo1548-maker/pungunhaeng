@@ -7,21 +7,21 @@
     "exact": true,
     "resampling": "LANCZOS; lossless encoding relative to the resized image"
   },
-  "fileCount": 59,
-  "originalBytes": 86316669,
-  "webpBytes": 31250578,
-  "savedBytes": 55066091,
-  "reductionPercent": 63.8,
+  "fileCount": 60,
+  "originalBytes": 86558603,
+  "webpBytes": 31422786,
+  "savedBytes": 55135817,
+  "reductionPercent": 63.7,
   "build": {
-    "fileCount": 44,
+    "fileCount": 45,
     "resizedCount": 37,
-    "originalPngBytes": 58146374,
-    "fullsizeWebpBytes": 38400782,
-    "mobileWebpBytes": 20360410,
+    "originalPngBytes": 58388308,
+    "fullsizeWebpBytes": 38572990,
+    "mobileWebpBytes": 20532618,
     "savedBytes": 18040372,
-    "reductionPercent": 46.98,
-    "decodedPixelsBefore": 51882633,
-    "decodedPixelsAfter": 25860503
+    "reductionPercent": 46.77,
+    "decodedPixelsBefore": 52144777,
+    "decodedPixelsAfter": 26122647
   },
   "files": [
     {
@@ -128,6 +128,21 @@
       "fullsizeWebpBytes": 970380,
       "sourceSha256": "ed3477f1511806cd8ffc7d4c4a9193e7d8b6486ae94fbed3bff56bd543860475",
       "webpSha256": "830ccca71fee9465bcf278faeab090ebefded51ac28cfbb8b2580e8137ad84b1"
+    },
+    {
+      "source": "art/originals/elite/wing-loop.png",
+      "runtime": "src/assets/images/elite/wing-loop.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 256,
+      "width": 1024,
+      "height": 256,
+      "includedInBuild": true,
+      "resized": false,
+      "originalBytes": 241934,
+      "webpBytes": 172208,
+      "fullsizeWebpBytes": 172208,
+      "sourceSha256": "bacd635c684ecbc0f7dd66b9274d06602d56d864ab50be59be102015f32876c8",
+      "webpSha256": "1962fdb94b515f1a2dbcefd055888fd3d27f636cab53686c7de1042f56107df8"
     },
     {
       "source": "art/originals/fx.png",

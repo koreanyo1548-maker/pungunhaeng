@@ -2,6 +2,7 @@ import lobbyCoin from '../assets/images/lobby/coin.webp';
 import lobbyCharacter from '../assets/images/lobby/character.webp';
 import lobbySummon from '../assets/images/lobby/summon.webp';
 import { loadBattleItemArt } from './battle-item-art';
+import { loadEliteEnemyArt } from './elite-enemy-art';
 import { loadCrystalArt } from './crystal-art';
 import { loadSlimeBattleArt, slimeFrames } from './slime-battle-art';
 import { loadGearArt } from '../render/gear-art';
@@ -199,6 +200,7 @@ export async function load() {
       loadEnemyArt(),
       loadNewArt(),
       loadSlimeBattleArt(),
+      loadEliteEnemyArt(),
       loadCombatArt(),
       loadPortraitProps(),
       loadSkillArt(),

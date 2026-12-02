@@ -37,7 +37,7 @@ export function drawEnemy(e) {
     drawChest(e);
     return;
   }
-  if (!e.boss && !e.elite) {
+  if (!e.boss) {
     const art = enemyArt(e),
       recoil = (e.recoil || 0) / 0.12;
     if (!art.image) return;

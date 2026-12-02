@@ -95,6 +95,28 @@ export function drawMartialHazard(h) {
       );
       drawVfxSprite(propArt[2], h.x, h.y, r * 2.2 * SPEAR_ART, length, angle);
     }
+  } else if (h.kind === 'orb') {
+    // a boss orb (원근, entities/boss.ts): a dark sphere with a glowing rim, always facing the camera
+    const g = ctx.createRadialGradient(h.x - r * 0.25, h.y - r * 0.3, r * 0.1, h.x, h.y, r);
+    g.addColorStop(0, '#5a2a6e');
+    g.addColorStop(0.7, '#2a0f38');
+    g.addColorStop(1, '#14061c');
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(h.x, h.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = '#ff5fa8';
+    ctx.lineWidth = r * 0.16;
+    ctx.beginPath();
+    ctx.arc(h.x, h.y, r * 0.95, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha *= 0.35;
+    ctx.lineWidth = r * 0.45;
+    ctx.beginPath();
+    ctx.arc(h.x, h.y, r * 1.15, 0, Math.PI * 2);
+    ctx.stroke();
   } else if (h.kind === 'meteor') {
     // drawn 1.25x (the hit stays r) with a fire tail behind it
     drawGlow('meteor', h.x, h.y, 1.57, heading, h.x * 0.017);

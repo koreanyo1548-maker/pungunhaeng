@@ -1,17 +1,20 @@
-// `#hitbox` in the address (with or without #debug): the hit sizes the game uses, drawn over the field where they are
-// (projected in the perspective view): red where touching hurts, dashed yellow where it counts as 스침, green the hero's
-// own point, blue each shot's reach. They come from the same numbers the game checks (core/view.ts, systems/loop.ts),
-// so what is drawn is what is hit. Display only.
+// `#hitbox` in the address (with or without #debug): the hit sizes the game uses, drawn where they are. They come
+// from the same numbers the game checks, so what is drawn is what is hit. Display only.
+//   - the perspective view (systems/plane.ts): each face as a bar across it at its depth — red its body (touching
+//     hurts), dashed yellow out to its edge (스침) — the hero's body in green, and the hero's face slab (two lines):
+//     only while a face is inside the slab does it touch or brush the hero;
+//   - the top view: the old boxes around each thing (red touching, dashed yellow 스침), green the hero's point.
 import { G } from '../core/context';
-import { ctx } from '../core/dom';
+import { PLAYER_Y, ctx } from '../core/dom';
 import { TUNE } from '../data/tune';
 import { bossR, enemyR, heroR } from '../core/view';
 import { grazeReach } from '../systems/hero-effects';
+import { HERO_BODY, SLAB, enemyFace, hazardFace, planeRules } from '../systems/plane';
 import { project } from './perspective';
 
 const ON = typeof location !== 'undefined' && /[#&]hitbox\b/.test(location.hash);
 
-function poly(points: [number, number][], color: string, dash = false) {
+function poly(points: [number, number][], color: string, dash = false, close = true) {
   ctx.save();
   ctx.strokeStyle = color;
   ctx.lineWidth = 2;
@@ -22,7 +25,7 @@ function poly(points: [number, number][], color: string, dash = false) {
     if (i) ctx.lineTo(q.x, q.y);
     else ctx.moveTo(q.x, q.y);
   });
-  ctx.closePath();
+  if (close) ctx.closePath();
   ctx.stroke();
   ctx.restore();
 }
@@ -46,9 +49,40 @@ const ring = (x: number, y: number, r: number, color: string, dash = false) =>
     color,
     dash,
   );
+/** a face's bar at its depth: body in red, edge in dashed yellow */
+function bar(x: number, y: number, body: number, edge: number) {
+  const thick = 5;
+  box(x, y, edge, thick, '#ffe14d', true);
+  box(x, y, body, thick, '#ff3355');
+}
 
 export function drawHitboxes() {
   if (!ON || !G.state || !G.player) return;
+  if (planeRules) {
+    // the hero's face slab across the field, and the hero's body
+    for (const dy of [-SLAB, SLAB])
+      poly(
+        [
+          [-200, PLAYER_Y + dy],
+          [680, PLAYER_Y + dy],
+        ],
+        '#6fe3ff',
+        true,
+        false,
+      );
+    box(G.player.x, G.player.y, HERO_BODY, 8, '#3dff7a');
+    for (const e of G.enemies) {
+      if (e.dead) continue;
+      const f = enemyFace(e);
+      bar(e.x, e.y, f.body, f.edge);
+    }
+    for (const h of G.hazards) {
+      if (h.dead || h.warn > 0) continue;
+      const f = hazardFace(h);
+      bar(h.x, h.y, f.body, f.edge);
+    }
+    return;
+  }
   const graze = heroR(TUNE.grazeRadius * grazeReach());
   ring(G.player.x, G.player.y, heroR(10), '#3dff7a');
   for (const e of G.enemies) {

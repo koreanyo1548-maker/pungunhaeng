@@ -1,8 +1,9 @@
-// 원근 시점 (render/perspective.ts, core/view.ts): the game's default view since 2026-12-02. Its hits follow its
-// larger drawing (the user's call "B"): an enemy's reach × 1.45 and the hero's × 1.45, so touching and 스침 happen
-// further out than in the top view. Checks:
-//   - the same enemy beside the hero at 50 px is a 스침 in the top view and a touch in the perspective view; at 80 px
-//     it is nothing in the top view and a 스침 in the perspective view;
+// 원근 시점 (render/perspective.ts, systems/plane.ts, docs/perspective-world.md): the game's default view since
+// 2026-12-02. Things are faces judged as they cross the hero's face: body = touch, edge = 스침, only inside a thin slab
+// at the hero's line. Checks, against the top view's old boxes:
+//   - a bat 30 px across touches, 60 px is a 스침, 100 px is nothing (both views);
+//   - a bat 35 px ahead of the hero touches in the top view but not in the perspective view (not at the hero's face);
+//   - a 운석 40 px across is a 스침 in the top view and a touch in the perspective view (its face is as drawn);
 //   - a 엽전 lies on the floor and comes with it in the perspective view; in the top view it pops up and falls;
 //   - the perspective view is reproducible (the same seed plays the same twice);
 //   - screenshots of both views (S1 mid-run, S2) go to SCREENSHOT_DIR. Run by hand (docs/workflow.md 3장).
@@ -25,35 +26,34 @@ const snapshot = () => ({
   enemies: window.__g.enemies.map(e => `${e.x.toFixed(2)},${e.y.toFixed(2)},${e.hp}`).join(';'),
   hazards: window.__g.hazards.map(h => `${h.kind},${h.x.toFixed(2)},${h.y.toFixed(2)}`).join(';'),
 });
-/** one tier-1 enemy beside the hero at `dx`: [스침 counted, touched (it is gone)] */
-const beside = dx => {
+/** one tier-1 bat (drawn 121 px) at `dx` across and `dy` ahead of the hero for one step: [스침 counted, touched] */
+const beside = ([dx, dy]) => {
   const G = window.__g,
     st = G.state;
   G.enemies.length = 0;
   G.hazards.length = 0;
   G.player.x = G.player.target = 240;
   G.player.fire = 99;
-  const e = {
-    x: 240 + dx,
-    baseX: 240 + dx,
-    y: G.player.y - 4,
-    hp: 1e6,
-    maxHp: 1e6,
-    type: 1,
-    rank: 0,
-    tier: 1,
-    size: 101,
-    r: 28,
-    phase: 0,
-    hit: 0,
-    dead: false,
-    row: -1,
-  };
+  const e = { x: 240 + dx, baseX: 240 + dx, y: G.player.y + dy, hp: 1e6, maxHp: 1e6, type: 1, rank: 0, tier: 1 };
+  Object.assign(e, { size: 101, face: 121, r: 28, phase: 0, hit: 0, dead: false, row: -1 });
   G.enemies.push(e);
   const before = st.grazes;
   window.__step(1);
   G.player.fire = 0;
   return [st.grazes - before, e.dead];
+};
+/** a 운석 at `dx` across, just ahead of the hero, for one step: [스침 counted, touched] */
+const meteorBeside = dx => {
+  const G = window.__g,
+    st = G.state;
+  G.enemies.length = 0;
+  G.hazards.length = 0;
+  G.player.x = G.player.target = 240;
+  const h = { kind: 'meteor', x: 240 + dx, y: G.player.y - 4, warn: 0, r: 23, vy: 620 };
+  G.hazards.push(h);
+  const before = st.grazes;
+  window.__step(1);
+  return [st.grazes - before, !!h.dead];
 };
 try {
   const results = {};
@@ -67,7 +67,13 @@ try {
     await g.setOut(0);
     await g.step(2);
     await g.eval(() => window.__g.god());
-    results[view] = { at50: await g.eval(beside, 50), at80: await g.eval(beside, 80) };
+    results[view] = {
+      at30: await g.eval(beside, [30, -4]),
+      at60: await g.eval(beside, [60, -4]),
+      at100: await g.eval(beside, [100, -4]),
+      ahead: await g.eval(beside, [0, -35]),
+      meteor40: await g.eval(meteorBeside, 40),
+    };
     // a 엽전 dropped mid-field: in the perspective view it lies on the floor and comes with it (A); in the top view it
     // pops up and falls as before
     results[view].coin = await g.eval(() => {
@@ -88,16 +94,23 @@ try {
   }
   assert.deepEqual(
     results.top,
-    { at50: [1, false], at80: [0, false], coin: 'falls' },
+    { at30: [0, true], at60: [1, false], at100: [0, false], ahead: [0, true], meteor40: [1, false], coin: 'falls' },
     `top view: ${JSON.stringify(results.top)}`,
   );
   assert.deepEqual(
     results.ref,
-    { at50: [0, true], at80: [1, false], coin: 'with the floor' },
+    {
+      at30: [0, true],
+      at60: [1, false],
+      at100: [0, false],
+      ahead: [0, false],
+      meteor40: [0, true],
+      coin: 'with the floor',
+    },
     `perspective: ${JSON.stringify(results.ref)}`,
   );
   console.log(
-    `PASS hits follow the drawing, 엽전 on the floor: top ${JSON.stringify(results.top)}, perspective ${JSON.stringify(results.ref)}`,
+    `PASS faces at the hero's face slab, 엽전 on the floor: top ${JSON.stringify(results.top)}, perspective ${JSON.stringify(results.ref)}`,
   );
 
   for (const stage of [0, 1]) {

@@ -1,3 +1,4 @@
+import { SHOT_SLAB, atPlane, brushes, enemyFace, hazardFace, planeRules, touches } from './plane';
 import { bossR, enemyR, heroR, perspectiveView } from '../core/view';
 import { G } from '../core/context';
 import { tone } from '../core/audio';
@@ -113,8 +114,10 @@ function updateShots(dt: number): void {
     for (const e of G.enemies) {
       if (e.dead || (e.boss && ['enter', 'return'].includes(e.action)) || s.hits?.has(e)) continue;
       // (hits follow what is drawn: core/view.ts)
-      const r = (e.boss ? bossR(58) : enemyR(e)) + heroR(s.w || 0);
-      if (Math.abs(s.x - e.x) < r && s.prevY >= e.y - r && s.y <= e.y + r) {
+      const r = (e.boss ? bossR(58) : enemyR(e)) + heroR(s.w || 0),
+        // (원근: a shot meets an enemy only around the enemy's own depth, systems/plane.ts)
+        deep = planeRules ? SHOT_SLAB : r;
+      if (Math.abs(s.x - e.x) < r && s.prevY >= e.y - deep && s.y <= e.y + deep) {
         hitEnemy(e, s.damage, s.skill);
         // a basic shot landing inside the 근접 ×3 line (붕산권)
         if (s.basic && G.player.y - e.y < TUNE.nearDy) emit('nearHit', { e });
@@ -163,6 +166,7 @@ function updateEnemies(dt: number): boolean {
     e.hit = Math.max(0, e.hit - dt);
     e.recoil = Math.max(0, (e.recoil || 0) - dt);
     if (frozen && (e.boss || e.elite)) continue;
+    const prevY = e.y;
     if (e.boss) {
       updateBoss(e, dt);
       if (G.mode !== 'play') return false;
@@ -179,6 +183,29 @@ function updateEnemies(dt: number): boolean {
     }
     if (G.state.hyper > 0 && e.y > G.player.y - 220) {
       kill(e, true);
+      continue;
+    }
+    // 원근 (systems/plane.ts): judged as it crosses the hero's face, its body touching or its edge passing beside
+    if (planeRules) {
+      if (G.player.hp > 0 && atPlane(prevY, e.y)) {
+        const f = enemyFace(e);
+        if (touches(e.x, f)) {
+          damagePlayer();
+          if (G.mode !== 'play') return false;
+          e.dead = true;
+          resolveRow(e, true);
+          continue;
+        }
+        if (!e.grazed && brushes(e.x, f)) {
+          e.grazed = true;
+          grazeEnemy(e);
+          if (G.mode !== 'play') return false;
+        }
+      }
+      if (e.y > H + 60) {
+        e.dead = true;
+        resolveRow(e, true);
+      }
       continue;
     }
     // 스침: an enemy passing close beside the player (not touching) counts once. Between two enemies of a row
@@ -217,10 +244,29 @@ function updateHazards(dt: number): boolean {
       if (!frozen) h.warn -= dt;
       continue;
     }
+    const prevY = h.y;
     if (!frozen) {
       // 운석 fall faster as the rows do (the same factor; their warning stays the same)
       h.y += h.vy * dt * (h.kind === 'meteor' ? descentFactor() : 1);
       h.x += (h.vx || 0) * dt;
+    }
+    // 원근 (systems/plane.ts): a 운석 or a boss orb is a face judged as it crosses the hero's face
+    if (planeRules) {
+      if (h.dead || G.player.hp <= 0 || !atPlane(prevY, h.y)) continue;
+      const f = hazardFace(h);
+      if (touches(h.x, f)) {
+        damagePlayer();
+        if (G.mode !== 'play') return false;
+        h.dead = true;
+        if (!pfx('hurt', h.x, h.y)) {
+          impact(h.x, h.y, '#ffbc7a', 40);
+          burst(h.x, h.y, '#ffbc7a', 15, 180);
+        }
+      } else if (!h.grazed && brushes(h.x, f)) {
+        graze(h);
+        if (G.mode !== 'play') return false;
+      }
+      continue;
     }
     const d = Math.hypot(h.x - G.player.x, h.y - G.player.y);
     if (!h.grazed && !h.dead && d >= h.r + body && d < h.r + body + grazeR && G.player.hp > 0) {

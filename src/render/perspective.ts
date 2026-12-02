@@ -8,8 +8,9 @@
 // depth, so a row stays spread over the floor even far away, as the reference's swarm. From where enemies appear
 // (y −70) to the hero,
 //   u = (y + 70) / (PLAYER_Y + 70), f = u / (u + c(1 − u)) (c = 1.571),
-//   y′ = 240 + 460·f, size s = 0.3 + 0.7·f, width sx = 0.5 + 0.5·f, x′ = 240 + (x − 240)·sx.
-// A row appears at screen y 240 at 0.3× size over half the screen, the boss (y 310) stands at about y 430, the hero
+//   y′ = 240 + 460·f, size and width s = 0.5 + 0.5·f, x′ = 240 + (x − 240)·s.
+// (2026-12-02: size and width shrink alike, so faces, lanes and hits agree at every depth; before, the size went down
+// to 0.3 and the width to 0.5.) A row appears at screen y 240 at half size over half the screen, the boss (y 310) stands at about y 430, the hero
 // at y 700 full size and width (dragging is the same). Above y −70 the mapping goes on along its slope (toward the
 // horizon at 190); below the hero it is unchanged.
 //
@@ -39,7 +40,8 @@ const Y0 = -70,
   TOP = 240,
   PY = 700,
   C = 1.571,
-  S0 = 0.3,
+  // size and width shrink alike (docs/perspective-world.md 2장: faces, lanes and hits agree at every depth)
+  S0 = 0.5,
   SX0 = 0.5,
   HORIZON = 190;
 /** extra draw scales: the hero (and its shots), enemies, the boss; and how flat what lies on the floor is drawn */
@@ -123,7 +125,7 @@ export function atAir(h: { x: number; y: number; vx?: number; vy?: number }, dra
   ctx.save();
   ctx.translate(from.x, from.y);
   ctx.rotate(turn);
-  ctx.scale(p.s, p.s);
+  ctx.scale(p.s * SCALE.enemy, p.s * SCALE.enemy);
   ctx.translate(-h.x, -h.y);
   draw();
   ctx.restore();
@@ -178,6 +180,26 @@ export function worldVerticalBand(x0: number, x1: number, top = -400, bottom = H
   ctx.lineTo(c.x, c.y);
   ctx.lineTo(d.x, d.y);
   ctx.closePath();
+}
+
+/** Lane lines on the field's plane for something coming down the lane at logical x (half width `w`), like a road's
+ *  lane markings: two lines from far away to the hero's line, their dashes running toward the hero. */
+export function drawLaneLines(x: number, w: number, color: string, alpha: number) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.lineWidth = 3;
+  ctx.setLineDash([22, 16]);
+  ctx.lineDashOffset = -G.time * 140;
+  for (const side of [-1, 1]) {
+    const a = project(x + side * w, -400),
+      b = project(x + side * w, P);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 /** Painted airborne scenery in the default view. Top view keeps its original background. */

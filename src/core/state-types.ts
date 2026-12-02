@@ -128,6 +128,8 @@ export interface Shot {
   dead?: boolean;
 }
 export interface Enemy {
+  /** the width it is drawn at, when not `size` (bats: one size), for its face in the perspective view (systems/plane.ts) */
+  face?: number;
   x: number;
   y: number;
   hp: number;

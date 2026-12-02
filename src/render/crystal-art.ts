@@ -10,6 +10,7 @@ import { fxRnd } from '../core/math';
 import { CRYSTAL_AURA_FPS, CRYSTAL_AURA_SIZE, CRYSTAL_GEM_SIZE, crystalAura, crystalGem } from '../core/crystal-art';
 import { CRYSTAL_COLOR, CRYSTAL_FLIGHT } from '../systems/crystal';
 import { burst, ring } from './fx';
+import { project } from './perspective';
 
 type Flight = { x: number; y: number; bend: number; age: number };
 const flights: Flight[] = [];
@@ -40,7 +41,12 @@ export function drawCrystalMark(e) {
   drawGem(e.x, e.y - e.size * 0.55 - 12 + bob, CRYSTAL_GEM_SIZE, 1);
 }
 
-function drawGem(x: number, y: number, size: number, alpha: number) {
+function drawGem(x: number, y: number, size: number, alpha: number, flying = false) {
+  // (원근 시점 테스트: a flying gem is drawn at its projected place; one on an enemy is already inside its transform)
+  if (flying) {
+    const p = project(x, y);
+    ((x = p.x), (y = p.y), (size *= p.s));
+  }
   ctx.save();
   ctx.globalAlpha *= alpha;
   if (crystalGem) ctx.drawImage(crystalGem, x - size / 2, y - size / 2, size, size);
@@ -105,10 +111,10 @@ export function drawCrystalFlights() {
       for (const back of [0.18, 0.12, 0.06]) {
         const tt = Math.max(0, t - back),
           p = flightAt(f, tt);
-        drawGem(p.x, p.y, CRYSTAL_GEM_SIZE * 0.8, 0.25 * (1 - back * 4));
+        drawGem(p.x, p.y, CRYSTAL_GEM_SIZE * 0.8, 0.25 * (1 - back * 4), true);
       }
     const p = flightAt(f, t);
-    drawGem(p.x, p.y, CRYSTAL_GEM_SIZE * (1.25 - 0.45 * t), 1);
+    drawGem(p.x, p.y, CRYSTAL_GEM_SIZE * (1.25 - 0.45 * t), 1, true);
   }
 }
 

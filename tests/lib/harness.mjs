@@ -23,11 +23,11 @@ export async function launch() {
 /**
  * Opens a build in debug mode with a forced seed and waits for assets to load.
  * Returns helpers bound to that page. Pass an existing browser to share it between runs.
- * Every hero is owned unless roster is false (the default profile starts with two).
+ * Every hero is owned unless roster is false (the default profile starts with two). `hash` adds to the address.
  */
 export async function openGame(
   file = DEFAULT_BUILD,
-  { seed = 1, frameMs = 1000 / 60, browser, viewport, roster = true } = {},
+  { seed = 1, frameMs = 1000 / 60, browser, viewport, roster = true, hash = '' } = {},
 ) {
   const page = await browser.newPage({ viewport: viewport || { width: 480, height: 800 } });
   const errors = [];
@@ -36,7 +36,8 @@ export async function openGame(
     if (m.type() === 'error') errors.push('console: ' + m.text());
   });
   await page.addInitScript(clockScript(frameMs, seed));
-  await page.goto('file://' + path.resolve(file) + '#debug&seed=' + seed + (roster ? '&roster' : ''));
+  // `hash`: more of the address's hash, e.g. '&view=medium' (render/perspective.ts)
+  await page.goto('file://' + path.resolve(file) + '#debug&seed=' + seed + (roster ? '&roster' : '') + hash);
   await page.waitForFunction(() => !document.getElementById('start').disabled, null, { timeout: 120000, polling: 200 });
 
   const step = n => page.evaluate(n => window.__step(n), n);

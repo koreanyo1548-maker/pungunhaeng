@@ -1,7 +1,7 @@
 // 원근 시점 테스트 (2026-12-02; the user's plan "원근형 후방 시점 테스트", then their reference shot): the same game seen
 // from right behind the hero. Only drawing changes: G's positions, sizes and speeds are never touched, so the rules,
-// collisions and seeded runs stay the same. Off by default (the top view); `#view=ref` in the address turns it on
-// (reload to change). (The weak, medium and strong views of the first step were removed on 2026-12-02: the user
+// collisions and seeded runs stay the same. On by default since 2026-12-02 (the user's call); `#view=top` in the
+// address shows the old top view (reload to change). (The weak, medium and strong views of the first step were removed on 2026-12-02: the user
 // chose this one.)
 //
 // The projection (render only): the whole floor is the field. The width across and the size shrink separately with
@@ -28,7 +28,8 @@ import { on } from '../core/events';
 import { H, PLAYER_Y, W, ctx } from '../core/dom';
 
 export type View = 'top' | 'ref';
-export const view: View = typeof location !== 'undefined' && /[#&]view=ref\b/.test(location.hash) ? 'ref' : 'top';
+// (2026-12-02: the perspective view is the default, the user's call; `#view=top` in the address shows the old top view)
+export const view: View = typeof location !== 'undefined' && /[#&]view=top\b/.test(location.hash) ? 'top' : 'ref';
 const ON = view === 'ref';
 /** the floor mapping (see above) */
 const Y0 = -70,

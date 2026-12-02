@@ -1,4 +1,5 @@
 /** Painted six-frame sequences. Black atlases are intentional additive light passes, not masks. */
+import { atHero, atWorld } from './perspective';
 import { SKILLS } from '../data/skills';
 import { G } from '../core/context';
 import { combatProjectileArt } from '../core/assets';
@@ -87,6 +88,8 @@ type Cue = {
   impact: boolean;
   effectRow?: number;
   follow: boolean;
+  /** an area burst (the 원근 view lays it on the floor) */
+  area?: boolean;
   stage: number;
 };
 const cues: Cue[] = [];
@@ -164,6 +167,7 @@ export function skillCue(
     effectRow,
     impact,
     follow,
+    area,
     stage: G.state.stage,
   });
   return true;
@@ -213,21 +217,28 @@ export function drawSkillAnimations() {
             : Math.min(5, Math.floor(t * 6));
     const x = c.follow ? G.player.x : c.x,
       y = c.follow ? G.player.y - 25 : c.y;
-    drawSkillFrame(
-      c.id,
-      frame,
+    // (원근 시점 테스트: at its projected place; an area burst lies on the floor, one at the hero is hero-sized)
+    atWorld(
       x,
       y,
-      c.size,
-      (reduced ? 0.5 : 0.88) * Math.min(1, (1 - t) * 4),
-      0,
-      false,
-      c.effectRow ?? (c.impact ? 2 : 0),
+      () =>
+        drawSkillFrame(
+          c.id,
+          frame,
+          x,
+          y,
+          c.size,
+          (reduced ? 0.5 : 0.88) * Math.min(1, (1 - t) * 4),
+          0,
+          false,
+          c.effectRow ?? (c.impact ? 2 : 0),
+        ),
+      c.area ? 'flat' : c.follow || (x === G.player.x && y >= G.player.y - 30) ? 'hero' : undefined,
     );
   }
   if (G.player?.hp <= 0 || !G.state || !['flight', 'boss'].includes(G.state.phase)) return;
   const f = reduced ? 2 : [1, 2, 3, 2][Math.floor(G.time * 6) % 4];
-  for (const [id, a] of auras) drawSkillFrame(id, f, G.player.x, G.player.y, a.size, 0.38);
+  for (const [id, a] of auras) atHero(() => drawSkillFrame(id, f, G.player.x, G.player.y, a.size, 0.38));
 }
 /** heroes' basic shots are drawn this many times their old size (data/tune.ts `basicShot`) */
 export const BASIC_SHOT_ART = TUNE.basicShot.art;

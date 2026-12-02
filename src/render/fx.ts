@@ -11,7 +11,7 @@ import { drawActor } from './actors';
 import { drawVfxSprite } from './projectiles';
 import { region } from '../systems/flow';
 import { drawPfx, pfx, ramp, updatePfx } from './pfx';
-import { atWorld } from './perspective';
+import { atWorld, perspectiveOn, worldVerticalBand, worldVerticalLine } from './perspective';
 import { updateCallouts } from './callout';
 
 export function burst(x, y, color, n = 12, force = 150) {
@@ -304,36 +304,53 @@ export function drawSkillFX() {
     ctx.strokeStyle = s.color;
     ctx.globalAlpha = t * (s.art === 'rain' || s.art === 'cheonma' ? 0.4 : 0.24);
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(s.x, 0);
-    ctx.lineTo(s.x, H);
-    ctx.stroke();
+    if (perspectiveOn()) {
+      // (원근 시점 테스트: the column is a beam along the floor, narrowing into the distance)
+      ctx.fillStyle = s.color;
+      worldVerticalBand(s.x - (s.w || 18), s.x + (s.w || 18), -200, H);
+      ctx.fill();
+      ctx.globalAlpha = Math.min(1, t * 0.9);
+      worldVerticalLine(s.x);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(s.x, 0);
+      ctx.lineTo(s.x, H);
+      ctx.stroke();
+    }
     ctx.restore();
-    if (
-      s.skill &&
-      drawSkillFrame(
-        s.skill,
-        reduced ? 3 : Math.min(5, 2 + Math.floor((1 - t) * 4)),
-        s.x,
-        s.y ?? H * 0.36,
-        s.skill === 'geomu' ? 230 : 300,
-        t,
-      )
-    )
-      continue;
+    const sy = s.y ?? H * 0.36;
+    let drawn = false;
+    if (s.skill)
+      atWorld(s.x, sy, () => {
+        drawn = drawSkillFrame(
+          s.skill,
+          reduced ? 3 : Math.min(5, 2 + Math.floor((1 - t) * 4)),
+          s.x,
+          sy,
+          s.skill === 'geomu' ? 230 : 300,
+          t,
+        );
+      });
+    if (drawn) continue;
     if (s.art !== 'cheonma') {
       for (let i = 0; i < 4; i++) {
         const y = ((1 - t) * H * 1.6 + i * 205) % H;
-        drawVfxSprite(s.art === 'rain' ? combatProjectileArt[6] : projectileArt[1], s.x, y, 48, 110, Math.PI, t);
+        atWorld(s.x, y, () =>
+          drawVfxSprite(s.art === 'rain' ? combatProjectileArt[6] : projectileArt[1], s.x, y, 48, 110, Math.PI, t),
+        );
       }
     } else {
       // The damage is instantaneous along this entire column: show its reach immediately.
       ctx.save();
       ctx.globalAlpha = t * 0.5;
       ctx.fillStyle = '#fff1bd';
-      ctx.fillRect(s.x - 3, 0, 6, H);
+      if (perspectiveOn()) {
+        worldVerticalBand(s.x - 3, s.x + 3, -200, H);
+        ctx.fill();
+      } else ctx.fillRect(s.x - 3, 0, 6, H);
       ctx.restore();
-      drawVfxSprite(combatProjectileArt[7], s.x, H * 0.36, s.w * 3.2, 300, Math.PI, t);
+      atWorld(s.x, H * 0.36, () => drawVfxSprite(combatProjectileArt[7], s.x, H * 0.36, s.w * 3.2, 300, Math.PI, t));
     }
   }
 }

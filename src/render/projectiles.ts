@@ -1,6 +1,6 @@
 import { BASIC_SHOT_ART, drawSkillShot, heroShotFrame } from '../render/skill-animation';
 import { G } from '../core/context';
-import { atWorld } from './perspective';
+import { atShot } from './perspective';
 import { projectileArt, propArt, combatProjectileArt } from '../core/assets';
 import { ctx, reduced } from '../core/dom';
 import { region } from '../systems/flow';
@@ -26,8 +26,9 @@ export function blade(x, y, angle, length, color) {
   drawVfxSprite(projectileArt[6], x, y, length, length, angle);
 }
 export function drawMartialShots() {
-  // (원근 시점 테스트: each shot at its projected place, as large as the hero is drawn, render/perspective.ts)
-  for (const s of G.shots) atWorld(s.x, s.y, () => drawShot(s), 'hero');
+  // (원근 시점 테스트: each shot at its projected place, as large as the hero is drawn and turned the way it moves on
+  // screen, render/perspective.ts)
+  for (const s of G.shots) atShot(s, () => drawShot(s));
 }
 function drawShot(s) {
   {

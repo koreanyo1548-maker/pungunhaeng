@@ -1,3 +1,4 @@
+import { atWorld } from './perspective';
 import { G } from '../core/context';
 import { H, W, ctx } from '../core/dom';
 import { movementTier } from '../systems/flow';
@@ -57,7 +58,11 @@ export function background() {
   }
 }
 export function drawFootprints() {
-  for (const f of G.footprints) {
+  // (원근 시점 테스트: each lies on the floor at its projected place, render/perspective.ts)
+  for (const f of G.footprints) atWorld(f.x, f.y, () => drawFootprint(f), 'flat');
+}
+function drawFootprint(f) {
+  {
     ctx.save();
     ctx.globalAlpha = (f.life / f.total) * 0.3;
     ctx.fillStyle = f.tier ? '#305656' : '#655137';

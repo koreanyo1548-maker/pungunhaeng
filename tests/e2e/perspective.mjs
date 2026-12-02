@@ -1,4 +1,4 @@
-// 원근 시점 테스트 (1단계, render/perspective.ts): the same seeded run in the top view and the three perspective views
+// 원근 시점 테스트 (render/perspective.ts): the same seeded run in the top view and the ref view
 // must play the same (score, kills, health, 엽전, 결정체, what is on the field and where), since only drawing changes.
 // Screenshots of each view go to SCREENSHOT_DIR (S1 mid-run, S2 with 죽창). Run by hand (docs/workflow.md 3장).
 import assert from 'node:assert/strict';
@@ -12,7 +12,7 @@ const browser = await chromium.launch({
   ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
   args: ['--no-sandbox'],
 });
-const views = ['top', 'weak', 'medium', 'strong', 'ref'];
+const views = ['top', 'ref'];
 const snapshot = () =>
   window.__g && {
     mode: window.__g.mode,
@@ -53,7 +53,7 @@ try {
     }
     for (const r of results.slice(1))
       assert.deepEqual(r.marks, results[0].marks, `S${stage + 1} ${r.view}: the run differs from the top view`);
-    console.log(`PASS S${stage + 1}: top, weak, medium, strong, ref play the same for 30 s (screenshots in ${out})`);
+    console.log(`PASS S${stage + 1}: top and ref play the same for 30 s (screenshots in ${out})`);
   }
 } finally {
   await browser.close();

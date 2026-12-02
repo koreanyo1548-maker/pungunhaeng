@@ -100,11 +100,17 @@ export function draw() {
     ctx.strokeStyle = r.color;
     ctx.globalAlpha = r.life / r.total;
     ctx.lineWidth = (3 * r.life) / r.total;
-    atWorld(r.x, r.y, () => {
-      ctx.beginPath();
-      ctx.arc(r.x, r.y, r.r + (r.max - r.r) * (1 - r.life / r.total), 0, Math.PI * 2);
-      ctx.stroke();
-    });
+    // (in the ref view a ring lies on the floor: an ellipse)
+    atWorld(
+      r.x,
+      r.y,
+      () => {
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.r + (r.max - r.r) * (1 - r.life / r.total), 0, Math.PI * 2);
+        ctx.stroke();
+      },
+      'flat',
+    );
   }
   ctx.globalAlpha = 1;
   for (const h of farFirst(G.hazards)) if (h.warn <= 0) atWorld(h.x, h.y, () => drawMartialHazard(h));

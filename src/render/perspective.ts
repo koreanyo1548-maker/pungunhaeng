@@ -1,150 +1,109 @@
-// 원근 시점 테스트 (1단계, 2026-12-02; the user's plan "원근형 후방 시점 테스트"): the same game seen from behind and
-// above. Only drawing changes: G's positions, sizes and speeds are never touched, so the rules, collisions and seeded
-// runs stay the same. Off by default (the top view); `#view=weak`, `#view=medium` or `#view=strong` in the address
-// turns it on (reload to change).
+// 원근 시점 테스트 (2026-12-02; the user's plan "원근형 후방 시점 테스트", then their reference shot): the same game seen
+// from right behind the hero. Only drawing changes: G's positions, sizes and speeds are never touched, so the rules,
+// collisions and seeded runs stay the same. Off by default (the top view); `#view=ref` in the address turns it on
+// (reload to change). (The weak, medium and strong views of the first step were removed on 2026-12-02: the user
+// chose this one.)
 //
-// The projection (render only): for a logical y from 0 (the top) to PLAYER_Y (the hero),
-//   t = y / PLAYER_Y, s = s0 + (1 − s0)·t, x′ = 240 + (x − 240)·s, y′ = h + (PLAYER_Y − h)·(0.75t + 0.25t²)
-// h is where the top of the field sits on screen and s0 how small things are there. At the hero (t = 1) nothing
-// moves or scales, so dragging and the 근접 ×3 line feel the same. Above the top y′ goes on along the edge's slope
-// and s stays at s0; below the hero nothing changes (so the field still reaches the screen's bottom).
-//
-// 1단계 draws in perspective: the background (redrawn in thin strips), enemies (far first, so near ones hide the
-// ones behind), shots, 엽전 and items, 운석 and 죽창 with their warnings, the 권능 결정체 (aura, mark, flight),
-// sparks, rings and labels. Not yet (2단계): skill and painted effects, PixelFX, the boss's warnings and trails,
-// footprints. Each object is drawn as before inside a transform that moves its anchor to the projected point and
-// scales it there.
-//
-// `#view=ref` (2026-12-02, a draft after the user's reference shot): a camera right behind the hero, the whole
-// floor the field (no road). The width across and the size shrink separately with depth, so a row stays spread
-// over the floor even far away, as the reference's swarm: from where enemies appear (y −70) to the hero,
+// The projection (render only): the whole floor is the field. The width across and the size shrink separately with
+// depth, so a row stays spread over the floor even far away, as the reference's swarm. From where enemies appear
+// (y −70) to the hero,
 //   u = (y + 70) / (PLAYER_Y + 70), f = u / (u + c(1 − u)) (c = 1.571),
 //   y′ = 240 + 460·f, size s = 0.3 + 0.7·f, width sx = 0.5 + 0.5·f, x′ = 240 + (x − 240)·sx.
-// So a row appears at screen y 240 at 0.3× size over half the screen, the boss (y 310) stands at about y 430 at
-// about 0.6×, and the hero is at y 700, full size and width (dragging is the same). Above y −70 the mapping goes
-// on along its slope (toward the horizon at 190); below the hero it is unchanged. The hero and the enemies are
-// drawn 1.45× (render only). The background is drawn here in code for now — sky, far hills and a castle, a floor
-// over the whole width with joints moving in and the five lanes, a few trees far out at the sides — until art
-// made for this camera comes (docs/codex-art-handoff.md 10장).
+// A row appears at screen y 240 at 0.3× size over half the screen, the boss (y 310) stands at about y 430, the hero
+// at y 700 full size and width (dragging is the same). Above y −70 the mapping goes on along its slope (toward the
+// horizon at 190); below the hero it is unchanged.
+//
+// Each object is drawn as before inside a transform that moves its anchor to the projected point and scales it there
+// (atWorld). Extra draw scales by kind: the hero, its shots and what stays on it 1.45×, enemies 1.45×, the boss
+// 2.1×; what lies on the floor (rings, shockwaves, footprints) is squashed flat into an ellipse. Shots turn to the
+// way they move on screen. Columns (천마군림 and the like) become beams narrowing into the distance; 무아지경
+// streaks out from the vanishing point; a 필살기 rolls a wave forward along the floor. Screen-wide things (banners,
+// flashes, the boss's intro, the time-stop tint, shaking) stay as they are.
+//
+// The background is drawn here in code for now — sky, far hills and a castle, a floor over the whole width with
+// joints moving in and the five lanes, a few trees far out at the sides — until art made for this camera comes
+// (docs/codex-art-handoff.md 10장).
 import { G } from '../core/context';
-import { H, PLAYER_Y, W, canvas, ctx } from '../core/dom';
+import { on } from '../core/events';
+import { H, PLAYER_Y, W, ctx } from '../core/dom';
 
-export type View = 'top' | 'weak' | 'medium' | 'strong' | 'ref';
-type Cfg = {
-  /** h: screen y of the field's top; s0: size there (provisional, from the plan) */
-  h: number;
-  s0: number;
-  /** ref only: the floor mapping (see the head of the file): `y0` the logical y where enemies appear, shown at
-   *  screen `top` with size `s0` and width `sx0`; `py` the hero's screen y; `c` the depth curve; `horizon` the sky's
-   *  edge; `hero` and `enemy` their draw scales (on top of the depth's) */
-  floor?: boolean;
-  y0?: number;
-  top?: number;
-  sx0?: number;
-  py?: number;
-  c?: number;
-  horizon?: number;
-  hero?: number;
-  enemy?: number;
-  /** the boss's draw scale (instead of `enemy`) */
-  boss?: number;
-};
-const VIEWS: Record<Exclude<View, 'top'>, Cfg> = {
-  weak: { h: 100, s0: 0.65 },
-  medium: { h: 160, s0: 0.48 },
-  strong: { h: 220, s0: 0.32 },
-  ref: {
-    h: 0,
-    s0: 0.3,
-    floor: true,
-    y0: -70,
-    top: 240,
-    sx0: 0.5,
-    py: 700,
-    c: 1.571,
-    horizon: 190,
-    hero: 1.45,
-    enemy: 1.45,
-    boss: 2.1,
-  },
-};
-export const view: View = ((typeof location !== 'undefined' &&
-  /[#&]view=(weak|medium|strong|ref)\b/.exec(location.hash)?.[1]) ||
-  'top') as View;
-const cfg: Cfg | null = view === 'top' ? null : VIEWS[view];
+export type View = 'top' | 'ref';
+export const view: View = typeof location !== 'undefined' && /[#&]view=ref\b/.test(location.hash) ? 'ref' : 'top';
+const ON = view === 'ref';
+/** the floor mapping (see above) */
+const Y0 = -70,
+  TOP = 240,
+  PY = 700,
+  C = 1.571,
+  S0 = 0.3,
+  SX0 = 0.5,
+  HORIZON = 190;
+/** extra draw scales: the hero (and its shots), enemies, the boss; and how flat what lies on the floor is drawn */
+const SCALE = { hero: 1.45, enemy: 1.45, boss: 2.1 },
+  FLAT = 0.42;
 
-/** Whether the field is drawn in perspective now (a run is on screen and a view other than the top is chosen). */
-export const perspectiveOn = () => !!cfg && !!G.state && G.mode !== 'title' && G.mode !== 'loading';
+/** Whether the field is drawn in perspective now (a run is on screen and the ref view is chosen). */
+export const perspectiveOn = () => ON && !!G.state && G.mode !== 'title' && G.mode !== 'loading';
 
 const P = PLAYER_Y;
-/** screen y, size and width across of a logical y (sx: the width, only the floor view sets it apart from s) */
-function depth(y: number): { y: number; s: number; sx?: number } {
-  if (cfg!.floor) return floorDepth(y);
-  const { h, s0 } = cfg!;
-  if (y <= 0) return { y: h + y * (((P - h) * 0.75) / P), s: s0 };
-  if (y >= P) return { y, s: 1 };
-  const t = y / P;
-  return { y: h + (P - h) * (0.75 * t + 0.25 * t * t), s: s0 + (1 - s0) * t };
+/** screen y, size and width across of a logical y */
+function depth(y: number) {
+  const u = (y - Y0) / (P - Y0);
+  if (u >= 1) return { y: PY + (y - P), s: 1, sx: 1 };
+  // above where enemies appear: on along the slope at u = 0 (f′(0) = 1/c), size and width held at their ends
+  const f = u <= 0 ? u / C : u / (u + C * (1 - u)),
+    g = Math.max(0, f);
+  return { y: TOP + (PY - TOP) * f, s: S0 + (1 - S0) * g, sx: SX0 + (1 - SX0) * g };
 }
 /** the logical y drawn at screen y (the inverse of `depth`) */
 function logicalY(sy: number) {
-  if (cfg!.floor) return floorLogicalY(sy);
-  const { h } = cfg!;
-  if (sy <= h) return (sy - h) / (((P - h) * 0.75) / P);
-  if (sy >= P) return sy;
-  const u = (sy - h) / (P - h);
-  return ((-0.75 + Math.sqrt(0.5625 + u)) / 0.5) * P;
-}
-
-/** the floor view (ref): f runs 0 (where enemies appear) to 1 (the hero) along a gentle perspective curve */
-function floorDepth(y: number) {
-  const { y0, top, py, c, s0, sx0 } = cfg as Required<Cfg>,
-    u = (y - y0) / (P - y0);
-  if (u >= 1) return { y: py + (y - P), s: 1, sx: 1 };
-  // above where enemies appear: on along the slope at u = 0 (f′(0) = 1/c), size and width held at their ends
-  const f = u <= 0 ? u / c : u / (u + c * (1 - u)),
-    g = Math.max(0, f);
-  return { y: top + (py - top) * f, s: s0 + (1 - s0) * g, sx: sx0 + (1 - sx0) * g };
-}
-function floorLogicalY(sy: number) {
-  const { y0, top, py, c } = cfg as Required<Cfg>;
-  if (sy >= py) return P + (sy - py);
-  const f = (sy - top) / (py - top),
-    u = f <= 0 ? f * c : (c * f) / (1 - f + c * f);
-  return y0 + u * (P - y0);
+  if (sy >= PY) return P + (sy - PY);
+  const f = (sy - TOP) / (PY - TOP),
+    u = f <= 0 ? f * C : (C * f) / (1 - f + C * f);
+  return Y0 + u * (P - Y0);
 }
 
 /** Where a logical point is drawn, and how large things are there (identity in the top view). */
 export function project(x: number, y: number) {
   if (!perspectiveOn()) return { x, y, s: 1 };
   const d = depth(y);
-  return { x: W / 2 + (x - W / 2) * (d.sx ?? d.s), y: d.y, s: d.s };
+  return { x: W / 2 + (x - W / 2) * d.sx, y: d.y, s: d.s };
 }
 
-/** what an object is, for the view's extra draw scale: an enemy (`enemy`), the boss (`boss`), or the hero's own
- *  shots and what stays on the hero (`hero`) */
-export type Kind = 'enemy' | 'boss' | 'hero';
-/** Draws something anchored at logical (x, y) as before, moved to its projected place and scaled there (and by the
- *  view's scale for its kind). */
-export function atWorld(x: number, y: number, draw: () => void, kind?: Kind | boolean) {
+/** what an object is, for its extra draw scale: an enemy, the boss, the hero's own (its shots, what stays on it), or
+ *  something lying on the floor (`flat`: drawn as an ellipse) */
+export type Kind = 'enemy' | 'boss' | 'hero' | 'flat';
+/** Draws something anchored at logical (x, y) as before, moved to its projected place and scaled there (and by its
+ *  kind). `turn` rotates it about the anchor (radians, for shots). */
+export function atWorld(x: number, y: number, draw: () => void, kind?: Kind, turn = 0) {
   if (!perspectiveOn()) return draw();
-  const extra =
-      kind === 'boss'
-        ? (cfg!.boss ?? cfg!.enemy ?? 1)
-        : kind === 'hero'
-          ? (cfg!.hero ?? 1)
-          : kind
-            ? (cfg!.enemy ?? 1)
-            : 1,
-    p = project(x, y),
-    k = p.s * extra;
+  const p = project(x, y),
+    k = p.s * (kind === 'enemy' || kind === 'boss' || kind === 'hero' ? SCALE[kind] : 1);
   ctx.save();
   ctx.translate(p.x, p.y);
-  ctx.scale(k, k);
+  if (turn) ctx.rotate(turn);
+  ctx.scale(k, kind === 'flat' ? k * FLAT : k);
   ctx.translate(-x, -y);
   draw();
   ctx.restore();
 }
+/** A shot: at its projected place, as large as the hero draws it, turned to the way it moves on screen. */
+export function atShot(sh: { x: number; y: number; vx?: number; vy?: number }, draw: () => void) {
+  if (!perspectiveOn()) return draw();
+  const vx = sh.vx ?? 0,
+    vy = sh.vy ?? 900,
+    p = project(sh.x, sh.y),
+    q = project(sh.x + vx * 0.03, sh.y - vy * 0.03),
+    turn = Math.atan2(q.x - p.x, p.y - q.y) - Math.atan2(vx, vy);
+  atWorld(sh.x, sh.y, draw, 'hero', turn);
+}
+
+/** Draws the hero (and what stays on it) at its projected place, larger (SCALE.hero). */
+export function atHero(draw: () => void) {
+  atWorld(G.player.x, G.player.y, draw, 'hero');
+}
+/** how flat a ring around the hero lies (1 in the top view) */
+export const groundSquash = () => (perspectiveOn() ? FLAT : 1);
 
 /** A copy of the list ordered far to near (the game's own list is never reordered). */
 export const farFirst = <T extends { y: number }>(list: T[]): T[] =>
@@ -173,63 +132,63 @@ export function worldVerticalBand(x0: number, x1: number, top = -400, bottom = H
   ctx.closePath();
 }
 
-/** Draws the hero (and what stays on it) at its projected place; view ref also draws it larger (cfg.hero). */
-export function atHero(draw: () => void) {
-  if (!perspectiveOn()) return draw();
-  const x = G.player.x,
-    y = G.player.y,
-    p = project(x, y),
-    k = p.s * (cfg!.hero ?? 1);
-  ctx.save();
-  ctx.translate(p.x, p.y);
-  ctx.scale(k, k);
-  ctx.translate(-x, -y);
-  draw();
-  ctx.restore();
+/** Draws the floor scene over the flat background in the ref view (render/renderer.ts, after background()). */
+export function projectBackground() {
+  if (perspectiveOn()) drawFloorScene();
 }
 
-// ---- the background: drawn flat as before, copied, then laid back down in thin strips
-let copy: HTMLCanvasElement | null = null;
-const STRIP = 2;
-/** Re-lays the flat background just drawn on the canvas in perspective: fog above the field's top and at the sides
- *  where the far field is narrower, then the field in strips of STRIP screen pixels. */
-export function projectBackground() {
-  if (!perspectiveOn()) return;
-  if (cfg!.floor) return drawFloorScene();
-  if (!copy) {
-    copy = document.createElement('canvas');
-    copy.width = canvas.width;
-    copy.height = canvas.height;
-  }
-  const g = copy.getContext('2d')!;
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.drawImage(canvas, 0, 0);
-  const ky = canvas.height / H;
+// ---- 무아지경 and the 필살기 on the floor
+/** streaks out from the vanishing point of the floor's lines (screen (240, −220)): a few faint ones while running,
+ *  many bright fast ones in 무아지경 */
+function drawSpeedLines(horizon: number) {
+  const hyper = G.mode === 'play' && G.state.hyper > 0,
+    n = hyper ? 40 : 12,
+    vx = W / 2,
+    vy = TOP - (PY - TOP) * (SX0 / (1 - SX0)),
+    p0 = (horizon + 8 - vy) / (H - vy),
+    speed = hyper ? 2.4 : 0.55;
   ctx.save();
-  // fog: the sky over the field's top and the dark at its narrow sides
-  const fog = ctx.createLinearGradient(0, 0, 0, H);
-  fog.addColorStop(0, '#0b0a14');
-  fog.addColorStop(cfg!.h / H, '#1b1830');
-  fog.addColorStop(1, '#141220');
-  ctx.fillStyle = fog;
-  ctx.fillRect(-20, -20, W + 40, H + 40);
-  const top = Math.max(0, Math.floor(depth(0).y));
-  for (let sy = top; sy < H; sy += STRIP) {
-    const y0 = logicalY(sy),
-      y1 = logicalY(sy + STRIP),
-      s = depth((y0 + y1) / 2).s,
-      src0 = Math.max(0, y0),
-      src1 = Math.min(H, y1);
-    if (src1 <= src0) continue;
-    const w = W * s;
-    ctx.drawImage(copy, 0, src0 * ky, canvas.width, (src1 - src0) * ky, W / 2 - w / 2, sy, w, STRIP + 0.5);
+  ctx.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const bx = -260 + ((i * 997) % n) * ((W + 520) / n),
+      p = p0 + ((((G.time * speed + i * 0.618) % 1) + 1) % 1) * (1 - p0),
+      len = (hyper ? 0.12 : 0.05) * p,
+      x1 = vx + (bx - vx) * p,
+      y1 = vy + (H - vy) * p,
+      x2 = vx + (bx - vx) * Math.min(1.2, p + len),
+      y2 = vy + (H - vy) * Math.min(1.2, p + len);
+    ctx.strokeStyle = hyper ? '#e6fff4' : '#f3e2c4';
+    ctx.globalAlpha = (hyper ? 0.55 : 0.12) * Math.min(1, (p - p0) * 6);
+    ctx.lineWidth = (hyper ? 3 : 1.5) * p;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
   }
-  // a soft haze where the field meets the sky
-  const haze = ctx.createLinearGradient(0, top - 10, 0, top + 90);
-  haze.addColorStop(0, '#1b1830ff');
-  haze.addColorStop(1, '#1b183000');
-  ctx.fillStyle = haze;
-  ctx.fillRect(-20, top - 10, W + 40, 100);
+  ctx.restore();
+}
+/** the game time of the last 필살기 (render only) */
+let blastAt = -9;
+on('blast', () => (blastAt = G.time));
+const WAVE = 0.7;
+/** a 필살기 rolls a bright wave forward along the whole floor, from the hero to the far end */
+function drawBlastWave(far: number) {
+  const age = G.time - blastAt;
+  if (age < 0 || age > WAVE) return;
+  const k = age / WAVE,
+    eased = 1 - (1 - k) * (1 - k),
+    y = P - (P - far) * eased,
+    a = project(-400, y),
+    b = project(W + 400, y),
+    thick = 46 * a.s;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createLinearGradient(0, a.y - thick, 0, a.y + thick);
+  g.addColorStop(0, 'rgba(255,245,196,0)');
+  g.addColorStop(0.5, `rgba(255,245,196,${0.75 * (1 - k)})`);
+  g.addColorStop(1, 'rgba(255,245,196,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(Math.min(a.x, b.x) - 20, a.y - thick, Math.abs(b.x - a.x) + 40, thick * 2);
   ctx.restore();
 }
 
@@ -247,7 +206,7 @@ function ridge(base: number, amp: number, seed: number) {
 /** where a logical point of the floor is drawn */
 const at = (x: number, y: number) => project(x, y);
 function drawFloorScene() {
-  const { horizon } = cfg as Required<Cfg>;
+  const horizon = HORIZON;
   ctx.save();
   // sky, a moon, far hills and a castle against the dusk
   const sky = ctx.createLinearGradient(0, 0, 0, horizon + 10);
@@ -288,7 +247,7 @@ function drawFloorScene() {
   ctx.fillStyle = floor;
   ctx.fillRect(-20, horizon, W + 40, H - horizon + 20);
   // the far end of the floor (where enemies first show) and below the hero: logical y from `far` to `near`
-  const far = logicalYAt(horizon + 2),
+  const far = logicalY(horizon + 2),
     near = H + 100;
   // joints across the whole floor, moving toward the camera with the run (G.scroll)
   const gap = 80,
@@ -344,6 +303,8 @@ function drawFloorScene() {
     ctx.closePath();
     ctx.fill();
   }
+  drawSpeedLines(horizon);
+  drawBlastWave(far);
   // haze where the floor meets the sky
   const haze = ctx.createLinearGradient(0, horizon - 6, 0, horizon + 70);
   haze.addColorStop(0, '#c48fa0cc');
@@ -352,5 +313,3 @@ function drawFloorScene() {
   ctx.fillRect(-20, horizon - 6, W + 40, 76);
   ctx.restore();
 }
-/** the logical y at a screen y (for the floor's far end) */
-const logicalYAt = (sy: number) => logicalY(sy);

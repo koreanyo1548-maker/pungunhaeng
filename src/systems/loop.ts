@@ -1,3 +1,4 @@
+import { bossR, enemyR, heroR, perspectiveView } from '../core/view';
 import { G } from '../core/context';
 import { tone } from '../core/audio';
 import { emit } from '../core/events';
@@ -38,7 +39,8 @@ export function update(dt) {
   const pace = speedFactor() * (G.state.hyper > 0 ? BASELINE.hyper.speed : 1);
   G.state.distance += dt * runSpeed(G.state.stage) * pace;
   addScore(dt * RUN_SCORE);
-  G.scroll += dt * (G.state.phase === 'clear' ? 500 : (185 + Math.min(difficulty() * 24, 120)) * Math.min(pace, 6));
+  G.scrollStep = dt * (G.state.phase === 'clear' ? 500 : (185 + Math.min(difficulty() * 24, 120)) * Math.min(pace, 6));
+  G.scroll += G.scrollStep;
   const hyperBefore = G.state.hyper;
   G.state.hyper = Math.max(0, G.state.hyper - dt);
   // 무아지경 ends with the whole screen bursting: the enemies left turn into 엽전
@@ -110,7 +112,8 @@ function updateShots(dt: number): void {
     if (s.erase && eraseHazard(s)) continue;
     for (const e of G.enemies) {
       if (e.dead || (e.boss && ['enter', 'return'].includes(e.action)) || s.hits?.has(e)) continue;
-      const r = (e.boss ? 58 : e.r) + (s.w || 0);
+      // (hits follow what is drawn: core/view.ts)
+      const r = (e.boss ? bossR(58) : enemyR(e)) + heroR(s.w || 0);
       if (Math.abs(s.x - e.x) < r && s.prevY >= e.y - r && s.y <= e.y + r) {
         hitEnemy(e, s.damage, s.skill);
         // a basic shot landing inside the 근접 ×3 line (붕산권)
@@ -141,7 +144,7 @@ function updateShots(dt: number): void {
 function eraseHazard(s): boolean {
   for (const h of G.hazards) {
     if (h.dead || h.warn > 0) continue;
-    if (Math.abs(h.x - s.x) < h.r + 8 && Math.abs(h.y - s.y) < h.r + 14) {
+    if (Math.abs(h.x - s.x) < h.r + heroR(8) && Math.abs(h.y - s.y) < h.r + heroR(14)) {
       h.dead = true;
       s.dead = true;
       burst(h.x, h.y, s.color || '#7fe6cf', 5, 90);
@@ -183,15 +186,15 @@ function updateEnemies(dt: number): boolean {
     if (
       !e.grazed &&
       G.player.hp > 0 &&
-      Math.abs(e.y - G.player.y) < e.r + 12 &&
-      Math.abs(e.x - G.player.x) >= e.r + 10 &&
-      Math.abs(e.x - G.player.x) < e.r + 10 + TUNE.grazeRadius * grazeReach() * 1.15
+      Math.abs(e.y - G.player.y) < enemyR(e) + heroR(12) &&
+      Math.abs(e.x - G.player.x) >= enemyR(e) + heroR(10) &&
+      Math.abs(e.x - G.player.x) < enemyR(e) + heroR(10) + heroR(TUNE.grazeRadius * grazeReach() * 1.15)
     ) {
       e.grazed = true;
       grazeEnemy(e);
       if (G.mode !== 'play') return false;
     }
-    if (Math.abs(e.x - G.player.x) < e.r + 10 && Math.abs(e.y - G.player.y) < e.r + 12) {
+    if (Math.abs(e.x - G.player.x) < enemyR(e) + heroR(10) && Math.abs(e.y - G.player.y) < enemyR(e) + heroR(12)) {
       damagePlayer();
       if (G.mode !== 'play') return false;
       e.dead = true;
@@ -205,7 +208,8 @@ function updateEnemies(dt: number): boolean {
 }
 
 function updateHazards(dt: number): boolean {
-  const grazeR = TUNE.grazeRadius * grazeReach(),
+  const grazeR = heroR(TUNE.grazeRadius * grazeReach()),
+    body = heroR(10),
     // 필살기 타임 스톱: 운석 and their warnings stand still too
     frozen = G.state.timeStop > 0;
   for (const h of G.hazards) {
@@ -219,11 +223,11 @@ function updateHazards(dt: number): boolean {
       h.x += (h.vx || 0) * dt;
     }
     const d = Math.hypot(h.x - G.player.x, h.y - G.player.y);
-    if (!h.grazed && !h.dead && d >= h.r + 10 && d < h.r + 10 + grazeR && G.player.hp > 0) {
+    if (!h.grazed && !h.dead && d >= h.r + body && d < h.r + body + grazeR && G.player.hp > 0) {
       graze(h);
       if (G.mode !== 'play') return false;
     }
-    if (!h.dead && d < h.r + 10) {
+    if (!h.dead && d < h.r + body) {
       damagePlayer();
       if (G.mode !== 'play') return false;
       h.dead = true;
@@ -284,12 +288,19 @@ function updatePickups(dt: number): void {
       magnetPull(p, dx, dy, dist, reach, dt);
     } else {
       p.pull = undefined;
-      // an item hangs at the top of its pop (BASELINE.itemHang) before it falls
-      if (p.hang > 0 && p.vy >= 0) {
-        p.hang -= dt;
+      if (perspectiveView) {
+        // 원근 (2026-12-02, the user's call "A"): it lies on the floor where it fell and comes with the floor, as the
+        // floor's joints do (its pop is drawn as a hop, render/perspective.ts); it is not thrown up nor does it fall
         p.vy = 0;
-      } else p.vy = Math.min(PICKUP_FALL.max, p.vy + PICKUP_FALL.gravity * dt);
-      p.y += p.vy * dt;
+        p.y += G.scrollStep;
+      } else {
+        // an item hangs at the top of its pop (BASELINE.itemHang) before it falls
+        if (p.hang > 0 && p.vy >= 0) {
+          p.hang -= dt;
+          p.vy = 0;
+        } else p.vy = Math.min(PICKUP_FALL.max, p.vy + PICKUP_FALL.gravity * dt);
+        p.y += p.vy * dt;
+      }
       // it stays on the screen: the top stops the rise, the sides throw it back
       if (p.y < 30 && p.vy < 0) {
         p.y = 30;
@@ -302,7 +313,7 @@ function updatePickups(dt: number): void {
       }
       p.vx *= Math.exp(-dt * 1.2);
     }
-    const take = isCoinLike(p.kind) ? PICKUP_REACH.coin : PICKUP_REACH.item;
+    const take = heroR(isCoinLike(p.kind) ? PICKUP_REACH.coin : PICKUP_REACH.item);
     if (dist < take || Math.hypot(G.player.x - p.x, G.player.y - p.y) < take) collect(p);
   }
 }

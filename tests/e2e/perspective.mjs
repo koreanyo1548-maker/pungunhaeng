@@ -34,7 +34,7 @@ try {
         browser,
         seed: 21,
         viewport: { width: 390, height: 844 },
-        hash: view === 'top' ? '' : `&view=${view}`,
+        hash: `&view=${view}`,
       });
       await g.setOut(stage);
       await g.step(2);

@@ -11,7 +11,7 @@
 //   y′ = 136 + 540·f, size and width s = 0.5 + 0.5·f, x′ = 240 + (x − 240)·s.
 // (2026-12-02: size and width shrink alike, so faces, lanes and hits agree at every depth; before, the size went down
 // to 0.3 and the width to 0.5.) A row appears at screen y 136 (17%) at half size over half the screen, the boss stands
-// far away (y −30, entities/boss.ts) at about y 155 (19%), the hero at y 676 (3% above where it was) full size and
+// far away (y 180, entities/boss.ts) at about y 272 (34%, its head just below the boss bar), the hero at y 676 (3% above where it was) full size and
 // width (dragging is the same). Above y −70 the mapping goes on along its slope (toward the horizon 50 px above the
 // row); below the hero it is unchanged.
 //

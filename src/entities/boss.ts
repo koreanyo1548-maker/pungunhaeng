@@ -9,9 +9,9 @@ import { damagePlayer } from './player';
 import { label, paintFX, ring } from '../render/fx';
 import { bossHealth, difficulty, region } from '../systems/flow';
 
-/** where the boss stands, and where it comes in and back from: in the perspective view far away, at about 19% of the
- *  screen (the user, 2026-12-02); in the top view as before */
-const REST_Y = planeRules ? -30 : BOSS_Y,
+/** where the boss stands, and where it comes in and back from: in the perspective view far away, its head just below
+ *  the boss bar (centre at about 34% of the screen; the user, 2026-12-02); in the top view as before */
+const REST_Y = planeRules ? 180 : BOSS_Y,
   FAR_Y = planeRules ? -260 : -140;
 
 /** warning phase: clear the field and show the boss intro (entered via setPhase('warning')) */

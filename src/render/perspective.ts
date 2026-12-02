@@ -20,10 +20,11 @@
 // streaks out from the vanishing point; a 필살기 rolls a wave forward along the floor. Screen-wide things (banners,
 // flashes, the boss's intro, the time-stop tint, shaking) stay as they are.
 //
-// The background is drawn here in code for now — sky, far hills and a castle, a floor over the whole width with
-// joints moving in and the five lanes, a few trees far out at the sides — until art made for this camera comes
-// (docs/codex-art-handoff.md 10장).
+// The default view uses the painted airborne sky (render/sky.ts). The projection below remains
+// the combat coordinate plane; there is no visible ground. Top view retains its original scenery.
 import { G } from '../core/context';
+import { drawSky } from './sky';
+
 import { on } from '../core/events';
 import { H, PLAYER_Y, W, ctx } from '../core/dom';
 import { DRAW_SCALE, perspectiveView } from '../core/view';
@@ -108,8 +109,8 @@ const liftAt = (y: number) => {
   const u = (y - Y0) / (P - Y0);
   return AIR * Math.min(1, Math.max(0, 1 - u));
 };
-/** Something falling from the sky (a 운석): its shadow on the floor where it is, and itself lifted above it, turned
- *  to the way it moves on screen; it lands at the hero's line. In the top view it is drawn as before. */
+/** Something falling from the sky (a 운석): lifted above its combat coordinate, turned
+ *  to the way it moves on screen; it reaches the hero's flight plane. In the top view it is drawn as before. */
 export function atAir(h: { x: number; y: number; vx?: number; vy?: number }, draw: () => void) {
   if (!perspectiveOn()) return draw();
   const p = project(h.x, h.y),
@@ -119,15 +120,6 @@ export function atAir(h: { x: number; y: number; vx?: number; vy?: number }, dra
     from = { x: p.x, y: p.y - liftAt(h.y) },
     to = { x: q.x, y: q.y - liftAt(h.y + vy * 0.03) },
     turn = Math.atan2(to.x - from.x, from.y - to.y) - Math.atan2(vx, -vy);
-  // the shadow: darker and tighter as it comes down
-  const lift = liftAt(h.y),
-    k = 1 - lift / AIR;
-  ctx.save();
-  ctx.fillStyle = `rgba(10,6,18,${0.18 + 0.3 * k})`;
-  ctx.beginPath();
-  ctx.ellipse(p.x, p.y, 34 * p.s * (0.6 + 0.4 * k), 34 * p.s * FLAT * (0.6 + 0.4 * k), 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
   ctx.save();
   ctx.translate(from.x, from.y);
   ctx.rotate(turn);
@@ -138,7 +130,7 @@ export function atAir(h: { x: number; y: number; vx?: number; vy?: number }, dra
 }
 
 /** 엽전 or an item (A, 2026-12-02): it lies on the floor where it fell and comes with the floor (systems/loop.ts);
- *  its pop out of the kill is a hop above that spot (`HOP` s, up to `HOP_UP` px), with a shadow under it. As large
+ *  its pop out of the kill is a hop above that spot (`HOP` s, up to `HOP_UP` px), without a ground shadow. As large
  *  as the hero's things. */
 const HOP = 0.5,
   HOP_UP = 70;
@@ -148,14 +140,6 @@ export function atPickup(pk: { x: number; y: number; life: number }, draw: () =>
     p = project(pk.x, pk.y),
     k = p.s * SCALE.hero,
     lift = t < 1 ? HOP_UP * Math.sin(Math.PI * t) * p.s : 0;
-  if (lift > 1) {
-    ctx.save();
-    ctx.fillStyle = 'rgba(10,6,18,0.3)';
-    ctx.beginPath();
-    ctx.ellipse(p.x, p.y + 6 * p.s, 14 * k, 14 * k * FLAT, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
   ctx.save();
   ctx.translate(p.x, p.y - lift);
   ctx.scale(k, k);
@@ -196,9 +180,12 @@ export function worldVerticalBand(x0: number, x1: number, top = -400, bottom = H
   ctx.closePath();
 }
 
-/** Draws the floor scene over the flat background in the ref view (render/renderer.ts, after background()). */
+/** Painted airborne scenery in the default view. Top view keeps its original background. */
 export function projectBackground() {
-  if (perspectiveOn()) drawFloorScene();
+  if (!perspectiveOn()) return;
+  drawSky();
+  drawSpeedLines(HORIZON);
+  drawBlastWave(logicalY(HORIZON + 2));
 }
 
 // ---- 무아지경 and the 필살기 on the floor
@@ -253,127 +240,5 @@ function drawBlastWave(far: number) {
   g.addColorStop(1, 'rgba(255,245,196,0)');
   ctx.fillStyle = g;
   ctx.fillRect(Math.min(a.x, b.x) - 20, a.y - thick, Math.abs(b.x - a.x) + 40, thick * 2);
-  ctx.restore();
-}
-
-// ---- view ref: the background drawn in code (a stand-in until art for this camera comes)
-const SKY = ['#120d2b', '#3a2a5e', '#8a5a8f', '#d79aa6'];
-/** a fixed ridge line across the screen (no randomness: the same every frame) */
-function ridge(base: number, amp: number, seed: number) {
-  ctx.beginPath();
-  ctx.moveTo(-10, H);
-  for (let x = -10; x <= W + 10; x += 12)
-    ctx.lineTo(x, base - amp * (0.55 + 0.45 * Math.sin(x * 0.013 + seed) * Math.cos(x * 0.031 + seed * 2)));
-  ctx.lineTo(W + 10, H);
-  ctx.closePath();
-}
-/** where a logical point of the floor is drawn */
-const at = (x: number, y: number) => project(x, y);
-function drawFloorScene() {
-  const horizon = HORIZON;
-  ctx.save();
-  // sky, a moon, far hills and a castle against the dusk
-  const sky = ctx.createLinearGradient(0, 0, 0, horizon + 10);
-  SKY.forEach((c, i) => sky.addColorStop(i / (SKY.length - 1), c));
-  ctx.fillStyle = sky;
-  ctx.fillRect(-20, -20, W + 40, horizon + 30);
-  ctx.fillStyle = '#f4e6c8';
-  ctx.globalAlpha = 0.85;
-  ctx.beginPath();
-  ctx.arc(372, 92, 22, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = '#4a3768';
-  ridge(horizon + 4, 46, 1.3);
-  ctx.fill();
-  ctx.fillStyle = '#33264d';
-  ridge(horizon + 6, 26, 4.1);
-  ctx.fill();
-  ctx.fillStyle = '#2a1f40';
-  for (const [x, w, h] of [
-    [70, 14, 46],
-    [88, 22, 30],
-    [112, 10, 54],
-    [124, 18, 26],
-  ]) {
-    ctx.fillRect(x, horizon - h, w, h + 8);
-    ctx.beginPath();
-    ctx.moveTo(x - 3, horizon - h);
-    ctx.lineTo(x + w / 2, horizon - h - 14);
-    ctx.lineTo(x + w + 3, horizon - h);
-    ctx.fill();
-  }
-  // the floor: the whole width from the horizon down (no road), stone paving, lighter and hazier far away
-  const floor = ctx.createLinearGradient(0, horizon, 0, H);
-  floor.addColorStop(0, '#6d6177');
-  floor.addColorStop(0.12, '#4f4760');
-  floor.addColorStop(1, '#3a3446');
-  ctx.fillStyle = floor;
-  ctx.fillRect(-20, horizon, W + 40, H - horizon + 20);
-  // the far end of the floor (where enemies first show) and below the hero: logical y from `far` to `near`
-  const far = logicalY(horizon + 2),
-    near = H + 100;
-  // joints across the whole floor, moving toward the camera with the run (G.scroll)
-  const gap = 80,
-    span = 12 * gap * 4,
-    scroll = G.scroll || 0;
-  for (let k = 0; k < span / gap; k++) {
-    const y = ((((k * gap + scroll) % span) + span) % span) + far;
-    if (y > near) continue;
-    const a = at(-400, y),
-      b = at(W + 400, y);
-    ctx.strokeStyle = `rgba(30,24,40,${0.2 + a.s * 0.35})`;
-    ctx.lineWidth = Math.max(0.6, 2 * a.s);
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
-  }
-  // lines along the floor every 96 px: the five lanes inside (a little brighter), the same paving outside
-  for (let k = -4; k <= 9; k++) {
-    const x = k * 96,
-      lane = k >= 0 && k <= 5;
-    ctx.strokeStyle = lane ? 'rgba(240,226,255,0.16)' : 'rgba(30,24,40,0.35)';
-    ctx.lineWidth = lane ? 1.6 : 1.2;
-    ctx.beginPath();
-    for (let i = 0; i <= 24; i++) {
-      const y = far + ((near - far) * i) / 24,
-        q = at(x, y);
-      if (i) ctx.lineTo(q.x, q.y);
-      else ctx.moveTo(q.x, q.y);
-    }
-    ctx.stroke();
-  }
-  // a few trees far out at the sides (they leave the screen as they come near), far first
-  const every = 360;
-  const props: { x: number; y: number }[] = [];
-  for (let k = 0; k < span / every + 1; k++) {
-    const y = ((((k * every + scroll) % span) + span) % span) + far;
-    if (y > near) continue;
-    props.push({ x: -300, y }, { x: W + 300, y: y + every / 2 });
-  }
-  props.sort((a, b) => a.y - b.y);
-  for (const p of props) {
-    const q = at(p.x, p.y),
-      s = q.s;
-    if (q.x < -80 || q.x > W + 80) continue;
-    ctx.fillStyle = '#1f2d2a';
-    ctx.fillRect(q.x - 6 * s, q.y - 60 * s, 12 * s, 60 * s);
-    ctx.fillStyle = '#24403a';
-    ctx.beginPath();
-    ctx.moveTo(q.x, q.y - 230 * s);
-    ctx.lineTo(q.x + 62 * s, q.y - 50 * s);
-    ctx.lineTo(q.x - 62 * s, q.y - 50 * s);
-    ctx.closePath();
-    ctx.fill();
-  }
-  drawSpeedLines(horizon);
-  drawBlastWave(far);
-  // haze where the floor meets the sky
-  const haze = ctx.createLinearGradient(0, horizon - 6, 0, horizon + 70);
-  haze.addColorStop(0, '#c48fa0cc');
-  haze.addColorStop(1, '#c48fa000');
-  ctx.fillStyle = haze;
-  ctx.fillRect(-20, horizon - 6, W + 40, 76);
   ctx.restore();
 }

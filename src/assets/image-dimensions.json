@@ -339,6 +339,26 @@
       512
     ]
   },
+  "perspective/clouds.webp": {
+    "source": [
+      512,
+      256
+    ],
+    "runtime": [
+      512,
+      256
+    ]
+  },
+  "perspective/sky.webp": {
+    "source": [
+      971,
+      1619
+    ],
+    "runtime": [
+      728,
+      1214
+    ]
+  },
   "portraits.webp": {
     "source": [
       1536,

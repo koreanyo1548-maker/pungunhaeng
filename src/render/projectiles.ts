@@ -1,5 +1,6 @@
 import { BASIC_SHOT_ART, drawSkillShot, heroShotFrame } from '../render/skill-animation';
 import { G } from '../core/context';
+import { atShot } from './perspective';
 import { projectileArt, propArt, combatProjectileArt } from '../core/assets';
 import { ctx, reduced } from '../core/dom';
 import { region } from '../systems/flow';
@@ -25,12 +26,17 @@ export function blade(x, y, angle, length, color) {
   drawVfxSprite(projectileArt[6], x, y, length, length, angle);
 }
 export function drawMartialShots() {
-  for (const s of G.shots) {
+  // (원근 시점 테스트: each shot at its projected place, as large as the hero is drawn and turned the way it moves on
+  // screen, render/perspective.ts)
+  for (const s of G.shots) atShot(s, () => drawShot(s));
+}
+function drawShot(s) {
+  {
     if (s.basic && s.art === 'slime') {
       drawVfxSprite(slimeShot, s.x, s.y, SLIME_SHOT_SIZE, SLIME_SHOT_SIZE, Math.atan2(s.vx, s.vy ?? 900));
-      continue;
+      return;
     }
-    if (drawSkillShot(s)) continue;
+    if (drawSkillShot(s)) return;
     // Positive vx rotates upward-facing art clockwise.
     const rot = Math.atan2(s.vx, s.vy ?? 900),
       idx = { qi: 0, sword: 1, knife: 2, gang: 3, orb: 4 }[s.kind] ?? 1;

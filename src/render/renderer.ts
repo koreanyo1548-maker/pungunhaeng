@@ -12,12 +12,24 @@ import { drawBossIntro, drawBossTrails, drawExtraFX, drawFinisher, drawPaintedFX
 import { drawMartialHazard, drawMartialShots, drawPickup } from './projectiles';
 import { roundRect } from './util';
 import { background, drawFootprints } from './world';
+import {
+  atHero,
+  atWorld,
+  farFirst,
+  project,
+  projectBackground,
+  worldVerticalBand,
+  worldVerticalLine,
+} from './perspective';
 
 export function draw() {
   ctx.save();
   ctx.clearRect(0, 0, W, H);
   if (G.shake > 0 && !reduced) ctx.translate(fxRnd(-G.shake, G.shake), fxRnd(-G.shake, G.shake));
   background();
+  // 원근 시점 테스트 (render/perspective.ts): the flat background laid back in perspective; objects below are drawn
+  // through atWorld, which does nothing in the top view
+  projectBackground();
   if (!G.state || G.mode === 'title' || G.mode === 'loading') {
     ctx.restore();
     return;
@@ -25,26 +37,10 @@ export function draw() {
   drawFootprints();
   drawBossTrails();
 
-  for (const e of G.enemies) {
+  // far first, so that in perspective the near enemies hide the ones behind (the top view keeps the list's order)
+  for (const e of farFirst(G.enemies)) {
     if (e.dead) continue;
-    if (e.elite) {
-      drawEliteAura(e);
-      drawEnemy(e);
-      drawEliteBar(e);
-      continue;
-    }
-    drawEnemyAura(e);
-    if (e.crystal) drawCrystalAura(e);
-    drawEnemy(e);
-    if (e.crystal) drawCrystalMark(e);
-    if (!e.boss && e.hp < e.maxHp) {
-      ctx.fillStyle = '#061727aa';
-      roundRect(e.x - 21, e.y + 34, 42, 4, 2);
-      ctx.fill();
-      ctx.fillStyle = e.color;
-      roundRect(e.x - 21, e.y + 34, 42 * Math.max(0, e.hp / e.maxHp), 4, 2);
-      ctx.fill();
-    }
+    atWorld(e.x, e.y, () => drawEnemyEntry(e), e.boss ? 'boss' : 'enemy');
   }
   drawExtraFX();
   drawPaintedFX();
@@ -57,9 +53,7 @@ export function draw() {
       ctx.strokeStyle = '#c8f5b0';
       ctx.lineWidth = 2;
       ctx.setLineDash([5, 9]);
-      ctx.beginPath();
-      ctx.moveTo(h.x, 0);
-      ctx.lineTo(h.x, H);
+      worldVerticalLine(h.x);
       ctx.stroke();
       ctx.restore();
       continue;
@@ -67,49 +61,59 @@ export function draw() {
     if (h.warn > 0) {
       const alpha = 0.25 + Math.sin(h.warn * 24) * 0.12;
       ctx.fillStyle = `rgba(255,115,70,${alpha})`;
-      ctx.fillRect(h.x - h.r, -10, h.r * 2, H + 20);
+      worldVerticalBand(h.x - h.r, h.x + h.r);
+      ctx.fill();
       ctx.strokeStyle = '#ffb57c';
       ctx.setLineDash([8, 10]);
-      ctx.beginPath();
-      ctx.moveTo(h.x, 0);
-      ctx.lineTo(h.x, H);
+      worldVerticalLine(h.x);
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = '#ffe5ae';
       ctx.font = 'bold 24px Arial';
       ctx.textAlign = 'center';
-      ctx.fillText('!', h.x, 190);
+      const mark = project(h.x, 190);
+      ctx.fillText('!', mark.x, mark.y);
       continue;
     }
   }
 
-  for (const p of G.pickups) drawPickup(p);
+  for (const p of G.pickups) atWorld(p.x, p.y, () => drawPickup(p));
   drawBossWarnings();
-  drawMartialPlayer();
+  atHero(drawMartialPlayer);
   drawBoxFly();
   drawCrystalFlights();
-  drawHeroEffect();
+  atHero(drawHeroEffect);
   drawSkillAnimations();
   for (const p of G.particles) {
     ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
     ctx.fillStyle = p.color;
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(Math.atan2(p.vy, p.vx));
-    ctx.fillRect(-p.r, -p.r / 2, p.r * 2.5, p.r);
-    ctx.restore();
+    atWorld(p.x, p.y, () => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(Math.atan2(p.vy, p.vx));
+      ctx.fillRect(-p.r, -p.r / 2, p.r * 2.5, p.r);
+      ctx.restore();
+    });
   }
   ctx.globalAlpha = 1;
   for (const r of G.rings) {
     ctx.strokeStyle = r.color;
     ctx.globalAlpha = r.life / r.total;
     ctx.lineWidth = (3 * r.life) / r.total;
-    ctx.beginPath();
-    ctx.arc(r.x, r.y, r.r + (r.max - r.r) * (1 - r.life / r.total), 0, Math.PI * 2);
-    ctx.stroke();
+    // (in the ref view a ring lies on the floor: an ellipse)
+    atWorld(
+      r.x,
+      r.y,
+      () => {
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.r + (r.max - r.r) * (1 - r.life / r.total), 0, Math.PI * 2);
+        ctx.stroke();
+      },
+      'flat',
+    );
   }
   ctx.globalAlpha = 1;
-  for (const h of G.hazards) if (h.warn <= 0) drawMartialHazard(h);
+  for (const h of farFirst(G.hazards)) if (h.warn <= 0) atWorld(h.x, h.y, () => drawMartialHazard(h));
   for (const l of G.labels) {
     if (l.delay > 0) continue;
     ctx.globalAlpha = Math.min(1, l.life * 3);
@@ -118,7 +122,9 @@ export function draw() {
     ctx.font = `bold ${l.size}px Arial`;
     ctx.shadowColor = '#002531';
     ctx.shadowBlur = 6;
-    ctx.fillText(l.text, l.x, l.y);
+    // (a label stays readable: moved to its projected place, not shrunk)
+    const at = project(l.x, l.y);
+    ctx.fillText(l.text, at.x, at.y);
     ctx.shadowBlur = 0;
   }
   ctx.globalAlpha = 1;
@@ -136,4 +142,26 @@ export function draw() {
     ctx.fillRect(0, 0, W, H);
   }
   ctx.restore();
+}
+
+/** One enemy as before: its aura, the 결정체's aura and mark, the enemy, its health bar (the 정예 적: aura and bar). */
+function drawEnemyEntry(e) {
+  if (e.elite) {
+    drawEliteAura(e);
+    drawEnemy(e);
+    drawEliteBar(e);
+    return;
+  }
+  drawEnemyAura(e);
+  if (e.crystal) drawCrystalAura(e);
+  drawEnemy(e);
+  if (e.crystal) drawCrystalMark(e);
+  if (!e.boss && e.hp < e.maxHp) {
+    ctx.fillStyle = '#061727aa';
+    roundRect(e.x - 21, e.y + 34, 42, 4, 2);
+    ctx.fill();
+    ctx.fillStyle = e.color;
+    roundRect(e.x - 21, e.y + 34, 42 * Math.max(0, e.hp / e.maxHp), 4, 2);
+    ctx.fill();
+  }
 }

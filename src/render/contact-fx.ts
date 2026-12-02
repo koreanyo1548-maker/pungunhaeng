@@ -1,3 +1,4 @@
+import { atWorld } from './perspective';
 import { G } from '../core/context';
 import { ctx, reduced } from '../core/dom';
 import { fxRnd } from '../core/math';
@@ -31,7 +32,11 @@ export function updateContactFX(dt) {
   G.contactFX = G.contactFX.filter(f => f.life > 0);
 }
 export function drawContactFX() {
-  for (const f of G.contactFX || []) {
+  // (원근 시점 테스트: each at its projected place, render/perspective.ts)
+  for (const f of G.contactFX || []) atWorld(f.x, f.y, () => drawContact(f));
+}
+function drawContact(f) {
+  {
     const age = 1 - f.life / f.total;
     ctx.save();
     ctx.translate(f.x, f.y);

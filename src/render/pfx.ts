@@ -1,6 +1,7 @@
 // Pixel art hit and burst effects from pixelfx (MIT, vendored in src/vendor/pixelfx), simulated live.
 // Cosmetic only: every seed comes from fxRandom, and nothing here reads or writes gameplay state.
 // Disabled under prefers-reduced-motion or with #legacyfx in the URL; callers then fall back to the old effects.
+import { atWorld } from './perspective';
 import { ctx, reduced } from '../core/dom';
 import { fxRandom } from '../core/rng';
 import { createFrame, clearFrame, createFx } from '../vendor/pixelfx/core/index.js';
@@ -291,10 +292,13 @@ export function drawPfx() {
     if (!l.shown) continue;
     const w = l.frame.w * l.scale,
       h = l.frame.h * l.scale;
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(l.color, l.left, l.top, w, h);
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.drawImage(l.light, l.left, l.top, w, h);
+    // (원근 시점 테스트: at its projected place, render/perspective.ts)
+    atWorld(l.x, l.y, () => {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(l.color, l.left, l.top, w, h);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(l.light, l.left, l.top, w, h);
+    });
   }
   ctx.restore();
 }

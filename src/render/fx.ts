@@ -11,6 +11,7 @@ import { drawActor } from './actors';
 import { drawVfxSprite } from './projectiles';
 import { region } from '../systems/flow';
 import { drawPfx, pfx, ramp, updatePfx } from './pfx';
+import { atWorld, perspectiveOn, worldVerticalBand, worldVerticalLine } from './perspective';
 import { updateCallouts } from './callout';
 
 export function burst(x, y, color, n = 12, force = 150) {
@@ -97,7 +98,14 @@ export function effects(dt) {
   }
 }
 export function drawExtraFX() {
-  for (const w of G.wrecks) {
+  for (const w of G.wrecks) atWorld(w.x, w.y, () => drawWreck(w), 'enemy');
+  drawContactFX();
+  drawPfx();
+  for (const f of G.impacts) atWorld(f.x, f.y, () => drawImpact(f));
+}
+/** a fallen enemy fading (원근 시점 테스트: drawn at its projected place, as an enemy) */
+function drawWreck(w) {
+  {
     const t = w.life / w.total;
     ctx.save();
     ctx.globalAlpha = w.chest ? Math.min(1, t * 4) : t * 0.65;
@@ -111,9 +119,9 @@ export function drawExtraFX() {
     } else drawActor(w.type, w.x, w.y, w.size * (0.65 + t * 0.35), w.pose || 0, w.angle, 0);
     ctx.restore();
   }
-  drawContactFX();
-  drawPfx();
-  for (const f of G.impacts) {
+}
+function drawImpact(f) {
+  {
     const p = 1 - f.life / f.total,
       r = f.size * (0.3 + p * 0.9);
     ctx.save();
@@ -158,12 +166,14 @@ export function updatePaintedFX(dt) {
   }
 }
 export function drawPaintedFX() {
-  for (const f of G.paintedFX) {
-    if (f.delay > 0) continue;
+  for (const f of G.paintedFX) if (f.delay <= 0) atWorld(f.x, f.y, () => drawPainted(f));
+}
+function drawPainted(f) {
+  {
     const age = 1 - f.life / f.total,
       index = Math.min(3, Math.floor(age * 4)),
       im = G.fxFrames[f.row]?.[index];
-    if (!im) continue;
+    if (!im) return;
     ctx.save();
     ctx.translate(f.x, f.y);
     ctx.rotate(f.angle);
@@ -174,12 +184,18 @@ export function drawPaintedFX() {
   }
 }
 export function drawBossTrails() {
-  for (const f of G.bossTrails) {
-    ctx.save();
-    ctx.globalAlpha = (f.life / f.total) * 0.26;
-    drawActor(f.type, f.x, f.y, f.size, f.pose);
-    ctx.restore();
-  }
+  for (const f of G.bossTrails)
+    atWorld(
+      f.x,
+      f.y,
+      () => {
+        ctx.save();
+        ctx.globalAlpha = (f.life / f.total) * 0.26;
+        drawActor(f.type, f.x, f.y, f.size, f.pose);
+        ctx.restore();
+      },
+      'boss',
+    );
 }
 export function drawBossSeal(e) {
   ctx.save();
@@ -288,36 +304,53 @@ export function drawSkillFX() {
     ctx.strokeStyle = s.color;
     ctx.globalAlpha = t * (s.art === 'rain' || s.art === 'cheonma' ? 0.4 : 0.24);
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(s.x, 0);
-    ctx.lineTo(s.x, H);
-    ctx.stroke();
+    if (perspectiveOn()) {
+      // (원근 시점 테스트: the column is a beam along the floor, narrowing into the distance)
+      ctx.fillStyle = s.color;
+      worldVerticalBand(s.x - (s.w || 18), s.x + (s.w || 18), -200, H);
+      ctx.fill();
+      ctx.globalAlpha = Math.min(1, t * 0.9);
+      worldVerticalLine(s.x);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(s.x, 0);
+      ctx.lineTo(s.x, H);
+      ctx.stroke();
+    }
     ctx.restore();
-    if (
-      s.skill &&
-      drawSkillFrame(
-        s.skill,
-        reduced ? 3 : Math.min(5, 2 + Math.floor((1 - t) * 4)),
-        s.x,
-        s.y ?? H * 0.36,
-        s.skill === 'geomu' ? 230 : 300,
-        t,
-      )
-    )
-      continue;
+    const sy = s.y ?? H * 0.36;
+    let drawn = false;
+    if (s.skill)
+      atWorld(s.x, sy, () => {
+        drawn = drawSkillFrame(
+          s.skill,
+          reduced ? 3 : Math.min(5, 2 + Math.floor((1 - t) * 4)),
+          s.x,
+          sy,
+          s.skill === 'geomu' ? 230 : 300,
+          t,
+        );
+      });
+    if (drawn) continue;
     if (s.art !== 'cheonma') {
       for (let i = 0; i < 4; i++) {
         const y = ((1 - t) * H * 1.6 + i * 205) % H;
-        drawVfxSprite(s.art === 'rain' ? combatProjectileArt[6] : projectileArt[1], s.x, y, 48, 110, Math.PI, t);
+        atWorld(s.x, y, () =>
+          drawVfxSprite(s.art === 'rain' ? combatProjectileArt[6] : projectileArt[1], s.x, y, 48, 110, Math.PI, t),
+        );
       }
     } else {
       // The damage is instantaneous along this entire column: show its reach immediately.
       ctx.save();
       ctx.globalAlpha = t * 0.5;
       ctx.fillStyle = '#fff1bd';
-      ctx.fillRect(s.x - 3, 0, 6, H);
+      if (perspectiveOn()) {
+        worldVerticalBand(s.x - 3, s.x + 3, -200, H);
+        ctx.fill();
+      } else ctx.fillRect(s.x - 3, 0, 6, H);
       ctx.restore();
-      drawVfxSprite(combatProjectileArt[7], s.x, H * 0.36, s.w * 3.2, 300, Math.PI, t);
+      atWorld(s.x, H * 0.36, () => drawVfxSprite(combatProjectileArt[7], s.x, H * 0.36, s.w * 3.2, 300, Math.PI, t));
     }
   }
 }

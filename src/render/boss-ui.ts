@@ -2,6 +2,7 @@ import { G } from '../core/context';
 import { H, W, ctx } from '../core/dom';
 import { clamp } from '../core/math';
 import { region } from '../systems/flow';
+import { atWorld, project, worldVerticalBand } from './perspective';
 
 export function drawBossWarnings() {
   const e = G.enemies.find(e => e.boss && !e.dead);
@@ -14,60 +15,74 @@ export function drawBossWarnings() {
     const pulse = 0.13 + Math.sin(G.time * 12) * 0.04;
     ctx.fillStyle = color;
     if (e.pattern === 'dive') {
+      // (원근 시점 테스트: the band and its arrows at their projected places, render/perspective.ts)
       ctx.globalAlpha = pulse;
-      ctx.fillRect(e.targetX - 74, 200, 148, H - 200);
+      worldVerticalBand(e.targetX - 74, e.targetX + 74, 200, H);
+      ctx.fill();
       ctx.globalAlpha = 0.85;
       ctx.setLineDash([14, 10]);
-      ctx.strokeRect(e.targetX - 74, 200, 148, H - 200);
+      worldVerticalBand(e.targetX - 74, e.targetX + 74, 200, H);
+      ctx.stroke();
       ctx.setLineDash([]);
       for (let y = 260; y < 780; y += 85) {
         const yy = y + ((G.time * 100) % 85);
-        ctx.beginPath();
-        ctx.moveTo(e.targetX - 18, yy);
-        ctx.lineTo(e.targetX, yy + 17);
-        ctx.lineTo(e.targetX + 18, yy);
-        ctx.stroke();
+        atWorld(e.targetX, yy, () => {
+          ctx.beginPath();
+          ctx.moveTo(e.targetX - 18, yy);
+          ctx.lineTo(e.targetX, yy + 17);
+          ctx.lineTo(e.targetX + 18, yy);
+          ctx.stroke();
+        });
       }
     } else if (e.pattern === 'lanes') {
       for (let lane = 0; lane < 5; lane++) {
         if (lane === e.safeLane) {
           ctx.fillStyle = '#8effd5';
           ctx.globalAlpha = 0.1;
-          ctx.fillRect(lane * 96, 200, 96, H - 200);
+          worldVerticalBand(lane * 96, lane * 96 + 96, 200, H);
+          ctx.fill();
           ctx.globalAlpha = 0.8;
           ctx.font = 'bold 13px Arial';
           ctx.textAlign = 'center';
-          ctx.fillText('안전', 48 + lane * 96, 575);
+          const safe = project(48 + lane * 96, 575);
+          ctx.fillText('안전', safe.x, safe.y);
           ctx.fillStyle = color;
           continue;
         }
         ctx.globalAlpha = pulse;
-        ctx.fillRect(lane * 96 + 5, 200, 86, H - 200);
+        worldVerticalBand(lane * 96 + 5, lane * 96 + 91, 200, H);
+        ctx.fill();
         ctx.globalAlpha = 0.65;
         ctx.setLineDash([8, 10]);
+        const a = project(lane * 96 + 48, 220),
+          b = project(lane * 96 + 48, H);
         ctx.beginPath();
-        ctx.moveTo(lane * 96 + 48, 220);
-        ctx.lineTo(lane * 96 + 48, H);
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
         ctx.stroke();
         ctx.setLineDash([]);
       }
     } else {
       ctx.globalAlpha = 0.65;
       ctx.setLineDash([10, 10]);
+      const from = project(e.x, e.y + 60),
+        to = project(e.targetX, e.targetY);
       ctx.beginPath();
-      ctx.moveTo(e.x, e.y + 60);
-      ctx.lineTo(e.targetX, e.targetY);
+      ctx.moveTo(from.x, from.y);
+      ctx.lineTo(to.x, to.y);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.beginPath();
-      ctx.arc(e.targetX, e.targetY, 26 + Math.sin(G.time * 10) * 3, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(e.targetX - 38, e.targetY);
-      ctx.lineTo(e.targetX + 38, e.targetY);
-      ctx.moveTo(e.targetX, e.targetY - 38);
-      ctx.lineTo(e.targetX, e.targetY + 38);
-      ctx.stroke();
+      atWorld(e.targetX, e.targetY, () => {
+        ctx.beginPath();
+        ctx.arc(e.targetX, e.targetY, 26 + Math.sin(G.time * 10) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(e.targetX - 38, e.targetY);
+        ctx.lineTo(e.targetX + 38, e.targetY);
+        ctx.moveTo(e.targetX, e.targetY - 38);
+        ctx.lineTo(e.targetX, e.targetY + 38);
+        ctx.stroke();
+      });
     }
     ctx.restore();
   }
@@ -77,9 +92,17 @@ export function drawBossWarnings() {
     ctx.globalAlpha = 0.5;
     ctx.lineWidth = 2;
     ctx.setLineDash([8, 12]);
-    ctx.beginPath();
-    ctx.arc(e.x, e.y, 85, G.time, G.time + Math.PI * 2);
-    ctx.stroke();
+    // 빈틈: the ring on the boss as it is drawn (원근 시점 테스트: projected, at the boss's scale)
+    atWorld(
+      e.x,
+      e.y,
+      () => {
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, 85, G.time, G.time + Math.PI * 2);
+        ctx.stroke();
+      },
+      'boss',
+    );
     ctx.restore();
   }
 }

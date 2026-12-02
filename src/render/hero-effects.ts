@@ -7,6 +7,7 @@ import { swordPositions } from '../data/skills';
 import { heroPose } from '../entities/player';
 import { cloneOffsets } from '../systems/hero-effects';
 import { eogeomOn } from '../systems/skill-state';
+import { groundSquash } from './perspective';
 import { drawHeroSprite } from './actors';
 import { drawSkillFrame } from './skill-animation';
 
@@ -16,13 +17,15 @@ export function drawHeroEffect() {
     y = G.player.y;
   for (const dx of cloneOffsets()) drawHeroSprite(heroPose(), x + dx, y, G.player.tilt, 0.38, true);
   const swords = G.state.skills.find(s => s.id === 'eogeom');
+  // (원근 시점 테스트: the swords' circle lies on the floor around the hero, an ellipse)
+  const flat = groundSquash();
   if (swords && eogeomOn())
     for (const p of swordPositions(swords.level, swords.angle ?? 0))
       drawSkillFrame(
         'hoeseon',
         reduced ? 2 : [1, 2, 3, 2][Math.floor(G.time * 8) % 4],
         p.x,
-        p.y,
+        y - 10 + (p.y - (y - 10)) * flat,
         48,
         0.9,
         p.a + Math.PI,

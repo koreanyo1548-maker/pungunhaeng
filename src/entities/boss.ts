@@ -1,4 +1,4 @@
-import { atPlane, enemyFace, planeRules, touches } from '../systems/plane';
+import { HERO_OUTLINE, atPlane, enemyFace, hazardFace, planeRules, touches } from '../systems/plane';
 import { enemyR, heroR } from '../core/view';
 import { G } from '../core/context';
 import { boom, tone } from '../core/audio';
@@ -66,36 +66,49 @@ export function telegraphBoss(e) {
   e.volley = 0;
   paintFX(6, e.x, e.y + 15, 140, 0.55, 0, 0, 0.5);
   // The safe lane/target locks when the warning starts, never tracks during the attack.
-  if (e.pattern === 'lanes') e.safeLane = clamp(Math.round((G.player.x - 48) / 96) + (e.cycle % 2 ? 1 : -1), 0, 4);
+  if (e.pattern === 'lanes') {
+    e.safeLane = clamp(Math.round((G.player.x - 48) / 96) + (e.cycle % 2 ? 1 : -1), 0, 4);
+    e.gapX = firstGap(e);
+  }
   tone(240, 0.17, 'triangle', 0.1, 390);
 }
 /** 원근 (docs/perspective-world.md): the boss stays where it is and throws orbs — faces that grow as they come and are
- *  judged at the hero's face (systems/plane.ts), to be dodged only. Simplified 탄막: a wall with a gap (the 'lanes'
- *  pattern; each volley moves the gap, so later walls come in layers), a fan spreading over the lanes and a burst
- *  aimed at the hero (the 'fan' pattern, by turns). */
-const ORB_R = 20;
+ *  judged at the hero's face (systems/plane.ts), to be dodged only. Every volley leaves a gap the hero's whole picture
+ *  fits through (GAP from its middle to the nearest orb: the orb's glow plus the hero's outline, and 4 px), and a gap that moves
+ *  never moves further than the hero can go in time (tests/e2e/boss-orbs.mjs checks both). Simplified 탄막:
+ *  - 'lanes': a wall with a gap straight down; the next wall's gap is beside it (layered walls); the first gap is
+ *    shown during the warning;
+ *  - 'fan', by turns: a fan from the boss with its gap away from where the hero was (denser below 45% health), then a
+ *    burst of three at where the hero is now. */
+const ORB_R = 20,
+  GAP = () => hazardFace({ kind: 'orb', r: ORB_R }).edge + HERO_OUTLINE + 4,
+  /** how far a wall's gap moves from one wall to the next (px; walls come 0.5 s apart) */
+  GAP_SHIFT = 120;
 function orb(x: number, y: number, vx: number, vy: number) {
   G.hazards.push({ kind: 'orb', x, y, vx, vy, r: ORB_R, warn: 0, color: region().color });
 }
+/** where a row's orbs arrive across the field: every `step` px outward from a gap at `gap`, inside the field */
+function rowAround(gap: number, step: number) {
+  const xs: number[] = [];
+  for (let x = gap - GAP(); x >= 8; x -= step) xs.push(x);
+  for (let x = gap + GAP(); x <= W - 8; x += step) xs.push(x);
+  return xs;
+}
+/** the first wall's gap: beside the hero's lane when the warning starts (the same lane rule as the top view) */
+export const firstGap = e => clamp(48 + e.safeLane * 96, 80, W - 80);
 function orbAttack(e) {
   const speed = 210 + Math.min(70, difficulty() * 14),
     originY = e.y + 40,
     // seconds an orb takes from the boss to the hero's line: sideways speeds are set so it arrives where meant
     time = (G.player.y - originY) / speed;
   if (e.pattern === 'lanes') {
-    // the gap moves each volley (a wall, then another with its gap beside it)
-    const gap = clamp(e.safeLane + (e.volley % 2 ? (e.safeLane >= 4 ? -1 : 1) : 0), 0, 4);
-    for (let lane = 0; lane < 5; lane++) {
-      if (lane === gap) continue;
-      for (const offset of [-24, 24]) orb(48 + lane * 96 + offset, originY, 0, speed * 0.9);
-    }
+    // a solid wall (orbs closer than their glow) with the gap; every other wall has it GAP_SHIFT toward the middle
+    const gap = e.gapX! + (e.volley % 2 ? (e.gapX! < W / 2 ? GAP_SHIFT : -GAP_SHIFT) : 0);
+    for (const x of rowAround(gap, 64)) orb(x, originY, 0, speed * 0.9);
   } else if (e.volley % 2 === 0) {
-    // a fan: from the boss out over the five lanes
-    const n = e.hp < e.maxHp * 0.45 ? 9 : 7;
-    for (let i = 0; i < n; i++) {
-      const tx = clamp(e.targetX + (i - (n - 1) / 2) * (420 / (n - 1)), 24, W - 24);
-      orb(e.x, originY, (tx - e.x) / time, speed);
-    }
+    // a fan from the boss, its gap 150 px to one side of where the hero was (the side turns each fan)
+    const gap = clamp(e.targetX + (e.volley % 4 ? -150 : 150), 80, W - 80);
+    for (const x of rowAround(gap, e.hp < e.maxHp * 0.45 ? 64 : 80)) orb(e.x, originY, (x - e.x) / time, speed);
   } else {
     // a burst of three at where the hero is now, one after another
     for (let i = 0; i < 3; i++) orb(e.x, originY - i * 46, (G.player.x - e.x) / (time + (i * 46) / speed), speed);

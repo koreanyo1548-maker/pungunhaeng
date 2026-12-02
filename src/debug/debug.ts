@@ -14,6 +14,7 @@ import { go } from '../systems/scene-flow';
 import { bossHealth, enemyHealth, region, stageDistance } from '../systems/flow';
 import { shotPower } from '../systems/combat';
 import { coinsForKill } from '../systems/hero-effects';
+import { HERO_BODY, HERO_OUTLINE, hazardFace } from '../systems/plane';
 
 if (location.hash.includes('debug'))
   window.__g = {
@@ -46,6 +47,10 @@ if (location.hash.includes('debug'))
       return G.hazards;
     },
     /** how far the floor has moved (render/perspective.ts lays 엽전 on it in the perspective view) */
+    /** 원근 face sizes (systems/plane.ts) for the boss orb check: an orb's face, the hero's body and outline */
+    faces(r = 20) {
+      return { orb: hazardFace({ kind: 'orb', r }), heroBody: HERO_BODY, heroOutline: HERO_OUTLINE };
+    },
     get scroll() {
       return G.scroll;
     },

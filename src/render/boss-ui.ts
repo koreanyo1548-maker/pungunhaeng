@@ -4,7 +4,7 @@ import { clamp } from '../core/math';
 import { region } from '../systems/flow';
 import { atReach, atWorld, drawLaneLines, perspectiveOn, project, worldVerticalBand } from './perspective';
 import { BOSS_LOOK } from '../core/view';
-import { HERO_BODY, enemyFace } from '../systems/plane';
+import { HERO_BODY, HERO_OUTLINE, enemyFace } from '../systems/plane';
 
 export function drawBossWarnings() {
   const e = G.enemies.find(e => e.boss && !e.dead);
@@ -15,7 +15,8 @@ export function drawBossWarnings() {
     const pulse = 0.55 + Math.sin(G.time * 12) * 0.25;
     if (e.pattern === 'dive') drawLaneLines(e.targetX, enemyFace(e).body + HERO_BODY, color, pulse);
     else if (e.pattern === 'lanes' && e.action === 'telegraph')
-      drawLaneLines(48 + e.safeLane * 96, 44, '#8effd5', pulse);
+      // the first wall's gap, as wide as the hero's picture (entities/boss.ts)
+      drawLaneLines(e.gapX ?? 240, HERO_OUTLINE, '#8effd5', pulse);
     return;
   }
   if (e.action === 'telegraph' || (e.action === 'attack' && e.pattern === 'lanes')) {

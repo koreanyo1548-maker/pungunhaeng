@@ -7,6 +7,7 @@
 import { G } from '../core/context';
 import { PLAYER_Y } from '../core/dom';
 import { BOSS_LOOK, WORLD, heroR, perspectiveView } from '../core/view';
+import { TUNE } from '../data/tune';
 
 /** whether this view judges by faces (the perspective view) */
 export const planeRules = perspectiveView;
@@ -15,6 +16,9 @@ export const SLAB = 16;
 /** half the width of the hero's body (px at the hero's depth): its 10 px core as a thing (WORLD), small, as a bullet
  *  game's hit point (the hero's picture is wider) */
 export const HERO_BODY = heroR(10);
+/** half the width of the hero's whole picture at its depth (the slime and rider fill 61% of the 114 × sizeScale
+ *  frame, measured 2026-12-02): a gap left for the hero is at least this wide on each side (entities/boss.ts) */
+export const HERO_OUTLINE = heroR((114 * TUNE.sizeScale * 0.61) / 2);
 /** half the depth within which a shot meets an enemy at its depth */
 export const SHOT_SLAB = 24;
 

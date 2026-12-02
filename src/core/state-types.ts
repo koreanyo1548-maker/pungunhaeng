@@ -165,6 +165,8 @@ export interface Enemy {
   targetX?: number;
   targetY?: number;
   safeLane?: number;
+  /** 원근: the middle of the first wall's gap (entities/boss.ts) */
+  gapX?: number;
   orbHit?: number;
   grazed?: boolean;
   lastImpact?: number;

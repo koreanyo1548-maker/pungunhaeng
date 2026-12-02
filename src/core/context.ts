@@ -6,6 +6,8 @@ export const G = {
   /** current scene of the run flow (systems/scene-flow.ts) */
   scene: 'title',
   scroll: 0,
+  /** how far the floor moved this step (logical px): 엽전 and items lying on it move with it (원근, systems/loop.ts) */
+  scrollStep: 0,
   state: undefined as RunState | undefined,
   player: undefined as Player | undefined,
   sprite: [],

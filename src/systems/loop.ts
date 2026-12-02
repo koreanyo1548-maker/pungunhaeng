@@ -1,4 +1,4 @@
-import { bossR, enemyR, heroR } from '../core/view';
+import { bossR, enemyR, heroR, perspectiveView } from '../core/view';
 import { G } from '../core/context';
 import { tone } from '../core/audio';
 import { emit } from '../core/events';
@@ -39,7 +39,8 @@ export function update(dt) {
   const pace = speedFactor() * (G.state.hyper > 0 ? BASELINE.hyper.speed : 1);
   G.state.distance += dt * runSpeed(G.state.stage) * pace;
   addScore(dt * RUN_SCORE);
-  G.scroll += dt * (G.state.phase === 'clear' ? 500 : (185 + Math.min(difficulty() * 24, 120)) * Math.min(pace, 6));
+  G.scrollStep = dt * (G.state.phase === 'clear' ? 500 : (185 + Math.min(difficulty() * 24, 120)) * Math.min(pace, 6));
+  G.scroll += G.scrollStep;
   const hyperBefore = G.state.hyper;
   G.state.hyper = Math.max(0, G.state.hyper - dt);
   // 무아지경 ends with the whole screen bursting: the enemies left turn into 엽전
@@ -287,12 +288,19 @@ function updatePickups(dt: number): void {
       magnetPull(p, dx, dy, dist, reach, dt);
     } else {
       p.pull = undefined;
-      // an item hangs at the top of its pop (BASELINE.itemHang) before it falls
-      if (p.hang > 0 && p.vy >= 0) {
-        p.hang -= dt;
+      if (perspectiveView) {
+        // 원근 (2026-12-02, the user's call "A"): it lies on the floor where it fell and comes with the floor, as the
+        // floor's joints do (its pop is drawn as a hop, render/perspective.ts); it is not thrown up nor does it fall
         p.vy = 0;
-      } else p.vy = Math.min(PICKUP_FALL.max, p.vy + PICKUP_FALL.gravity * dt);
-      p.y += p.vy * dt;
+        p.y += G.scrollStep;
+      } else {
+        // an item hangs at the top of its pop (BASELINE.itemHang) before it falls
+        if (p.hang > 0 && p.vy >= 0) {
+          p.hang -= dt;
+          p.vy = 0;
+        } else p.vy = Math.min(PICKUP_FALL.max, p.vy + PICKUP_FALL.gravity * dt);
+        p.y += p.vy * dt;
+      }
       // it stays on the screen: the top stops the rise, the sides throw it back
       if (p.y < 30 && p.vy < 0) {
         p.y = 30;

@@ -137,6 +137,33 @@ export function atAir(h: { x: number; y: number; vx?: number; vy?: number }, dra
   ctx.restore();
 }
 
+/** 엽전 or an item (A, 2026-12-02): it lies on the floor where it fell and comes with the floor (systems/loop.ts);
+ *  its pop out of the kill is a hop above that spot (`HOP` s, up to `HOP_UP` px), with a shadow under it. As large
+ *  as the hero's things. */
+const HOP = 0.5,
+  HOP_UP = 70;
+export function atPickup(pk: { x: number; y: number; life: number }, draw: () => void) {
+  if (!perspectiveOn()) return draw();
+  const t = (10 - pk.life) / HOP,
+    p = project(pk.x, pk.y),
+    k = p.s * SCALE.hero,
+    lift = t < 1 ? HOP_UP * Math.sin(Math.PI * t) * p.s : 0;
+  if (lift > 1) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(10,6,18,0.3)';
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y + 6 * p.s, 14 * k, 14 * k * FLAT, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.translate(p.x, p.y - lift);
+  ctx.scale(k, k);
+  ctx.translate(-pk.x, -pk.y);
+  draw();
+  ctx.restore();
+}
+
 /** Draws the hero (and what stays on it) at its projected place, larger (SCALE.hero). */
 export function atHero(draw: () => void) {
   atWorld(G.player.x, G.player.y, draw, 'hero');

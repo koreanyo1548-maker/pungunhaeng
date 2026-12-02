@@ -3,6 +3,7 @@
 // further out than in the top view. Checks:
 //   - the same enemy beside the hero at 50 px is a 스침 in the top view and a touch in the perspective view; at 80 px
 //     it is nothing in the top view and a 스침 in the perspective view;
+//   - a 엽전 lies on the floor and comes with it in the perspective view; in the top view it pops up and falls;
 //   - the perspective view is reproducible (the same seed plays the same twice);
 //   - screenshots of both views (S1 mid-run, S2) go to SCREENSHOT_DIR. Run by hand (docs/workflow.md 3장).
 import assert from 'node:assert/strict';
@@ -67,12 +68,36 @@ try {
     await g.step(2);
     await g.eval(() => window.__g.god());
     results[view] = { at50: await g.eval(beside, 50), at80: await g.eval(beside, 80) };
+    // a 엽전 dropped mid-field: in the perspective view it lies on the floor and comes with it (A); in the top view it
+    // pops up and falls as before
+    results[view].coin = await g.eval(() => {
+      const G = window.__g;
+      G.enemies.length = 0;
+      G.pickups.length = 0;
+      G.player.x = G.player.target = 60;
+      G.addPickup?.('coin', 400, 300);
+      if (!G.pickups.length)
+        G.pickups.push({ kind: 'coin', x: 400, y: 300, r: 12, life: 10, phase: 0, vx: 0, vy: -600, hang: 0 });
+      const p = G.pickups[0],
+        y0 = p.y,
+        s0 = G.scroll;
+      window.__step(20);
+      return Math.abs(p.y - y0 - (G.scroll - s0)) < 0.5 ? 'with the floor' : 'falls';
+    });
     await g.page.close();
   }
-  assert.deepEqual(results.top, { at50: [1, false], at80: [0, false] }, `top view: ${JSON.stringify(results.top)}`);
-  assert.deepEqual(results.ref, { at50: [0, true], at80: [1, false] }, `perspective: ${JSON.stringify(results.ref)}`);
+  assert.deepEqual(
+    results.top,
+    { at50: [1, false], at80: [0, false], coin: 'falls' },
+    `top view: ${JSON.stringify(results.top)}`,
+  );
+  assert.deepEqual(
+    results.ref,
+    { at50: [0, true], at80: [1, false], coin: 'with the floor' },
+    `perspective: ${JSON.stringify(results.ref)}`,
+  );
   console.log(
-    `PASS hits follow the drawing: top ${JSON.stringify(results.top)}, perspective ${JSON.stringify(results.ref)}`,
+    `PASS hits follow the drawing, 엽전 on the floor: top ${JSON.stringify(results.top)}, perspective ${JSON.stringify(results.ref)}`,
   );
 
   for (const stage of [0, 1]) {

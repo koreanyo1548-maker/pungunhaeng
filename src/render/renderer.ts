@@ -15,6 +15,7 @@ import { roundRect } from './util';
 import { background, drawFootprints } from './world';
 import {
   atAir,
+  atPickup,
   atHero,
   atWorld,
   farFirst,
@@ -79,8 +80,8 @@ export function draw() {
     }
   }
 
-  // (엽전 and items as large as the hero's things in the perspective view, as their pick-up reach: core/view.ts)
-  for (const p of G.pickups) atWorld(p.x, p.y, () => drawPickup(p), 'hero');
+  // (엽전 and items: in the perspective view on the floor, hopping out of the kill, as large as the hero's things)
+  for (const p of G.pickups) atPickup(p, () => drawPickup(p));
   drawBossWarnings();
   atHero(drawMartialPlayer);
   drawBoxFly();

@@ -45,6 +45,10 @@ if (location.hash.includes('debug'))
     get hazards() {
       return G.hazards;
     },
+    /** how far the floor has moved (render/perspective.ts lays 엽전 on it in the perspective view) */
+    get scroll() {
+      return G.scroll;
+    },
     get pickups() {
       return G.pickups;
     },

@@ -17,7 +17,7 @@
 //
 // `#view=ref` (2026-12-02, a draft after the user's reference shot): a camera right behind the hero. A true
 // pinhole projection (s = 1 / (1 + k(1 − t)), far things shrink fast toward a horizon at about a quarter of the
-// screen), the hero drawn larger and lower, and a background drawn here in code for now — sky, far hills, a stone
+// screen), the hero and the enemies drawn larger (render only) and the hero lower, and a background drawn here in code for now — sky, far hills, a stone
 // road with moving joints and lane lines, lanterns and trees standing along both sides — until art made for this
 // camera comes (docs/codex-art-handoff.md 10장). The hero's x on screen is still its logical x, so dragging is
 // the same.
@@ -29,17 +29,19 @@ type Cfg = {
   /** h: screen y of the field's top; s0: size there (provisional, from the plan) */
   h: number;
   s0: number;
-  /** ref only: a pinhole camera; `horizon` is where s reaches 0, `py` the hero's screen y, `hero` its draw scale */
+  /** ref only: a pinhole camera; `horizon` is where s reaches 0, `py` the hero's screen y, `hero` its draw scale,
+   *  `enemy` the enemies' draw scale (on top of the depth's, to stand by the larger hero) */
   pinhole?: boolean;
   horizon?: number;
   py?: number;
   hero?: number;
+  enemy?: number;
 };
 const VIEWS: Record<Exclude<View, 'top'>, Cfg> = {
   weak: { h: 100, s0: 0.65 },
   medium: { h: 160, s0: 0.48 },
   strong: { h: 220, s0: 0.32 },
-  ref: { h: 0, s0: 0.2, pinhole: true, horizon: 190, py: 700, hero: 1.45 },
+  ref: { h: 0, s0: 0.2, pinhole: true, horizon: 190, py: 700, hero: 1.45, enemy: 1.45 },
 };
 export const view: View = ((typeof location !== 'undefined' &&
   /[#&]view=(weak|medium|strong|ref)\b/.exec(location.hash)?.[1]) ||
@@ -94,13 +96,15 @@ export function project(x: number, y: number) {
   return { x: W / 2 + (x - W / 2) * d.s, y: d.y, s: d.s };
 }
 
-/** Draws something anchored at logical (x, y) as before, moved to its projected place and scaled there. */
-export function atWorld(x: number, y: number, draw: () => void) {
+/** Draws something anchored at logical (x, y) as before, moved to its projected place and scaled there (an enemy
+ *  also by the view's `enemy` scale). */
+export function atWorld(x: number, y: number, draw: () => void, enemy = false) {
   if (!perspectiveOn()) return draw();
-  const p = project(x, y);
+  const p = project(x, y),
+    k = p.s * (enemy ? (cfg!.enemy ?? 1) : 1);
   ctx.save();
   ctx.translate(p.x, p.y);
-  ctx.scale(p.s, p.s);
+  ctx.scale(k, k);
   ctx.translate(-x, -y);
   draw();
   ctx.restore();

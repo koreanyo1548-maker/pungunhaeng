@@ -6,11 +6,11 @@
     "method": 6,
     "exact": true
   },
-  "fileCount": 59,
-  "originalBytes": 86375415,
-  "webpBytes": 56889456,
-  "savedBytes": 29485959,
-  "reductionPercent": 34.14,
+  "fileCount": 60,
+  "originalBytes": 86617349,
+  "webpBytes": 57061664,
+  "savedBytes": 29555685,
+  "reductionPercent": 34.12,
   "files": [
     {
       "source": "art/originals/ambient/inn-collection.png",
@@ -601,6 +601,16 @@
       "webpBytes": 76442,
       "sourceSha256": "9f8f282725bf65b421a112da325eddb1f758383ba37680f60ba4ff8637de5d07",
       "webpSha256": "ece9e7b507a364760e8783a38fac40827a9661a84a473f04c72e7ac80d4ef505"
+    },
+    {
+      "source": "art/originals/elite/wing-loop.png",
+      "runtime": "src/assets/images/elite/wing-loop.webp",
+      "width": 1024,
+      "height": 256,
+      "originalBytes": 241934,
+      "webpBytes": 172208,
+      "sourceSha256": "bacd635c684ecbc0f7dd66b9274d06602d56d864ab50be59be102015f32876c8",
+      "webpSha256": "1962fdb94b515f1a2dbcefd055888fd3d27f636cab53686c7de1042f56107df8"
     }
   ]
 }

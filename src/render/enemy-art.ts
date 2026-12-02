@@ -7,9 +7,14 @@ import { RANKS } from '../data/enemies';
 import { battleChestArt } from '../core/battle-item-art';
 import { tinted } from './placeholder-art';
 import { batFrames, batWhites, BAT_DRAW_SIZE, BAT_WING_FPS } from '../core/slime-battle-art';
+import { eliteFrames, eliteWhites, ELITE_WING_FPS } from '../core/elite-enemy-art';
 
 /** Share the exact art between alive, hit and defeated enemies. */
 export function enemyArt(e) {
+  if (e.elite && eliteFrames.length) {
+    const pose = reduced ? 0 : Math.floor(G.time * ELITE_WING_FPS + (e.phase || 0)) % eliteFrames.length;
+    return { image: eliteFrames[pose], white: eliteWhites[pose], size: BAT_DRAW_SIZE };
+  }
   if (e.chest) return { ...battleChestArt(), size: e.size };
   if (e.rock) {
     const index = e.baseX < 240 ? 0 : 1;

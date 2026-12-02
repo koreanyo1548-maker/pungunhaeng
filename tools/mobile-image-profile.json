@@ -351,6 +351,14 @@
         1
       ],
       "reason": "HUD 띠 아이콘 (128px로 충분)"
+    },
+    "elite/wing-loop.webp": {
+      "scale": 1,
+      "grid": [
+        4,
+        1
+      ],
+      "reason": "정예 적 4프레임, 일반 박쥐와 같은 표시 크기 및 원근 확대 대응"
     }
   },
   "inactive": {

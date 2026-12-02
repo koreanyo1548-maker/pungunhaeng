@@ -12,7 +12,7 @@ const browser = await chromium.launch({
   ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
   args: ['--no-sandbox'],
 });
-const views = ['top', 'weak', 'medium', 'strong'];
+const views = ['top', 'weak', 'medium', 'strong', 'ref'];
 const snapshot = () =>
   window.__g && {
     mode: window.__g.mode,
@@ -53,7 +53,7 @@ try {
     }
     for (const r of results.slice(1))
       assert.deepEqual(r.marks, results[0].marks, `S${stage + 1} ${r.view}: the run differs from the top view`);
-    console.log(`PASS S${stage + 1}: top, weak, medium, strong play the same for 30 s (screenshots in ${out})`);
+    console.log(`PASS S${stage + 1}: top, weak, medium, strong, ref play the same for 30 s (screenshots in ${out})`);
   }
 } finally {
   await browser.close();

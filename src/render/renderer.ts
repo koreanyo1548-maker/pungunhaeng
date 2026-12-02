@@ -12,7 +12,15 @@ import { drawBossIntro, drawBossTrails, drawExtraFX, drawFinisher, drawPaintedFX
 import { drawMartialHazard, drawMartialShots, drawPickup } from './projectiles';
 import { roundRect } from './util';
 import { background, drawFootprints } from './world';
-import { atWorld, farFirst, project, projectBackground, worldVerticalBand, worldVerticalLine } from './perspective';
+import {
+  atHero,
+  atWorld,
+  farFirst,
+  project,
+  projectBackground,
+  worldVerticalBand,
+  worldVerticalLine,
+} from './perspective';
 
 export function draw() {
   ctx.save();
@@ -71,10 +79,10 @@ export function draw() {
 
   for (const p of G.pickups) atWorld(p.x, p.y, () => drawPickup(p));
   drawBossWarnings();
-  drawMartialPlayer();
+  atHero(drawMartialPlayer);
   drawBoxFly();
   drawCrystalFlights();
-  drawHeroEffect();
+  atHero(drawHeroEffect);
   drawSkillAnimations();
   for (const p of G.particles) {
     ctx.globalAlpha = clamp(p.life / p.max, 0, 1);

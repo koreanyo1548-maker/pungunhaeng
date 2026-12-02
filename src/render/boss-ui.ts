@@ -2,7 +2,8 @@ import { G } from '../core/context';
 import { H, W, ctx } from '../core/dom';
 import { clamp } from '../core/math';
 import { region } from '../systems/flow';
-import { atWorld, drawLaneLines, perspectiveOn, project, worldVerticalBand } from './perspective';
+import { atReach, atWorld, drawLaneLines, perspectiveOn, project, worldVerticalBand } from './perspective';
+import { BOSS_LOOK } from '../core/view';
 import { HERO_BODY, enemyFace } from '../systems/plane';
 
 export function drawBossWarnings() {
@@ -35,7 +36,7 @@ export function drawBossWarnings() {
       ctx.setLineDash([]);
       for (let y = 260; y < 780; y += 85) {
         const yy = y + ((G.time * 100) % 85);
-        atWorld(e.targetX, yy, () => {
+        atReach(e.targetX, yy, () => {
           ctx.beginPath();
           ctx.moveTo(e.targetX - 18, yy);
           ctx.lineTo(e.targetX, yy + 17);
@@ -81,7 +82,7 @@ export function drawBossWarnings() {
       ctx.lineTo(to.x, to.y);
       ctx.stroke();
       ctx.setLineDash([]);
-      atWorld(e.targetX, e.targetY, () => {
+      atReach(e.targetX, e.targetY, () => {
         ctx.beginPath();
         ctx.arc(e.targetX, e.targetY, 26 + Math.sin(G.time * 10) * 3, 0, Math.PI * 2);
         ctx.stroke();
@@ -110,7 +111,7 @@ export function drawBossWarnings() {
         ctx.arc(e.x, e.y, 85, G.time, G.time + Math.PI * 2);
         ctx.stroke();
       },
-      'boss',
+      BOSS_LOOK,
     );
     ctx.restore();
   }

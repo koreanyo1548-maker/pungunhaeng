@@ -16,8 +16,9 @@
 // row); below the hero it is unchanged.
 //
 // Each object is drawn as before inside a transform that moves its anchor to the projected point and scales it there
-// (atWorld). Extra draw scales by kind: the hero, its shots and what stays on it 1.45×, enemies 1.45×, the boss
-// 2.1×; what lies on the floor (rings, shockwaves, footprints) is squashed flat into an ellipse. Shots turn to the
+// (atWorld). One camera (core/view.ts): every thing and the effects on it at WORLD (1.45) × the depth's factor, the
+// boss by its own size on top (BOSS_LOOK); a distance across the field (an area, a column, a ring, a guide) at the
+// depth's factor only (atReach). Nothing is squashed flat: rings and bursts face the camera. Shots turn to the
 // way they move on screen. Columns (천마군림 and the like) become beams narrowing into the distance; 무아지경
 // streaks out from the vanishing point; a 필살기 rolls a wave forward along the floor. Screen-wide things (banners,
 // flashes, the boss's intro, the time-stop tint, shaking) stay as they are.
@@ -29,7 +30,7 @@ import { drawSky } from './sky';
 
 import { on } from '../core/events';
 import { H, PLAYER_Y, W, ctx } from '../core/dom';
-import { DRAW_SCALE, perspectiveView } from '../core/view';
+import { WORLD, perspectiveView } from '../core/view';
 
 export type View = 'top' | 'ref';
 // (2026-12-02: the perspective view is the default, the user's call; `#view=top` in the address shows the old top
@@ -46,9 +47,6 @@ const Y0 = -70,
   S0 = 0.5,
   SX0 = 0.5,
   HORIZON = TOP - 50;
-/** extra draw scales: the hero (and its shots), enemies, the boss; and how flat what lies on the floor is drawn */
-const SCALE = DRAW_SCALE,
-  FLAT = 0.42;
 
 /** Whether the field is drawn in perspective now (a run is on screen and the ref view is chosen). */
 export const perspectiveOn = () => ON && !!G.state && G.mode !== 'title' && G.mode !== 'loading';
@@ -78,19 +76,25 @@ export function project(x: number, y: number) {
   return { x: W / 2 + (x - W / 2) * d.sx, y: d.y, s: d.s };
 }
 
-/** what an object is, for its extra draw scale: an enemy, the boss, the hero's own (its shots, what stays on it), or
- *  something lying on the floor (`flat`: drawn as an ellipse) */
-export type Kind = 'enemy' | 'boss' | 'hero' | 'flat';
-/** Draws something anchored at logical (x, y) as before, moved to its projected place and scaled there (and by its
- *  kind). `turn` rotates it about the anchor (radians, for shots). */
-export function atWorld(x: number, y: number, draw: () => void, kind?: Kind, turn = 0) {
+/** Draws a thing (or an effect on it) anchored at logical (x, y) as before, moved to its projected place and scaled
+ *  there: one camera, core/view.ts — the depth's factor times WORLD, times `look` for a thing larger than its own
+ *  numbers (the boss: BOSS_LOOK). `turn` rotates it about the anchor (radians, for shots). */
+export function atWorld(x: number, y: number, draw: () => void, look = 1, turn = 0) {
+  place(x, y, draw, WORLD * look, turn);
+}
+/** Draws a distance across the field anchored at logical (x, y) — how far an area, a column or a guide reaches — at
+ *  the depth's factor only, the same as the positions around it (core/view.ts). */
+export function atReach(x: number, y: number, draw: () => void) {
+  place(x, y, draw, 1, 0);
+}
+function place(x: number, y: number, draw: () => void, scale: number, turn: number) {
   if (!perspectiveOn()) return draw();
   const p = project(x, y),
-    k = p.s * (kind === 'enemy' || kind === 'boss' || kind === 'hero' ? SCALE[kind] : 1);
+    k = p.s * scale;
   ctx.save();
   ctx.translate(p.x, p.y);
   if (turn) ctx.rotate(turn);
-  ctx.scale(k, kind === 'flat' ? k * FLAT : k);
+  ctx.scale(k, k);
   ctx.translate(-x, -y);
   draw();
   ctx.restore();
@@ -103,7 +107,7 @@ export function atShot(sh: { x: number; y: number; vx?: number; vy?: number }, d
     p = project(sh.x, sh.y),
     q = project(sh.x + vx * 0.03, sh.y - vy * 0.03),
     turn = Math.atan2(q.x - p.x, p.y - q.y) - Math.atan2(vx, vy);
-  atWorld(sh.x, sh.y, draw, 'hero', turn);
+  atWorld(sh.x, sh.y, draw, 1, turn);
 }
 
 /** how high a 운석 flies above the floor where enemies appear (screen px); it comes down to the floor at the hero's
@@ -127,7 +131,7 @@ export function atAir(h: { x: number; y: number; vx?: number; vy?: number }, dra
   ctx.save();
   ctx.translate(from.x, from.y);
   ctx.rotate(turn);
-  ctx.scale(p.s * SCALE.enemy, p.s * SCALE.enemy);
+  ctx.scale(p.s * WORLD, p.s * WORLD);
   ctx.translate(-h.x, -h.y);
   draw();
   ctx.restore();
@@ -142,7 +146,7 @@ export function atPickup(pk: { x: number; y: number; life: number }, draw: () =>
   if (!perspectiveOn()) return draw();
   const t = (10 - pk.life) / HOP,
     p = project(pk.x, pk.y),
-    k = p.s * SCALE.hero,
+    k = p.s * WORLD,
     lift = t < 1 ? HOP_UP * Math.sin(Math.PI * t) * p.s : 0;
   ctx.save();
   ctx.translate(p.x, p.y - lift);
@@ -152,9 +156,9 @@ export function atPickup(pk: { x: number; y: number; life: number }, draw: () =>
   ctx.restore();
 }
 
-/** Draws the hero (and what stays on it) at its projected place, larger (SCALE.hero). */
+/** Draws the hero (and what stays on it) at its projected place, as a thing (WORLD). */
 export function atHero(draw: () => void) {
-  atWorld(G.player.x, G.player.y, draw, 'hero');
+  atWorld(G.player.x, G.player.y, draw);
 }
 
 /** A copy of the list ordered far to near (the game's own list is never reordered). */

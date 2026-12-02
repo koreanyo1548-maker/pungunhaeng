@@ -18,26 +18,22 @@ export function drawHeroEffect() {
     y = G.player.y;
   // each clone and sword is drawn at its own place (where its shots start and where it cuts), as large as the hero
   for (const dx of cloneOffsets())
-    atWorld(x + dx, y, () => drawHeroSprite(heroPose(), x + dx, y, G.player.tilt, 0.38, true), 'hero');
+    atWorld(x + dx, y, () => drawHeroSprite(heroPose(), x + dx, y, G.player.tilt, 0.38, true));
   const swords = G.state.skills.find(s => s.id === 'eogeom');
   // (each sword where it cuts: not squashed onto the floor, so what is seen is what is hit)
   if (swords && eogeomOn())
     for (const p of swordPositions(swords.level, swords.angle ?? 0)) {
       const py = p.y;
-      atWorld(
-        p.x,
-        py,
-        () =>
-          drawSkillFrame(
-            'hoeseon',
-            reduced ? 2 : [1, 2, 3, 2][Math.floor(G.time * 8) % 4],
-            p.x,
-            py,
-            48,
-            0.9,
-            p.a + Math.PI,
-          ),
-        'hero',
+      atWorld(p.x, py, () =>
+        drawSkillFrame(
+          'hoeseon',
+          reduced ? 2 : [1, 2, 3, 2][Math.floor(G.time * 8) % 4],
+          p.x,
+          py,
+          48,
+          0.9,
+          p.a + Math.PI,
+        ),
       );
     }
 }

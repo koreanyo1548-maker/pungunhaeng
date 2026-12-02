@@ -1,3 +1,4 @@
+import { BOSS_LOOK } from '../core/view';
 import { hazardFace } from '../systems/plane';
 import { drawHitboxes } from './debug-hitbox';
 import { drawSkillAnimations } from '../render/skill-animation';
@@ -15,13 +16,14 @@ import { drawMartialHazard, drawMartialShots, drawPickup } from './projectiles';
 import { roundRect } from './util';
 import { background, drawFootprints } from './world';
 import {
-  drawLaneLines,
-  perspectiveOn,
   atAir,
-  atPickup,
   atHero,
+  atPickup,
+  atReach,
   atWorld,
+  drawLaneLines,
   farFirst,
+  perspectiveOn,
   project,
   projectBackground,
   worldVerticalBand,
@@ -46,7 +48,7 @@ export function draw() {
   // far first, so that in perspective the near enemies hide the ones behind (the top view keeps the list's order)
   for (const e of farFirst(G.enemies)) {
     if (e.dead) continue;
-    atWorld(e.x, e.y, () => drawEnemyEntry(e), e.boss ? 'boss' : 'enemy');
+    atWorld(e.x, e.y, () => drawEnemyEntry(e), e.boss ? BOSS_LOOK : 1);
   }
   drawExtraFX();
   drawPaintedFX();
@@ -113,25 +115,18 @@ export function draw() {
     ctx.strokeStyle = r.color;
     ctx.globalAlpha = r.life / r.total;
     ctx.lineWidth = (3 * r.life) / r.total;
-    // (in the ref view a ring lies on the floor: an ellipse)
-    atWorld(
-      r.x,
-      r.y,
-      () => {
-        ctx.beginPath();
-        ctx.arc(r.x, r.y, r.r + (r.max - r.r) * (1 - r.life / r.total), 0, Math.PI * 2);
-        ctx.stroke();
-      },
-      'flat',
-    );
+    // (원근: a ring is how far something reaches, round, facing the camera; core/view.ts)
+    atReach(r.x, r.y, () => {
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r + (r.max - r.r) * (1 - r.life / r.total), 0, Math.PI * 2);
+      ctx.stroke();
+    });
   }
   ctx.globalAlpha = 1;
   // (a 운석 falls from the sky in the perspective view; the rest moves on the floor)
   for (const h of farFirst(G.hazards))
     if (h.warn <= 0)
-      h.kind === 'meteor'
-        ? atAir(h, () => drawMartialHazard(h))
-        : atWorld(h.x, h.y, () => drawMartialHazard(h), h.kind === 'orb' ? 'enemy' : undefined);
+      h.kind === 'meteor' ? atAir(h, () => drawMartialHazard(h)) : atWorld(h.x, h.y, () => drawMartialHazard(h));
   for (const l of G.labels) {
     if (l.delay > 0) continue;
     ctx.globalAlpha = Math.min(1, l.life * 3);

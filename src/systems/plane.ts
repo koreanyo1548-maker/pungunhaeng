@@ -6,14 +6,15 @@
 // depth in the same way (systems/loop.ts). The top view (`#view=top`) keeps its old rules: `planeRules` is false.
 import { G } from '../core/context';
 import { PLAYER_Y } from '../core/dom';
-import { HIT, perspectiveView } from '../core/view';
+import { BOSS_LOOK, WORLD, heroR, perspectiveView } from '../core/view';
 
 /** whether this view judges by faces (the perspective view) */
 export const planeRules = perspectiveView;
 /** half the depth of the hero's face slab (logical px): a thing is judged while it is this close to the hero's line */
 export const SLAB = 16;
-/** half the width of the hero's body (logical px at the hero's depth): small, as a bullet game's hit point */
-export const HERO_BODY = 14;
+/** half the width of the hero's body (px at the hero's depth): its 10 px core as a thing (WORLD), small, as a bullet
+ *  game's hit point (the hero's picture is wider) */
+export const HERO_BODY = heroR(10);
 /** half the depth within which a shot meets an enemy at its depth */
 export const SHOT_SLAB = 24;
 
@@ -24,8 +25,29 @@ export const atPlane = (prevY: number, y: number) =>
 /** half widths of a face at the hero's depth: `body` hurts, `edge` (outside the body) is a 스침 */
 export type Face = { body: number; edge: number };
 
-/** An enemy's face: its drawn width (bats are drawn at one size, `face`; a rock as its stone) at the view's scale;
- *  the body is the middle of it (a bat's body, not its wings), the edge reaches the wing tips. */
+/** One rule for every face (2026-12-02, one camera, core/view.ts): its drawn width at the hero's depth (its logical
+ *  width × WORLD, the boss × BOSS_LOOK too), and from its picture the half width of its body (touch) and of its whole
+ *  outline (스침), as parts of that width. Measured from the art's opaque pixels (2026-12-02):
+ *  - bat (every bat rank, the 정예 적): body 40% of the frame, wings 82%;
+ *  - rock: body about 68%, outline about 84% (the 보물상자 as a rock);
+ *  - 운석: the burning rock about 53% of its square, flame and glow 67%;
+ *  - boss orb (drawn by code, render/projectiles.ts): the sphere is r, its glow reaches 1.375 r;
+ *  - boss: body 40%, outline 84% (as before; its art is a pose sheet, not measured);
+ *  - 죽창: as before (it is to be removed). */
+const FACE = {
+  bat: [0.2, 0.41],
+  rock: [0.34, 0.42],
+  meteor: [0.27, 0.34],
+  orb: [1 / 2.75, 0.5],
+  boss: [0.2, 0.42],
+  spear: [0.3, 0.5],
+} as const;
+const face = (width: number, kind: keyof typeof FACE): Face => ({
+  body: width * WORLD * FACE[kind][0],
+  edge: width * WORLD * FACE[kind][1],
+});
+
+/** An enemy's face: bats as drawn (`face`, one size for every rank), a rock as its stone, the boss by its size. */
 export function enemyFace(e: {
   size: number;
   r: number;
@@ -34,15 +56,16 @@ export function enemyFace(e: {
   chest?: boolean;
   boss?: boolean;
 }): Face {
-  const w = (e.face ?? (e.rock ? (e.r + 6) * 2 : e.size)) * (e.boss ? HIT.boss : HIT.enemy),
-    [body, edge] = e.boss ? [0.2, 0.42] : e.rock || e.chest ? [0.34, 0.46] : [0.18, 0.46];
-  return { body: w * body, edge: w * edge };
+  if (e.boss) return face(e.size * BOSS_LOOK, 'boss');
+  if (e.rock) return face((e.r + 6) * 2, 'rock');
+  if (e.chest) return face(e.size, 'rock');
+  return face(e.face ?? e.size, 'bat');
 }
-/** A hazard's face: a 운석 as its rock (drawn 1.69 × r across), a boss orb as its sphere (r), others (죽창) by r. */
+/** A hazard's face: a 운석 as drawn (2.7 × 1.25 × r square), a boss orb with its glow (2.75 r), a 죽창 as before. */
 export function hazardFace(h: { kind: string; r: number }): Face {
-  const radius = (h.kind === 'meteor' ? h.r * 1.69 : h.kind === 'orb' ? h.r : h.r * 2) * HIT.enemy,
-    [body, edge] = h.kind === 'orb' ? [0.85, 1.5] : [0.6, 1];
-  return { body: radius * body, edge: radius * edge };
+  if (h.kind === 'meteor') return face(h.r * 3.375, 'meteor');
+  if (h.kind === 'orb') return face(h.r * 2.75, 'orb');
+  return face(h.r * 4, 'spear');
 }
 
 /** its body meets the hero's body across */

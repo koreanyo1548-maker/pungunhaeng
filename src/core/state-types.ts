@@ -167,6 +167,8 @@ export interface Enemy {
   safeLane?: number;
   /** 원근: the middle of the first wall's gap (entities/boss.ts) */
   gapX?: number;
+  /** 원근 boss: a fan's second throw, waiting (entities/boss.ts) */
+  lateFan?: { wait: number; gap: number; step: number };
   orbHit?: number;
   grazed?: boolean;
   lastImpact?: number;

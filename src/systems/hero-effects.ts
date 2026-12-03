@@ -13,6 +13,7 @@ import { D, aoe, clearBullets, fireShot } from './combat';
 import { activeHeroId, heroLevel } from './formation';
 import { factor, heroGearFactor } from './factors';
 import { grimjaOn } from './skill-state';
+import { heroR } from '../core/view';
 
 // ---------------------------------------------------------------- traits
 
@@ -108,9 +109,12 @@ export function critical(e, damage: number): number {
   return damage * mult;
 }
 
-/** 그림자 분신 (a 권능): x offsets of the clones that copy each basic attack while it is on (a 스침 calls them). */
+/** 그림자 분신 (a 권능): x offsets of the clones that copy each basic attack while it is on (a 스침 calls them).
+ *  56 px from the hero as large as it is drawn (core/view.ts heroR): in the perspective view the hero is drawn 1.45×,
+ *  so the clones stand 81 px out; at 56 they were hidden inside the hero's picture (2026-12-03). */
 export function cloneOffsets(): number[] {
-  return grimjaOn() ? [56, -56] : [];
+  const d = heroR(56);
+  return grimjaOn() ? [d, -d] : [];
 }
 
 /** Extra properties of a basic shot: piercing (목청완's trait, the 관통 factor). */

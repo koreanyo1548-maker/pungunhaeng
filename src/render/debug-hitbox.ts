@@ -71,7 +71,7 @@ export function drawHitboxes() {
         false,
       );
     // a 스침 when a thing's dashed outline reaches the hero's (its picture)
-    box(G.player.x, G.player.y, HERO_OUTLINE, 8, '#ffe14d', true);
+    box(G.player.x, G.player.y, HERO_OUTLINE * grazeReach(), 8, '#ffe14d', true);
     box(G.player.x, G.player.y, HERO_BODY, 8, '#3dff7a');
     for (const e of G.enemies) {
       if (e.dead) continue;

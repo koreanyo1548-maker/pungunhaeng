@@ -77,4 +77,6 @@ export const touches = (x: number, f: Face) => Math.abs(x - G.player.x) < f.body
 /** its outline reaches the hero's picture (a 스침, when the bodies do not touch). 2026-12-03 (사용자): before, its
  *  outline had to reach the hero's small body, so a 운석 or a boss orb was a 스침 only within an 8-11 px band and
  *  slipping between two bats of a row was none. */
-export const brushes = (x: number, f: Face) => Math.abs(x - G.player.x) < f.edge + HERO_OUTLINE;
+/** `reach`: the 스침 범위 multiplier (systems/hero-effects.ts grazeReach: 묵영's trait, 운무의 gear) widens the hero's
+ *  outline for 스침 (2026-12-03 사용자: before, it did nothing in this view) */
+export const brushes = (x: number, f: Face, reach = 1) => Math.abs(x - G.player.x) < f.edge + HERO_OUTLINE * reach;

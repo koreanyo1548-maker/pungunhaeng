@@ -10,8 +10,9 @@ import { label, paintFX, ring } from '../render/fx';
 import { bossHealth, difficulty, region } from '../systems/flow';
 
 /** where the boss stands, and where it comes in and back from: in the perspective view far away, its head just below
- *  the boss bar (centre at about 34% of the screen; the user, 2026-12-02); in the top view as before */
-const REST_Y = planeRules ? 180 : BOSS_Y,
+ *  the boss bar (centre at about 29% of the screen; the user, 2026-12-03: further back than 180, so its fan has room
+ *  to spread); in the top view as before */
+const REST_Y = planeRules ? 120 : BOSS_Y,
   FAR_Y = planeRules ? -260 : -140;
 
 /** warning phase: clear the field and show the boss intro (entered via setPhase('warning')) */
@@ -109,7 +110,7 @@ function orbAttack(e) {
   } else if (e.volley % 2 === 0) {
     // a fan from the boss, its gap 150 px to one side of where the hero was (the side turns each fan)
     const gap = clamp(e.targetX + (e.volley % 4 ? -150 : 150), 80, W - 80);
-    for (const x of rowAround(gap, e.hp < e.maxHp * 0.45 ? 64 : 80)) orb(e.x, originY, (x - e.x) / time, speed);
+    for (const x of rowAround(gap, e.hp < e.maxHp * 0.45 ? 80 : 96)) orb(e.x, originY, (x - e.x) / time, speed);
   } else {
     // a burst of three at where the hero is now, one after another
     for (let i = 0; i < 3; i++) orb(e.x, originY - i * 46, (G.player.x - e.x) / (time + (i * 46) / speed), speed);

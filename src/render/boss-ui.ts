@@ -2,7 +2,7 @@ import { G } from '../core/context';
 import { H, W, ctx } from '../core/dom';
 import { clamp } from '../core/math';
 import { region } from '../systems/flow';
-import { atReach, atWorld, drawLaneLines, perspectiveOn, project, worldVerticalBand } from './perspective';
+import { atReach, atWorld, centreLine, drawRoad, perspectiveOn, project, worldVerticalBand } from './perspective';
 import { BOSS_LOOK } from '../core/view';
 import { HERO_BODY, HERO_OUTLINE, enemyFace } from '../systems/plane';
 
@@ -13,10 +13,17 @@ export function drawBossWarnings() {
   // 원근 (docs/perspective-world.md): the charge's lane and a wall's gap are shown as lane lines on the field
   if (perspectiveOn() && (e.action === 'telegraph' || (e.action === 'attack' && e.pattern === 'lanes'))) {
     const pulse = 0.55 + Math.sin(G.time * 12) * 0.25;
-    if (e.pattern === 'dive') drawLaneLines(e.targetX, enemyFace(e).body + HERO_BODY, color, pulse);
-    else if (e.pattern === 'lanes' && e.action === 'telegraph')
-      // the first wall's gap, as wide as the hero's picture (entities/boss.ts)
-      drawLaneLines(e.gapX ?? 240, HERO_OUTLINE, '#8effd5', pulse);
+    // a red road where it comes, with a centre line (the user, 2026-12-03)
+    const reach = enemyFace(e).body + HERO_BODY;
+    if (e.pattern === 'dive') drawRoad(e.targetX - reach, e.targetX + reach, '#ff4a3a', pulse + 0.2);
+    else if (e.pattern === 'lanes' && e.action === 'telegraph') {
+      // the first wall: red roads where it is solid, the gap (as wide as the hero's picture) left clear with a green
+      // centre line (entities/boss.ts)
+      const gap = e.gapX ?? 240;
+      drawRoad(0, gap - HERO_OUTLINE, '#ff4a3a', pulse + 0.2, false);
+      drawRoad(gap + HERO_OUTLINE, W, '#ff4a3a', pulse + 0.2, false);
+      centreLine(gap, '#8effd5', pulse + 0.3);
+    }
     return;
   }
   if (e.action === 'telegraph' || (e.action === 'attack' && e.pattern === 'lanes')) {

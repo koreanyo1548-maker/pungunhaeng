@@ -21,7 +21,7 @@ import {
   atPickup,
   atReach,
   atWorld,
-  drawLaneLines,
+  drawRoad,
   farFirst,
   perspectiveOn,
   project,
@@ -68,7 +68,7 @@ export function draw() {
     }
     if (h.warn > 0 && perspectiveOn()) {
       // (원근: the lane it will come down, drawn on the floor as a road's lane lines, docs/perspective-world.md)
-      drawLaneLines(h.x, hazardFace(h).edge, '#ffb57c', 0.55 + Math.sin(h.warn * 18) * 0.25);
+      drawRoad(h.x - hazardFace(h).edge, h.x + hazardFace(h).edge, '#ff4a3a', 0.75 + Math.sin(h.warn * 18) * 0.25);
       continue;
     }
     if (h.warn > 0) {

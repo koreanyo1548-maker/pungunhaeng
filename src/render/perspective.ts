@@ -188,23 +188,46 @@ export function worldVerticalBand(x0: number, x1: number, top = -400, bottom = H
   ctx.closePath();
 }
 
-/** Lane lines on the field's plane for something coming down the lane at logical x (half width `w`), like a road's
- *  lane markings: two lines from far away to the hero's line, their dashes running toward the hero. */
-export function drawLaneLines(x: number, w: number, color: string, alpha: number) {
+/** A warning road on the field's plane (the user, 2026-12-03: a red road with a centre line, as before): the band
+ *  from logical x0 to x1, from far away to just past the hero's line, filled faintly with solid edges; `centre` adds
+ *  a dashed line down its middle, its dashes running toward the hero. */
+export function drawRoad(x0: number, x1: number, color: string, alpha: number, centre = true) {
+  const a = Math.max(0, Math.min(1, alpha)),
+    far = -400,
+    near = P + 40;
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.globalAlpha = a * 0.38;
+  worldVerticalBand(x0, x1, far, near);
+  ctx.fill();
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = a * 0.8;
+  ctx.lineWidth = 2;
+  for (const x of [x0, x1]) {
+    const p = project(x, far),
+      q = project(x, near);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(q.x, q.y);
+    ctx.stroke();
+  }
+  if (centre) centreLine((x0 + x1) / 2, '#fff1e0', a);
+  ctx.restore();
+}
+/** a dashed centre line at logical x from far away to the hero's line, its dashes running toward the hero */
+export function centreLine(x: number, color: string, alpha: number) {
+  const p = project(x, -400),
+    q = project(x, P + 40);
   ctx.save();
   ctx.strokeStyle = color;
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
   ctx.lineWidth = 3;
   ctx.setLineDash([22, 16]);
   ctx.lineDashOffset = -G.time * 140;
-  for (const side of [-1, 1]) {
-    const a = project(x + side * w, -400),
-      b = project(x + side * w, P);
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
-  }
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+  ctx.lineTo(q.x, q.y);
+  ctx.stroke();
   ctx.restore();
 }
 

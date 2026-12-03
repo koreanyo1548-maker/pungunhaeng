@@ -1,4 +1,4 @@
-import lobbyCoin from '../assets/images/lobby/coin.webp';
+import { loadPickupArt, pickupPicture } from './pickup-art';
 import lobbyCharacter from '../assets/images/lobby/character.webp';
 import lobbySummon from '../assets/images/lobby/summon.webp';
 import { loadBattleItemArt } from './battle-item-art';
@@ -22,10 +22,6 @@ import { PLAYABLE_HEROES } from '../data/roster';
 import type { Cell } from '../data/roster';
 import { showBank, showBest } from '../ui/hud';
 
-export function coinImage() {
-  return (G.coinPic ||= propArt[3]?.toDataURL() || '');
-}
-
 export const PORTRAIT_PROPS = { props: IMG['props'] };
 export const propArt = [],
   rockHitArt = [];
@@ -36,11 +32,6 @@ export async function loadPortraitProps() {
     [130, 135, 305, 275],
     [635, 120, 300, 295],
     [1220, 120, 85, 270],
-    [125, 595, 285, 295],
-    [610, 575, 325, 325],
-    [1120, 590, 285, 305],
-    [40, 432, 132, 132], // magnet
-    [260, 432, 132, 132], // double score
   ];
   rects.forEach(r => propArt.push(cropProp(props, r, imageDimensions['props.webp'].source)));
   for (let i = 0; i < 2; i++) {
@@ -209,6 +200,7 @@ export async function load() {
       loadAmbientArt(),
       loadGearArt(),
       loadBattleItemArt(),
+      loadPickupArt(),
       loadCrystalArt(),
     ]);
     heroAnimations.pungun = slimeFrames;
@@ -222,8 +214,7 @@ export async function load() {
     // Current lobby menu icons and the combat coin.
     $('hubHeroIcon').src = lobbyCharacter;
     $('hubDrawIcon').src = lobbySummon;
-    $('bankIcon').src = lobbyCoin;
-    $('runCoinIcon').src = coinImage();
+    $('bankIcon').src = $('runCoinIcon').src = pickupPicture('coin');
   } catch (err) {
     $('start').textContent = '다시 불러오기';
     $('start').disabled = false;

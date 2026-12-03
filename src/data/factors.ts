@@ -54,7 +54,7 @@ export const FACTORS: Record<FactorId, FactorInfo> = {
   grazePct: { name: '스침 범위', kind: 'survival', unit: '%' },
   hitInvuln: { name: '피격 뒤 무적', kind: 'survival', unit: '초' },
   magnetPct: { name: '자석 범위', kind: 'collect', unit: '%', party: true },
-  coinPct: { name: '엽전 획득', kind: 'collect', unit: '%', party: true },
+  coinPct: { name: '골드 획득', kind: 'collect', unit: '%', party: true },
   dropPct: { name: '아이템 드롭', kind: 'collect', unit: '%', party: true },
   eliteChance: { name: '정예 적 등장', kind: 'collect', unit: '%p', party: true },
   doubleSeconds: { name: '점수 두 배 시간', kind: 'score', unit: '초', party: true },

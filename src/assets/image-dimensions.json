@@ -359,6 +359,16 @@
       1214
     ]
   },
+  "pickups/combat.webp": {
+    "source": [
+      768,
+      512
+    ],
+    "runtime": [
+      384,
+      256
+    ]
+  },
   "portraits.webp": {
     "source": [
       1536,

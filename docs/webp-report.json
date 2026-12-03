@@ -7,21 +7,21 @@
     "exact": true,
     "resampling": "LANCZOS; lossless encoding relative to the resized image"
   },
-  "fileCount": 62,
-  "originalBytes": 88294725,
-  "webpBytes": 32219464,
-  "savedBytes": 56075261,
-  "reductionPercent": 63.51,
+  "fileCount": 63,
+  "originalBytes": 88613123,
+  "webpBytes": 32294662,
+  "savedBytes": 56318461,
+  "reductionPercent": 63.56,
   "build": {
     "fileCount": 47,
     "resizedCount": 38,
-    "originalPngBytes": 60124430,
-    "fullsizeWebpBytes": 39816352,
-    "mobileWebpBytes": 21329296,
-    "savedBytes": 18487056,
-    "reductionPercent": 46.43,
-    "decodedPixelsBefore": 53847898,
-    "decodedPixelsAfter": 27137511
+    "originalPngBytes": 60305563,
+    "fullsizeWebpBytes": 39945500,
+    "mobileWebpBytes": 21380290,
+    "savedBytes": 18565210,
+    "reductionPercent": 46.48,
+    "decodedPixelsBefore": 54158464,
+    "decodedPixelsAfter": 27215225
   },
   "files": [
     {
@@ -406,7 +406,7 @@
       "sourceHeight": 290,
       "width": 142,
       "height": 145,
-      "includedInBuild": true,
+      "includedInBuild": false,
       "resized": true,
       "originalBytes": 137265,
       "webpBytes": 24204,
@@ -563,6 +563,21 @@
       "fullsizeWebpBytes": 1170134,
       "sourceSha256": "5c66873e385aadb2784ac500710f14f84bc2c252c274e5751a9ff08496a5745b",
       "webpSha256": "8ba3289b632f6bfcff2b307beaab7f48bcc8adecef34ff91d5dfd2075a2d28d3"
+    },
+    {
+      "source": "art/originals/pickups/combat.png",
+      "runtime": "src/assets/images/pickups/combat.webp",
+      "sourceWidth": 768,
+      "sourceHeight": 512,
+      "width": 384,
+      "height": 256,
+      "includedInBuild": true,
+      "resized": true,
+      "originalBytes": 318398,
+      "webpBytes": 75198,
+      "fullsizeWebpBytes": 219410,
+      "sourceSha256": "997900cdb191e7c4af79dc8104998ac483099bd89c28db795e1b7c9e15555ed8",
+      "webpSha256": "533a537d9a44dbecbe6b2e6ad8025528f69e21abdb2c296961b4aa7d70b06038"
     },
     {
       "source": "art/originals/portraits.png",

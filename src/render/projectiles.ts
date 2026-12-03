@@ -5,7 +5,8 @@ import { projectileArt, propArt, combatProjectileArt } from '../core/assets';
 import { ctx, reduced } from '../core/dom';
 import { region } from '../systems/flow';
 import { drawGlow } from './glows';
-import { dualShotArt } from '../core/battle-item-art';
+import { pickupArt } from '../core/pickup-art';
+import type { PickupKind } from '../entities/pickups';
 import { slimeShot, SLIME_SHOT_SIZE } from '../core/slime-battle-art';
 
 const shotPictures = new Map<string, string>();
@@ -129,61 +130,31 @@ export function drawMartialHazard(h) {
   ctx.restore();
 }
 
-const ITEM_TINT = {
-  magnet: { line: '#8fe3b0', fill: '#10322adc', art: 6 },
-  double: { line: '#ffd36e', fill: '#3a2a08dc', art: 7 },
-};
-const DUAL_TINT = { line: '#ff9a7a', fill: '#3a140cdc' };
-export function drawPickup(p) {
+const PICKUP_DRAW_SIZE = { coin: 30, magnet: 56, double: 56, dual: 56, hyper: 58 } satisfies Record<PickupKind, number>;
+export function drawPickup(p: {
+  kind: PickupKind;
+  x: number;
+  y: number;
+  life: number;
+  phase: number;
+  vx?: number;
+  vy: number;
+}) {
+  const size = PICKUP_DRAW_SIZE[p.kind];
+  if (!size) return;
+  const grow = Math.min(1, 0.55 + (10 - p.life) * 3),
+    lean = Math.max(-0.5, Math.min(0.5, (p.vx || 0) / 340));
   ctx.save();
   ctx.translate(p.x, p.y);
-  const coin = p.kind === 'coin',
-    tint = ITEM_TINT[p.kind] ?? (p.kind === 'dual' ? DUAL_TINT : undefined),
-    // it springs out of the kill (small to full in 0.15 s) and leans with its throw
-    grow = Math.min(1, 0.55 + (10 - p.life) * 3),
-    lean = Math.max(-0.5, Math.min(0.5, (p.vx || 0) / 340));
   ctx.scale(grow, grow);
-  // rays behind an item: gold for 점수 두 배, sky blue for 무아지경, jade for 자석, coral for 듀얼샷 (render/glows.ts);
-  // none behind 엽전
-  if (!coin)
-    drawGlow(
-      p.kind === 'double' ? 'gold' : p.kind === 'magnet' ? 'jade' : p.kind === 'dual' ? 'coral' : 'cyan',
-      0,
-      0,
-      1.28,
-      0,
-      p.phase,
-    );
-  ctx.strokeStyle = coin ? '#ffdf80' : (tint?.line ?? '#c9c0ff');
-  ctx.fillStyle = coin ? '#37280be0' : (tint?.fill ?? '#201e48dc');
-  ctx.lineWidth = coin ? 2 : 2.5;
-  ctx.beginPath();
-  ctx.arc(0, 0, coin ? 17 : 32, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  if (!coin) {
-    const light = ctx.createLinearGradient(0, -95, 0, 0);
-    light.addColorStop(0, '#b3a1ff00');
-    light.addColorStop(1, '#b3a1ff55');
-    ctx.fillStyle = light;
-    ctx.fillRect(-15, -95, 30, 82);
-  }
-  if (coin) {
-    // spins fast while it flies up, slower as it falls
+  if (p.kind === 'coin') {
+    // Spins fast while rising, slower as it falls.
     ctx.rotate(lean);
     ctx.scale(Math.max(0.2, Math.abs(Math.cos(G.time * (p.vy < 0 ? 16 : 8) + p.phase))), 1);
-    drawVfxSprite(propArt[3], 0, 0, 30, 30);
-  } else if (p.kind === 'dual') {
-    // Dedicated coral dual-shot talisman, sized like the other item icons.
-    ctx.rotate(lean + Math.sin(G.time * 3 + p.phase) * 0.08);
-    drawVfxSprite(dualShotArt(), 0, 0, 56, 56);
-  } else if (tint) {
-    ctx.rotate(lean + Math.sin(G.time * 3 + p.phase) * 0.08);
-    drawVfxSprite(propArt[(tint as (typeof ITEM_TINT)['magnet']).art], 0, 0, 56, 56);
   } else {
     ctx.rotate(lean + Math.sin(G.time * 3 + p.phase) * 0.08);
-    drawVfxSprite(propArt[5], 0, 0, 58, 58);
   }
+  drawVfxSprite(pickupArt[p.kind], 0, 0, size);
   ctx.restore();
 }
 export function drawVfxSprite(im, x, y, w, h = w, angle = 0, alpha = 1) {

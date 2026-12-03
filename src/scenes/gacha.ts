@@ -2,7 +2,7 @@
 // 장비 상자, each with a line on what it gives and its 1회 / 10회 buttons (the price beside a coin). What came out is
 // shown over the screen (확인 closes it, 한 번 더 repeats the same draw). Opened from the lobby. The save-code handlers
 // at the end belong to 설정 (index.html #settings).
-import coin from '../assets/images/lobby/coin.webp';
+import { pickupPicture } from '../core/pickup-art';
 import { ambientPictures } from '../core/ambient-art';
 import { heroPictures } from '../core/assets';
 import { chime, tone } from '../core/audio';
@@ -22,7 +22,7 @@ import { gearPicture, GRADE_COLORS } from '../render/gear-art';
 import { buyBoxes } from '../systems/gear';
 
 /** a price: the coin and the amount */
-const price = (n: number) => `<span class="gacha-price"><img src="${coin}" alt="">${fmt(n)}</span>`;
+const price = (n: number) => `<span class="gacha-price"><img src="${pickupPicture('coin')}" alt="">${fmt(n)}</span>`;
 
 /** a 장비 상자 result: the piece, its 등급 and what it gives */
 function gearResult(g: Gear) {
@@ -45,7 +45,7 @@ function result(d: Drawn) {
 let again: { cost: number; can: () => boolean; run: () => void } | null = null;
 
 function render() {
-  $('gachaBank').innerHTML = `<img src="${coin}" alt=""><b>${fmt(profile.coins)}</b>`;
+  $('gachaBank').innerHTML = `<img src="${pickupPicture('coin')}" alt=""><b>${fmt(profile.coins)}</b>`;
   ($('drawOne') as HTMLButtonElement).disabled = drawable(1) < 1;
   ($('drawTen') as HTMLButtonElement).disabled = !canTen();
   ($('boxOne') as HTMLButtonElement).disabled = profile.coins < GEAR_BOX_COST;

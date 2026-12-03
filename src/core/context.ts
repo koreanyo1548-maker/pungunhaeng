@@ -23,7 +23,6 @@ export const G = {
   audio: undefined,
   mix: undefined,
   banner: null,
-  coinPic: '',
   sceneLog: undefined as string[] | undefined,
   skyEnemyFrames: [] as any[],
   skyEnemyWhites: [] as any[],

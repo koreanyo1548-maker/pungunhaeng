@@ -1,5 +1,4 @@
-// Glows behind the important things in play (docs/visual-direction.md): a jade laser trail behind 죽창, a fire tail
-// behind 운석 and rays in each item's colour behind 무아지경, 자석 and 점수 두 배 (none behind 엽전: too busy).
+// Glows for hazards: a jade laser trail behind 죽창 and a fire tail behind 운석.
 // They are looping pixelfx effects (src/vendor/pixelfx, MIT). Simulating one live per object would cost too much
 // with many 죽창 on screen, so each look is rendered once into a strip of frames (prepareGlows, at the
 // start of a stage) and play only draws pictures. A frame is colour and light composited over black and drawn with
@@ -13,8 +12,6 @@ import { ctx } from '../core/dom';
 import { pfxOn } from './pfx';
 
 const JADE = ['#06210f', '#11553a', '#2fae6f', '#9cf2b8', '#ffffff'];
-const CYAN = ['#031a22', '#0b5f78', '#2fc4e6', '#a6f2ff', '#ffffff'];
-const CORAL = ['#260b06', '#7a2a18', '#e8664a', '#ffc2a8', '#ffffff'];
 
 type GlowDef = {
   id: PixelEffectId;
@@ -27,14 +24,6 @@ const DEFS = {
   spear: { id: 'projectiles/laser-bolt', options: { palette: JADE }, fps: 20 },
   /** 운석: a fire tail */
   meteor: { id: 'fire/fireball', fps: 20 },
-  /** 점수 두 배: gold rays */
-  gold: { id: 'holy/sunburst', fps: 8 },
-  /** 무아지경: sky-blue rays */
-  cyan: { id: 'holy/sunburst', options: { palette: CYAN }, fps: 8 },
-  /** 자석: jade rays */
-  jade: { id: 'holy/sunburst', options: { palette: JADE }, fps: 8 },
-  /** 듀얼샷: coral rays */
-  coral: { id: 'holy/sunburst', options: { palette: CORAL }, fps: 8 },
 } satisfies Record<string, GlowDef>;
 export type GlowKind = keyof typeof DEFS;
 

@@ -15,5 +15,5 @@ export const COND = {
   combo: { br: 'gang', label: '연속 처치' },
   /** counted for the stats (the passers-by's 의뢰 used it before 공명) */
   kills: { br: 'gang', label: '적 처치' },
-  coins: { br: 'gi', label: '엽전 획득' },
+  coins: { br: 'gi', label: '골드 획득' },
 };

@@ -172,12 +172,12 @@ function renderGear(focus = true) {
     const mat = plusMaterials(g)[0],
       block = plusBlock(g);
     const next = { ...g, plus: Math.min(5, g.plus + 1) };
-    content = `<div class="equipment-compare"><b>강화 +${g.plus} → +${next.plus}</b><p>${factors(g)}</p><p class="gain">→ ${factors(next)}</p></div><p>비용: ${fmt(plusCost(g.grade, g.plus))} · 지닌 엽전 ${fmt(profile.coins)}</p><p>소모 재료: ${mat ? gearName(mat) : '동일 장비 없음'}</p>${mat ? `<div class="equipment-material">${tile(mat, 'disabled')}<p>이 장비 1개가 사라집니다.<br>미착용 동일 장비 중 낮은 등급·강화부터 사용합니다.</p></div>` : ''}${block ? `<p class="equipment-empty">${block}</p>` : ''}`;
+    content = `<div class="equipment-compare"><b>강화 +${g.plus} → +${next.plus}</b><p>${factors(g)}</p><p class="gain">→ ${factors(next)}</p></div><p>비용: ${fmt(plusCost(g.grade, g.plus))} · 보유 골드 ${fmt(profile.coins)}</p><p>소모 재료: ${mat ? gearName(mat) : '동일 장비 없음'}</p>${mat ? `<div class="equipment-material">${tile(mat, 'disabled')}<p>이 장비 1개가 사라집니다.<br>미착용 동일 장비 중 낮은 등급·강화부터 사용합니다.</p></div>` : ''}${block ? `<p class="equipment-empty">${block}</p>` : ''}`;
     actions = `<button class="primary" data-action="confirm-plus" ${block ? 'disabled' : ''}>${g.plus >= 5 ? '최대 강화' : '강화'}</button>`;
   } else {
     const mats = enchantMaterials(g),
       m = material === null ? undefined : mats.find(x => x.uid === material);
-    content = `<p>영웅 능력치 효과 하나를 무작위로 부여합니다.${g.enchant ? '<br>현재 인챈트는 새 효과로 교체됩니다.' : ''}</p><p>비용: ${ENCHANT_COST} · 지닌 엽전 ${fmt(profile.coins)}</p>${m ? `<div class="equipment-consume"><b>소모: ${gearName(m)}</b><p>${factors(m)}<br>확정하면 이 장비가 사라집니다.</p></div>` : '<p>소모할 미착용 장비 1개를 선택하세요.</p>'}<div class="equipment-grid material-grid">${mats.map(x => tile(x, `data-material="${x.uid}"`, x.uid === material)).join('')}</div>${!mats.length ? '<p>사용할 미착용 장비가 없습니다.</p>' : ''}`;
+    content = `<p>영웅 능력치 효과 하나를 무작위로 부여합니다.${g.enchant ? '<br>현재 인챈트는 새 효과로 교체됩니다.' : ''}</p><p>비용: ${ENCHANT_COST} · 보유 골드 ${fmt(profile.coins)}</p>${m ? `<div class="equipment-consume"><b>소모: ${gearName(m)}</b><p>${factors(m)}<br>확정하면 이 장비가 사라집니다.</p></div>` : '<p>소모할 미착용 장비 1개를 선택하세요.</p>'}<div class="equipment-grid material-grid">${mats.map(x => tile(x, `data-material="${x.uid}"`, x.uid === material)).join('')}</div>${!mats.length ? '<p>사용할 미착용 장비가 없습니다.</p>' : ''}`;
     actions = `<button class="primary" data-action="confirm-enchant" ${!m || profile.coins < ENCHANT_COST ? 'disabled' : ''}>인챈트</button>`;
   }
   modal().innerHTML = `<div class="panel equipment-dialog mode-${mode}"><header><small>${HEROES[hero].name} · ${SLOT_INFO[slot].name}${mode !== 'detail' ? ` · ${mode === 'plus' ? '강화' : '인챈트'}` : ''}</small></header><div class="equipment-dialog-scroll"><div class="equipment-detail-art" style="--grade:${GRADE_COLORS[g.grade - 1]}"><img src="${gearPicture(g.item, g.grade)}" alt=""></div><h3 id="gearTitle">${gearName(g)}</h3><div class="equipment-stats">${gearFactors(

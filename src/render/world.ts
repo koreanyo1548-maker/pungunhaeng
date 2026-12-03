@@ -61,8 +61,7 @@ export function background() {
 }
 export function drawFootprints() {
   if (perspectiveOn()) return;
-  // (원근 시점 테스트: each lies on the floor at its projected place, render/perspective.ts)
-  for (const f of G.footprints) atWorld(f.x, f.y, () => drawFootprint(f), 'flat');
+  for (const f of G.footprints) atWorld(f.x, f.y, () => drawFootprint(f));
 }
 function drawFootprint(f) {
   {

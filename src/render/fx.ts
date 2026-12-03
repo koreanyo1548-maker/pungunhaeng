@@ -11,7 +11,8 @@ import { drawActor } from './actors';
 import { drawVfxSprite } from './projectiles';
 import { region } from '../systems/flow';
 import { drawPfx, pfx, ramp, updatePfx } from './pfx';
-import { atWorld, perspectiveOn, worldVerticalBand, worldVerticalLine } from './perspective';
+import { atReach, atWorld, perspectiveOn, worldVerticalBand, worldVerticalLine } from './perspective';
+import { BOSS_LOOK } from '../core/view';
 import { updateCallouts } from './callout';
 
 export function burst(x, y, color, n = 12, force = 150) {
@@ -98,7 +99,7 @@ export function effects(dt) {
   }
 }
 export function drawExtraFX() {
-  for (const w of G.wrecks) atWorld(w.x, w.y, () => drawWreck(w), 'enemy');
+  for (const w of G.wrecks) atWorld(w.x, w.y, () => drawWreck(w));
   drawContactFX();
   drawPfx();
   for (const f of G.impacts) atWorld(f.x, f.y, () => drawImpact(f));
@@ -194,7 +195,7 @@ export function drawBossTrails() {
         drawActor(f.type, f.x, f.y, f.size, f.pose);
         ctx.restore();
       },
-      'boss',
+      BOSS_LOOK,
     );
 }
 export function drawBossSeal(e) {
@@ -321,8 +322,9 @@ export function drawSkillFX() {
     ctx.restore();
     const sy = s.y ?? H * 0.36;
     let drawn = false;
+    // (원근: a column is how far it reaches across, core/view.ts)
     if (s.skill)
-      atWorld(s.x, sy, () => {
+      atReach(s.x, sy, () => {
         drawn = drawSkillFrame(
           s.skill,
           reduced ? 3 : Math.min(5, 2 + Math.floor((1 - t) * 4)),
@@ -336,7 +338,7 @@ export function drawSkillFX() {
     if (s.art !== 'cheonma') {
       for (let i = 0; i < 4; i++) {
         const y = ((1 - t) * H * 1.6 + i * 205) % H;
-        atWorld(s.x, y, () =>
+        atReach(s.x, y, () =>
           drawVfxSprite(s.art === 'rain' ? combatProjectileArt[6] : projectileArt[1], s.x, y, 48, 110, Math.PI, t),
         );
       }
@@ -350,7 +352,7 @@ export function drawSkillFX() {
         ctx.fill();
       } else ctx.fillRect(s.x - 3, 0, 6, H);
       ctx.restore();
-      atWorld(s.x, H * 0.36, () => drawVfxSprite(combatProjectileArt[7], s.x, H * 0.36, s.w * 3.2, 300, Math.PI, t));
+      atReach(s.x, H * 0.36, () => drawVfxSprite(combatProjectileArt[7], s.x, H * 0.36, s.w * 3.2, 300, Math.PI, t));
     }
   }
 }

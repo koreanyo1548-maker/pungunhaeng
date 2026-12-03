@@ -89,7 +89,7 @@ const GAP = () => hazardFace({ kind: 'orb', r: ORB_R }).edge + HERO_OUTLINE + 4,
   /** how far apart a fan's orbs arrive (px): at full health, and below 45% */
   FAN_STEP = { full: 160, low: 128 },
   /** seconds the second fan comes behind the first */
-  FAN_AFTER = 0.3;
+  FAN_AFTER = 0.6;
 function orb(x: number, y: number, vx: number, vy: number) {
   G.hazards.push({ kind: 'orb', x, y, vx, vy, r: ORB_R, warn: 0, color: region().color });
 }
@@ -102,8 +102,17 @@ function rowAround(gap: number, step: number) {
 }
 /** the first wall's gap: beside the hero's lane when the warning starts (the same lane rule as the top view) */
 export const firstGap = e => clamp(48 + e.safeLane * 96, 80, W - 80);
+const orbSpeed = () => 210 + Math.min(70, difficulty() * 14);
+/** a fan from the boss whose orbs arrive every `step` px outward from a gap at `gap` (sideways speeds set so each
+ *  arrives where meant) */
+function fan(e, gap: number, step: number) {
+  const speed = orbSpeed(),
+    originY = e.y + 40,
+    time = (G.player.y - originY) / speed;
+  for (const x of rowAround(gap, step)) orb(e.x, originY, (x - e.x) / time, speed);
+}
 function orbAttack(e) {
-  const speed = 210 + Math.min(70, difficulty() * 14),
+  const speed = orbSpeed(),
     originY = e.y + 40,
     // seconds an orb takes from the boss to the hero's line: sideways speeds are set so it arrives where meant
     time = (G.player.y - originY) / speed;
@@ -118,11 +127,9 @@ function orbAttack(e) {
     // middle. Its orbs arrive FAN_STEP apart, denser below 45% health.
     const step = e.hp < e.maxHp * 0.45 ? FAN_STEP.low : FAN_STEP.full,
       first = clamp(e.targetX + (e.volley % 4 ? -150 : 150), 80, W - 80);
-    for (const [after, gap] of [
-      [0, first],
-      [FAN_AFTER, first + (first < W / 2 ? step / 2 : -step / 2)],
-    ])
-      for (const x of rowAround(gap, step)) orb(e.x, originY - after * speed, (x - e.x) / (time + after), speed);
+    fan(e, first, step);
+    // the second is thrown FAN_AFTER s later (updateBoss)
+    e.lateFan = { wait: FAN_AFTER, gap: first + (first < W / 2 ? step / 2 : -step / 2), step };
   } else {
     // a burst of three at where the hero is now, one after another
     for (let i = 0; i < 3; i++) orb(e.x, originY - i * 46, (G.player.x - e.x) / (time + (i * 46) / speed), speed);
@@ -174,6 +181,13 @@ export function updateBoss(e, dt) {
   e.timer -= dt;
   e.cast = Math.max(0, (e.cast || 0) - dt);
   e.trailClock = (e.trailClock || 0) - dt;
+  // (원근: a fan's second throw, orbAttack)
+  if (e.lateFan && (e.lateFan.wait -= dt) <= 0) {
+    fan(e, e.lateFan.gap, e.lateFan.step);
+    e.lateFan = undefined;
+    e.cast = 0.32;
+    ring(e.x, e.y + 40, region().color, 5, 38, 0.2);
+  }
   if (e.action === 'enter') {
     e.y += (REST_Y - e.y) * (1 - Math.exp(-dt * 3));
     if (e.timer <= 0) {
@@ -185,7 +199,16 @@ export function updateBoss(e, dt) {
     if (e.timer <= 0) {
       e.action = 'attack';
       // (원근: from far away the charge runs on till it is out past the hero)
-      e.timer = e.pattern === 'dive' ? (planeRules ? (H + 140 - e.y) / 920 : 0.82) : e.pattern === 'fan' ? 1.2 : 1.5;
+      e.timer =
+        e.pattern === 'dive'
+          ? planeRules
+            ? (H + 140 - e.y) / 920
+            : 0.82
+          : e.pattern === 'fan'
+            ? planeRules
+              ? 1.5
+              : 1.2
+            : 1.5;
       e.attackTimer = 0;
       if (e.pattern === 'dive') {
         e.cast = 0.4;

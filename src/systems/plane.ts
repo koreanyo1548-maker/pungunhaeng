@@ -1,7 +1,7 @@
 // 원근 세계 규칙 (docs/perspective-world.md, 2026-12-02): in the perspective view (the default) things are not judged
 // as pictures overlapping on a flat screen but as faces. Whatever comes at the hero is a face that grows as it nears;
 // it is judged in the moment it crosses the hero's face — a thin slab of depth (SLAB) around the hero's line — and
-// only across: its body touching the hero's body hurts, its edge passing beside the hero's body is a 스침. Before and
+// only across: its body touching the hero's body hurts, its outline reaching the hero's picture is a 스침. Before and
 // behind the slab nothing touches, however the pictures overlap. The hero's own shots meet an enemy at that enemy's
 // depth in the same way (systems/loop.ts). The top view (`#view=top`) keeps its old rules: `planeRules` is false.
 import { G } from '../core/context';
@@ -26,7 +26,7 @@ export const SHOT_SLAB = 24;
 export const atPlane = (prevY: number, y: number) =>
   Math.max(prevY, y) >= PLAYER_Y - SLAB && Math.min(prevY, y) <= PLAYER_Y + SLAB;
 
-/** half widths of a face at the hero's depth: `body` hurts, `edge` (outside the body) is a 스침 */
+/** half widths of a face at the hero's depth: `body` hurts, `edge` (its outline) reaching the hero's picture is a 스침 */
 export type Face = { body: number; edge: number };
 
 /** One rule for every face (2026-12-02, one camera, core/view.ts): its drawn width at the hero's depth (its logical
@@ -74,5 +74,9 @@ export function hazardFace(h: { kind: string; r: number }): Face {
 
 /** its body meets the hero's body across */
 export const touches = (x: number, f: Face) => Math.abs(x - G.player.x) < f.body + HERO_BODY;
-/** its edge passes beside the hero's body (a 스침, when it does not touch) */
-export const brushes = (x: number, f: Face) => Math.abs(x - G.player.x) < f.edge + HERO_BODY;
+/** its outline reaches the hero's picture (a 스침, when the bodies do not touch). 2026-12-03 (사용자): before, its
+ *  outline had to reach the hero's small body, so a 운석 or a boss orb was a 스침 only within an 8-11 px band and
+ *  slipping between two bats of a row was none. */
+/** `reach`: the 스침 범위 multiplier (systems/hero-effects.ts grazeReach: 묵영's trait, 운무의 gear) widens the hero's
+ *  outline for 스침 (2026-12-03 사용자: before, it did nothing in this view) */
+export const brushes = (x: number, f: Face, reach = 1) => Math.abs(x - G.player.x) < f.edge + HERO_OUTLINE * reach;

@@ -1,7 +1,9 @@
 // 원근 시점 (render/perspective.ts, systems/plane.ts, docs/perspective-world.md): the game's default view since
 // 2026-12-02. Things are faces judged as they cross the hero's face: body = touch, edge = 스침, only inside a thin slab
 // at the hero's line. Checks, against the top view's old boxes:
-//   - a bat 30 px across touches, 60 px is a 스침, 100 px is nothing (both views);
+//   - a bat 30 px across touches, 60 px is a 스침, 150 px is nothing (both views); 100 px is a 스침 in the
+//     perspective view only (its wing reaches the hero's picture, 2026-12-03) and nothing in the top view;
+//   - 묵영 (스침 범위 +40% or more) widens that: 150 px is a 스침 in the perspective view, 175 px nothing;
 //   - a bat 35 px ahead of the hero touches in the top view but not in the perspective view (not at the hero's face);
 //   - a 운석 40 px across is a 스침 in the top view and a touch in the perspective view (its face is as drawn);
 //   - a 엽전 lies on the floor and comes with it in the perspective view; in the top view it pops up and falls;
@@ -71,9 +73,16 @@ try {
       at30: await g.eval(beside, [30, -4]),
       at60: await g.eval(beside, [60, -4]),
       at100: await g.eval(beside, [100, -4]),
+      at150: await g.eval(beside, [150, -4]),
       ahead: await g.eval(beside, [0, -35]),
       meteor40: await g.eval(meteorBeside, 40),
     };
+    if (view === 'ref') {
+      const hero = await g.eval(() => window.__g.state.hero);
+      await g.eval(() => (window.__g.state.hero = 'mukyoung'));
+      results.mukyoung = { at150: await g.eval(beside, [150, -4]), at175: await g.eval(beside, [175, -4]) };
+      await g.eval(h => (window.__g.state.hero = h), hero);
+    }
     // a 엽전 dropped mid-field: in the perspective view it lies on the floor and comes with it (A); in the top view it
     // pops up and falls as before
     results[view].coin = await g.eval(() => {
@@ -94,7 +103,15 @@ try {
   }
   assert.deepEqual(
     results.top,
-    { at30: [0, true], at60: [1, false], at100: [0, false], ahead: [0, true], meteor40: [1, false], coin: 'falls' },
+    {
+      at30: [0, true],
+      at60: [1, false],
+      at100: [0, false],
+      at150: [0, false],
+      ahead: [0, true],
+      meteor40: [1, false],
+      coin: 'falls',
+    },
     `top view: ${JSON.stringify(results.top)}`,
   );
   assert.deepEqual(
@@ -102,12 +119,18 @@ try {
     {
       at30: [0, true],
       at60: [1, false],
-      at100: [0, false],
+      at100: [1, false],
+      at150: [0, false],
       ahead: [0, false],
       meteor40: [0, true],
       coin: 'with the floor',
     },
     `perspective: ${JSON.stringify(results.ref)}`,
+  );
+  assert.deepEqual(
+    results.mukyoung,
+    { at150: [1, false], at175: [0, false] },
+    `perspective, 묵영's 스침 범위: ${JSON.stringify(results.mukyoung)}`,
   );
   console.log(
     `PASS faces at the hero's face slab, 엽전 on the floor: top ${JSON.stringify(results.top)}, perspective ${JSON.stringify(results.ref)}`,

@@ -196,7 +196,7 @@ function updateEnemies(dt: number): boolean {
           resolveRow(e, true);
           continue;
         }
-        if (!e.grazed && brushes(e.x, f)) {
+        if (!e.grazed && brushes(e.x, f, grazeReach())) {
           e.grazed = true;
           grazeEnemy(e);
           if (G.mode !== 'play') return false;
@@ -262,7 +262,7 @@ function updateHazards(dt: number): boolean {
           impact(h.x, h.y, '#ffbc7a', 40);
           burst(h.x, h.y, '#ffbc7a', 15, 180);
         }
-      } else if (!h.grazed && brushes(h.x, f)) {
+      } else if (!h.grazed && brushes(h.x, f, grazeReach())) {
         graze(h);
         if (G.mode !== 'play') return false;
       }

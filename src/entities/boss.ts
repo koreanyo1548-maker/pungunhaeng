@@ -108,9 +108,11 @@ function orbAttack(e) {
     const gap = e.gapX! + (e.volley % 2 ? (e.gapX! < W / 2 ? GAP_SHIFT : -GAP_SHIFT) : 0);
     for (const x of rowAround(gap, 64)) orb(x, originY, 0, speed * 0.9);
   } else if (e.volley % 2 === 0) {
-    // a fan from the boss, its gap 150 px to one side of where the hero was (the side turns each fan)
+    // a fan from the boss, its gap 150 px to one side of where the hero was (the side turns each fan). Its orbs arrive
+    // far enough apart that the hero's whole picture fits between any two (2 × GAP); below 45% health 160 px, where
+    // only its body does (2026-12-03 사용자: "피할 수 없을 것처럼 보이는 간격")
     const gap = clamp(e.targetX + (e.volley % 4 ? -150 : 150), 80, W - 80);
-    for (const x of rowAround(gap, e.hp < e.maxHp * 0.45 ? 80 : 96)) orb(e.x, originY, (x - e.x) / time, speed);
+    for (const x of rowAround(gap, e.hp < e.maxHp * 0.45 ? 160 : 2 * GAP())) orb(e.x, originY, (x - e.x) / time, speed);
   } else {
     // a burst of three at where the hero is now, one after another
     for (let i = 0; i < 3; i++) orb(e.x, originY - i * 46, (G.player.x - e.x) / (time + (i * 46) / speed), speed);

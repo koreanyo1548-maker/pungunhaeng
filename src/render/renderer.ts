@@ -10,7 +10,7 @@ import { clamp, fxRnd } from '../core/math';
 import { drawEnemy, drawEnemyAura, drawMartialPlayer } from './actors';
 import { drawCrystalAura, drawCrystalFlights, drawCrystalMark } from './crystal-art';
 import { drawBoxFly, drawEliteAura, drawEliteBar } from './elite-art';
-import { drawBanner, drawBossWarnings } from './boss-ui';
+import { drawBanner, drawBossRoads, drawBossWarnings } from './boss-ui';
 import { drawBossIntro, drawBossTrails, drawExtraFX, drawFinisher, drawPaintedFX, drawSkillFX } from './fx';
 import { drawMartialHazard, drawMartialShots, drawPickup } from './projectiles';
 import { roundRect } from './util';
@@ -42,6 +42,13 @@ export function draw() {
     ctx.restore();
     return;
   }
+  // (원근: the warning roads lie on the field, under every enemy, the boss and the hero; the user, 2026-12-03)
+  if (perspectiveOn()) {
+    for (const h of G.hazards)
+      if (h.warn > 0 && h.kind !== 'spear')
+        drawRoad(h.x - hazardFace(h).edge, h.x + hazardFace(h).edge, '#ff4a3a', 0.75 + Math.sin(h.warn * 18) * 0.25);
+    drawBossRoads();
+  }
   drawFootprints();
   drawBossTrails();
 
@@ -66,11 +73,8 @@ export function draw() {
       ctx.restore();
       continue;
     }
-    if (h.warn > 0 && perspectiveOn()) {
-      // (원근: the lane it will come down, drawn on the floor as a road's lane lines, docs/perspective-world.md)
-      drawRoad(h.x - hazardFace(h).edge, h.x + hazardFace(h).edge, '#ff4a3a', 0.75 + Math.sin(h.warn * 18) * 0.25);
-      continue;
-    }
+    // (원근: drawn first, under everything, above)
+    if (h.warn > 0 && perspectiveOn()) continue;
     if (h.warn > 0) {
       const alpha = 0.25 + Math.sin(h.warn * 24) * 0.12;
       ctx.fillStyle = `rgba(255,115,70,${alpha})`;

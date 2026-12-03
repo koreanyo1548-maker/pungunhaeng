@@ -85,7 +85,11 @@ export function telegraphBoss(e) {
 export const ORB_R = 16;
 const GAP = () => hazardFace({ kind: 'orb', r: ORB_R }).edge + HERO_OUTLINE + 4,
   /** how far a wall's gap moves from one wall to the next (px; walls come 0.5 s apart) */
-  GAP_SHIFT = 120;
+  GAP_SHIFT = 120,
+  /** how far apart a fan's orbs arrive (px): at full health, and below 45% */
+  FAN_STEP = { full: 160, low: 128 },
+  /** seconds the second fan comes behind the first */
+  FAN_AFTER = 0.3;
 function orb(x: number, y: number, vx: number, vy: number) {
   G.hazards.push({ kind: 'orb', x, y, vx, vy, r: ORB_R, warn: 0, color: region().color });
 }
@@ -108,11 +112,17 @@ function orbAttack(e) {
     const gap = e.gapX! + (e.volley % 2 ? (e.gapX! < W / 2 ? GAP_SHIFT : -GAP_SHIFT) : 0);
     for (const x of rowAround(gap, 64)) orb(x, originY, 0, speed * 0.9);
   } else if (e.volley % 2 === 0) {
-    // a fan from the boss, its gap 150 px to one side of where the hero was (the side turns each fan). Its orbs arrive
-    // far enough apart that the hero's whole picture fits between any two (2 × GAP); below 45% health 160 px, where
-    // only its body does (2026-12-03 사용자: "피할 수 없을 것처럼 보이는 간격")
-    const gap = clamp(e.targetX + (e.volley % 4 ? -150 : 150), 80, W - 80);
-    for (const x of rowAround(gap, e.hp < e.maxHp * 0.45 ? 160 : 2 * GAP())) orb(e.x, originY, (x - e.x) / time, speed);
+    // two fans from the boss, the second FAN_AFTER s behind with its orbs half a step over (2026-12-03 사용자: wide
+    // enough to read as dodgeable, "피할 수 없을 것처럼 보이는 간격", and two to keep the threat). The first's gap is
+    // 150 px to one side of where the hero was (the side turns each time); the second's moves half a step toward the
+    // middle. Its orbs arrive FAN_STEP apart, denser below 45% health.
+    const step = e.hp < e.maxHp * 0.45 ? FAN_STEP.low : FAN_STEP.full,
+      first = clamp(e.targetX + (e.volley % 4 ? -150 : 150), 80, W - 80);
+    for (const [after, gap] of [
+      [0, first],
+      [FAN_AFTER, first + (first < W / 2 ? step / 2 : -step / 2)],
+    ])
+      for (const x of rowAround(gap, step)) orb(e.x, originY - after * speed, (x - e.x) / (time + after), speed);
   } else {
     // a burst of three at where the hero is now, one after another
     for (let i = 0; i < 3; i++) orb(e.x, originY - i * 46, (G.player.x - e.x) / (time + (i * 46) / speed), speed);
@@ -204,7 +214,8 @@ export function updateBoss(e, dt) {
       e.attackTimer -= dt;
       if (e.attackTimer <= 0) {
         bossAttack(e);
-        e.attackTimer = e.pattern === 'fan' ? 0.4 : 0.5;
+        // (원근: after a fan, the wait is FAN_AFTER longer, so the next burst comes after its second fan, not with it)
+        e.attackTimer = e.pattern === 'fan' ? 0.4 + (planeRules && e.volley % 2 ? FAN_AFTER : 0) : 0.5;
       }
     }
     if (e.timer <= 0) {

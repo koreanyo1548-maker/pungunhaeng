@@ -14,8 +14,9 @@ export const perspectiveView = !(typeof location !== 'undefined' && /[#&]view=to
 
 /** how much larger a thing is drawn and hit than its logical numbers in the perspective view (1 in the top view) */
 export const WORLD = perspectiveView ? 1.45 : 1;
-/** how much larger the boss is than its own numbers, on top of WORLD (drawn 2.1 × in all) */
-export const BOSS_LOOK = perspectiveView ? 2.1 / 1.45 : 1;
+/** how much larger the boss is than its own numbers, on top of WORLD (drawn 1.68 × in all; 2026-12-03 사용자: 20%
+ *  smaller, it was 2.1 ×) */
+export const BOSS_LOOK = perspectiveView ? 1.68 / 1.45 : 1;
 /** hit sizes in this view, as before (the boss's includes its BOSS_LOOK) */
 export const HIT = { hero: WORLD, enemy: WORLD, boss: WORLD * BOSS_LOOK };
 

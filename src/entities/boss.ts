@@ -80,8 +80,9 @@ export function telegraphBoss(e) {
  *    shown during the warning;
  *  - 'fan', by turns: a fan from the boss with its gap away from where the hero was (denser below 45% health), then a
  *    burst of three at where the hero is now. */
-const ORB_R = 20,
-  GAP = () => hazardFace({ kind: 'orb', r: ORB_R }).edge + HERO_OUTLINE + 4,
+/** a boss orb's radius (2026-12-03 사용자: 20% smaller, it was 20) */
+export const ORB_R = 16;
+const GAP = () => hazardFace({ kind: 'orb', r: ORB_R }).edge + HERO_OUTLINE + 4,
   /** how far a wall's gap moves from one wall to the next (px; walls come 0.5 s apart) */
   GAP_SHIFT = 120;
 function orb(x: number, y: number, vx: number, vy: number) {
@@ -102,7 +103,7 @@ function orbAttack(e) {
     // seconds an orb takes from the boss to the hero's line: sideways speeds are set so it arrives where meant
     time = (G.player.y - originY) / speed;
   if (e.pattern === 'lanes') {
-    // a solid wall (orbs closer than their glow) with the gap; every other wall has it GAP_SHIFT toward the middle
+    // a solid wall (glows meeting, no room between bodies) with the gap; every other wall has it GAP_SHIFT toward the middle
     const gap = e.gapX! + (e.volley % 2 ? (e.gapX! < W / 2 ? GAP_SHIFT : -GAP_SHIFT) : 0);
     for (const x of rowAround(gap, 64)) orb(x, originY, 0, speed * 0.9);
   } else if (e.volley % 2 === 0) {

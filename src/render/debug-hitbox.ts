@@ -1,7 +1,7 @@
 // `#hitbox` in the address (with or without #debug): the hit sizes the game uses, drawn where they are. They come
 // from the same numbers the game checks, so what is drawn is what is hit. Display only.
 //   - the perspective view (systems/plane.ts): each face as a bar across it at its depth — red its body (touching
-//     hurts), dashed yellow out to its edge (스침) — the hero's body in green, and the hero's face slab (two lines):
+//     hurts), dashed yellow out to its edge — the hero's body in green and its picture dashed yellow (a 스침 when the yellows meet), and the hero's face slab (two lines):
 //     only while a face is inside the slab does it touch or brush the hero;
 //   - the top view: the old boxes around each thing (red touching, dashed yellow 스침), green the hero's point.
 import { G } from '../core/context';
@@ -9,7 +9,7 @@ import { PLAYER_Y, ctx } from '../core/dom';
 import { TUNE } from '../data/tune';
 import { bossR, enemyR, heroR } from '../core/view';
 import { grazeReach } from '../systems/hero-effects';
-import { HERO_BODY, SLAB, enemyFace, hazardFace, planeRules } from '../systems/plane';
+import { HERO_BODY, HERO_OUTLINE, SLAB, enemyFace, hazardFace, planeRules } from '../systems/plane';
 import { project } from './perspective';
 
 const ON = typeof location !== 'undefined' && /[#&]hitbox\b/.test(location.hash);
@@ -70,6 +70,8 @@ export function drawHitboxes() {
         true,
         false,
       );
+    // a 스침 when a thing's dashed outline reaches the hero's (its picture)
+    box(G.player.x, G.player.y, HERO_OUTLINE, 8, '#ffe14d', true);
     box(G.player.x, G.player.y, HERO_BODY, 8, '#3dff7a');
     for (const e of G.enemies) {
       if (e.dead) continue;

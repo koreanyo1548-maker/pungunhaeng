@@ -1,7 +1,7 @@
-import { dualShotArt } from '../core/battle-item-art';
+import { pickupPicture } from '../core/pickup-art';
 import { G } from '../core/context';
 import { profile } from '../core/profile';
-import { artImage, skillImage, propArt } from '../core/assets';
+import { artImage, skillImage } from '../core/assets';
 import { $, H, W } from '../core/dom';
 import { fmt } from '../core/math';
 import { BR } from '../data/branches';
@@ -38,7 +38,7 @@ export function showBank() {
   const heroes = PLAYABLE_HEROES.filter(id => profile.heroes[id] > 0).length,
     canDraw = profile.coins >= DRAW_COST;
   $('hubHeroes').textContent = `${heroes} / ${PLAYABLE_HEROES.length}`;
-  $('hubDraw').textContent = canDraw ? '뽑기 가능' : `1회 ${DRAW_COST}냥`;
+  $('hubDraw').textContent = canDraw ? '뽑기 가능' : `1회 ${DRAW_COST} 골드`;
   $('hubBadge').classList.toggle('hidden', !canDraw);
   $('openGacha').classList.toggle('ready', canDraw);
 }
@@ -152,14 +152,13 @@ export function syncSwapHUD() {
   ub.classList.toggle('veil', veil);
 }
 
-const itemIcons = new Map<string, string>();
 /** Timed item effects stay readable without repeated labels over the player. */
 function syncItemTimers() {
   const effects = [
-    ['magnet', 6, '자석'],
-    ['double', 7, '점수 두 배'],
-    ['dual', -1, '듀얼샷'],
-    ['hyper', 5, '무적'],
+    ['magnet', '자석'],
+    ['double', '점수 두 배'],
+    ['dual', '듀얼샷'],
+    ['hyper', '무적'],
   ] as const;
   const key = effects.map(([id]) => Math.ceil(G.state[id])).join();
   const box = $('itemTimers');
@@ -167,9 +166,8 @@ function syncItemTimers() {
   box.dataset.key = key;
   box.innerHTML = effects
     .filter(([id]) => G.state[id] > 0)
-    .map(([id, index, name]) => {
-      if (!itemIcons.has(id)) itemIcons.set(id, (index < 0 ? dualShotArt() : propArt[index]).toDataURL());
-      return `<span aria-label="${name} ${Math.ceil(G.state[id])}초" title="${name}"><img src="${itemIcons.get(id)}" alt="">${Math.ceil(G.state[id])}s</span>`;
+    .map(([id, name]) => {
+      return `<span aria-label="${name} ${Math.ceil(G.state[id])}초" title="${name}"><img src="${pickupPicture(id)}" alt="">${Math.ceil(G.state[id])}s</span>`;
     })
     .join('');
 }

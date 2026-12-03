@@ -123,7 +123,7 @@ export const HEROES: Record<HeroId, Hero> = {
       name: '복전',
       // 엽전 a kill drops, ×2 (2026-11-30: was a magnet; the 필살기 엽전 비 and this combine)
       value: () => 1,
-      desc: () => '처치 시 엽전 2배',
+      desc: () => '처치 시 골드 2배',
     },
   },
   cheongwan: {
@@ -149,7 +149,7 @@ export const HEROES: Record<HeroId, Hero> = {
     trait: {
       name: '음풍보',
       value: L => 0.5 + 0.1 * L,
-      desc: L => `처치 시 엽전 +${pct(0.5 + 0.1 * L)}`,
+      desc: L => `처치 시 골드 +${pct(0.5 + 0.1 * L)}`,
     },
   },
   soun: {

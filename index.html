@@ -21,7 +21,7 @@
         <canvas id="canvas" width="480" height="800" aria-label="드래그로 이동하는 자동 공격 슈팅 게임 화면"></canvas>
         <div class="hud hidden" id="hud">
           <div class="hud-top">
-            <span class="run-coins"><img id="runCoinIcon" alt="" /><b id="runCoins" aria-label="획득 재화">0</b></span>
+            <span class="run-coins"><img id="runCoinIcon" alt="" /><b id="runCoins" aria-label="획득 골드">0</b></span>
             <div class="score"><span>점수</span><strong id="score">0</strong><small id="best">최고 0</small></div>
             <div class="flight">
               <span id="distance">0 m</span>
@@ -58,7 +58,7 @@
         </div>
         <div class="overlay title-screen" id="intro">
           <div class="title-bar">
-            <span class="coin-chip"><img id="bankIcon" alt="" /><b id="bankCoins">0냥</b></span>
+            <span class="coin-chip"><img id="bankIcon" alt="" /><b id="bankCoins" aria-label="보유 골드">0</b></span>
             <button id="openSettings" class="icon-button" aria-label="설정">
               <img src="./src/assets/images/lobby/settings.webp" alt="" draggable="false" />
             </button>
@@ -119,9 +119,9 @@
               <div class="result-total"><span>최종 점수</span><strong id="finalScore">0</strong></div>
             </div>
             <div class="result-section">
-              <h4>획득 재화</h4>
+              <h4>획득 골드</h4>
               <div id="coinRows"></div>
-              <div class="result-total"><span>보관</span><strong class="coin" id="bankedCoins">0냥</strong></div>
+              <div class="result-total"><span>보관</span><strong class="coin" id="bankedCoins">0</strong></div>
             </div>
             <div class="result-section hidden" id="gearSection">
               <h4><img class="result-box-icon" id="gearBoxIcon" alt="" draggable="false" />장비 상자</h4>

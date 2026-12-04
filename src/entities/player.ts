@@ -102,28 +102,25 @@ export function updateMartialMotion(dt, oldX) {
       emit('step', { x: oldX });
     }
     present.burst(G.player.x, G.player.y + 31, tier === 0 ? '#d7bd8b' : '#adf4e7', tier === 0 ? 6 : 4, 85);
-    if (!reduced)
-      G.afterimages.push({ x: oldX, y: G.player.y, pose: heroPose(), angle: G.player.tilt, life: 0.22, total: 0.22 });
+    if (!reduced) present.afterimage({ x: oldX, y: G.player.y, pose: heroPose(), angle: G.player.tilt, life: 0.22 });
   }
   if ((speed > 80 || G.state.hyper > 0) && G.state.ghostTimer <= 0 && !reduced) {
     G.state.ghostTimer = 0.065;
-    G.afterimages.push({ x: oldX, y: G.player.y + 5, pose: heroPose(), angle: G.player.tilt, life: 0.24, total: 0.24 });
+    present.afterimage({ x: oldX, y: G.player.y + 5, pose: heroPose(), angle: G.player.tilt, life: 0.24 });
   }
-  if (G.afterimages.length > 8) G.afterimages.splice(0, G.afterimages.length - 8);
   G.state.trailTimer -= dt;
   if (G.state.trailTimer <= 0) {
     G.state.trailTimer = tier === 0 ? 0.18 : tier === 1 ? 0.1 : 0.055;
     if (tier === 0) {
-      G.footprints.push({
+      present.footprint({
         x: G.player.x + (Math.floor(G.state.runPhase / Math.PI) % 2 ? 9 : -9),
         y: G.player.y + 39,
         life: 0.5,
-        total: 0.5,
         tier: 0,
       });
       present.burst(G.player.x, G.player.y + 39, '#d7c89e', 2, 35);
     } else if (tier === 2 || G.state.hyper > 0)
-      G.particles.push({
+      present.particle({
         x: G.player.x + fxRnd(-9, 9),
         y: G.player.y + 40,
         vx: fxRnd(-12, 12),
@@ -135,7 +132,7 @@ export function updateMartialMotion(dt, oldX) {
       });
   }
   if (tier === 1 && Math.sin(G.state.jumpPhase) >= 0 && Math.sin(G.state.jumpPhase - dt * 5) < 0) {
-    G.footprints.push({ x: G.player.x, y: G.player.y + 40, life: 0.9, total: 0.9, tier: 1 });
+    present.footprint({ x: G.player.x, y: G.player.y + 40, life: 0.9, tier: 1 });
     present.ring(G.player.x, G.player.y + 35, '#ddffe6', 5, 42, 0.32);
     present.burst(G.player.x, G.player.y + 35, '#bcdfcc', 6, 65);
   }

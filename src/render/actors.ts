@@ -1,3 +1,4 @@
+import { FX } from './fx-state';
 import { TUNE } from '../data/tune';
 import { perspectiveView } from '../core/view';
 import { CHEST_ORIGIN_Y } from '../core/battle-item-art';
@@ -138,7 +139,7 @@ export function drawMartialPlayer() {
     ctx.fill();
     ctx.restore();
   }
-  for (const a of G.afterimages) drawHeroSprite(a.pose, a.x, a.y, a.angle, (a.life / a.total) * 0.32, true);
+  for (const a of FX.afterimages) drawHeroSprite(a.pose, a.x, a.y, a.angle, (a.life / a.total) * 0.32, true);
   ctx.save();
   if (G.player.inv > 0 && G.state.hyper <= 0) ctx.globalAlpha = 0.6 + Math.abs(Math.sin(G.time * 20)) * 0.4;
   if (tier === 1 && !perspectiveView) {

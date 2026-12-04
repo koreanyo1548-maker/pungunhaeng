@@ -184,7 +184,7 @@ export function kill(e, byHyper = false) {
     G.hitstop = Math.max(G.hitstop, e.boss ? 0.09 : 0.018);
   }
   if (e.boss) {
-    G.finisher = { x: e.x, y: e.y, life: 1.25, total: 1.25 };
+    present.finisher(e.x, e.y);
     for (let i = 0; i < 5; i++)
       present.paintFX(
         3,

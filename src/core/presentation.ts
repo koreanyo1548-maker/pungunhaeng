@@ -8,7 +8,8 @@ export interface Presentation {
   // ---- effects on the field (render/fx.ts)
   burst(x: number, y: number, color: string, n?: number, force?: number): void;
   impact(x: number, y: number, color: string, size?: number): void;
-  label(text: string, x: number, y: number, color?: string, size?: number): void;
+  /** a label; `delay` seconds before it shows */
+  label(text: string, x: number, y: number, color?: string, size?: number, delay?: number): void;
   paintFX(
     row: number,
     x: number,
@@ -22,6 +23,31 @@ export interface Presentation {
   ring(x: number, y: number, color: string, r?: number, max?: number, life?: number): void;
   /** a falling enemy left where it fell (`life` seconds) */
   wreck(e: Foe, life: number): void;
+  /** one particle (dust under the hero's feet) */
+  particle(p: {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    life: number;
+    max: number;
+    r: number;
+    color: string;
+  }): void;
+  /** the hero's afterimage as it steps or runs fast (at most 8 kept) */
+  afterimage(a: { x: number; y: number; pose: number; angle: number; life: number }): void;
+  /** a footprint on the ground (tier 0: running, 1: a 경공 landing) */
+  footprint(f: { x: number; y: number; life: number; tier: number }): void;
+  /** a column strike's picture (its damage is already done) */
+  strike(s: { x: number; y: number; skill?: string; w: number; color: string; art?: string; life: number }): void;
+  /** column strikes age (called where the 권능 step, systems/abilities.ts) */
+  ageStrikes(dt: number): void;
+  /** the boss's afterimage as it charges */
+  bossTrail(t: { type: number; x: number; y: number; size: number; pose: number; life: number }): void;
+  /** the boss's name card as it comes */
+  bossIntro(i: { type: number; name: string; color: string; life: number }): void;
+  /** the boss's finishing flash where it fell */
+  finisher(x: number, y: number): void;
   /** a hit or a kill's chips on an enemy (render/contact-fx.ts) */
   contactFX(e: Foe, finishing?: boolean): void;
   /** a pixelfx effect; false when it is off or full (the caller shows a simpler effect) */
@@ -61,6 +87,14 @@ export const present: Presentation = {
   paintFX: nothing,
   ring: nothing,
   wreck: nothing,
+  particle: nothing,
+  afterimage: nothing,
+  footprint: nothing,
+  strike: nothing,
+  ageStrikes: nothing,
+  bossTrail: nothing,
+  bossIntro: nothing,
+  finisher: nothing,
   contactFX: nothing,
   pfx: () => false,
   pfxOn: () => false,

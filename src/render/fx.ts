@@ -1,3 +1,4 @@
+import { FX } from './fx-state';
 import { battleChestFrame, CHEST_ORIGIN_Y } from '../core/battle-item-art';
 import { updateSkillAnimations, drawSkillFrame } from '../render/skill-animation';
 import { updateCrystalFlights } from './crystal-art';
@@ -19,7 +20,7 @@ export function burst(x, y, color, n = 12, force = 150) {
   for (let i = 0; i < n; i++) {
     const a = fxRnd(0, Math.PI * 2),
       s = fxRnd(force * 0.2, force);
-    G.particles.push({
+    FX.particles.push({
       x,
       y,
       vx: Math.cos(a) * s,
@@ -32,13 +33,13 @@ export function burst(x, y, color, n = 12, force = 150) {
   }
 }
 export function ring(x, y, color, r = 10, max = 70, life = 0.35) {
-  G.rings.push({ x, y, color, r, max, life, total: life });
+  FX.rings.push({ x, y, color, r, max, life, total: life });
 }
 export function label(text, x, y, color = '#ffe7a0', size = 18) {
-  G.labels.push({ text, x, y, color, size, life: 0.9, total: 0.9 });
+  FX.labels.push({ text, x, y, color, size, life: 0.9, total: 0.9 });
 }
 export function impact(x, y, color, size = 40) {
-  G.impacts.push({ x, y, color, size, life: 0.28, total: 0.28 });
+  FX.impacts.push({ x, y, color, size, life: 0.28, total: 0.28 });
 }
 export function effects(dt) {
   updateSkillAnimations(dt);
@@ -47,14 +48,14 @@ export function effects(dt) {
   updatePaintedFX(dt);
   updateContactFX(dt);
   updatePfx(dt);
-  for (const a of G.afterimages) a.life -= dt;
-  G.afterimages = G.afterimages.filter(a => a.life > 0);
-  for (const f of G.footprints) {
+  for (const a of FX.afterimages) a.life -= dt;
+  FX.afterimages = FX.afterimages.filter(a => a.life > 0);
+  for (const f of FX.footprints) {
     f.life -= dt;
     f.y += dt * 185;
   }
-  G.footprints = G.footprints.filter(f => f.life > 0);
-  for (const w of G.wrecks) {
+  FX.footprints = FX.footprints.filter(f => f.life > 0);
+  for (const w of FX.wrecks) {
     w.life -= dt;
     w.y += dt * 90;
     w.angle += dt * w.spin;
@@ -66,25 +67,25 @@ export function effects(dt) {
       }
     }
   }
-  G.wrecks = G.wrecks.filter(w => w.life > 0);
-  for (const f of G.impacts) f.life -= dt;
-  G.impacts = G.impacts.filter(f => f.life > 0);
+  FX.wrecks = FX.wrecks.filter(w => w.life > 0);
+  for (const f of FX.impacts) f.life -= dt;
+  FX.impacts = FX.impacts.filter(f => f.life > 0);
   if (G.banner) {
     G.banner.life -= dt;
     if (G.banner.life <= 0) G.banner = null;
   }
-  for (const p of G.particles) {
+  for (const p of FX.particles) {
     p.life -= dt;
     p.x += p.vx * dt;
     p.y += p.vy * dt;
     p.vx *= Math.exp(-dt * 3);
     p.vy += dt * 55;
   }
-  G.particles = G.particles.filter(p => p.life > 0);
-  if (G.particles.length > 650) G.particles.splice(0, G.particles.length - 650);
-  for (const r of G.rings) r.life -= dt;
-  G.rings = G.rings.filter(r => r.life > 0);
-  for (const l of G.labels) {
+  FX.particles = FX.particles.filter(p => p.life > 0);
+  if (FX.particles.length > 650) FX.particles.splice(0, FX.particles.length - 650);
+  for (const r of FX.rings) r.life -= dt;
+  FX.rings = FX.rings.filter(r => r.life > 0);
+  for (const l of FX.labels) {
     if (l.delay > 0) {
       l.delay -= dt;
       continue;
@@ -92,17 +93,17 @@ export function effects(dt) {
     l.life -= dt;
     l.y -= dt * 32;
   }
-  G.labels = G.labels.filter(l => l.life > 0);
+  FX.labels = FX.labels.filter(l => l.life > 0);
   if (G.toastTimer > 0) {
     G.toastTimer -= dt;
     if (G.toastTimer <= 0) $('toast').classList.remove('show');
   }
 }
 export function drawExtraFX() {
-  for (const w of G.wrecks) atWorld(w.x, w.y, () => drawWreck(w));
+  for (const w of FX.wrecks) atWorld(w.x, w.y, () => drawWreck(w));
   drawContactFX();
   drawPfx();
-  for (const f of G.impacts) atWorld(f.x, f.y, () => drawImpact(f));
+  for (const f of FX.impacts) atWorld(f.x, f.y, () => drawImpact(f));
 }
 /** a fallen enemy fading (원근 시점 테스트: drawn at its projected place, as an enemy) */
 function drawWreck(w) {
@@ -146,28 +147,28 @@ function drawImpact(f) {
   }
 }
 export function paintFX(row, x, y, size, life = 0.35, angle = 0, delay = 0, alpha = 1) {
-  if (G.paintedFX.length >= 80) G.paintedFX.shift();
-  G.paintedFX.push({ row, x, y, size, life, total: life, angle, delay, alpha });
+  if (FX.paintedFX.length >= 80) FX.paintedFX.shift();
+  FX.paintedFX.push({ row, x, y, size, life, total: life, angle, delay, alpha });
 }
 export function updatePaintedFX(dt) {
-  for (const f of G.paintedFX) {
+  for (const f of FX.paintedFX) {
     if (f.delay > 0) f.delay -= dt;
     else f.life -= dt;
   }
-  G.paintedFX = G.paintedFX.filter(f => f.life > 0);
-  for (const f of G.bossTrails) f.life -= dt;
-  G.bossTrails = G.bossTrails.filter(f => f.life > 0).slice(-6);
-  if (G.bossIntro) {
-    G.bossIntro.life -= dt;
-    if (G.bossIntro.life <= 0) G.bossIntro = null;
+  FX.paintedFX = FX.paintedFX.filter(f => f.life > 0);
+  for (const f of FX.bossTrails) f.life -= dt;
+  FX.bossTrails = FX.bossTrails.filter(f => f.life > 0).slice(-6);
+  if (FX.bossIntro) {
+    FX.bossIntro.life -= dt;
+    if (FX.bossIntro.life <= 0) FX.bossIntro = null;
   }
-  if (G.finisher) {
-    G.finisher.life -= dt;
-    if (G.finisher.life <= 0) G.finisher = null;
+  if (FX.finisher) {
+    FX.finisher.life -= dt;
+    if (FX.finisher.life <= 0) FX.finisher = null;
   }
 }
 export function drawPaintedFX() {
-  for (const f of G.paintedFX) if (f.delay <= 0) atWorld(f.x, f.y, () => drawPainted(f));
+  for (const f of FX.paintedFX) if (f.delay <= 0) atWorld(f.x, f.y, () => drawPainted(f));
 }
 function drawPainted(f) {
   {
@@ -185,7 +186,7 @@ function drawPainted(f) {
   }
 }
 export function drawBossTrails() {
-  for (const f of G.bossTrails)
+  for (const f of FX.bossTrails)
     atWorld(
       f.x,
       f.y,
@@ -225,8 +226,8 @@ export function drawBossSeal(e) {
   ctx.restore();
 }
 export function drawBossIntro() {
-  if (!G.bossIntro) return;
-  const b = G.bossIntro,
+  if (!FX.bossIntro) return;
+  const b = FX.bossIntro,
     age = b.total - b.life,
     fade = Math.min(1, age * 5, b.life * 4),
     arrive = 1 - (1 - clamp(age / 0.35, 0, 1)) ** 3;
@@ -271,8 +272,8 @@ export function drawBossIntro() {
   ctx.restore();
 }
 export function drawFinisher() {
-  if (!G.finisher || reduced) return;
-  const f = G.finisher,
+  if (!FX.finisher || reduced) return;
+  const f = FX.finisher,
     age = f.total - f.life;
   ctx.save();
   // Short diagonal finishing cut, followed by an expanding seal; never a long whiteout.
@@ -299,7 +300,7 @@ export function drawFinisher() {
 }
 export function drawSkillFX() {
   // Damage is still resolved instantly along the full column; the slim trail marks its reach.
-  for (const s of G.strikes) {
+  for (const s of FX.strikes) {
     const t = s.life / s.total;
     ctx.save();
     ctx.strokeStyle = s.color;

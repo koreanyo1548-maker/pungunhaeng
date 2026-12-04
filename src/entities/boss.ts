@@ -22,7 +22,7 @@ export function bossSpawn() {
   G.shots = [];
   G.rows.clear();
   G.banner = null;
-  G.bossIntro = { type: region().type, life: 2, total: 2, name: region().boss, color: region().color };
+  present.bossIntro({ type: region().type, life: 2, name: region().boss, color: region().color });
   present.ring(240, 300, region().color, 10, 300, 1.1);
   tone(130, 0.5, 'sawtooth', 0.1, 80);
 }

@@ -1,3 +1,4 @@
+import { FX } from '../render/fx-state';
 import { liveBoss } from '../core/state-types';
 import { syncHUD } from '../ui/hud';
 import { runSeed } from '../core/rng';
@@ -61,7 +62,7 @@ if (location.hash.includes('debug'))
     },
     /** the floating score and combat labels on screen */
     get labels() {
-      return G.labels;
+      return FX.labels;
     },
     /** drop a pickup ('coin', 'hyper', 'magnet', 'double') at (x, y), as a kill would */
     addPickup,

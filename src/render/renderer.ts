@@ -1,3 +1,4 @@
+import { FX } from './fx-state';
 import { BOSS_LOOK } from '../core/view';
 import { HAZARD_KINDS } from '../data/hazard-kinds';
 import { hazardFace } from '../systems/plane';
@@ -104,7 +105,7 @@ export function draw() {
   // (the clones and swords each at their own place: render/hero-effects.ts)
   drawHeroEffect();
   drawSkillAnimations();
-  for (const p of G.particles) {
+  for (const p of FX.particles) {
     ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
     ctx.fillStyle = p.color;
     atWorld(p.x, p.y, () => {
@@ -116,7 +117,7 @@ export function draw() {
     });
   }
   ctx.globalAlpha = 1;
-  for (const r of G.rings) {
+  for (const r of FX.rings) {
     ctx.strokeStyle = r.color;
     ctx.globalAlpha = r.life / r.total;
     ctx.lineWidth = (3 * r.life) / r.total;
@@ -132,7 +133,7 @@ export function draw() {
   for (const h of farFirst(G.hazards))
     if (h.warn <= 0)
       HAZARD_KINDS[h.kind].inAir ? atAir(h, () => drawMartialHazard(h)) : atWorld(h.x, h.y, () => drawMartialHazard(h));
-  for (const l of G.labels) {
+  for (const l of FX.labels) {
     if (l.delay > 0) continue;
     ctx.globalAlpha = Math.min(1, l.life * 3);
     ctx.fillStyle = l.color;

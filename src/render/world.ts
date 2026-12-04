@@ -1,3 +1,4 @@
+import { FX } from './fx-state';
 import { atWorld, perspectiveOn } from './perspective';
 import { G } from '../core/context';
 import { H, W, ctx } from '../core/dom';
@@ -61,7 +62,7 @@ export function background() {
 }
 export function drawFootprints() {
   if (perspectiveOn()) return;
-  for (const f of G.footprints) atWorld(f.x, f.y, () => drawFootprint(f));
+  for (const f of FX.footprints) atWorld(f.x, f.y, () => drawFootprint(f));
 }
 function drawFootprint(f) {
   {

@@ -1,0 +1,81 @@
+// What the game shows, as the rules see it (2026-12-04, docs/refactor-audit.md 5단계: D — the rules depend on this
+// port, not on the renderer or the HUD). Rules (systems/, entities/) call `present.*`; the renderer and the HUD fill
+// it in once at start (render/present-install.ts, from main.ts). Calls are synchronous and in the same order as
+// before, so nothing is drawn differently. Until it is filled in, every call does nothing.
+import type { Foe } from './state-types';
+
+export interface Presentation {
+  // ---- effects on the field (render/fx.ts)
+  burst(x: number, y: number, color: string, n?: number, force?: number): void;
+  impact(x: number, y: number, color: string, size?: number): void;
+  label(text: string, x: number, y: number, color?: string, size?: number): void;
+  paintFX(
+    row: number,
+    x: number,
+    y: number,
+    size: number,
+    life?: number,
+    angle?: number,
+    delay?: number,
+    alpha?: number,
+  ): void;
+  ring(x: number, y: number, color: string, r?: number, max?: number, life?: number): void;
+  /** a falling enemy left where it fell (`life` seconds) */
+  wreck(e: Foe, life: number): void;
+  /** a hit or a kill's chips on an enemy (render/contact-fx.ts) */
+  contactFX(e: Foe, finishing?: boolean): void;
+  /** a pixelfx effect; false when it is off or full (the caller shows a simpler effect) */
+  pfx(kind: string, x: number, y: number, extra?: Record<string, unknown>): boolean;
+  /** pixelfx effects are on */
+  pfxOn(): boolean;
+  // ---- 권능 and callouts (render/skill-animation.ts, render/callout.ts)
+  /** a 권능's animation; false when it has none (the caller shows a plain effect) */
+  skillCue(
+    id: string,
+    x: number,
+    y: number,
+    size?: number,
+    impact?: boolean,
+    follow?: boolean,
+    area?: boolean,
+    effectRow?: number,
+  ): boolean;
+  skillBurst(id: string, x: number, y: number, size: number, duration: number, color: string): void;
+  queueSkillLearn(id: string): void;
+  skillCallout(s: { id: string }): void;
+  resetCallout(s: object): void;
+  actionCallout(kind: string): void;
+  /** a 권능 결정체 flying to its strip (render/crystal-art.ts) */
+  startCrystalFlight(x: number, y: number): void;
+  // ---- the HUD (ui/hud.ts)
+  syncHUD(): void;
+  notify(text: string, duration?: number, portrait?: string): void;
+  announce(top: string, title: string, sub: string, color?: string, duration?: number): void;
+}
+
+const nothing = () => {};
+export const present: Presentation = {
+  burst: nothing,
+  impact: nothing,
+  label: nothing,
+  paintFX: nothing,
+  ring: nothing,
+  wreck: nothing,
+  contactFX: nothing,
+  pfx: () => false,
+  pfxOn: () => false,
+  skillCue: () => false,
+  skillBurst: nothing,
+  queueSkillLearn: nothing,
+  skillCallout: nothing,
+  resetCallout: nothing,
+  actionCallout: nothing,
+  startCrystalFlight: nothing,
+  syncHUD: nothing,
+  notify: nothing,
+  announce: nothing,
+};
+/** the renderer and the HUD fill the port in (render/present-install.ts) */
+export function installPresentation(p: Presentation) {
+  Object.assign(present, p);
+}

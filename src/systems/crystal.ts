@@ -5,13 +5,11 @@
 // three 권능 are offered (scenes/resonance.ts).
 // An enemy that gets away takes its crystal with it: that chance is lost. Every run has the same six chances.
 // The world: the 권능 condensed in a 마물 is taken in by the protagonist, reshaped, and passed on to the daughter.
+import { present } from '../core/presentation';
 import { G } from '../core/context';
 import { chime } from '../core/audio';
 import { random } from '../core/rng';
 import { BASELINE } from '../data/baseline';
-import { label } from '../render/fx';
-import { startCrystalFlight } from '../render/crystal-art';
-import { syncHUD } from '../ui/hud';
 import { go } from './scene-flow';
 import { stageDistance } from './flow';
 
@@ -39,11 +37,11 @@ export function gainCrystal(e: { x: number; y: number }) {
   c.got++;
   c.pending++;
   c.wait = CRYSTAL_FLIGHT;
-  label('권능 결정체', e.x, e.y - 30, CRYSTAL_COLOR, 18);
+  present.label('권능 결정체', e.x, e.y - 30, CRYSTAL_COLOR, 18);
   // the crystal flies to the hero (display only; it is already taken)
-  startCrystalFlight(e.x, e.y);
+  present.startCrystalFlight(e.x, e.y);
   chime();
-  syncHUD();
+  present.syncHUD();
 }
 
 /** how far the run is toward the next crystal, 0 to 1 (the HUD's bar); 1 once all are out */

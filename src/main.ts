@@ -1,3 +1,5 @@
+// (first: the game's presentation port, core/presentation.ts)
+import './render/present-install';
 import './styles/base.css';
 import './styles/title.css';
 import './styles/hud.css';

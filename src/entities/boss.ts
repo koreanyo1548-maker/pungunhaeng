@@ -1,9 +1,9 @@
+import { present } from '../core/presentation';
 import type { Boss } from '../core/state-types';
 import { G } from '../core/context';
 import { tone } from '../core/audio';
 import { W } from '../core/dom';
 import { clamp } from '../core/math';
-import { label, paintFX, ring } from '../render/fx';
 import { bossHealth, region } from '../systems/flow';
 import { BOSS_PATTERNS } from './boss-patterns';
 import { FAR_Y, REST_Y } from './boss-patterns/shared';
@@ -23,7 +23,7 @@ export function bossSpawn() {
   G.rows.clear();
   G.banner = null;
   G.bossIntro = { type: region().type, life: 2, total: 2, name: region().boss, color: region().color };
-  ring(240, 300, region().color, 10, 300, 1.1);
+  present.ring(240, 300, region().color, 10, 300, 1.1);
   tone(130, 0.5, 'sawtooth', 0.1, 80);
 }
 /** boss phase: spawn the stage's boss (entered via setPhase('boss')) */
@@ -63,7 +63,7 @@ export function telegraphBoss(e: Boss) {
   e.targetY = G.player.y;
   e.attackTimer = 0;
   e.volley = 0;
-  paintFX(6, e.x, e.y + 15, 140, 0.55, 0, 0, 0.5);
+  present.paintFX(6, e.x, e.y + 15, 140, 0.55, 0, 0, 0.5);
   // (what it aims at locks when the warning starts, never tracks during the attack)
   p.lock?.(e);
   tone(240, 0.17, 'triangle', 0.1, 390);
@@ -72,16 +72,16 @@ export function telegraphBoss(e: Boss) {
 export function bossAttack(e: Boss) {
   BOSS_PATTERNS[e.pattern].volley?.(e);
   e.cast = 0.32;
-  paintFX(1, e.x, e.y + 55, 135, 0.32, Math.PI / 2, 0, 0.75);
+  present.paintFX(1, e.x, e.y + 55, 135, 0.32, Math.PI / 2, 0, 0.75);
   e.volley++;
   tone(210, 0.12, 'triangle', 0.1, 100);
-  ring(e.x, e.y + 60, region().color, 5, 38, 0.2);
+  present.ring(e.x, e.y + 60, region().color, 5, 38, 0.2);
 }
 /** after an attack: a 빈틈 the boss shows for a while (it takes more damage, entities/enemies.ts) */
 function recover(e: Boss) {
   e.action = 'recover';
   e.timer = 2.2;
-  label('빈틈!', e.x, e.y + 95, '#bdffe8', 21);
+  present.label('빈틈!', e.x, e.y + 95, '#bdffe8', 21);
 }
 /** The boss's cycle, the same for every pattern (entities/boss-patterns/): it comes in, warns, attacks, shows a 빈틈,
  *  and warns with its next pattern. */
@@ -122,7 +122,7 @@ export function updateBoss(e: Boss, dt: number) {
       e.y = REST_Y;
       e.action = 'recover';
       e.timer = 2.5;
-      label('빈틈!', e.x, e.y + 95, '#bdffe8', 21);
+      present.label('빈틈!', e.x, e.y + 95, '#bdffe8', 21);
     }
   } else if (e.action === 'recover') {
     e.x += (240 - e.x) * (1 - Math.exp(-dt * 1.8));

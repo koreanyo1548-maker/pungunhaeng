@@ -1,8 +1,8 @@
+import { present } from '../../core/presentation';
 import type { Boss } from '../../core/state-types';
 import { G } from '../../core/context';
 import { boom } from '../../core/audio';
 import { reduced } from '../../core/dom';
-import { paintFX, ring } from '../../render/fx';
 import { region } from '../../systems/flow';
 import { viewRules } from '../../systems/view-rules';
 import { damagePlayer } from '../player';
@@ -19,9 +19,9 @@ export const DIVE: BossPatternDef = {
   attackTime: e => viewRules.chargeTime(e.y),
   start: e => {
     e.cast = 0.4;
-    paintFX(1, e.x, e.y, 180, 0.4, 1.5);
+    present.paintFX(1, e.x, e.y, 180, 0.4, 1.5);
     boom();
-    ring(e.x, e.y, region().color, 20, 90, 0.4);
+    present.ring(e.x, e.y, region().color, 20, 90, 0.4);
   },
   attacking: (e, dt) => {
     if (e.trailClock <= 0 && !reduced) {
@@ -40,7 +40,7 @@ export const DIVE: BossPatternDef = {
     e.x = 240;
     G.hazards = [];
     // it comes back from far away: a burst of dust where it rises (drawn faded in, render/renderer.ts)
-    ring(240, REST_Y - 30, region().color, 14, 160, 0.6);
-    paintFX(6, 240, REST_Y - 30, 260, 0.6, 0, 0, 0.6);
+    present.ring(240, REST_Y - 30, region().color, 14, 160, 0.6);
+    present.paintFX(6, 240, REST_Y - 30, 260, 0.6, 0, 0, 0.6);
   },
 };

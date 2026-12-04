@@ -1,5 +1,6 @@
 // The hero's shots each frame (systems/loop.ts): they fly (homing ones steer), and meet enemies (원근: only at the
 // enemy's own depth, systems/plane.ts) or erase a hazard. (Split from systems/loop.ts, 2026-12-04.)
+import { present } from '../core/presentation';
 import { G } from '../core/context';
 import { tone } from '../core/audio';
 import { emit } from '../core/events';
@@ -7,7 +8,6 @@ import { clamp } from '../core/math';
 import { bossR, enemyR, heroR } from '../core/view';
 import { TUNE } from '../data/tune';
 import { hitEnemy, nearestEnemy } from '../entities/enemies';
-import { burst } from '../render/fx';
 import { viewRules } from './view-rules';
 
 export function updateShots(dt: number): void {
@@ -41,7 +41,7 @@ export function updateShots(dt: number): void {
           continue;
         }
         s.dead = true;
-        burst(s.x, Math.min(s.prevY, e.y + r), '#fff3c2', 3, 100);
+        present.burst(s.x, Math.min(s.prevY, e.y + r), '#fff3c2', 3, 100);
         if (G.time - G.lastHitSound > 0.09) {
           tone(e.rank >= 2 ? 380 : 260, 0.035, 'square', 0.025, 120);
           G.lastHitSound = G.time;
@@ -59,7 +59,7 @@ function eraseHazard(s): boolean {
     if (Math.abs(h.x - s.x) < h.r + heroR(8) && Math.abs(h.y - s.y) < h.r + heroR(14)) {
       h.dead = true;
       s.dead = true;
-      burst(h.x, h.y, s.color || '#7fe6cf', 5, 90);
+      present.burst(h.x, h.y, s.color || '#7fe6cf', 5, 90);
       return true;
     }
   }

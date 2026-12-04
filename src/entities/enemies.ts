@@ -1,7 +1,5 @@
+import { present } from '../core/presentation';
 import { BAT_DRAW_SIZE } from '../core/slime-battle-art';
-import { skillCue } from '../render/skill-animation';
-import { enemyArt } from '../render/enemy-art';
-import { contactFX } from '../render/contact-fx';
 import { setPhase } from '../systems/stage-phases';
 import { random } from '../core/rng';
 import { emit } from '../core/events';
@@ -15,9 +13,7 @@ import { dropChestCoins, dropLoot } from './pickups';
 import { recordStat } from '../systems/stats';
 import { gainCrystal, placeCrystal } from '../systems/crystal';
 import { ROW_CLEAR_SCORE, addScore, bossScore, comboMult, killScore } from '../systems/score';
-import { burst, impact, label, paintFX, ring } from '../render/fx';
-import { pfx, pfxOn, ramp } from '../render/pfx';
-import { enemyFrameIndex } from '../render/util';
+import { ramp } from '../core/color';
 import { hasSkill } from '../systems/skill-state';
 import { difficulty, enemyHealth, region } from '../systems/flow';
 import { rowTiers, stepTier, strongTier } from '../systems/ladder';
@@ -121,7 +117,7 @@ export function hyperFinish() {
   for (const e of G.enemies) if (!e.dead && !e.boss && !e.elite && e.y > -40) kill(e, true);
   G.flash = Math.max(G.flash, 0.35);
   G.shake = Math.max(G.shake, 8);
-  ring(G.player.x, G.player.y, '#fff2b0', 20, 520, 0.55);
+  present.ring(G.player.x, G.player.y, '#fff2b0', 20, 520, 0.55);
   tone(120, 0.5, 'sawtooth', 0.16, 600);
 }
 export function resolveRow(e, missed = false) {
@@ -133,8 +129,8 @@ export function resolveRow(e, missed = false) {
     if (!row.missed) {
       addScore(ROW_CLEAR_SCORE);
       if (!G.state.blasting)
-        label(`한 줄 전멸 +${ROW_CLEAR_SCORE * (G.state.double > 0 ? 2 : 1)}`, W / 2, 270, '#a3ffe0', 18);
-      ring(240, 270, '#a3ffe0', 10, 160, 0.42);
+        present.label(`한 줄 전멸 +${ROW_CLEAR_SCORE * (G.state.double > 0 ? 2 : 1)}`, W / 2, 270, '#a3ffe0', 18);
+      present.ring(240, 270, '#a3ffe0', 10, 160, 0.42);
       tone(880, 0.12, 'sine', 0.12, 1320);
       if (!G.state.blasting) {
         emit('rowClear');
@@ -148,21 +144,7 @@ export function kill(e, byHyper = false) {
   if (e.elite) {
     // the 정예 적: no kill count, combo or loot, a 장비 상자 (systems/elite.ts)
     e.dead = true;
-    const art = enemyArt(e);
-    G.wrecks.push({
-      image: art.image,
-      artSize: art.size,
-      x: e.x,
-      y: e.y,
-      type: e.type,
-      size: e.size,
-      angle: 0,
-      spin: fxRnd(-2, 2),
-      life: 0.6,
-      total: 0.6,
-      boss: false,
-      pose: enemyFrameIndex(e),
-    });
+    present.wreck(e, 0.6);
     G.shake = Math.max(G.shake, 8);
     boom(true);
     catchElite(e);
@@ -180,33 +162,18 @@ export function kill(e, byHyper = false) {
     mult = comboMult(G.state.combo);
   addScore((e.boss ? bossScore(G.state.stage) : killScore(e.rank)) * near * mult);
   const color = e.boss ? region().color : e.color;
-  const art = enemyArt(e);
-  G.wrecks.push({
-    image: art.image,
-    chest: !!e.chest,
-    artSize: art.size,
-    x: e.x,
-    y: e.y,
-    type: e.type,
-    size: e.size,
-    angle: 0,
-    spin: fxRnd(-2, 2),
-    life: e.boss ? 1.3 : 0.42,
-    total: e.boss ? 1.3 : 0.42,
-    boss: !!e.boss,
-    pose: enemyFrameIndex(e),
-  });
+  present.wreck(e, e.boss ? 1.3 : 0.42);
   if (e.boss) {
-    paintFX(1, e.x, e.y, 190, 0.38, fxRnd(-0.6, 0.6));
+    present.paintFX(1, e.x, e.y, 190, 0.38, fxRnd(-0.6, 0.6));
     const shade = ramp(color);
-    if (!pfx('plasma', e.x, e.y, { palette: shade, accent: shade.slice(1, 6) })) {
-      impact(e.x, e.y, color, 180);
-      burst(e.x, e.y, color, 65, 330);
-      ring(e.x, e.y, color, 8, 300, 1);
+    if (!present.pfx('plasma', e.x, e.y, { palette: shade, accent: shade.slice(1, 6) })) {
+      present.impact(e.x, e.y, color, 180);
+      present.burst(e.x, e.y, color, 65, 330);
+      present.ring(e.x, e.y, color, 8, 300, 1);
     }
   } else {
-    contactFX(e, true);
-    if (e.rock || !pfxOn()) burst(e.x, e.y, e.rock ? '#b4a489' : color, e.rock ? 5 : 3, 110);
+    present.contactFX(e, true);
+    if (e.rock || !present.pfxOn()) present.burst(e.x, e.y, e.rock ? '#b4a489' : color, e.rock ? 5 : 3, 110);
   }
   G.shake = Math.max(G.shake, e.boss ? 14 : 2.4);
   if (!byHyper) {
@@ -219,7 +186,7 @@ export function kill(e, byHyper = false) {
   if (e.boss) {
     G.finisher = { x: e.x, y: e.y, life: 1.25, total: 1.25 };
     for (let i = 0; i < 5; i++)
-      paintFX(
+      present.paintFX(
         3,
         e.x + (i ? fxRnd(-70, 70) : 0),
         e.y + (i ? fxRnd(-65, 65) : 0),
@@ -236,10 +203,10 @@ export function kill(e, byHyper = false) {
     // 무아지경 kills drop 엽전 only: an item from them could chain 무아지경 without end
     if (e.chest) dropChestCoins(e.x, e.y);
     else dropLoot(e.x, e.y, coinsForKill(), !byHyper);
-    if (near > 1 && !G.state.blasting) label('근접 ×' + near, e.x, e.y, '#ffe0a0', 15);
+    if (near > 1 && !G.state.blasting) present.label('근접 ×' + near, e.x, e.y, '#ffe0a0', 15);
     resolveRow(e);
     if (G.state.combo % 10 === 0) {
-      if (!G.state.blasting) label(G.state.combo + ' 연속!', 240, 205, '#fff3b8', 22);
+      if (!G.state.blasting) present.label(G.state.combo + ' 연속!', 240, 205, '#fff3b8', 22);
       tone(720, 0.15, 'triangle', 0.13, 1100);
       // every 10th kill of a 연속 처치 (천마군림); not from the 필살기, which clears the screen at once
       if (!G.state.blasting) emit('combo', { combo: G.state.combo });
@@ -263,7 +230,7 @@ export function hitEnemy(e, damage, skill?: string) {
     e.recoil = 0.12;
     if (G.time - (e.lastImpact ?? -1) > 0.085) {
       e.lastImpact = G.time;
-      contactFX(e);
+      present.contactFX(e);
     }
     if (e.hp <= 0) kill(e);
     return;
@@ -274,14 +241,14 @@ export function hitEnemy(e, damage, skill?: string) {
   e.recoil = 0.12;
   if (G.time - (e.lastImpact ?? -1) > 0.085) {
     e.lastImpact = G.time;
-    if (skill) skillCue(skill, e.x, e.y, e.boss ? 95 : 62, true);
-    else if (e.hp > 0) contactFX(e);
+    if (skill) present.skillCue(skill, e.x, e.y, e.boss ? 95 : 62, true);
+    else if (e.hp > 0) present.contactFX(e);
   }
   if (e.boss && !e.enraged && e.hp > 0 && e.hp < e.maxHp * 0.45) {
     e.enraged = true;
-    paintFX(3, e.x, e.y, 230, 0.65);
-    if (!pfx('mana', e.x, e.y + 60, { palette: ENRAGE })) ring(e.x, e.y, '#ffa475', 20, 150, 0.5);
-    label('기세 폭발', 240, 190, '#ffc591', 24);
+    present.paintFX(3, e.x, e.y, 230, 0.65);
+    if (!present.pfx('mana', e.x, e.y + 60, { palette: ENRAGE })) present.ring(e.x, e.y, '#ffa475', 20, 150, 0.5);
+    present.label('기세 폭발', 240, 190, '#ffc591', 24);
     tone(100, 0.3, 'triangle', 0.2, 50);
   }
   if (e.hp <= 0) kill(e);

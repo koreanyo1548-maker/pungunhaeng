@@ -1,3 +1,4 @@
+import { present } from '../core/presentation';
 import { TUNE } from '../data/tune';
 import { emit } from '../core/events';
 import { G } from '../core/context';
@@ -7,8 +8,6 @@ import { reduced } from '../core/dom';
 import { fxRnd } from '../core/math';
 import { BR } from '../data/branches';
 import { HEROES } from '../data/heroes';
-import { burst, impact, label, paintFX, ring } from '../render/fx';
-import { pfx } from '../render/pfx';
 import { clearBullets, shotPower } from '../systems/combat';
 import { movementTier, skyStage } from '../systems/flow';
 import { go } from '../systems/scene-flow';
@@ -27,26 +26,26 @@ export function damagePlayer() {
   G.state.comboTimer = 0;
   G.shake = 11;
   G.flash = 0.2;
-  if (!pfx('hurt', G.player.x, G.player.y)) {
-    impact(G.player.x, G.player.y, '#c3ffff', 85);
-    burst(G.player.x, G.player.y, '#b4ffff', 25, 220);
-    ring(G.player.x, G.player.y, '#b4ffff', 10, 100, 0.4);
+  if (!present.pfx('hurt', G.player.x, G.player.y)) {
+    present.impact(G.player.x, G.player.y, '#c3ffff', 85);
+    present.burst(G.player.x, G.player.y, '#b4ffff', 25, 220);
+    present.ring(G.player.x, G.player.y, '#b4ffff', 10, 100, 0.4);
   }
   boom(true);
   if (navigator.vibrate) navigator.vibrate(40);
   if (G.player.hp <= 0) {
     const fallen = activeHeroId();
     G.state.heroHealth[fallen].fallen = true;
-    label(HEROES[fallen].name + ' 전투불능', G.player.x, G.player.y - 65, '#ffac96', 20);
+    present.label(HEROES[fallen].name + ' 전투불능', G.player.x, G.player.y - 65, '#ffac96', 20);
     go('result', false);
-  } else label('피격', G.player.x, G.player.y - 55, '#ffac96', 21);
+  } else present.label('피격', G.player.x, G.player.y - 55, '#ffac96', 21);
 }
 export function shoot() {
   G.player.muzzle = 0.09;
   G.player.swing = 1;
   G.player.swingCount++;
   if (activeHeroId() !== 'pungun' && G.player.swingCount % 3 === 0)
-    paintFX(1, G.player.x + 15, G.player.y - 35, 82, 0.22, -0.55, 0, 0.5);
+    present.paintFX(1, G.player.x + 15, G.player.y - 35, 82, 0.22, -0.55, 0, 0.5);
   // Every hero shoots the same: one shot a volley at every level (the level raises its power), two lines side by side
   // while the 듀얼샷 item lasts; traits and gear add piercing, 그림자 분신 (a 권능) clones.
   const extra = basicShotOptions(),
@@ -102,7 +101,7 @@ export function updateMartialMotion(dt, oldX) {
       G.state.lastStepTime = G.time;
       emit('step', { x: oldX });
     }
-    burst(G.player.x, G.player.y + 31, tier === 0 ? '#d7bd8b' : '#adf4e7', tier === 0 ? 6 : 4, 85);
+    present.burst(G.player.x, G.player.y + 31, tier === 0 ? '#d7bd8b' : '#adf4e7', tier === 0 ? 6 : 4, 85);
     if (!reduced)
       G.afterimages.push({ x: oldX, y: G.player.y, pose: heroPose(), angle: G.player.tilt, life: 0.22, total: 0.22 });
   }
@@ -122,7 +121,7 @@ export function updateMartialMotion(dt, oldX) {
         total: 0.5,
         tier: 0,
       });
-      burst(G.player.x, G.player.y + 39, '#d7c89e', 2, 35);
+      present.burst(G.player.x, G.player.y + 39, '#d7c89e', 2, 35);
     } else if (tier === 2 || G.state.hyper > 0)
       G.particles.push({
         x: G.player.x + fxRnd(-9, 9),
@@ -137,7 +136,7 @@ export function updateMartialMotion(dt, oldX) {
   }
   if (tier === 1 && Math.sin(G.state.jumpPhase) >= 0 && Math.sin(G.state.jumpPhase - dt * 5) < 0) {
     G.footprints.push({ x: G.player.x, y: G.player.y + 40, life: 0.9, total: 0.9, tier: 1 });
-    ring(G.player.x, G.player.y + 35, '#ddffe6', 5, 42, 0.32);
-    burst(G.player.x, G.player.y + 35, '#bcdfcc', 6, 65);
+    present.ring(G.player.x, G.player.y + 35, '#ddffe6', 5, 42, 0.32);
+    present.burst(G.player.x, G.player.y + 35, '#bcdfcc', 6, 65);
   }
 }

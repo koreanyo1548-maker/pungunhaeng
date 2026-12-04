@@ -1,4 +1,4 @@
-import type { Hazard } from '../core/state-types';
+import type { Hazard, HazardKind, Spear } from '../core/state-types';
 import { BASIC_SHOT_ART, drawSkillShot, heroShotFrame } from '../render/skill-animation';
 import { G } from '../core/context';
 import { atShot } from './perspective';
@@ -73,16 +73,10 @@ function drawShot(s) {
 /** 죽창 and 운석 are drawn larger than their hit (render only; the hit radius stays `r`) */
 const SPEAR_ART = 1.25,
   METEOR_ART = 1.25;
-export function drawMartialHazard(h: Hazard) {
-  if (h.dead) return;
-  const r = Math.max(5, h.r);
-  const angle = Math.atan2(h.vy || 1, h.vx || 0) - Math.PI / 2;
-  // Art follows velocity; collision remains centered at h.x/h.y with the original h.r.
-  ctx.save();
-  ctx.shadowColor = '#ff503b';
-  ctx.shadowBlur = 3;
-  const heading = angle + Math.PI / 2;
-  if (h.kind === 'spear') {
+/** How each kind of hazard is drawn at (h.x, h.y), turned along its flight (`angle`; `heading` points forward). The
+ *  hit stays its r (systems/plane.ts). One entry per kind (data/hazard-kinds.ts has its rules). */
+const HAZARD_ART: Record<HazardKind, (h: Hazard, r: number, angle: number, heading: number) => void> = {
+  spear: (h: Spear, r, angle, heading) => {
     if (h.skin === 'wind') drawVfxSprite(projectileArt[7], h.x, h.y, r * 3.5, r * 5, angle + Math.PI);
     else {
       // drawn 1.25x (the hit stays r); a jade laser trail behind it, its head just inside the tip (render/glows.ts)
@@ -97,7 +91,8 @@ export function drawMartialHazard(h: Hazard) {
       );
       drawVfxSprite(propArt[2], h.x, h.y, r * 2.2 * SPEAR_ART, length, angle);
     }
-  } else if (h.kind === 'orb') {
+  },
+  orb: (h, r) => {
     // a boss orb (원근, entities/boss.ts): a dark sphere with a glowing rim, always facing the camera
     const g = ctx.createRadialGradient(h.x - r * 0.25, h.y - r * 0.3, r * 0.1, h.x, h.y, r);
     g.addColorStop(0, '#5a2a6e');
@@ -119,15 +114,27 @@ export function drawMartialHazard(h: Hazard) {
     ctx.beginPath();
     ctx.arc(h.x, h.y, r * 1.15, 0, Math.PI * 2);
     ctx.stroke();
-  } else if (h.kind === 'meteor') {
+  },
+  meteor: (h, r, angle, heading) => {
     // drawn 1.25x (the hit stays r) with a fire tail behind it
     drawGlow('meteor', h.x, h.y, 1.57, heading, h.x * 0.017);
     drawVfxSprite(combatProjectileArt[4], h.x, h.y, r * 2.7 * METEOR_ART, r * 2.7 * METEOR_ART, angle);
-  } else {
+  },
+  bullet: (h, r, angle) => {
     // a boss bullet (탑뷰). (2026-12-04: a `foe` branch that nothing ever set was removed)
     const index = { 3: 0, 6: 1, 7: 2, 8: 3 }[region().type] ?? 2;
     drawVfxSprite(combatProjectileArt[index], h.x, h.y, r * 2.8, r * 2.8, angle + Math.PI);
-  }
+  },
+};
+export function drawMartialHazard(h: Hazard) {
+  if (h.dead) return;
+  const r = Math.max(5, h.r);
+  const angle = Math.atan2(h.vy || 1, h.vx || 0) - Math.PI / 2;
+  // Art follows velocity; collision remains centered at h.x/h.y with the original h.r.
+  ctx.save();
+  ctx.shadowColor = '#ff503b';
+  ctx.shadowBlur = 3;
+  HAZARD_ART[h.kind](h, r, angle, angle + Math.PI / 2);
   ctx.restore();
 }
 

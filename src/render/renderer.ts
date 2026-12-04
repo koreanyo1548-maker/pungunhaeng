@@ -1,4 +1,5 @@
 import { BOSS_LOOK } from '../core/view';
+import { HAZARD_KINDS } from '../data/hazard-kinds';
 import { hazardFace } from '../systems/plane';
 import { drawHitboxes } from './debug-hitbox';
 import { drawSkillAnimations } from '../render/skill-animation';
@@ -45,7 +46,7 @@ export function draw() {
   // (원근: the warning roads lie on the field, under every enemy, the boss and the hero; the user, 2026-12-03)
   if (perspectiveOn()) {
     for (const h of G.hazards)
-      if (h.warn > 0 && h.kind !== 'spear')
+      if (h.warn > 0 && HAZARD_KINDS[h.kind].warning === 'road')
         drawRoad(h.x - hazardFace(h).edge, h.x + hazardFace(h).edge, '#ff4a3a', 0.75 + Math.sin(h.warn * 18) * 0.25);
     drawBossRoads();
   }
@@ -62,7 +63,7 @@ export function draw() {
   drawMartialShots();
   drawSkillFX();
   for (const h of G.hazards) {
-    if (h.warn > 0 && h.kind === 'spear') {
+    if (h.warn > 0 && HAZARD_KINDS[h.kind].warning === 'line') {
       ctx.save();
       ctx.globalAlpha = 0.4;
       ctx.strokeStyle = '#c8f5b0';
@@ -130,7 +131,7 @@ export function draw() {
   // (a 운석 falls from the sky in the perspective view; the rest moves on the floor)
   for (const h of farFirst(G.hazards))
     if (h.warn <= 0)
-      h.kind === 'meteor' ? atAir(h, () => drawMartialHazard(h)) : atWorld(h.x, h.y, () => drawMartialHazard(h));
+      HAZARD_KINDS[h.kind].inAir ? atAir(h, () => drawMartialHazard(h)) : atWorld(h.x, h.y, () => drawMartialHazard(h));
   for (const l of G.labels) {
     if (l.delay > 0) continue;
     ctx.globalAlpha = Math.min(1, l.life * 3);

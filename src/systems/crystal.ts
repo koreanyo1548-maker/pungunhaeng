@@ -10,8 +10,8 @@ import { G } from '../core/context';
 import { chime } from '../core/audio';
 import { random } from '../core/rng';
 import { BASELINE } from '../data/baseline';
-import { go } from './scene-flow';
-import { stageDistance } from './flow';
+import { sceneFlow } from '../core/scene-port';
+import { stageDistance } from './stage-info';
 
 export const CRYSTAL_COLOR = '#c9b6ff';
 /** seconds the crystal flies to the hero (render/crystal-art.ts) before its 권능 choice opens (2026-11-30: the
@@ -65,6 +65,6 @@ export function updateEncounter(dt = 0): boolean {
   c.wait = Math.max(0, (c.wait ?? 0) - dt);
   if (c.wait > 0 || !['flight', 'boss'].includes(G.state.phase)) return true;
   c.pending--;
-  go('resonance');
+  sceneFlow.go('resonance');
   return false;
 }

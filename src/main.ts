@@ -1,5 +1,7 @@
 // (first: the game's presentation port, core/presentation.ts)
 import './render/present-install';
+// (and the scene flow, which fills in core/scene-port.ts)
+import './app/scene-flow';
 import './styles/base.css';
 import './styles/title.css';
 import './styles/hud.css';
@@ -20,7 +22,7 @@ import './debug/debug';
 import { load } from './core/assets';
 import { registerStatListeners } from './systems/stats';
 import { registerAbilityListeners } from './systems/abilities';
-import { frame } from './systems/loop';
+import { frame } from './app/loop';
 
 // order matters: the stats count an event before the 권능 react to it
 registerStatListeners();

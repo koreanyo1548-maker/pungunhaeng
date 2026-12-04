@@ -22,7 +22,7 @@ try {
           '/src/core/context.ts',
           '/src/core/profile.ts',
           '/src/ui/hud.ts',
-          '/src/systems/flow.ts',
+          '/src/app/flow.ts',
           '/src/scenes/gacha.ts',
           '/src/core/skill-context.ts',
           '/src/render/skill-animation.ts',

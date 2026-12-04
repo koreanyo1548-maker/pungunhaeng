@@ -3,7 +3,7 @@
 // it is judged in the moment it crosses the hero's face — a thin slab of depth (SLAB) around the hero's line — and
 // only across: its body touching the hero's body hurts, its outline reaching the hero's picture is a 스침. Before and
 // behind the slab nothing touches, however the pictures overlap. The hero's own shots meet an enemy at that enemy's
-// depth in the same way (systems/loop.ts). The top view (`#view=top`) keeps its old rules: `planeRules` is false.
+// depth in the same way (app/loop.ts). The top view (`#view=top`) keeps its old rules: `planeRules` is false.
 import { G } from '../core/context';
 import { PLAYER_Y } from '../core/dom';
 import { BOSS_LOOK, WORLD, heroR, perspectiveView } from '../core/view';

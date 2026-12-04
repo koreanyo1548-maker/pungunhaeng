@@ -15,9 +15,9 @@ import { STAGES, STAGE_COUNT } from '../data/stages';
 import { BASELINE, tierHealth } from '../data/baseline';
 import { TUNE } from '../data/tune';
 import { runSummary } from '../scenes/result';
-import { VICTORY_SCORE, runBonus } from './score';
-import { factor } from './factors';
-import { openBox } from './gear';
+import { VICTORY_SCORE, runBonus } from '../systems/score';
+import { factor } from '../systems/factors';
+import { openBox } from '../systems/gear';
 import { gearFactors, gearName } from '../data/gear';
 import { factorText } from '../data/factors';
 import { gearBoxPicture, gearPicture } from '../render/gear-art';
@@ -25,35 +25,19 @@ import { announce, showBank, showBest, syncHUD } from '../ui/hud';
 import { clearPfx } from '../render/pfx';
 import { prepareGlows } from '../render/glows';
 
-export function movementTier() {
-  return G.state && G.mode !== 'title' ? region().world : 0;
-}
-export function movementName() {
-  return ['질주', '경공', '어검'][movementTier()];
-}
-/** the current stage's data (stage 1 before one is picked) */
-export function region() {
-  return STAGES[clamp(G.state?.stage ?? 1, 1, STAGE_COUNT) - 1];
-}
-/** a 운해 stage: ground heroes ride a sword, enemies fly (movement stays left-right, TUNE.freeFlight) */
-export const skyStage = () => !!G.state && G.mode !== 'title' && region().world === 2;
-/** stage number as difficulty: 0 on stage 1, about 1.8 on stage 6 */
-export function difficulty() {
-  return Math.log2(G.state.stage + 1) - 1;
-}
-/** metres to run before the boss */
-export function stageDistance() {
-  return region().distance;
-}
-/** health of an enemy tier (1 to 6): the shots of the reference growth (Lv1, no 권능) × its attack. No distance
- *  multiplier: health grows only with the tier ladder (systems/ladder.ts). */
-/** a tier's health on this stage (the stage's `health` factor, data/stages.ts) */
-export const enemyHealth = (tier: number) =>
-  Math.max(1, Math.round(tierHealth(tier, TUNE.attack) * (region().health ?? 1)));
-/** the boss's health: BASELINE.bossSeconds of the reference basic attack (one shot a volley) */
-export function bossHealth() {
-  return Math.round((BASELINE.bossSeconds * TUNE.attack) / BASELINE.fireInterval);
-}
+// (the stage's numbers — region, difficulty, distance, health — are in systems/stage-info.ts since 2026-12-04)
+export {
+  bossHealth,
+  difficulty,
+  enemyHealth,
+  movementName,
+  movementTier,
+  region,
+  skyStage,
+  stageDistance,
+} from '../systems/stage-info';
+import { region } from '../systems/stage-info';
+
 export function start() {
   if (!G.loaded || !lobbyStageOpen()) return;
   seedRun();

@@ -15,10 +15,10 @@ import { bossSpawn, createBoss } from '../entities/boss';
 import { meteor, spawnRow, spear } from '../entities/enemies';
 import { rowGap } from './score';
 import { BASELINE } from '../data/baseline';
-import { region, stageDistance } from './flow';
+import { region, stageDistance } from './stage-info';
 import { profile } from '../core/profile';
 import { STAGES, STAGE_COUNT } from '../data/stages';
-import { done } from './scene-flow';
+import { sceneFlow } from '../core/scene-port';
 import { showerOn, updateShower } from './shower';
 
 export type Phase = 'flight' | 'warning' | 'boss' | 'clear';
@@ -56,7 +56,7 @@ const PHASES: Record<Phase, PhaseDef> = {
     update: dt => {
       G.state.phaseTimer -= dt;
       if (G.state.phaseTimer <= 0) {
-        done('stage');
+        sceneFlow.done('stage');
         return false;
       }
     },

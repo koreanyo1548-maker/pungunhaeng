@@ -17,7 +17,7 @@ import { BASELINE } from '../data/baseline';
 import type { Enemy } from '../core/state-types';
 import { damagePlayer } from '../entities/player';
 import { factor } from './factors';
-import { stageDistance } from './flow';
+import { stageDistance } from './stage-info';
 import { showerOn } from './shower';
 import { stepTier } from './ladder';
 import { RANKS } from '../data/enemies';

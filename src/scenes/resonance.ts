@@ -7,10 +7,10 @@ import { skillImage } from '../core/assets';
 import { BR } from '../data/branches';
 import { SKILLS, SKILL_LEVEL_MAX, SKILL_SLOTS, skillEffect } from '../data/skills';
 import { openChoice } from './choice';
-import { region } from '../systems/flow';
+import { region } from '../systems/stage-info';
 import { learn } from '../systems/abilities';
 import { offerStep, rollChoices } from '../systems/resonance';
-import { done } from '../systems/scene-flow';
+import { done } from '../app/scene-flow';
 
 export function openResonance() {
   const offers = rollChoices();

@@ -8,7 +8,7 @@ import { fmt } from '../core/math';
 import { BR } from '../data/branches';
 import { DRAW_COST, PLAYABLE_HEROES } from '../data/meta';
 import { SKILLS } from '../data/skills';
-import { region, stageDistance } from '../systems/flow';
+import { region, stageDistance } from '../systems/stage-info';
 import { CRYSTAL_COLOR, crystalLeft, crystalProgress } from '../systems/crystal';
 import { crystalIconUrl } from '../core/crystal-art';
 import { BASELINE } from '../data/baseline';

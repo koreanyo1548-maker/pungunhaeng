@@ -4,7 +4,8 @@ import { $, H, W, canvas } from '../core/dom';
 import { clamp } from '../core/math';
 import { TUNE } from '../data/tune';
 import { blast } from '../systems/combat';
-import { home, pause, resume, skyStage, start } from '../systems/flow';
+import { skyStage } from '../systems/stage-info';
+import { home, pause, resume, start } from '../app/flow';
 
 // Touch actions respond on contact, independently of the browser's synthesized click.
 // Ignore that later touch click so one tap cannot spend two charges.

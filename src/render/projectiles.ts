@@ -4,7 +4,7 @@ import { G } from '../core/context';
 import { atShot } from './perspective';
 import { projectileArt, propArt, combatProjectileArt } from '../core/assets';
 import { ctx, reduced } from '../core/dom';
-import { region } from '../systems/flow';
+import { region } from '../systems/stage-info';
 import { drawGlow } from './glows';
 import { pickupArt } from '../core/pickup-art';
 import type { PickupKind } from '../entities/pickups';

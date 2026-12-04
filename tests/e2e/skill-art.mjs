@@ -31,7 +31,7 @@ try {
             '/src/data/heroes.ts',
             '/src/systems/abilities.ts',
             '/src/systems/combat.ts',
-            '/src/systems/flow.ts',
+            '/src/app/flow.ts',
             '/src/entities/enemies.ts',
             '/src/entities/player.ts',
             '/src/systems/formation.ts',

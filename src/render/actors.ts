@@ -9,7 +9,7 @@ import { borrowedSword, heroPose } from '../entities/player';
 import { drawBossSeal } from './fx';
 import { blade, drawVfxSprite } from './projectiles';
 import { enemyFrameIndex } from './util';
-import { movementTier, region, skyStage } from '../systems/flow';
+import { movementTier, region, skyStage } from '../systems/stage-info';
 import { activeFrames, activeHeroId } from '../systems/formation';
 import { BAT_DRAW_SIZE, SLIME_HOVER_FPS } from '../core/slime-battle-art';
 

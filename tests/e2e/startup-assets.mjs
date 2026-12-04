@@ -56,7 +56,7 @@ try {
       (await import('/src/render/renderer.ts')).draw();
     });
     await page.evaluate(async () => {
-      (await import('/src/systems/flow.ts')).home();
+      (await import('/src/app/flow.ts')).home();
     });
   }
   const retired =

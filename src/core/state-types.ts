@@ -251,7 +251,7 @@ export interface Pickup {
   vy: number;
   /** seconds an item hangs at the top of its pop */
   hang: number;
-  /** caught by the magnet (systems/loop.ts magnetPull) */
+  /** caught by the magnet (app/loop.ts magnetPull) */
   pull?: number;
   dead?: boolean;
 }

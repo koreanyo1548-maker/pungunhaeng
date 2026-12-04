@@ -3,10 +3,10 @@
 // second half, cut in five, one, two, three, four, then all five slots are tier k+1, at random places. No slot is
 // kept weak: a party that is not strong enough cannot break through. The next step starts all over at its own tier.
 // The run speeds up with the stage's progress.
+import { region, stageDistance } from './stage-info';
 import { G } from '../core/context';
 import { random } from '../core/rng';
 import { BASELINE } from '../data/baseline';
-import { stageDistance } from './stage-info';
 
 const TOP = BASELINE.tierHealthMultipliers.length;
 
@@ -17,7 +17,7 @@ export const speedFactor = () => 1 + BASELINE.speedUp * stageProgress();
 /** how much faster rows come down than at the start: like the run, but on S1 it grows BASELINE.s1DescentPower times
  *  as fast in time (the run's factor to that power) and stops at BASELINE.s1DescentMax */
 export const descentFactor = () =>
-  G.state.stage === 1
+  region().gentleRows
     ? Math.min(BASELINE.s1DescentMax / BASELINE.s1Descent, speedFactor() ** BASELINE.s1DescentPower)
     : speedFactor();
 /** the tier step now: 1 to BASELINE.steps */

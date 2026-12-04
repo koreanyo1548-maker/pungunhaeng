@@ -6,6 +6,7 @@ import { present } from '../core/presentation';
 import { G } from '../core/context';
 import { rnd } from '../core/math';
 import { HEROES } from '../data/heroes';
+import type { TraitEffect } from '../data/heroes';
 import { TUNE } from '../data/tune';
 import { BASELINE } from '../data/baseline';
 import type { HeroId } from '../data/roster';
@@ -26,16 +27,23 @@ export function traitValue(id: HeroId): number | undefined {
   if (!traitActive(id)) return undefined;
   return HEROES[id].trait?.value?.(heroLevel(id));
 }
+/** The number of the fighting hero's trait when it has this effect (data/heroes.ts TraitEffect), or undefined: the
+ *  rules ask by effect, not by hero (2026-12-04, docs/refactor-audit.md 6단계). */
+export function traitEffect(effect: TraitEffect): number | undefined {
+  if (!G.state || G.mode === 'title') return undefined;
+  const id = activeHeroId();
+  return HEROES[id].trait?.effect === effect ? traitValue(id) : undefined;
+}
 
 /** graze reach multiplier: 묵영's trait, and the 스침 범위 factor (gear) */
-export const grazeReach = () => (traitValue('mukyoung') ?? 1) * (1 + factor('grazePct'));
+export const grazeReach = () => (traitEffect('grazeReach') ?? 1) * (1 + factor('grazePct'));
 
 /** How far 엽전 are pulled in from: 0 without a magnet. The 자석 item: BASELINE.magnet.graze × the 스침 거리, raised by
  *  the 자석 범위 factor. (2026-11-30: 황연청's trait is no longer a magnet.) */
 export const magnetReach = () =>
   G.state.magnet > 0 ? TUNE.grazeRadius * BASELINE.magnet.graze * (1 + factor('magnetPct')) : 0;
 /** 한소운: 무아지경 item duration multiplier. */
-export const hyperItemScale = () => 1 + (traitValue('soun') ?? 0);
+export const hyperItemScale = () => 1 + (traitEffect('hyperItem') ?? 0);
 /** seconds of a 무아지경 item: the base × 한소운, + the 무아지경 시간 factor (gear) */
 export const hyperSeconds = (base: number) => base * hyperItemScale() + factor('hyperSeconds');
 /** The fighting hero's level, as the run started with it (core/profile.ts levels). */
@@ -51,11 +59,12 @@ export function attackBonus() {
 export function applyStartTraits() {
   const s = G.state,
     id = s.hero;
-  if (id === 'cheolhyeol') {
-    const h = s.heroHealth.cheolhyeol;
-    h.maxHp = h.hp = 1 + HEROES.cheolhyeol.trait!.value!(heroLevel('cheolhyeol'));
+  const trait = HEROES[id].trait;
+  if (trait?.effect === 'health') {
+    const h = s.heroHealth[id];
+    h.maxHp = h.hp = 1 + trait.value!(heroLevel(id));
   }
-  if (id === 'unhak') s.bombs += HEROES.unhak.trait!.value!(heroLevel('unhak'));
+  if (trait?.effect === 'startBombs') s.bombs += trait.value!(heroLevel(id));
   // 최대 체력 and 필살기 from the hero's own gear
   const more = heroGearFactor(id, 'maxHp');
   if (more) {
@@ -71,7 +80,7 @@ export const KILL_COINS = 1;
 /** How many coins a kill drops: one, plus the bonus share (매설영's and 황연청's traits, the 엽전 획득 factor)
  *  carried between kills. */
 export function coinsForKill(): number {
-  const bonus = (traitValue('seolyeong') ?? 0) + (traitValue('yeoncheong') ?? 0) + factor('coinPct');
+  const bonus = (traitEffect('coinBonus') ?? 0) + factor('coinPct');
   if (!bonus) return KILL_COINS;
   const s = G.state;
   s.coinFrac = (s.coinFrac ?? 0) + KILL_COINS * bonus;
@@ -82,15 +91,15 @@ export function coinsForKill(): number {
 
 /** 비천: every Nth kill of a combo sends a flying sword at the nearest enemy. A broken combo starts over. */
 export function onComboKill() {
-  const n = traitValue('bicheon');
+  const n = traitEffect('comboSword');
   if (n === undefined || G.state.combo % n !== 0) return;
   fireShot(G.player.x, G.player.y - 40, 0, D() * 4, {
     kind: 'sword',
     homing: true,
     vy: 760,
-    color: HEROES.bicheon.color,
+    color: HEROES[activeHeroId()].color,
   });
-  present.ring(G.player.x, G.player.y - 20, HEROES.bicheon.color, 6, 46, 0.25);
+  present.ring(G.player.x, G.player.y - 20, HEROES[activeHeroId()].color, 6, 46, 0.25);
 }
 
 // Critical hits: 홍련's trait rolls a chance. 필살기 never crits. (홍련화, the 권능 that made every hit critical, was
@@ -119,6 +128,6 @@ export function cloneOffsets(): number[] {
 
 /** Extra properties of a basic shot: piercing (목청완's trait, the 관통 factor). */
 export function basicShotOptions() {
-  const pierce = (traitValue('cheongwan') ?? 0) + factor('pierce');
+  const pierce = (traitEffect('pierce') ?? 0) + factor('pierce');
   return { pierceLeft: pierce || undefined };
 }

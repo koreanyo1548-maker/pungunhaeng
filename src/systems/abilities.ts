@@ -57,11 +57,12 @@ export function registerAbilityListeners() {
 /** Visuals are emitted only for actual effects; the gameplay callback still always runs. False when it did nothing. */
 function performSkill(s: SkillInstance, fn): boolean {
   const id = s.id,
+    d = SKILLS[id],
     hasTarget = G.enemies.some(targetable);
   withSkill(id, fn);
-  if (id === 'art_cheonma' && !hasTarget) return false;
+  if (d.needsTarget && !hasTarget) return false;
   present.skillCallout(s);
-  if (!['bungsan', 'art_cheonma'].includes(id)) present.skillCue(id, G.player.x, G.player.y - 45, 115);
+  if (!d.ownCue) present.skillCue(id, G.player.x, G.player.y - 45, 115);
   return true;
 }
 

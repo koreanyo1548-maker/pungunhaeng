@@ -62,7 +62,7 @@ export function spawnRow() {
     }
     // 바위 (산길 terrain, not on S1) and 관문 stones: as strong as the step's strong tier
     const terrain = region().terrain,
-      rockChance = G.state.stage === 1 ? 0 : terrain === 'rock' ? TUNE.rockChance : terrain === 'gate' ? 0.15 : 0;
+      rockChance = region().noRocks ? 0 : terrain === 'rock' ? TUNE.rockChance : terrain === 'gate' ? 0.15 : 0;
     if (random() < rockChance) {
       const rh = enemyHealth(strongTier());
       G.enemies.push({
@@ -256,7 +256,7 @@ export function hitEnemy(e, damage, skill?: string) {
 export function meteor() {
   const x = clamp(G.player.x + rnd(-28, 28), 30, W - 30);
   G.hazards.push({ kind: 'meteor', x, y: -70, warn: BASELINE.meteor.warn, r: 23, vy: 620 });
-  if (G.state.stage >= 2) {
+  if (!region().singleMeteor) {
     const other = x < W / 2 ? W - 65 : 65;
     G.hazards.push({ kind: 'meteor', x: other, y: -100, warn: BASELINE.meteor.warn + 0.35, r: 23, vy: 620 });
   }

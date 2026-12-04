@@ -1,3 +1,4 @@
+import type { FactorId } from './factors';
 import type { HeroArt, HeroId } from './roster';
 import type { BlastKind } from './blasts';
 
@@ -9,8 +10,19 @@ import type { BlastKind } from './blasts';
 // heroes' "party" traits now work for the hero alone. 2026-11-30: 필살기 by hero; 풍운객 has no trait, 황연청's
 // trait is 엽전 ×2 instead of a magnet.)
 
+/** what a trait does, so the rules ask by effect, not by hero (2026-12-04, docs/refactor-audit.md 6단계):
+ *  - health: start health 1 + value; startBombs: + value 필살기 at the start
+ *  - grazeReach: 스침 범위 × value; hyperItem: 무아지경 item time × (1 + value); coinBonus: + value share of a coin a kill
+ *  - comboSword: every value-th kill of a combo a flying sword; pierce: basic shots go through value enemies
+ *  - factor: adds value to a root factor (systems/factors.ts) — `factor` names which
+ *  - none: no effect now */
+export type TraitEffect =
+  'health' | 'startBombs' | 'grazeReach' | 'hyperItem' | 'coinBonus' | 'comboSword' | 'pierce' | 'factor' | 'none';
 export interface HeroTrait {
   name: string;
+  effect: TraitEffect;
+  /** with effect 'factor': which */
+  factor?: FactorId;
   desc: (L: number) => string;
   /** the trait's number at this level (radius, chance, multiplier, count), when it has one */
   value?: (L: number) => number;
@@ -28,6 +40,8 @@ export interface Hero {
   projectile: string;
   /** none for 풍운객 (2026-11-30: his 필살기 is enough) */
   trait?: HeroTrait;
+  /** 풍운객 rides a slime: drawn with it, slime shots, no sword swing (render/actors.ts, entities/player.ts) */
+  slime?: true;
   /** the hero's 필살기 (data/blasts.ts); 광역 when not given */
   blast?: BlastKind;
 }
@@ -37,6 +51,7 @@ const pct = (n: number) => Math.round(n * 100) + '%';
 
 export const HEROES: Record<HeroId, Hero> = {
   pungun: {
+    slime: true,
     art: { frames: { sheet: 'slime-battle/hero-hover' }, portrait: { sheet: 'characters/pungun-portrait' } },
     name: '풍운객',
     terrain: 'ground',
@@ -54,6 +69,7 @@ export const HEROES: Record<HeroId, Hero> = {
     projectile: '권기',
     trait: {
       name: '철혈',
+      effect: 'health',
       value: L => (star5(L) ? 2 : 1),
       desc: L => `체력 +${star5(L) ? 2 : 1}`,
     },
@@ -67,6 +83,7 @@ export const HEROES: Record<HeroId, Hero> = {
     projectile: '암기',
     trait: {
       name: '묵영보',
+      effect: 'grazeReach',
       value: L => 1.4 + 0.05 * L,
       desc: L => `스침 범위 +${pct(0.4 + 0.05 * L)}`,
     },
@@ -80,6 +97,7 @@ export const HEROES: Record<HeroId, Hero> = {
     projectile: '어검',
     trait: {
       name: '비천',
+      effect: 'comboSword',
       value: L => 10 - L,
       desc: L => `연속 처치 ${10 - L}마다 비검이 날아가 가까운 적을 벤다 (기본 공격 4발 위력)`,
     },
@@ -93,6 +111,7 @@ export const HEROES: Record<HeroId, Hero> = {
     projectile: '깃털',
     trait: {
       name: '운학',
+      effect: 'startBombs',
       value: L => (star5(L) ? 2 : 1),
       desc: L => `판 시작 필살기 +${star5(L) ? 2 : 1}`,
     },
@@ -107,6 +126,8 @@ export const HEROES: Record<HeroId, Hero> = {
     blast: 'timestop',
     trait: {
       name: '홍련',
+      effect: 'factor',
+      factor: 'critChance',
       value: L => 0.15 + 0.025 * L,
       desc: L => `치명타 ${pct(0.15 + 0.025 * L)} (피해 2배)`,
     },
@@ -121,6 +142,7 @@ export const HEROES: Record<HeroId, Hero> = {
     blast: 'gold',
     trait: {
       name: '복전',
+      effect: 'coinBonus',
       // 엽전 a kill drops, ×2 (2026-11-30: was a magnet; the 필살기 엽전 비 and this combine)
       value: () => 1,
       desc: () => '처치 시 골드 2배',
@@ -135,6 +157,7 @@ export const HEROES: Record<HeroId, Hero> = {
     projectile: '창',
     trait: {
       name: '일점관통',
+      effect: 'pierce',
       value: L => (star5(L) ? 2 : 1),
       desc: L => `기본 공격이 적 ${star5(L) ? 2 : 1}명 관통`,
     },
@@ -148,6 +171,7 @@ export const HEROES: Record<HeroId, Hero> = {
     projectile: '채찍',
     trait: {
       name: '음풍보',
+      effect: 'coinBonus',
       value: L => 0.5 + 0.1 * L,
       desc: L => `처치 시 골드 +${pct(0.5 + 0.1 * L)}`,
     },
@@ -161,6 +185,7 @@ export const HEROES: Record<HeroId, Hero> = {
     projectile: '쾌검',
     trait: {
       name: '쾌검',
+      effect: 'hyperItem',
       value: L => 0.5 + 0.1 * L,
       desc: L => `무아지경 시간 +${pct(0.5 + 0.1 * L)}`,
     },
@@ -174,6 +199,7 @@ export const HEROES: Record<HeroId, Hero> = {
     projectile: '검기',
     trait: {
       name: '정심',
+      effect: 'none',
       value: L => 0.15 + 0.03 * L,
       // (hidden; its 조짐 went with the 권능 결정체, 2026-11-30: no effect now)
       desc: L => `공명의 조짐 목표 −${pct(0.15 + 0.03 * L)}`,
@@ -189,6 +215,8 @@ export const HEROES: Record<HeroId, Hero> = {
     blast: 'volley',
     trait: {
       name: '명궁',
+      effect: 'factor',
+      factor: 'attackPct',
       value: L => 0.2 + 0.05 * L,
       desc: L => `공격력 +${pct(0.2 + 0.05 * L)}`,
     },

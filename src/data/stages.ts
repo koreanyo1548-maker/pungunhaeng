@@ -25,6 +25,15 @@ export interface Stage {
   /** 죽창 (bamboo terrain): seconds between two, at random in this range (default 0.5 to 0.85). 2026-12-01: S2 five
    *  times as far apart (80% fewer) */
   spearGap?: [number, number];
+  // (2026-12-04, docs/refactor-audit.md 6단계: these were `stage === 1` / `stage >= 3` checks in the rules)
+  /** rows come down at BASELINE.s1Descent and speed up gently (systems/ladder.ts descentFactor) */
+  gentleRows?: true;
+  /** no 바위 even on rocky ground */
+  noRocks?: true;
+  /** a 운석 comes alone (elsewhere a second one on the far side) */
+  singleMeteor?: true;
+  /** rows sway left and right as they come */
+  rowSway?: true;
 }
 
 /** Enemy health comes from the tier ladder (data/baseline.ts `tierHealth`, systems/ladder.ts): the same tiers on
@@ -42,6 +51,9 @@ export const STAGES: Stage[] = [
     patterns: ['fan', 'dive', 'lanes'],
     distance: stageLength(1),
     health: 0.5,
+    gentleRows: true,
+    noRocks: true,
+    singleMeteor: true,
   },
   {
     name: '청죽림',
@@ -66,6 +78,7 @@ export const STAGES: Stage[] = [
     hint: '',
     patterns: ['dive', 'lanes', 'fan'],
     distance: stageLength(3),
+    rowSway: true,
   },
   {
     name: '부유암',
@@ -77,6 +90,7 @@ export const STAGES: Stage[] = [
     hint: '',
     patterns: ['fan', 'dive', 'lanes'],
     distance: stageLength(4),
+    rowSway: true,
   },
   {
     name: '유운봉',
@@ -89,6 +103,7 @@ export const STAGES: Stage[] = [
     hint: '',
     patterns: ['lanes', 'fan', 'dive'],
     distance: stageLength(5),
+    rowSway: true,
   },
   {
     name: '천마성',
@@ -100,6 +115,7 @@ export const STAGES: Stage[] = [
     hint: '',
     patterns: ['dive', 'lanes', 'fan'],
     distance: stageLength(6),
+    rowSway: true,
   },
 ];
 export const STAGE_COUNT = STAGES.length;

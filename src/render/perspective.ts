@@ -234,7 +234,7 @@ export function centreLine(x: number, color: string, alpha: number) {
 /** Painted airborne scenery in the default view. Top view keeps its original background. */
 export function projectBackground() {
   if (!perspectiveOn()) return;
-  drawSky();
+  drawSky(TOP - (PY - TOP) * (SX0 / (1 - SX0)), PY);
   drawSpeedLines(HORIZON);
   drawBlastWave(logicalY(HORIZON + 2));
 }

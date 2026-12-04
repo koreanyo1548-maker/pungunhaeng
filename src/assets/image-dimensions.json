@@ -349,14 +349,24 @@
       256
     ]
   },
+  "perspective/scenery.webp": {
+    "source": [
+      1536,
+      1024
+    ],
+    "runtime": [
+      1152,
+      768
+    ]
+  },
   "perspective/sky.webp": {
     "source": [
       971,
-      1619
+      1620
     ],
     "runtime": [
       728,
-      1214
+      1215
     ]
   },
   "pickups/combat.webp": {

@@ -1,12 +1,13 @@
 import skyUrl from '../assets/images/perspective/sky.webp';
-import cloudsUrl from '../assets/images/perspective/clouds.webp';
+import sceneryUrl from '../assets/images/perspective/scenery.webp';
 import { cropArt, loadImage } from './image';
 
 export let skyBackdrop: HTMLImageElement;
-export let skyClouds: HTMLCanvasElement[] = [];
+/** Castle, arch, tower, billowing cloud, long cloud, mist (3 × 2 atlas). */
+export let skyScenery: HTMLCanvasElement[] = [];
 
 export async function loadSkyArt() {
-  const [sky, clouds] = await Promise.all([skyUrl, cloudsUrl].map(loadImage));
+  const [sky, scenery] = await Promise.all([skyUrl, sceneryUrl].map(loadImage));
   skyBackdrop = sky;
-  skyClouds = [0, 1].map(col => cropArt(clouds, 2, 1, col, 0));
+  skyScenery = Array.from({ length: 6 }, (_, i) => cropArt(scenery, 3, 2, i % 3, Math.floor(i / 3)));
 }

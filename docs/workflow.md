@@ -45,7 +45,7 @@ PR 작성자는 늘 사용자 계정이라 PR 목록만으로는 구분되지 �
 - 늘: `npm run typecheck`, `npm run format:check`
 - **게임을 켜는 테스트**(`npm test`의 e2e, `npm run test:ui`, `tests/e2e/`의 `hero-kit`·`hero-lives`·`skill-art`·`ambient-art`·`refactor-regressions`·`webp-assets`, `tests/equivalence/`)는 큰 구조 변경(여러 시스템에 걸친 리팩터링, 판 흐름·저장 형식 변경)이나 사용자가 요청할 때만 직접 돌린다. 돌렸으면 PR 본문 "검증"에 적는다.
 - 전투 화면 배치를 지켜야 하는 작업(AGENTS.md)에서 배치를 건드렸을 수 있으면 `node tests/equivalence/combat-layout.mjs <기준 빌드> dist-single/index.html`로 확인한다.
-- **리팩토링**(플레이가 바뀌면 안 되는 구조 변경, [리팩토링 점검](refactor-audit.md))은 `npm run test:equiv`(= `node tests/equivalence/run.mjs --base origin/main`)를 통과해야 한다. main과 지금 코드를 각각 단일 HTML로 빌드해 같은 시드·같은 입력으로 7개 장면(원근·탑뷰, S1·S4, 보스전, 권능 보유)을 돌리고, 1초마다 게임 상태와 5초마다 화면 픽셀을 비교한다. 약 1분 30초. 결과(SAME/DIFF)를 PR 본문 "검증"에 적는다. 규칙을 일부러 바꾼 PR은 DIFF가 나는 게 맞으니 돌리지 않는다.
+- **리팩토링**(플레이가 바뀌면 안 되는 구조 변경, [리팩토링 점검](refactor-audit.md))은 `npm run test:equiv`(= `node tests/equivalence/run.mjs --base origin/main`)를 통과해야 한다. main과 지금 코드를 각각 단일 HTML로 빌드해 같은 시드·같은 입력으로 9개 장면(원근·탑뷰, S1·S4, 보스전과 체력 45% 아래 보스전, 권능 보유)을 돌리고, 1초마다 게임 상태와 5초마다 화면 픽셀을 비교한다. 약 2분. 결과(SAME/DIFF)를 PR 본문 "검증"에 적는다. 규칙을 일부러 바꾼 PR은 DIFF가 나는 게 맞으니 돌리지 않는다.
 
 **게임 규칙을 바꾸는 작업**
 

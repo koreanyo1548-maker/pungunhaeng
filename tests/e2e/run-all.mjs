@@ -311,7 +311,7 @@ async function scenarioA(browser, stage, seed) {
     got.join() === wantScenes.join(),
     `scene sequence\n       want ${wantScenes.join(' → ')}\n       got  ${got.join(' → ')}`,
   );
-  // the result: the score, the 엽전 with the boss bonus (no 정도 or 사도 bonus any more)
+  // the result: the score, the 골드 with the boss bonus (no 정도 or 사도 bonus any more; 엽전 is 골드 since #90)
   const result = await g.eval(() => ({
     score: document.getElementById('scoreRows').textContent,
     coins: document.getElementById('coinRows').textContent,
@@ -320,9 +320,9 @@ async function scenarioA(browser, stage, seed) {
     f,
     /기본 점수/.test(result.score) &&
       !/정도|사도/.test(result.score + result.coins) &&
-      /획득 재화/.test(result.coins) &&
+      /획득 골드/.test(result.coins) &&
       /보스 처치\+300/.test(result.coins),
-    `the result shows the score and 엽전 with their bonuses (${JSON.stringify(result)})`,
+    `the result shows the score and 골드 with their bonuses (${JSON.stringify(result)})`,
   );
   check(f, g.errors.length === 0, 'no page errors: ' + g.errors.join(' | '));
   log.push(`S${stage + 1}: ${title}, ${s.hero}, skills ${s.skills}`);

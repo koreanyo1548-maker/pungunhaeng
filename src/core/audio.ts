@@ -13,7 +13,7 @@ export function initAudio() {
     if (G.audio.state === 'suspended') G.audio.resume();
   } catch {}
 }
-export function tone(f, d = 0.08, type = 'sine', gain = 0.1, end = f) {
+export function tone(f: number, d = 0.08, type: OscillatorType = 'sine', gain = 0.1, end = f) {
   if (!G.audio || G.muted) return;
   const o = G.audio.createOscillator(),
     g = G.audio.createGain(),

@@ -3,13 +3,13 @@
 import { atWorld } from './perspective';
 import { G } from '../core/context';
 import { ctx, reduced } from '../core/dom';
-import type { Enemy } from '../core/state-types';
+import type { Enemy, Foe } from '../core/state-types';
 import { BOX_FLY } from '../systems/elite';
 import { roundRect } from './util';
 import { gearBoxImage } from './gear-art';
 
 /** under the 정예 적: a pulsing red halo */
-export function drawEliteAura(e: Enemy) {
+export function drawEliteAura(e: Foe) {
   const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(G.time * 6);
   ctx.save();
   const g = ctx.createRadialGradient(e.x, e.y, 10, e.x, e.y, e.r * 1.9);
@@ -28,7 +28,7 @@ export function drawEliteAura(e: Enemy) {
 }
 
 /** over the 정예 적: "정예" and its health, hits left */
-export function drawEliteBar(e: Enemy) {
+export function drawEliteBar(e: Foe) {
   const w = 96,
     y = e.y + e.r + 22;
   ctx.save();

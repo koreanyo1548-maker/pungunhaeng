@@ -146,6 +146,11 @@
   - 스테이지(`data/stages.ts`): `gentleRows`·`noRocks`·`singleMeteor`(S1), `rowSway`(S3~S6). `stage === 1`·`stage >= 3` 분기 대신.
   - 새 영웅·권능·스테이지 = 데이터 한 항목(효과가 이미 있는 종류면 코드 변경 없음).
   - `test:equiv` 9개 장면 SAME, `hero-kit.mjs`(특성 12개)·`skill-art.mjs`(권능 9개) 통과, `run-all.mjs` main과 같은 결과.
+- **7단계** (2026-12-04): 타입 검사 점진 강화.
+  - `tsconfig.json`에 `noImplicitAny` 켬: 타입 없는 인자·변수 168곳에 타입을 붙임(그림 `Pic`, 적 `Foe`·`Boss`, 효과 목록 타입, 권능 색 `BranchId`, `G`의 그림·입력·오디오·배너 필드 등). 실행 코드 그대로.
+  - 전체 strict는 톱니바퀴로: `tsconfig.strict.json` + `tests/strict/ratchet.mjs`가 파일마다 strict 오류 수를 `tests/strict/baseline.json`과 비교. 늘면 실패(PR checks에 `npm run typecheck:strict`), 줄면 `--update`로 낮춘다. 지금 1310개(60개 파일, 작업 전 1471개·69개 파일).
+  - 남은 strict 오류 대부분은 `G.state`·`G.player`가 "없을 수도 있음"(타이틀 화면)이라서. 판 중에만 쓰는 코드에 판 상태를 넘겨주는 방식으로 바꾸면 크게 준다(다음 후보).
+  - `test:equiv` 9개 장면 SAME.
 
 ## 5. 이번에 하지 않는 것
 

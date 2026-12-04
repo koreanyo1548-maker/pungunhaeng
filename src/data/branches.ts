@@ -1,5 +1,7 @@
 // Colours and seals of the old skill families. They only colour skills now: rewards no longer depend
 // on a family (docs/ability-redesign-plan.md, 4.5).
+/** a 권능's or 인연's colour group */
+export type BranchId = keyof typeof BR;
 export const BR = {
   yu: { name: '회피', hanja: '柔', color: '#7fe6cf' },
   gang: { name: '공격', hanja: '剛', color: '#ff8f6e' },

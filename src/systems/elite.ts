@@ -14,7 +14,7 @@ import { clamp, rnd } from '../core/math';
 import { random } from '../core/rng';
 import { chime, tone } from '../core/audio';
 import { BASELINE } from '../data/baseline';
-import type { Enemy } from '../core/state-types';
+import type { Enemy, Foe } from '../core/state-types';
 import { damagePlayer } from '../entities/player';
 import { factor } from './factors';
 import { stageDistance } from './stage-info';
@@ -105,7 +105,7 @@ export function moveElite(e: Enemy, dt: number): boolean {
 }
 
 /** The 정예 적 is caught: a 장비 상자 (opened on the result screen). */
-export function catchElite(e: Enemy) {
+export function catchElite(e: Foe) {
   const el = G.state.elite!;
   el.caught = true;
   el.boxes++;

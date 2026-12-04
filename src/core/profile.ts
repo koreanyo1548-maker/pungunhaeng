@@ -81,7 +81,7 @@ export function sanitize(raw: any): Profile {
   p.stages = Math.max(p.stages, whole(raw.stages, STAGE_COUNT));
   // a hero in play the player has, or none
   const party = Array.isArray(raw.formation) ? raw.formation.filter(playable) : [];
-  if (party.length && p.heroes[party[0]] > 0) p.formation = [party[0]];
+  if (party.length && p.heroes[party[0] as HeroId] > 0) p.formation = [party[0]];
   // gear: known items within their 등급 and 강화, each uid once
   const uids = new Set<number>();
   for (const g of Array.isArray(raw.gear) ? raw.gear : []) {

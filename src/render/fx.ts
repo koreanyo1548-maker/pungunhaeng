@@ -1,3 +1,5 @@
+import type { Boss, Foe } from '../core/state-types';
+import type { Impact, PaintedFx, Wreck } from './fx-state';
 import { FX } from './fx-state';
 import { battleChestFrame, CHEST_ORIGIN_Y } from '../core/battle-item-art';
 import { updateSkillAnimations, drawSkillFrame } from '../render/skill-animation';
@@ -16,7 +18,7 @@ import { atReach, atWorld, perspectiveOn, worldVerticalBand, worldVerticalLine }
 import { BOSS_LOOK } from '../core/view';
 import { updateCallouts } from './callout';
 
-export function burst(x, y, color, n = 12, force = 150) {
+export function burst(x: number, y: number, color: string, n = 12, force = 150) {
   for (let i = 0; i < n; i++) {
     const a = fxRnd(0, Math.PI * 2),
       s = fxRnd(force * 0.2, force);
@@ -32,16 +34,16 @@ export function burst(x, y, color, n = 12, force = 150) {
     });
   }
 }
-export function ring(x, y, color, r = 10, max = 70, life = 0.35) {
+export function ring(x: number, y: number, color: string, r = 10, max = 70, life = 0.35) {
   FX.rings.push({ x, y, color, r, max, life, total: life });
 }
-export function label(text, x, y, color = '#ffe7a0', size = 18) {
+export function label(text: string, x: number, y: number, color = '#ffe7a0', size = 18) {
   FX.labels.push({ text, x, y, color, size, life: 0.9, total: 0.9 });
 }
-export function impact(x, y, color, size = 40) {
+export function impact(x: number, y: number, color: string, size = 40) {
   FX.impacts.push({ x, y, color, size, life: 0.28, total: 0.28 });
 }
-export function effects(dt) {
+export function effects(dt: number) {
   updateSkillAnimations(dt);
   updateCrystalFlights(dt);
   updateCallouts(dt);
@@ -106,7 +108,7 @@ export function drawExtraFX() {
   for (const f of FX.impacts) atWorld(f.x, f.y, () => drawImpact(f));
 }
 /** a fallen enemy fading (원근 시점 테스트: drawn at its projected place, as an enemy) */
-function drawWreck(w) {
+function drawWreck(w: Wreck) {
   {
     const t = w.life / w.total;
     ctx.save();
@@ -122,7 +124,7 @@ function drawWreck(w) {
     ctx.restore();
   }
 }
-function drawImpact(f) {
+function drawImpact(f: Impact) {
   {
     const p = 1 - f.life / f.total,
       r = f.size * (0.3 + p * 0.9);
@@ -146,11 +148,11 @@ function drawImpact(f) {
     ctx.restore();
   }
 }
-export function paintFX(row, x, y, size, life = 0.35, angle = 0, delay = 0, alpha = 1) {
+export function paintFX(row: number, x: number, y: number, size: number, life = 0.35, angle = 0, delay = 0, alpha = 1) {
   if (FX.paintedFX.length >= 80) FX.paintedFX.shift();
   FX.paintedFX.push({ row, x, y, size, life, total: life, angle, delay, alpha });
 }
-export function updatePaintedFX(dt) {
+export function updatePaintedFX(dt: number) {
   for (const f of FX.paintedFX) {
     if (f.delay > 0) f.delay -= dt;
     else f.life -= dt;
@@ -170,7 +172,7 @@ export function updatePaintedFX(dt) {
 export function drawPaintedFX() {
   for (const f of FX.paintedFX) if (f.delay <= 0) atWorld(f.x, f.y, () => drawPainted(f));
 }
-function drawPainted(f) {
+function drawPainted(f: PaintedFx) {
   {
     const age = 1 - f.life / f.total,
       index = Math.min(3, Math.floor(age * 4)),
@@ -199,7 +201,7 @@ export function drawBossTrails() {
       BOSS_LOOK,
     );
 }
-export function drawBossSeal(e) {
+export function drawBossSeal(e: Boss) {
   ctx.save();
   ctx.translate(e.x, e.y + 12);
   ctx.rotate(G.time * (e.enraged ? -0.55 : 0.2));

@@ -1,3 +1,4 @@
+import type { SkillDef } from '../data/skills';
 import { present } from '../core/presentation';
 import { withSkill } from '../core/skill-context';
 import { on } from '../core/events';
@@ -13,7 +14,7 @@ import type { SkillInstance } from '../core/state-types';
 export { hasSkill } from './skill-state';
 const fighting = () => ['flight', 'boss'].includes(G.state.phase);
 
-export function trig(type, data = {}) {
+export function trig(type: SkillDef['trig'], data = {}) {
   if (!G.state) return;
   for (const s of [...G.state.skills]) {
     const d = SKILLS[s.id];
@@ -21,7 +22,7 @@ export function trig(type, data = {}) {
     executeSkill(s, cooldown(d, s.level), () => d.fx?.(data, s.level, s));
   }
 }
-export function updateSkills(dt) {
+export function updateSkills(dt: number) {
   present.ageStrikes(dt);
   if (!fighting()) return;
   for (const s of [...G.state.skills]) {
@@ -55,7 +56,7 @@ export function registerAbilityListeners() {
 }
 
 /** Visuals are emitted only for actual effects; the gameplay callback still always runs. False when it did nothing. */
-function performSkill(s: SkillInstance, fn): boolean {
+function performSkill(s: SkillInstance, fn: () => void): boolean {
   const id = s.id,
     d = SKILLS[id],
     hasTarget = G.enemies.some(targetable);

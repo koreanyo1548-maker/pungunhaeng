@@ -1,3 +1,4 @@
+import type { Foe } from '../core/state-types';
 import { present } from '../core/presentation';
 import type { Hazard } from '../core/state-types';
 import { bossR, enemyR } from '../core/view';
@@ -106,7 +107,7 @@ export interface ShotOptions {
   homing?: boolean;
   erase?: boolean;
 }
-export function fireShot(x, y, vx, dmg, o: ShotOptions = {}) {
+export function fireShot(x: number, y: number, vx: number, dmg: number, o: ShotOptions = {}) {
   G.shots.push({
     x,
     y,
@@ -126,14 +127,14 @@ export function fireShot(x, y, vx, dmg, o: ShotOptions = {}) {
     erase: o.erase,
   });
 }
-export function fan(n, spread, dmg, color, kind = 'knife', art?: string) {
+export function fan(n: number, spread: number, dmg: number, color: string, kind = 'knife', art?: string) {
   for (let i = 0; i < n; i++) {
     const a = (i - (n - 1) / 2) * spread;
     fireShot(G.player.x, G.player.y - 30, Math.sin(a) * 820, dmg, { kind, art, color, vy: Math.cos(a) * 820 });
   }
 }
 /** Area burst is optional when the caller paints a separate swing; real hits always keep their impact cue. */
-export function aoe(x, y, r, dmg, color, areaBurst = true) {
+export function aoe(x: number, y: number, r: number, dmg: number, color: string, areaBurst = true) {
   for (const e of [...G.enemies]) {
     if (e.dead) continue;
     if (Math.hypot(e.x - x, e.y - y) < r + (e.boss ? bossR(40) : enemyR(e) * 0.5)) hitEnemy(e, dmg, visualSkill);
@@ -143,7 +144,7 @@ export function aoe(x, y, r, dmg, color, areaBurst = true) {
     present.ring(x, y, color, 10, r, 0.35);
   }
 }
-export function column(x, dmg, color, w = 36, art = 'generic') {
+export function column(x: number, dmg: number, color: string, w = 36, art = 'generic') {
   for (const e of [...G.enemies]) {
     if (e.dead) continue;
     if (Math.abs(e.x - x) < w + (e.boss ? bossR(40) : enemyR(e) * 0.5)) hitEnemy(e, dmg, visualSkill);
@@ -155,7 +156,7 @@ export function column(x, dmg, color, w = 36, art = 'generic') {
   present.strike({ x, y: target?.y ?? 280, skill, w, color, art, life: show });
   tone(180, 0.18, 'sawtooth', 0.05, 90);
 }
-export function clearBullets(x, y, r) {
+export function clearBullets(x: number, y: number, r: number) {
   for (const h of G.hazards)
     if (!h.warn && !h.dead && Math.hypot(h.x - x, h.y - y) < r) {
       h.dead = true;
@@ -174,7 +175,7 @@ export function graze(h: Hazard) {
   }
   emit('graze', { h, x: h.x, y: h.y });
 }
-export function grazeEnemy(e) {
+export function grazeEnemy(e: Foe) {
   G.state.grazes++;
   const gx = (e.x + G.player.x) / 2;
   if (!present.pfx('hit', gx, G.player.y, { palette: GRAZE })) present.burst(gx, G.player.y, BR.yu.color, 5, 120);

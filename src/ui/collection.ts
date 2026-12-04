@@ -202,7 +202,7 @@ function closeCollection() {
   $('collection').classList.add('hidden');
 }
 
-$('collectionGrid').addEventListener('click', e => {
+$('collectionGrid').addEventListener('click', (e: MouseEvent) => {
   const id = (e.target as HTMLElement).closest<HTMLElement>('.tile')?.dataset.id;
   if (!id) return;
   if (current?.open) current.open(id);
@@ -211,7 +211,7 @@ $('collectionGrid').addEventListener('click', e => {
 $('collectionClose').onclick = closeCollection;
 $('detailBack').onclick = closeDetail;
 // tapping the dimmed backdrop around the popup closes it
-$('detail').addEventListener('click', e => {
+$('detail').addEventListener('click', (e: MouseEvent) => {
   if (e.target === $('detail')) closeDetail();
 });
 // Escape closes the popup, then the screen (before the game's own Escape handling sees it)

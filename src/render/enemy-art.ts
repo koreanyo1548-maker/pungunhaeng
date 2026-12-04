@@ -1,3 +1,4 @@
+import type { Foe } from '../core/state-types';
 import { G } from '../core/context';
 import { propArt, rockHitArt } from '../core/assets';
 import { reduced } from '../core/dom';
@@ -10,7 +11,7 @@ import { batFrames, batWhites, BAT_DRAW_SIZE, BAT_WING_FPS } from '../core/slime
 import { eliteFrames, eliteWhites, ELITE_WING_FPS } from '../core/elite-enemy-art';
 
 /** Share the exact art between alive, hit and defeated enemies. */
-export function enemyArt(e) {
+export function enemyArt(e: Foe) {
   if (e.elite && eliteFrames.length) {
     const pose = reduced ? 0 : Math.floor(G.time * ELITE_WING_FPS + (e.phase || 0)) % eliteFrames.length;
     return { image: eliteFrames[pose], white: eliteWhites[pose], size: BAT_DRAW_SIZE };

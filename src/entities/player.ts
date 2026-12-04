@@ -81,7 +81,7 @@ export function heroPose() {
   if (airborne) return Math.abs(G.player.tilt) > 0.045 ? (G.player.tilt < 0 ? 2 : 3) : Math.floor(G.time * 4) % 2;
   return Math.floor(G.state.runPhase / 1.8) % 4;
 }
-export function updateMartialMotion(dt, oldX) {
+export function updateMartialMotion(dt: number, oldX: number) {
   const tier = movementTier(),
     speed = Math.abs(G.player.x - oldX) / Math.max(0.001, dt);
   G.state.runPhase += dt * 18;

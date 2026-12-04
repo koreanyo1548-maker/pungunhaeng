@@ -1,5 +1,14 @@
 /** Image decoding and atlas geometry; no gameplay or renderer dependencies. */
-export function atlasCell(atlas, cols, rows, col, row, sourceSize = [atlas.width, atlas.height]) {
+/** a picture to draw from (a loaded image or a prepared canvas) */
+export type Pic = HTMLImageElement | HTMLCanvasElement;
+export function atlasCell(
+  atlas: Pic,
+  cols: number,
+  rows: number,
+  col: number,
+  row: number,
+  sourceSize = [atlas.width, atlas.height],
+) {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
   const cc = c.getContext('2d'),
@@ -23,7 +32,7 @@ export function atlasCell(atlas, cols, rows, col, row, sourceSize = [atlas.width
   );
   return c;
 }
-export function makeWhite(im) {
+export function makeWhite(im: Pic) {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
   const cc = c.getContext('2d');
@@ -52,7 +61,7 @@ function decodeImage(src: string): Promise<HTMLImageElement> {
     im.src = src;
   });
 }
-export function cropProp(im, rect, sourceSize = [im.width, im.height]) {
+export function cropProp(im: Pic, rect: number[], sourceSize = [im.width, im.height]) {
   const [x, y, w, h] = rect,
     scaleX = im.width / sourceSize[0],
     scaleY = im.height / sourceSize[1],
@@ -62,7 +71,7 @@ export function cropProp(im, rect, sourceSize = [im.width, im.height]) {
   c.getContext('2d').drawImage(im, x * scaleX, y * scaleY, w * scaleX, h * scaleY, 0, 0, c.width, c.height);
   return c;
 }
-export function cropArt(im, cols, rows, col, row) {
+export function cropArt(im: Pic, cols: number, rows: number, col: number, row: number) {
   const c = document.createElement('canvas');
   c.width = Math.round(im.width / cols);
   c.height = Math.round(im.height / rows);

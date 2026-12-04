@@ -15,9 +15,9 @@ export async function loadAmbientArt() {
   );
   for (const id of ['hero-piece'] as const) {
     const cell = catalog.entries[id];
-    const spec = catalog.sheets[cell.file],
+    const spec = catalog.sheets[cell.file as keyof typeof catalog.sheets],
       im = sheets.get(cell.file)!;
-    const dimensions = imageDimensions['ambient/' + cell.file];
+    const dimensions = imageDimensions[('ambient/' + cell.file) as keyof typeof imageDimensions];
     if (im.width !== dimensions.runtime[0] || im.height !== dimensions.runtime[1])
       throw new Error('Unexpected atlas size: ' + cell.file);
     const canvas = cropProp(

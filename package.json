@@ -10,6 +10,7 @@
     "build:single": "vite build --mode single",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "typecheck:strict": "node tests/strict/ratchet.mjs",
     "test": "npm run typecheck && npm run build:single && npm run test:e2e",
     "test:e2e": "node tests/e2e/run-all.mjs",
     "test:sim": "node tests/sim/balance.mjs",

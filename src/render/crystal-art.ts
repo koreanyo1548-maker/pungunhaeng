@@ -4,6 +4,7 @@
 //   - when it is killed, the crystal flies to the hero on a curve and bursts there (CRYSTAL_FLIGHT s).
 // The crystal is taken the moment the enemy dies; its 권능 choice opens when the flight ends (systems/crystal.ts). The
 // curve's random bend uses the effect stream. Until the art has loaded, the old shapes are drawn in code.
+import type { Foe } from '../core/state-types';
 import { G } from '../core/context';
 import { ctx, reduced } from '../core/dom';
 import { fxRnd } from '../core/math';
@@ -16,7 +17,7 @@ type Flight = { x: number; y: number; bend: number; age: number };
 const flights: Flight[] = [];
 
 /** the aura behind the enemy */
-export function drawCrystalAura(e) {
+export function drawCrystalAura(e: Foe) {
   const frame = reduced ? 0 : Math.floor(G.time * CRYSTAL_AURA_FPS) % 4,
     im = crystalAura[frame];
   if (im) {
@@ -36,7 +37,7 @@ export function drawCrystalAura(e) {
 }
 
 /** the crystal above the enemy */
-export function drawCrystalMark(e) {
+export function drawCrystalMark(e: Foe) {
   const bob = reduced ? 0 : Math.sin(G.time * 4) * 3;
   drawGem(e.x, e.y - e.size * 0.55 - 12 + bob, CRYSTAL_GEM_SIZE, 1);
 }

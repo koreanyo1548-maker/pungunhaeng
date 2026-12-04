@@ -3,7 +3,7 @@ import { G } from '../core/context';
 import { BR } from './branches';
 import { strongestEnemy, hitEnemy } from '../entities/enemies';
 import { D, aoe, column, fan, fireShot } from '../systems/combat';
-import { EOGEOM_CYCLE, GRIMJA, eogeomOn } from '../systems/skill-state';
+import { EOGEOM_CYCLE, GRIMJA, eogeomOn, eogeomOut, grimjaOut } from '../systems/skill-state';
 import { visualSkill } from '../core/skill-context';
 
 // 권능 (2026-11, docs/resonance-plan.md; called 공명 기술 until 2026-11-30): what the protagonist passes on to the
@@ -47,6 +47,12 @@ export interface SkillDef {
   fx?: (d: any, L: number, s: { angle?: number; until?: number }) => void;
   /** what it does at a level (1 to SKILL_LEVEL_MAX) */
   effect: (L: number) => string;
+  /** it stays on for a while (its chip stays lit): whether a held one is on now */
+  isOn?: (s: { clock?: number; until?: number }) => boolean;
+  /** it has its own animation when it fires (no generic cue over the hero) */
+  ownCue?: true;
+  /** it does nothing without an enemy to strike (no chip light, no callout then) */
+  needsTarget?: true;
 }
 
 /** a level's value (L is 1 to SKILL_LEVEL_MAX) */
@@ -137,6 +143,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     },
   },
   bungsan: {
+    ownCue: true,
     name: '붕산권',
     br: 'gang',
     axis: '범위',
@@ -147,6 +154,8 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     fx: (d, L) => aoe(d.e.x, d.e.y, at(BUNGSAN.radius, L), D() * BUNGSAN.power, BR.gang.color),
   },
   art_cheonma: {
+    ownCue: true,
+    needsTarget: true,
     name: '천마군림',
     br: 'art',
     axis: '공격력',
@@ -159,6 +168,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     },
   },
   eogeom: {
+    isOn: eogeomOut,
     name: '어검진',
     br: 'yu',
     axis: '발사체',
@@ -179,6 +189,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     },
   },
   grimja: {
+    isOn: grimjaOut,
     name: '그림자 분신',
     br: 'yu',
     axis: '지속 시간',

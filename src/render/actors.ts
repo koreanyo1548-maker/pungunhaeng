@@ -1,3 +1,4 @@
+import { HEROES } from '../data/heroes';
 import { FX } from './fx-state';
 import { TUNE } from '../data/tune';
 import { perspectiveView } from '../core/view';
@@ -104,7 +105,7 @@ export function drawEnemy(e) {
   drawActor(e.type, e.x, e.y + bob - recoil * 5, e.size, pose, angle, e.hit, sx, sy);
 }
 export function drawHeroSprite(pose, x, y, angle = 0, alpha = 1, ghost = false) {
-  const slime = activeHeroId() === 'pungun';
+  const slime = !!HEROES[activeHeroId()].slime;
   if (slime) pose = reduced ? 0 : Math.floor(G.time * SLIME_HOVER_FPS) % 4;
   const im = activeFrames()[pose];
   if (!im) return;
@@ -182,7 +183,7 @@ export function drawMartialPlayer() {
     ctx.stroke();
     ctx.restore();
   }
-  if (borrowedSword() && activeHeroId() !== 'pungun') {
+  if (borrowedSword() && !HEROES[activeHeroId()].slime) {
     ctx.save();
     ctx.shadowColor = '#bff8ea';
     ctx.shadowBlur = 14;
@@ -199,7 +200,7 @@ export function drawMartialPlayer() {
     ctx.restore();
   }
   drawHeroSprite(heroPose(), G.player.x, G.player.y + bob - hop, G.player.tilt * (tier === 2 ? 0.65 : 1.5));
-  if (G.player.swing > 0 && activeHeroId() !== 'pungun') {
+  if (G.player.swing > 0 && !HEROES[activeHeroId()].slime) {
     const t = 1 - G.player.swing;
     ctx.save();
     ctx.translate(G.player.x, G.player.y - hop - 20);

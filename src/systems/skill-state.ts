@@ -15,13 +15,17 @@ export function hasSkill(id: string): boolean {
 export function skillLevel(id: string): number {
   return G.state?.skills?.find(s => s.id === id)?.level ?? 0;
 }
-/** 어검진's swords are out now (its clock runs only while the stage fights, systems/abilities.ts) */
+/** a held 어검진 has its swords out (its clock runs only while the stage fights, systems/abilities.ts) */
+export const eogeomOut = (s: { clock?: number }) => (s.clock ?? 0) % EOGEOM_CYCLE.every < EOGEOM_CYCLE.on;
+/** a held 그림자 분신 has its clones out */
+export const grimjaOut = (s: { until?: number }) => (s.until ?? -1) > G.time;
+/** 어검진's swords are out now */
 export function eogeomOn(): boolean {
   const s = G.state?.skills?.find(x => x.id === 'eogeom');
-  return !!s && (s.clock ?? 0) % EOGEOM_CYCLE.every < EOGEOM_CYCLE.on;
+  return !!s && eogeomOut(s);
 }
 /** 그림자 분신's clones are out now */
 export function grimjaOn(): boolean {
   const s = G.state?.skills?.find(x => x.id === 'grimja');
-  return !!s && (s.until ?? -1) > G.time;
+  return !!s && grimjaOut(s);
 }

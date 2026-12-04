@@ -7,23 +7,18 @@ import { G } from '../core/context';
 import { addFactors } from '../data/factors';
 import type { FactorId, Factors } from '../data/factors';
 import { activeHeroId } from './formation';
-import { traitValue } from './hero-effects';
-
-/** The traits that give a factor, and which. */
-const TRAIT_FACTORS = [
-  { hero: 'hongryeon', factor: 'critChance' },
-  { hero: 'ayeong', factor: 'attackPct' },
-] as const;
+import { traitEffect } from './hero-effects';
+import { HEROES } from '../data/heroes';
 
 /** Everything the fighting hero gets now, added up. */
 export function rootFactors(): Factors {
   const sum: Factors = {};
   if (!G.state?.meta) return sum;
   addFactors(sum, G.state.meta.gear?.[activeHeroId()] ?? []);
-  for (const t of TRAIT_FACTORS) {
-    const v = traitValue(t.hero);
-    if (v) sum[t.factor] = (sum[t.factor] ?? 0) + v;
-  }
+  // a trait that gives a factor (data/heroes.ts effect 'factor': 홍련 치명타, 아영 공격력), while it is on
+  const trait = HEROES[activeHeroId()].trait,
+    v = trait?.effect === 'factor' ? traitEffect('factor') : undefined;
+  if (v) sum[trait!.factor!] = (sum[trait!.factor!] ?? 0) + v;
   return sum;
 }
 /** One factor of the fighting hero now (0 when nothing gives it). */

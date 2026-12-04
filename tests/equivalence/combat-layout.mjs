@@ -6,29 +6,10 @@ if (!before || !after) throw Error('Usage: node tests/equivalence/combat-layout.
 const browser = await launch();
 async function snapshot(file, viewport) {
   const g = await openGame(file, { browser, viewport });
-  // newer builds pick the stage on the lobby card; older ones from a list after 강호에 나서기
-  if (await g.page.$('#stagePrev')) await g.setOut(0);
-  else {
-    await g.page.locator('#start').click();
-    await g.step(2);
-    await g.pick(0);
-  }
+  // (2026-12-04: the current flow only — the stage on the lobby card, play starts at once)
+  await g.setOut(0);
   await g.step(2);
-  // the 편대: one screen (two heroes, then 출발) in newer builds, two picks in older ones
-  if (await g.page.$('#choice .party-hero')) await g.party(0, 1);
-  else {
-    await g.pick(0);
-    await g.step(2);
-    await g.pick(0);
-  }
-  await g.step(2);
-  // builds before the stage redesign open a crossroads here; later ones start in play, so call an 인연 (or open a
-  // 공명의 조짐) first; since the 권능 결정체 (2026-11-30) play starts with the 결정체 strip already shown
-  if ((await g.mode()) !== 'choice' && (await g.eval(() => !!window.__g.meet))) {
-    await g.eval(() => window.__g.meet('yakseon'));
-    await g.step(2);
-  }
-  if ((await g.mode()) === 'choice') await g.act(0);
+  if ((await g.mode()) === 'choice') await g.pick(0);
   await g.seconds(0.2);
   const read = () =>
     g.page.evaluate(() =>
@@ -48,8 +29,10 @@ async function snapshot(file, viewport) {
           'blast',
           'pause',
         ].map(id => {
-          const el = document.getElementById(id),
-            r = el.getBoundingClientRect(),
+          const el = document.getElementById(id);
+          // (an element this build does not have)
+          if (!el) return [id, null];
+          const r = el.getBoundingClientRect(),
             s = getComputedStyle(el);
           return [
             id,

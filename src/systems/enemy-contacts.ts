@@ -4,17 +4,14 @@
 import { G } from '../core/context';
 import { H } from '../core/dom';
 import { liveBoss } from '../core/state-types';
-import { enemyR, heroR } from '../core/view';
 import { BASELINE } from '../data/baseline';
-import { TUNE } from '../data/tune';
 import { updateBoss } from '../entities/boss';
 import { kill, resolveRow } from '../entities/enemies';
 import { damagePlayer } from '../entities/player';
 import { grazeEnemy } from './combat';
 import { moveElite } from './elite';
-import { grazeReach } from './hero-effects';
 import { descentFactor } from './ladder';
-import { atPlane, brushes, enemyFace, planeRules, touches } from './plane';
+import { viewRules } from './view-rules';
 
 export function updateEnemies(dt: number): boolean {
   const descent = G.state.stage === 1 ? BASELINE.s1Descent : BASELINE.descent,
@@ -44,48 +41,21 @@ export function updateEnemies(dt: number): boolean {
       kill(e, true);
       continue;
     }
-    // 원근 (systems/plane.ts): judged as it crosses the hero's face, its body touching or its edge passing beside
-    if (planeRules) {
-      if (G.player.hp > 0 && atPlane(prevY, e.y)) {
-        const f = enemyFace(e);
-        if (touches(e.x, f)) {
-          damagePlayer();
-          if (G.mode !== 'play') return false;
-          e.dead = true;
-          resolveRow(e, true);
-          continue;
-        }
-        if (!e.grazed && brushes(e.x, f, grazeReach())) {
-          e.grazed = true;
-          grazeEnemy(e);
-          if (G.mode !== 'play') return false;
-        }
-      }
-      if (e.y > H + 60) {
-        e.dead = true;
-        resolveRow(e, true);
-      }
-      continue;
-    }
-    // 스침: an enemy passing close beside the player (not touching) counts once. Between two enemies of a row
-    // both count, so slipping through a gap is two.
-    if (
-      !e.grazed &&
-      G.player.hp > 0 &&
-      Math.abs(e.y - G.player.y) < enemyR(e) + heroR(12) &&
-      Math.abs(e.x - G.player.x) >= enemyR(e) + heroR(10) &&
-      Math.abs(e.x - G.player.x) < enemyR(e) + heroR(10) + heroR(TUNE.grazeRadius * grazeReach() * 1.15)
-    ) {
-      e.grazed = true;
-      grazeEnemy(e);
-      if (G.mode !== 'play') return false;
-    }
-    if (Math.abs(e.x - G.player.x) < enemyR(e) + heroR(10) && Math.abs(e.y - G.player.y) < enemyR(e) + heroR(12)) {
+    // reaching the hero: a touch hurts, passing close is a 스침 (each view's rule: systems/view-rules.ts)
+    const contact = viewRules.enemyContact(e, prevY);
+    if (contact === 'touch') {
       damagePlayer();
       if (G.mode !== 'play') return false;
       e.dead = true;
       resolveRow(e, true);
-    } else if (e.y > H + 60) {
+      continue;
+    }
+    if (contact === 'graze') {
+      e.grazed = true;
+      grazeEnemy(e);
+      if (G.mode !== 'play') return false;
+    }
+    if (e.y > H + 60) {
       e.dead = true;
       resolveRow(e, true);
     }

@@ -119,6 +119,11 @@
   - 경고 그림은 `render/boss-ui.ts` `BOSS_WARNINGS`(패턴마다 원근 길·탑뷰 표시).
   - 새 패턴 = 패턴 파일 하나 + 등록 한 줄 + 경고 그림 한 항목(타입이 빠진 곳을 알려 줌). 보스마다 다른 패턴 목록은 스테이지 데이터(`patterns`)에서.
   - `test:equiv`에 보스 체력 45% 아래 장면 2개 추가(원근·탑뷰, 9개 장면). 9개 모두 SAME, `boss-orbs.mjs` 통과, 실행 중 순환 47 그대로.
+- **4단계** (2026-12-04): 시점 규칙 한곳으로.
+  - `src/systems/view-rules.ts` `ViewRules`: 원근과 탑뷰가 같은 약속을 지키는 두 구현. 몸이 닿는지(적·정예·보스 돌진), 줄의 적·운석·탄이 닿는지/스치는지, 주인공 탄이 맞는 깊이, 줍는 것의 움직임, 보스 자리, 보스가 던지는 것(구체/탄), 돌진 시간.
+  - 규칙 코드(`systems/`, `entities/`)에서 `planeRules`·`perspectiveView` 분기가 사라졌다. 시점을 고르는 곳은 `viewRules` 한 줄(`core/view.ts`의 그리기 배율과 함께). 그리기는 전부터 `render/perspective.ts` 한곳(`atWorld`·`atReach`).
+  - 나중에 로비에서 시점을 고르게 하려면: `viewRules`와 `core/view.ts`의 배율을 페이지 열 때가 아니라 판 시작 때 고르게 바꾸면 된다(이번에는 고르는 시점을 바꾸지 않음).
+  - 줍는 것의 움직임 수치를 `data/pickups.ts`로(규칙이 효과 코드를 가져오지 않게). `test:equiv` 9개 장면 SAME, `perspective.mjs`·`boss-orbs.mjs` 통과, 실행 중 순환 47 그대로.
 
 ## 5. 이번에 하지 않는 것
 

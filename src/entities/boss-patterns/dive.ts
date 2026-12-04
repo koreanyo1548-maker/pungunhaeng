@@ -1,11 +1,10 @@
 import type { Boss } from '../../core/state-types';
 import { G } from '../../core/context';
 import { boom } from '../../core/audio';
-import { H, reduced } from '../../core/dom';
-import { enemyR, heroR } from '../../core/view';
+import { reduced } from '../../core/dom';
 import { paintFX, ring } from '../../render/fx';
 import { region } from '../../systems/flow';
-import { atPlane, enemyFace, planeRules, touches } from '../../systems/plane';
+import { viewRules } from '../../systems/view-rules';
 import { damagePlayer } from '../player';
 import type { BossPatternDef } from './types';
 import { FAR_Y, REST_Y } from './shared';
@@ -17,7 +16,7 @@ export const DIVE: BossPatternDef = {
   aiming: (e, dt) => {
     e.x += (e.targetX - e.x) * (1 - Math.exp(-dt * 6));
   },
-  attackTime: e => (planeRules ? (H + 140 - e.y) / 920 : 0.82),
+  attackTime: e => viewRules.chargeTime(e.y),
   start: e => {
     e.cast = 0.4;
     paintFX(1, e.x, e.y, 180, 0.4, 1.5);
@@ -31,13 +30,8 @@ export const DIVE: BossPatternDef = {
     }
     const prevY = e.y;
     e.y += dt * 920;
-    // (원근: the charge is judged as the boss crosses the hero's face, as any enemy, systems/plane.ts)
-    if (
-      planeRules
-        ? atPlane(prevY, e.y) && touches(e.x, enemyFace(e))
-        : Math.abs(G.player.x - e.x) < enemyR(e) + heroR(10) && Math.abs(G.player.y - e.y) < enemyR(e) + heroR(12)
-    )
-      damagePlayer();
+    // (원근: judged as the boss crosses the hero's face, as any enemy; systems/view-rules.ts)
+    if (viewRules.bodyHits(e, prevY)) damagePlayer();
   },
   end: e => {
     e.action = 'return';

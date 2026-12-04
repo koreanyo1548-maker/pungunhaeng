@@ -3,9 +3,8 @@ import { G } from '../../core/context';
 import { W } from '../../core/dom';
 import { clamp } from '../../core/math';
 import { region } from '../../systems/flow';
-import { planeRules } from '../../systems/plane';
 import type { BossPatternDef } from './types';
-import { bulletSpeed, bulletY, lockSafeLane, orb, orbSpeed, rowAround, throwY } from './shared';
+import { bulletSpeed, bulletY, lockSafeLane, orb, orbSpeed, rowAround, throwY, throwsOrbs } from './shared';
 
 /** how far a wall's gap moves from one wall to the next (px; walls come 0.5 s apart) */
 const GAP_SHIFT = 120;
@@ -46,6 +45,6 @@ export const LANES: BossPatternDef = {
     e.gapX = firstGap(e);
   },
   attackTime: () => 1.5,
-  volley: e => (planeRules ? orbVolley(e) : bulletVolley(e)),
+  volley: e => (throwsOrbs ? orbVolley(e) : bulletVolley(e)),
   cadence: () => 0.5,
 };

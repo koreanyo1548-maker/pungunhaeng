@@ -8,7 +8,7 @@ import { bossR, enemyR, heroR } from '../core/view';
 import { TUNE } from '../data/tune';
 import { hitEnemy, nearestEnemy } from '../entities/enemies';
 import { burst } from '../render/fx';
-import { SHOT_SLAB, planeRules } from './plane';
+import { viewRules } from './view-rules';
 
 export function updateShots(dt: number): void {
   for (const s of G.shots) {
@@ -25,7 +25,7 @@ export function updateShots(dt: number): void {
       // (hits follow what is drawn: core/view.ts)
       const r = (e.boss ? bossR(58) : enemyR(e)) + heroR(s.w || 0),
         // (원근: a shot meets an enemy only around the enemy's own depth, systems/plane.ts)
-        deep = planeRules ? SHOT_SLAB : r;
+        deep = viewRules.shotDepth(r);
       if (Math.abs(s.x - e.x) < r && s.prevY >= e.y - deep && s.y <= e.y + deep) {
         hitEnemy(e, s.damage, s.skill);
         // a basic shot landing inside the 근접 ×3 line (붕산권)

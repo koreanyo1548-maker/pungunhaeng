@@ -4,9 +4,8 @@ import { W } from '../../core/dom';
 import { clamp } from '../../core/math';
 import { ring } from '../../render/fx';
 import { region } from '../../systems/flow';
-import { planeRules } from '../../systems/plane';
 import type { BossPatternDef } from './types';
-import { bulletSpeed, bulletY, flightTime, orb, orbSpeed, rowAround, throwY } from './shared';
+import { bulletSpeed, bulletY, flightTime, orb, orbSpeed, rowAround, throwY, throwsOrbs } from './shared';
 
 /** how far apart a fan's orbs arrive (px): at full health, and below 45% */
 const FAN_STEP = { full: 160, low: 128 },
@@ -61,10 +60,11 @@ function bulletVolley(e: Boss) {
 
 export const FAN: BossPatternDef = {
   warn: 1.15,
-  attackTime: () => (planeRules ? 1.5 : 1.2),
-  volley: e => (planeRules ? orbVolley(e) : bulletVolley(e)),
-  // (원근: after a fan, the wait is FAN_AFTER longer, so the next burst comes after its second fan, not with it)
-  cadence: e => 0.4 + (planeRules && e.volley % 2 ? FAN_AFTER : 0),
+  // (orbs: longer, so fan, burst and fan all come with the second fans' waits)
+  attackTime: () => (throwsOrbs ? 1.5 : 1.2),
+  volley: e => (throwsOrbs ? orbVolley(e) : bulletVolley(e)),
+  // (orbs: after a fan, the wait is FAN_AFTER longer, so the next burst comes after its second fan, not with it)
+  cadence: e => 0.4 + (throwsOrbs && e.volley % 2 ? FAN_AFTER : 0),
   everyStep: (e, dt) => {
     if (e.lateFan && (e.lateFan.wait -= dt) <= 0) {
       throwFan(e, e.lateFan.gap, e.lateFan.step);

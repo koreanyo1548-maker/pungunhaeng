@@ -4,9 +4,10 @@ import { G } from '../core/context';
 import { W } from '../core/dom';
 import { clamp } from '../core/math';
 import type { Pickup } from '../core/state-types';
-import { heroR, perspectiveView } from '../core/view';
+import { heroR } from '../core/view';
 import { BASELINE } from '../data/baseline';
-import { PICKUP_FALL, PICKUP_REACH, collect, isCoinLike } from '../entities/pickups';
+import { PICKUP_REACH, collect, isCoinLike } from '../entities/pickups';
+import { viewRules } from './view-rules';
 import { magnetReach } from './hero-effects';
 
 /** A coin caught by the 자석 (BASELINE.magnet): a hop away from the hero when caught (with some of its own speed),
@@ -57,19 +58,8 @@ export function updatePickups(dt: number): void {
       magnetPull(p, dx, dy, dist, reach, dt);
     } else {
       p.pull = undefined;
-      if (perspectiveView) {
-        // 원근 (2026-12-02, the user's call "A"): it lies on the floor where it fell and comes with the floor, as the
-        // floor's joints do (its pop is drawn as a hop, render/perspective.ts); it is not thrown up nor does it fall
-        p.vy = 0;
-        p.y += G.scrollStep;
-      } else {
-        // an item hangs at the top of its pop (BASELINE.itemHang) before it falls
-        if (p.hang > 0 && p.vy >= 0) {
-          p.hang -= dt;
-          p.vy = 0;
-        } else p.vy = Math.min(PICKUP_FALL.max, p.vy + PICKUP_FALL.gravity * dt);
-        p.y += p.vy * dt;
-      }
+      // 원근: it lies on the field and comes with it; 탑뷰: it pops up and falls (systems/view-rules.ts)
+      viewRules.pickupFall(p, dt);
       // it stays on the screen: the top stops the rise, the sides throw it back
       if (p.y < 30 && p.vy < 0) {
         p.y = 30;

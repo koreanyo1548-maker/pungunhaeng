@@ -1,3 +1,5 @@
+import type { ContactFx } from './fx-state';
+import type { Foe } from '../core/state-types';
 import { FX } from './fx-state';
 import { atWorld } from './perspective';
 import { G } from '../core/context';
@@ -6,7 +8,7 @@ import { fxRnd } from '../core/math';
 import { pfx } from './pfx';
 
 /** Cosmetic-only contact marks. These never change hitboxes, timers or gameplay RNG. */
-export function contactFX(e, finishing = false) {
+export function contactFX(e: Foe, finishing = false) {
   const kind = e.rock ? 'stone' : e.rank >= 2 || e.boss ? 'armor' : 'slash';
   if (kind !== 'stone' && pfx(finishing ? 'kill' : kind === 'armor' ? 'armor' : 'hit', e.x, e.y + e.r * 0.15)) return;
   const list = (FX.contactFX ??= []);
@@ -27,7 +29,7 @@ export function contactFX(e, finishing = false) {
     })),
   });
 }
-export function updateContactFX(dt) {
+export function updateContactFX(dt: number) {
   FX.contactFX ??= [];
   for (const f of FX.contactFX) f.life -= dt;
   FX.contactFX = FX.contactFX.filter(f => f.life > 0);
@@ -36,7 +38,7 @@ export function drawContactFX() {
   // (원근 시점 테스트: each at its projected place, render/perspective.ts)
   for (const f of FX.contactFX || []) atWorld(f.x, f.y, () => drawContact(f));
 }
-function drawContact(f) {
+function drawContact(f: ContactFx) {
   {
     const age = 1 - f.life / f.total;
     ctx.save();

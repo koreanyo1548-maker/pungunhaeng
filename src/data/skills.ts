@@ -1,3 +1,4 @@
+import type { BranchId } from './branches';
 import { bossR, enemyR, heroR } from '../core/view';
 import { G } from '../core/context';
 import { BR } from './branches';
@@ -37,7 +38,7 @@ export type SkillAxis = '발사체' | '공격력' | '범위' | '쿨타임' | '�
 export interface SkillDef {
   name: string;
   /** only colours the skill (chip, callout) */
-  br: string;
+  br: BranchId;
   axis: SkillAxis;
   /** tick: every `cd`; graze, step, nearHit, combo: on that event (core/events.ts), at most once a `cd`;
    *  aura: every frame while the stage fights */

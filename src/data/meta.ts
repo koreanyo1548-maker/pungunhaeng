@@ -60,7 +60,7 @@ export const emptyMeta = (): Meta => ({
   heroes: Object.fromEntries(HERO_IDS.map(id => [id, 0])) as Meta['heroes'],
   levels: Object.fromEntries(HERO_IDS.map(id => [id, 1])) as Meta['levels'],
   cards: Object.fromEntries(NPC_IDS.map(id => [id, 0])) as Meta['cards'],
-  gear: Object.fromEntries(HERO_IDS.map(id => [id, []])) as Meta['gear'],
+  gear: Object.fromEntries(HERO_IDS.map(id => [id, [] as Meta['gear'][HeroId]])) as Meta['gear'],
 });
 
 /** 엽전 a run adds to the bank: what is left, + `bonus` of it (사 and the share of the 기준 점수, systems/score.ts),

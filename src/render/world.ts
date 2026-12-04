@@ -1,3 +1,4 @@
+import type { Footprint } from './fx-state';
 import { FX } from './fx-state';
 import { atWorld, perspectiveOn } from './perspective';
 import { G } from '../core/context';
@@ -5,7 +6,7 @@ import { H, W, ctx } from '../core/dom';
 import { movementTier } from '../systems/stage-info';
 import { gothicWorld, WORLD_OVERLAP } from '../core/slime-battle-art';
 
-export function drawWorld(tier, alpha = 1) {
+export function drawWorld(tier: number, alpha = 1) {
   const im = gothicWorld;
   if (!im) return;
   const h = (W * im.height) / im.width,
@@ -64,7 +65,7 @@ export function drawFootprints() {
   if (perspectiveOn()) return;
   for (const f of FX.footprints) atWorld(f.x, f.y, () => drawFootprint(f));
 }
-function drawFootprint(f) {
+function drawFootprint(f: Footprint) {
   {
     ctx.save();
     ctx.globalAlpha = (f.life / f.total) * 0.3;

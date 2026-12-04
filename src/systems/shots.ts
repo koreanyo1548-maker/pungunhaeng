@@ -1,5 +1,6 @@
 // The hero's shots each frame (app/loop.ts): they fly (homing ones steer), and meet enemies (원근: only at the
 // enemy's own depth, systems/plane.ts) or erase a hazard. (Split from app/loop.ts, 2026-12-04.)
+import type { Shot } from '../core/state-types';
 import { present } from '../core/presentation';
 import { G } from '../core/context';
 import { tone } from '../core/audio';
@@ -53,7 +54,7 @@ export function updateShots(dt: number): void {
 }
 
 /** A shot that erases hazards (은침 ★5) removes the first one it touches and is spent. */
-function eraseHazard(s): boolean {
+function eraseHazard(s: Shot): boolean {
   for (const h of G.hazards) {
     if (h.dead || h.warn > 0) continue;
     if (Math.abs(h.x - s.x) < h.r + heroR(8) && Math.abs(h.y - s.y) < h.r + heroR(14)) {

@@ -3,6 +3,7 @@
 //   - 장비: the fighting hero's gear, copied into the run's snapshot when it starts (core/profile.ts metaSnapshot)
 //   - 영웅 특성: the traits that are factors (홍련 치명타, 아영 공격력), while they are on (systems/hero-effects.ts)
 // A hero's level gives the attack itself (hero-effects heroAttack). 권능 learned in a run are not factors.
+import type { HeroId } from '../data/roster';
 import { G } from '../core/context';
 import { addFactors } from '../data/factors';
 import type { FactorId, Factors } from '../data/factors';
@@ -25,4 +26,4 @@ export function rootFactors(): Factors {
 export const factor = (id: FactorId): number => rootFactors()[id] ?? 0;
 /** A factor from one hero's own gear (for what is set once per hero when the run starts, like health). */
 export const heroGearFactor = (hero: string, id: FactorId): number =>
-  (G.state?.meta?.gear?.[hero] ?? []).reduce((n, e) => n + (e.factor === id ? e.value : 0), 0);
+  (G.state?.meta?.gear?.[hero as HeroId] ?? []).reduce((n: number, e) => n + (e.factor === id ? e.value : 0), 0);

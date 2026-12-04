@@ -3,6 +3,7 @@
 // 2026-11 (공명, docs/resonance-plan.md): disconnected while 인연 are not used. main.ts no longer imports this screen,
 // its title tile is hidden (index.html), nothing raises 호감도 and the 인연 skills are gone (data/npcs.ts `levels`
 // keeps their old ids). Kept for the 인연 rework (daughters ↔ the protagonist).
+import type { BranchId } from '../data/branches';
 import { npcPictures } from '../core/assets';
 import { $ } from '../core/dom';
 import { profile } from '../core/profile';
@@ -33,7 +34,7 @@ function tile(id: NpcId): Tile {
     id,
     name: n.name,
     image: npcPictures[id],
-    color: BR[n.br].color,
+    color: BR[n.br as BranchId].color,
     grade: pipText(level),
     note: level >= LEVEL_MAX ? '최고 단계' : `호감도 ${now} / ${goal}`,
     progress: [now, goal],
@@ -49,7 +50,7 @@ function detail(id: NpcId): Detail {
   return {
     name: n.name,
     image: npcPictures[id],
-    color: BR[n.br].color,
+    color: BR[n.br as BranchId].color,
     caption: n.title,
     grade: `${pipText(level)} 인연 ${level}단계`,
     progress: {

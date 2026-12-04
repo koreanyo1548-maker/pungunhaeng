@@ -1,3 +1,4 @@
+import type { Foe } from '../core/state-types';
 import { HEROES } from '../data/heroes';
 import { FX } from './fx-state';
 import { TUNE } from '../data/tune';
@@ -15,7 +16,17 @@ import { movementTier, region, skyStage } from '../systems/stage-info';
 import { activeFrames, activeHeroId } from '../systems/formation';
 import { BAT_DRAW_SIZE, SLIME_HOVER_FPS } from '../core/slime-battle-art';
 
-export function drawActor(type, x, y, size, pose = 0, angle = 0, hit = 0, sx = 1, sy = 1) {
+export function drawActor(
+  type: number,
+  x: number,
+  y: number,
+  size: number,
+  pose = 0,
+  angle = 0,
+  hit = 0,
+  sx = 1,
+  sy = 1,
+) {
   const im = G.enemyFrames[type]?.[pose] || G.sprite[type];
   if (!im) return;
   ctx.save();
@@ -31,7 +42,7 @@ export function drawActor(type, x, y, size, pose = 0, angle = 0, hit = 0, sx = 1
   }
   ctx.restore();
 }
-export function drawEnemy(e) {
+export function drawEnemy(e: Foe) {
   if (e.rock) {
     drawRock(e);
     return;
@@ -104,7 +115,7 @@ export function drawEnemy(e) {
   }
   drawActor(e.type, e.x, e.y + bob - recoil * 5, e.size, pose, angle, e.hit, sx, sy);
 }
-export function drawHeroSprite(pose, x, y, angle = 0, alpha = 1, ghost = false) {
+export function drawHeroSprite(pose: number, x: number, y: number, angle = 0, alpha = 1, ghost = false) {
   const slime = !!HEROES[activeHeroId()].slime;
   if (slime) pose = reduced ? 0 : Math.floor(G.time * SLIME_HOVER_FPS) % 4;
   const im = activeFrames()[pose];
@@ -222,7 +233,7 @@ export function drawMartialPlayer() {
   ctx.fill();
   ctx.restore();
 }
-export function drawEnemyAura(e) {
+export function drawEnemyAura(e: Foe) {
   ctx.save();
   if (!e.boss && !perspectiveView) {
     ctx.fillStyle = '#16292d44';
@@ -268,7 +279,7 @@ export function drawEnemyAura(e) {
 }
 /** A 보물상자 in a row: its own picture (core/battle-item-art.ts; there is no enemy sprite for it), a
  *  little bob, and the white flash when hit. */
-function drawChest(e) {
+function drawChest(e: Foe) {
   const art = enemyArt(e),
     w = e.size,
     h = e.size,
@@ -286,7 +297,7 @@ function drawChest(e) {
   }
   ctx.restore();
 }
-export function drawRock(e) {
+export function drawRock(e: Foe) {
   const index = e.baseX < 240 ? 0 : 1,
     size = (e.r + 6) * 2;
   drawVfxSprite(propArt[index], e.x, e.y, size, size, Math.sin(e.phase) * 0.06);

@@ -13,7 +13,7 @@ import { CRYSTAL_COLOR, crystalLeft, crystalProgress } from '../systems/crystal'
 import { crystalIconUrl } from '../core/crystal-art';
 import { BASELINE } from '../data/baseline';
 
-export function notify(text, duration = 1.5, portrait?: string) {
+export function notify(text: string, duration = 1.5, portrait?: string) {
   $('toast').textContent = text;
   $('toast').classList.toggle('portrait-toast', !!portrait);
   if (portrait) {
@@ -42,7 +42,7 @@ export function showBank() {
   $('hubBadge').classList.toggle('hidden', !canDraw);
   $('openGacha').classList.toggle('ready', canDraw);
 }
-export function announce(top, title, sub, color = '#ffe0a0', duration = 2) {
+export function announce(top: string, title: string, sub: string, color = '#ffe0a0', duration = 2) {
   G.banner = { top, title, sub, color, life: duration, total: duration };
 }
 export function syncHUD() {

@@ -23,7 +23,7 @@ import { RUN_SCORE, addScore, runSpeed } from '../systems/score';
 import { updateShots } from '../systems/shots';
 import { updatePhase } from '../systems/stage-phases';
 
-export function update(dt) {
+export function update(dt: number) {
   if (G.mode !== 'play') return;
   const realDt = dt;
   if (G.hitstop > 0) {
@@ -83,7 +83,7 @@ const MAX_STEPS = 4; // after a long stall, drop the backlog instead of fast-for
 const EPS = 1e-6; // rAF timestamps jitter slightly; treat a frame that is a hair short of a step as a full step
 let acc = 0;
 
-function tick(dt) {
+function tick(dt: number) {
   if (G.mode === 'play') {
     update(dt);
     effects(dt);
@@ -97,7 +97,7 @@ function tick(dt) {
   }
 }
 
-export function frame(now) {
+export function frame(now: number) {
   acc += Math.min(0.25, (now - G.last) / 1000 || STEP);
   G.last = now;
   let steps = 0;

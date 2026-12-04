@@ -36,6 +36,7 @@ jobs:
       - name: Types and format
         run: |
           npm run typecheck
+          npm run typecheck:strict
           npm run format:check
       - name: Builds and image resources
         run: |

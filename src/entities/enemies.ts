@@ -1,3 +1,4 @@
+import type { Foe } from '../core/state-types';
 import { present } from '../core/presentation';
 import { BAT_DRAW_SIZE } from '../core/slime-battle-art';
 import { setPhase } from '../systems/stage-phases';
@@ -120,7 +121,7 @@ export function hyperFinish() {
   present.ring(G.player.x, G.player.y, '#fff2b0', 20, 520, 0.55);
   tone(120, 0.5, 'sawtooth', 0.16, 600);
 }
-export function resolveRow(e, missed = false) {
+export function resolveRow(e: Foe, missed = false) {
   const row = G.rows.get(e.row);
   if (!row) return;
   row.missed ||= missed;
@@ -139,7 +140,7 @@ export function resolveRow(e, missed = false) {
     G.rows.delete(e.row);
   }
 }
-export function kill(e, byHyper = false) {
+export function kill(e: Foe, byHyper = false) {
   if (e.dead) return;
   if (e.elite) {
     // the 정예 적: no kill count, combo or loot, a 장비 상자 (systems/elite.ts)
@@ -221,7 +222,7 @@ export function kill(e, byHyper = false) {
     if (!byHyper) recordStat('kills');
   }
 }
-export function hitEnemy(e, damage, skill?: string) {
+export function hitEnemy(e: Foe, damage: number, skill?: string) {
   if (e.dead || (e.boss && ['enter', 'return'].includes(e.action))) return;
   if (e.elite) {
     // every hit takes one, whatever its damage (docs/equipment-plan.md, 2장)
@@ -262,10 +263,10 @@ export function meteor() {
   }
   tone(340, 0.14, 'triangle', 0.14, 280);
 }
-export function targetable(e) {
+export function targetable(e: Foe) {
   return !e.dead && e.y > -40 && !(e.boss && ['enter', 'return'].includes(e.action));
 }
-export function nearestEnemy(x, y) {
+export function nearestEnemy(x: number, y: number) {
   let best = null,
     bd = 1e9;
   for (const e of G.enemies) {

@@ -73,7 +73,7 @@ export function updatePhase(dt: number): boolean {
   return PHASES[G.state.phase as Phase].update?.(dt) !== false;
 }
 
-function updateFlight(dt) {
+function updateFlight(dt: number) {
   G.state.stageTime += dt;
   // rows come by distance in 무아지경: it runs BASELINE.hyper.speed times faster, so its rows come that much faster
   // and it cuts through as many enemies a metre as running does (its kills score and drop 엽전)

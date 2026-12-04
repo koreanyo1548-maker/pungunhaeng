@@ -1,5 +1,6 @@
 // Small first-use / upgrade labels only. Repeated quest action guides are rendered elsewhere.
 // Cosmetic only: no gameplay state, timers or RNG are changed.
+import type { SkillId } from '../data/skills';
 import { G } from '../core/context';
 import { W, ctx, reduced } from '../core/dom';
 import { clamp } from '../core/math';
@@ -27,7 +28,7 @@ export function skillCallout(s: { id: string }) {
   if (lastAt.has(s)) return;
   const slot = freeSlot(false);
   if (slot < 0) return;
-  const d = SKILLS[s.id];
+  const d = SKILLS[s.id as SkillId];
   live.push({ name: d.name, sub: '', color: BR[d.br].color, seal: BR[d.br].hanja, age: 0, slot });
   lastAt.set(s, G.time);
 }

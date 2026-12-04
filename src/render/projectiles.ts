@@ -1,3 +1,4 @@
+import type { Shot } from '../core/state-types';
 import { HEROES } from '../data/heroes';
 import type { HeroId } from '../data/roster';
 import type { Hazard, HazardKind, Spear } from '../core/state-types';
@@ -26,7 +27,7 @@ export function shotPicture(id: string): string {
   }
   return url;
 }
-export function blade(x, y, angle, length, color) {
+export function blade(x: number, y: number, angle: number, length: number, color: string) {
   drawVfxSprite(projectileArt[6], x, y, length, length, angle);
 }
 export function drawMartialShots() {
@@ -34,7 +35,7 @@ export function drawMartialShots() {
   // screen, render/perspective.ts)
   for (const s of G.shots) atShot(s, () => drawShot(s));
 }
-function drawShot(s) {
+function drawShot(s: Shot) {
   {
     if (s.basic && s.art === 'slime') {
       drawVfxSprite(slimeShot, s.x, s.y, SLIME_SHOT_SIZE, SLIME_SHOT_SIZE, Math.atan2(s.vx, s.vy ?? 900));
@@ -43,7 +44,7 @@ function drawShot(s) {
     if (drawSkillShot(s)) return;
     // Positive vx rotates upward-facing art clockwise.
     const rot = Math.atan2(s.vx, s.vy ?? 900),
-      idx = { qi: 0, sword: 1, knife: 2, gang: 3, orb: 4 }[s.kind] ?? 1;
+      idx = ({ qi: 0, sword: 1, knife: 2, gang: 3, orb: 4 } as Record<string, number>)[s.kind] ?? 1;
     const size =
       (s.basic ? BASIC_SHOT_ART : 1) *
       (s.kind === 'gang'
@@ -167,7 +168,7 @@ export function drawPickup(p: {
   drawVfxSprite(pickupArt[p.kind], 0, 0, size);
   ctx.restore();
 }
-export function drawVfxSprite(im, x, y, w, h = w, angle = 0, alpha = 1) {
+export function drawVfxSprite(im: CanvasImageSource, x: number, y: number, w: number, h = w, angle = 0, alpha = 1) {
   if (!im) return;
   ctx.save();
   ctx.translate(x, y);

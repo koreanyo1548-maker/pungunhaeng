@@ -1,3 +1,4 @@
+import type { Foe } from '../core/state-types';
 import { FX } from './fx-state';
 import { BOSS_LOOK } from '../core/view';
 import { HAZARD_KINDS } from '../data/hazard-kinds';
@@ -165,7 +166,7 @@ export function draw() {
 }
 
 /** One enemy as before: its aura, the 결정체's aura and mark, the enemy, its health bar (the 정예 적: aura and bar). */
-function drawEnemyEntry(e) {
+function drawEnemyEntry(e: Foe) {
   // (the boss coming back from far away after its charge fades in)
   if (e.boss && e.action === 'return') ctx.globalAlpha = Math.min(1, Math.max(0, (1.1 - e.timer) / 0.5));
   if (e.elite) {

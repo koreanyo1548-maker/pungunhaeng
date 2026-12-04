@@ -2,6 +2,7 @@
 // from data/heroes.ts. Also the parts of the basic shot and of hits that 권능 change (홍련화, 그림자 분신).
 // (2026-11: the entry skills went with the party of two; 어검진, 홍련화, 그림자 분신 and 관창 became 권능.)
 // Gameplay rolls (critical hits) use the gameplay stream (rnd); looks use the effect stream.
+import type { Foe } from '../core/state-types';
 import { present } from '../core/presentation';
 import { G } from '../core/context';
 import { rnd } from '../core/math';
@@ -105,7 +106,7 @@ export function onComboKill() {
 // Critical hits: 홍련's trait rolls a chance. 필살기 never crits. (홍련화, the 권능 that made every hit critical, was
 // removed 2026-12-01.)
 /** Damage after a possible critical hit, with its feedback. */
-export function critical(e, damage: number): number {
+export function critical(e: Foe, damage: number): number {
   if (G.state.blasting) return damage;
   const chance = factor('critChance');
   if (chance <= 0 || (chance < 1 && rnd(0, 1) >= chance)) return damage;

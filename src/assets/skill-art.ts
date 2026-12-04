@@ -58,7 +58,7 @@ const FLIGHT_DX = [20, 13, 5, 1, -7, -10];
 export const frames: HTMLCanvasElement[][][] = [];
 function slice(im: HTMLImageElement, sheet: number) {
   const [cols, rows] = grids[sheet],
-    [sourceWidth, sourceHeight] = imageDimensions[sourceKeys[sheet]].source,
+    [sourceWidth, sourceHeight] = imageDimensions[sourceKeys[sheet] as keyof typeof imageDimensions].source,
     scaleX = im.width / sourceWidth,
     scaleY = im.height / sourceHeight,
     w = sourceWidth / cols,

@@ -3,7 +3,8 @@ import { artImage } from '../core/assets';
 import { $ } from '../core/dom';
 import { syncHUD } from '../ui/hud';
 
-export function openChoice(o) {
+/** (each screen passes its own options: cards, a confirm line, a preview …) */
+export function openChoice(o: any) {
   G.mode = 'choice';
   G.toastTimer = 0;
   $('toast').classList.remove('show');
@@ -33,7 +34,7 @@ export function openChoice(o) {
   confirm.id = 'formationConfirm';
   confirm.className = 'primary';
   confirm.textContent = o.confirm || '';
-  function select(c, el) {
+  function select(c: any, el: HTMLElement) {
     selected = c;
     for (const button of box.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(button === el));
@@ -143,7 +144,7 @@ function tapToGo(seconds: number, go: () => void) {
     root.classList.add('hidden');
     go();
   };
-  root.onclick = e => {
+  root.onclick = (e: MouseEvent) => {
     if ((e.target as HTMLElement).closest('details')) return;
     finish();
   };

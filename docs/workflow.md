@@ -34,7 +34,7 @@ PR 작성자는 늘 사용자 계정이라 PR 목록만으로는 구분되지 �
 
 | 묶음 | 명령 |
 |---|---|
-| 타입·형식 | `npm run typecheck`, `npm run format:check` |
+| 타입·형식 | `npm run typecheck`(`noImplicitAny`), `npm run typecheck:strict`(strict 오류가 파일마다 늘지 않는지, [리팩토링 점검](refactor-audit.md) 7단계), `npm run format:check` |
 | 빌드·이미지 | `npm run build`, `python tools/convert-webp.py --check`, `npm run build:single` |
 
 - 실패하면 고치고 다시 올린다. 검사를 끄거나 건너뛰지 않는다.

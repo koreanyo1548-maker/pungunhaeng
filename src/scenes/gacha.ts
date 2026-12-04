@@ -2,6 +2,7 @@
 // 장비 상자, each with a line on what it gives and its 1회 / 10회 buttons (the price beside a coin). What came out is
 // shown over the screen (확인 closes it, 한 번 더 repeats the same draw). Opened from the lobby. The save-code handlers
 // at the end belong to 설정 (index.html #settings).
+import type { HeroId } from '../data/roster';
 import { pickupPicture } from '../core/pickup-art';
 import { ambientPictures } from '../core/ambient-art';
 import { heroPictures } from '../core/assets';
@@ -35,7 +36,7 @@ function gearResult(g: Gear) {
 
 /** a 영웅 result: the hero, what the piece did (joined, a new 성급, or one more piece) and the pieces now */
 function result(d: Drawn) {
-  const h = HEROES[d.id],
+  const h = HEROES[d.id as HeroId],
     next = PIECE_STEPS[d.to];
   const what = d.from === 0 ? '새 영웅 합류' : d.to > d.from ? `★${d.to} 달성` : '조각 +1';
   return `<div class="tile draw-result${d.to > d.from ? ' up' : ''}" style="--c:${h.color}"><span class="tile-art"><img alt="" src="${heroPictures[d.id]}" draggable="false"></span><b>${h.name}</b><small class="draw-what">${what}</small><small class="piece-count"><img class="piece-icon" src="${ambientPictures['hero-piece']}" alt="" draggable="false">조각 ${d.pieces}${next ? '/' + next : ''}</small></div>`;

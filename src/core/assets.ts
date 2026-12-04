@@ -1,3 +1,4 @@
+import type { Pic } from './image';
 import { loadPickupArt, pickupPicture } from './pickup-art';
 import lobbyCharacter from '../assets/images/lobby/character.webp';
 import lobbySummon from '../assets/images/lobby/summon.webp';
@@ -23,8 +24,8 @@ import type { Cell } from '../data/roster';
 import { showBank, showBest } from '../ui/hud';
 
 export const PORTRAIT_PROPS = { props: IMG['props'] };
-export const propArt = [],
-  rockHitArt = [];
+export const propArt: Pic[] = [],
+  rockHitArt: Pic[] = [];
 
 export async function loadPortraitProps() {
   const [props] = await Promise.all(Object.values(PORTRAIT_PROPS).map(loadImage));
@@ -47,8 +48,8 @@ export async function loadPortraitProps() {
   }
 }
 export const COMBAT_ART = { projectile: IMG['projectile'], impact: IMG['impact'], utility: IMG['utility'] };
-export const projectileArt = [];
-export const combatProjectileArt = [];
+export const projectileArt: Pic[] = [];
+export const combatProjectileArt: Pic[] = [];
 export async function loadCombatArt() {
   const [bolts, hits, utility, dedicated] = await Promise.all(
     [...Object.values(COMBAT_ART), IMG['combat-projectiles']].map(loadImage),
@@ -137,10 +138,10 @@ export const skillIconIndex = {
   grimja: 0,
   gwanchang: 7,
 };
-export function skillImage(id) {
-  return skillPictures[skillIconIndex[id] ?? 15] || '';
+export function skillImage(id: string) {
+  return skillPictures[skillIconIndex[id as keyof typeof skillIconIndex] ?? 15] || '';
 }
-export function artImage(src, cls = 'ability-icon') {
+export function artImage(src: string, cls = 'ability-icon') {
   return src ? `<img class="${cls}" src="${src}" alt="" draggable="false">` : '';
 }
 

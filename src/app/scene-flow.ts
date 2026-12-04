@@ -1,5 +1,5 @@
-import { applyStartTraits } from './hero-effects';
-import { rollElite } from './elite';
+import { applyStartTraits } from '../systems/hero-effects';
+import { rollElite } from '../systems/elite';
 // Run flow as a scene state machine. Every screen of a run is a scene. A scene only reports that it finished
 // (done), and this file alone decides what comes next, so changing the order of a run means editing the
 // transitions below, not the scenes.
@@ -10,7 +10,7 @@ import { rollElite } from './elite';
 //            └ death → result
 //   boss beaten → result (victory, the next stage opens)
 //
-// App-level modes (loading, title, pause) stay in systems/flow.ts; G.mode still says what the frame loop runs.
+// App-level modes (loading, title, pause) stay in app/flow.ts; G.mode still says what the frame loop runs.
 import { G } from '../core/context';
 import { resumePlay } from '../scenes/choice';
 import { profile, saveProfile } from '../core/profile';
@@ -18,7 +18,9 @@ import { lobbyHero } from '../ui/lobby';
 import { openResonance } from '../scenes/resonance';
 import { beginStage, end } from './flow';
 
-export type Scene = 'title' | 'hero' | 'stage' | 'resonance' | 'result';
+export type { Scene } from '../core/scene-port';
+import { installSceneFlow } from '../core/scene-port';
+import type { Scene } from '../core/scene-port';
 
 function enter(scene: Scene) {
   G.scene = scene;
@@ -62,3 +64,6 @@ export function done(scene: Scene, outcome?: any): void {
       return go('result', true);
   }
 }
+
+// the rules ask for scenes through core/scene-port.ts
+installSceneFlow({ go, done });

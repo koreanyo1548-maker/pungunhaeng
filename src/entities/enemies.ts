@@ -15,7 +15,7 @@ import { gainCrystal, placeCrystal } from '../systems/crystal';
 import { ROW_CLEAR_SCORE, addScore, bossScore, comboMult, killScore } from '../systems/score';
 import { ramp } from '../core/color';
 import { hasSkill } from '../systems/skill-state';
-import { difficulty, enemyHealth, region } from '../systems/flow';
+import { difficulty, enemyHealth, region } from '../systems/stage-info';
 import { rowTiers, stepTier, strongTier } from '../systems/ladder';
 import { BASELINE } from '../data/baseline';
 import { coinsForKill, critical, onComboKill } from '../systems/hero-effects';

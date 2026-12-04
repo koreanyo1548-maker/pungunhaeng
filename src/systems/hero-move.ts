@@ -1,5 +1,5 @@
-// The hero's own step each frame (systems/loop.ts): moving toward where it is steered (keys, drag), its lean, and the
-// basic attack on its clock. (Split from systems/loop.ts, 2026-12-04, docs/refactor-audit.md 2단계.)
+// The hero's own step each frame (app/loop.ts): moving toward where it is steered (keys, drag), its lean, and the
+// basic attack on its clock. (Split from app/loop.ts, 2026-12-04, docs/refactor-audit.md 2단계.)
 import { G } from '../core/context';
 import { W } from '../core/dom';
 import { clamp } from '../core/math';
@@ -7,7 +7,7 @@ import { BASELINE } from '../data/baseline';
 import { TUNE } from '../data/tune';
 import { shoot, updateMartialMotion } from '../entities/player';
 import { factor } from './factors';
-import { skyStage } from './flow';
+import { skyStage } from './stage-info';
 
 export function updatePlayer(dt: number): number {
   if (G.keys.has('ArrowLeft') || G.keys.has('a')) G.player.target -= dt * 510;

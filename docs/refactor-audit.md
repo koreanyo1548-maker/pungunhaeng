@@ -10,7 +10,7 @@
 
 | 항목 | 지금 | 뜻 |
 |---|---|---|
-| 코드 | TS 98개 파일, 약 10,200줄 | 파일 크기는 대체로 작음(가장 큰 `systems/loop.ts` 401줄) |
+| 코드 | TS 98개 파일, 약 10,200줄 | 파일 크기는 대체로 작음(가장 큰 `app/loop.ts` 401줄) |
 | 순환 import | **89개** (madge, 타입만 가져오는 것 포함). 실행 중 순환만 세면 47개 | 모듈이 서로를 물고 있어 하나만 떼어 바꾸기 어렵다. 앞으로는 실행 중 순환(47)을 기준으로 센다 |
 | 규칙 → 그리기 직접 호출 | `systems/`·`entities/` 14개 파일이 `render/`·`ui/`를 import | 규칙 코드가 연출·HUD를 직접 부름(D 위반) |
 | 전역 상태 `G` | 50개 파일, `loop.ts`만 92곳 | 누구나 무엇이든 읽고 씀(D·I 위반) |
@@ -65,7 +65,7 @@
 - 제안: `ViewRules` 하나로 묶는다: `touches`, `grazes`, `shotMeets`, `pickupMotion`, `bossRest` …. 탑뷰와 원근이 같은 약속을 지키는 두 구현. 그리기는 이미 `atWorld`/`atReach`가 비슷한 역할이라 그 쪽으로 모은다.
 - 위험: 중(판정 경계값이 그대로여야 함. `tests/e2e/perspective.mjs`가 지킴).
 
-### F. `systems/loop.ts`가 너무 많은 일 (S)
+### F. `app/loop.ts`가 너무 많은 일 (S)
 - 시간·버프 감소, 입력 이동, 자동 사격, 탄-적 충돌, 적 이동·부딪힘·스침, 운석·탄 판정, 골드 자석·줍기, 목록 정리, HUD 갱신이 한 파일.
 - 제안: `movement`, `shots`(탄-적), `contacts`(적·운석 부딪힘·스침), `pickups`, `buffs`로 나누고 `loop.ts`는 순서만 정한다. **호출 순서는 그대로** 둔다(게임 난수 순서가 결과를 정함).
 - 위험: 낮음~중.
@@ -111,7 +111,7 @@
 - **1단계** (2026-12-04): 타입 정리. `Hazard`(운석·죽창·보스 탄·탄), `Pickup`, `Boss`(보스 전용 필드를 `Enemy`에서 분리, `liveBoss` 타입 가드), `BossAction`·`BossPattern`, 이벤트 데이터(`Foe`·`Hazard`). 타입이 찾아낸 죽은 코드 하나 제거(아무도 넣지 않는 `h.foe` 분기). 실행 중 순환 47 → 47(늘지 않음). `test:equiv` 7개 장면 SAME.
 - **2단계** (2026-12-04): 종류 표와 `loop.ts` 나누기.
   - `data/hazard-kinds.ts`: 운석·보스 탄·죽창·탄의 규칙 한 줄씩(판정 폭과 비율, 줄과 함께 빨라지는지, 하늘에서 떨어지는지, 경고 모양). `systems/plane.ts` 면, 루프, 렌더러의 `kind ===` 분기를 대신한다. 그림은 `render/projectiles.ts`의 `HAZARD_ART`(종류마다 하나), 줍는 효과는 `entities/pickups.ts`의 `TAKE`(종류마다 하나). 새 종류를 넣으면 타입이 빠진 표를 알려 준다.
-  - `systems/loop.ts` 401줄 → 112줄(순서만 정함): `hero-move`, `shots`, `enemy-contacts`, `hazard-contacts`, `pickup-motion`. 호출 순서 그대로.
+  - `app/loop.ts` 401줄 → 112줄(순서만 정함): `hero-move`, `shots`, `enemy-contacts`, `hazard-contacts`, `pickup-motion`. 호출 순서 그대로.
   - `test:equiv` 7개 장면 SAME, `tests/e2e/perspective.mjs`·`boss-orbs.mjs` 통과, 실행 중 순환 47 그대로.
 - **3단계** (2026-12-04): 보스 패턴 레지스트리.
   - `src/entities/boss-patterns/`: 패턴마다 한 파일(`fan.ts` 부채꼴·조준 3발, `lanes.ts` 벽, `dive.ts` 돌진)이 같은 약속(`types.ts` `BossPatternDef`: 예고 시간, 조준 고정, 공격 시간, 한 번의 사격, 쏘는 간격, 공격 끝)을 지키고 `index.ts`에 등록. 원근 구체와 탑뷰 탄은 패턴 파일 안에서 나뉜다. 공통(보스 자리, 구체, 빈틈 계산)은 `shared.ts`.
@@ -127,8 +127,14 @@
 - **5단계 ①** (2026-12-04): 의존 방향 — 연출 포트.
   - `src/core/presentation.ts` `present`: 규칙이 화면에 보여 달라고 하는 통로(효과, 쓰러지는 적, 권능 연출·초식 이름, 결정체 비행, HUD 갱신·알림). 렌더러와 HUD가 시작할 때 채운다(`render/present-install.ts`, `main.ts`가 맨 먼저 불러옴). 동기 호출·같은 순서라 화면이 같다.
   - 규칙 모듈(`systems/` 전투·적·운석·탄·줍기·정예·결정체·권능·소나기·단계, `entities/` 전부, 보스 패턴)이 `render/`·`ui/`를 가져오지 않는다. 쓰러지는 적 그림 고르기는 렌더 쪽(`present.wreck`)으로, 색 띠(`ramp`)는 `core/color.ts`로.
-  - 남은 위쪽 의존: 판 흐름(`systems/flow.ts`, `scene-flow.ts`)과 프레임 루프(`loop.ts`)가 로비·결과·HUD·그리기를 부른다(앱을 이끄는 층). 다음에 정리.
+  - 남은 위쪽 의존: 판 흐름(`app/flow.ts`, `scene-flow.ts`)과 프레임 루프(`loop.ts`)가 로비·결과·HUD·그리기를 부른다(앱을 이끄는 층). 다음에 정리.
   - 실행 중 순환 47 → 40. `test:equiv` 9개 장면 SAME. `run-all.mjs`는 main과 같은 결과(엽전 → 골드 이름 변경 때문에 결과 화면 문구 검사 2개가 main에서도 실패).
+- **5단계 ②** (2026-12-04): 판 흐름 나누기와 앱 층.
+  - `src/systems/stage-info.ts`(새): 규칙이 묻는 스테이지 수치(지역, 난이도, 보스까지 거리, 적·보스 체력, 하늘 스테이지, 이동 단계)를 판 흐름에서 떼어 냄.
+  - `src/core/scene-port.ts`(새): 규칙이 장면을 바꿔 달라고 하는 통로(권능 고르기, 결과, 단계 끝). 장면 순서를 정하는 `scene-flow`가 채운다.
+  - `src/app/`(새 층): 판을 이끄는 모듈 `loop.ts`(프레임 루프), `flow.ts`(판 시작·정지·끝·로비), `scene-flow.ts`(장면 순서). 이 층만 로비·결과·HUD·그리기를 부른다. 층: `core → data → 규칙(systems·entities) → 표현(render·ui·scenes) → app`.
+  - 규칙 폴더(`systems/`, `entities/`, `data/`)에서 `render/`·`ui/`·`scenes/`를 가져오는 곳이 없다. 실행 중 순환 40 → 12.
+  - `test:equiv` 9개 장면 SAME, `run-all.mjs` main과 같은 결과, `hero-kit.mjs` 통과.
 
 ## 5. 이번에 하지 않는 것
 

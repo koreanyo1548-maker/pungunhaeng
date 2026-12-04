@@ -2,7 +2,7 @@ import { present } from '../core/presentation';
 import type { Pickup } from '../core/state-types';
 // Pickups: 엽전 and the in-play items (docs/combat-stats.md). They drop from kills: each pops up from where the enemy
 // was, slows, then falls (PICKUP_FALL) and leaves the screen unless it is caught; only a magnet (황연청, the 자석
-// item) pulls them in (systems/loop.ts). A kill drops one 엽전 and, with BASELINE.itemDrop.chance, one item picked by its
+// item) pulls them in (app/loop.ts). A kill drops one 엽전 and, with BASELINE.itemDrop.chance, one item picked by its
 // weights (a 무아지경 kill drops 엽전 only). An item hangs at the top of its pop (BASELINE.itemHang) before it falls. A 보물상자
 // bursts into BASELINE.chest.coins 엽전, thrown wider and higher than a kill's (docs/balance-baseline.md):
 //   hyper  무아지경: BASELINE.hyper.seconds of invincibility at BASELINE.hyper.speed × the run, cutting through all;

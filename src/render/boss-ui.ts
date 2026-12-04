@@ -3,7 +3,7 @@ import type { Boss, BossPattern } from '../core/state-types';
 import { G } from '../core/context';
 import { H, W, ctx } from '../core/dom';
 import { clamp } from '../core/math';
-import { region } from '../systems/flow';
+import { region } from '../systems/stage-info';
 import { atReach, atWorld, centreLine, drawRoad, perspectiveOn, project, worldVerticalBand } from './perspective';
 import { BOSS_LOOK } from '../core/view';
 import { HERO_BODY, HERO_OUTLINE, enemyFace } from '../systems/plane';

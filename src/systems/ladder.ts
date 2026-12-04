@@ -6,7 +6,7 @@
 import { G } from '../core/context';
 import { random } from '../core/rng';
 import { BASELINE } from '../data/baseline';
-import { stageDistance } from './flow';
+import { stageDistance } from './stage-info';
 
 const TOP = BASELINE.tierHealthMultipliers.length;
 

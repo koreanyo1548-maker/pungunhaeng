@@ -1,7 +1,7 @@
 import { atWorld, perspectiveOn } from './perspective';
 import { G } from '../core/context';
 import { H, W, ctx } from '../core/dom';
-import { movementTier } from '../systems/flow';
+import { movementTier } from '../systems/stage-info';
 import { gothicWorld, WORLD_OVERLAP } from '../core/slime-battle-art';
 
 export function drawWorld(tier, alpha = 1) {

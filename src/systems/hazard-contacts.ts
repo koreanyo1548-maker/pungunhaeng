@@ -1,5 +1,5 @@
-// 운석, boss orbs and bullets each frame (systems/loop.ts): their warning counts down, they move, and reaching the hero
-// they hurt or are a 스침 (원근: at the hero's face, systems/plane.ts; 탑뷰: by distance). (Split from systems/loop.ts,
+// 운석, boss orbs and bullets each frame (app/loop.ts): their warning counts down, they move, and reaching the hero
+// they hurt or are a 스침 (원근: at the hero's face, systems/plane.ts; 탑뷰: by distance). (Split from app/loop.ts,
 // 2026-12-04.)
 import { present } from '../core/presentation';
 import { G } from '../core/context';

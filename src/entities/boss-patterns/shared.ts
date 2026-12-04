@@ -4,7 +4,7 @@ import { W } from '../../core/dom';
 import { clamp } from '../../core/math';
 import { HERO_OUTLINE, hazardFace } from '../../systems/plane';
 import { viewRules } from '../../systems/view-rules';
-import { difficulty, region } from '../../systems/flow';
+import { difficulty, region } from '../../systems/stage-info';
 
 /** where the boss stands, and where it comes in and back from (each view's: systems/view-rules.ts) */
 export const REST_Y = viewRules.bossRestY,

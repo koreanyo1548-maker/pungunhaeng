@@ -4,7 +4,7 @@ import { G } from '../core/context';
 import { tone } from '../core/audio';
 import { W } from '../core/dom';
 import { clamp } from '../core/math';
-import { bossHealth, region } from '../systems/flow';
+import { bossHealth, region } from '../systems/stage-info';
 import { BOSS_PATTERNS } from './boss-patterns';
 import { FAR_Y, REST_Y } from './boss-patterns/shared';
 

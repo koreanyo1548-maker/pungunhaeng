@@ -9,7 +9,7 @@ import { clamp, fxRnd } from '../core/math';
 import { fxRandom } from '../core/rng';
 import { drawActor } from './actors';
 import { drawVfxSprite } from './projectiles';
-import { region } from '../systems/flow';
+import { region } from '../systems/stage-info';
 import { drawPfx, pfx, ramp, updatePfx } from './pfx';
 import { atReach, atWorld, perspectiveOn, worldVerticalBand, worldVerticalLine } from './perspective';
 import { BOSS_LOOK } from '../core/view';

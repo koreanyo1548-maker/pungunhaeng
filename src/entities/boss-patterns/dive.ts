@@ -3,7 +3,7 @@ import type { Boss } from '../../core/state-types';
 import { G } from '../../core/context';
 import { boom } from '../../core/audio';
 import { reduced } from '../../core/dom';
-import { region } from '../../systems/flow';
+import { region } from '../../systems/stage-info';
 import { viewRules } from '../../systems/view-rules';
 import { damagePlayer } from '../player';
 import type { BossPatternDef } from './types';

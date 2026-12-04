@@ -261,7 +261,7 @@
 | 등장 처리                      | `systems/formation.ts`                                                   | `replaceFallenHero`에서 등장 기술 시작, 풍운객은 선봉의 등장 기술 시작                       |
 | 특성 정의                      | `data/heroes.ts`, `systems/formation.ts`                                 | 특성 종류와 적용 범위(본인·편대)                                                             |
 | 치명타                         | `entities/enemies.ts`(`hitEnemy`), `render/fx.ts`                        | 확률은 게임 난수, "치명" 글자와 연출은 효과 난수                                             |
-| 비천 탄 지우기                 | `systems/loop.ts`                                                        | 기본 공격과 적 탄의 충돌                                                                     |
+| 비천 탄 지우기                 | `app/loop.ts`                                                        | 기본 공격과 적 탄의 충돌                                                                     |
 | 등장 기술 12개                 | `systems/hero-effects.ts`                                                | 6.2의 표대로 기존 장치 재활용                                                                |
 | 발밑 고리, 장막·검막·분신 표시 | `render/actors.ts` 또는 새 렌더 파일                                     | 처음엔 도형과 기존 원화                                                                      |
 
@@ -271,7 +271,7 @@
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `systems/formation.ts`                          | `swapHero`, `swapCooldown`, 위기·제때 2배(`m`), `traitOn`의 지형 조건, `traitPower`·`traitCharge`·`traitGraze`·`traitFire`·`traitNearCharge`, `heroineTraits` 표 |
 | `systems/combat.ts`                             | `shotPower`·`gainCharge`에서 영웅 특성 배율 제거                                                                                                                 |
-| `systems/loop.ts`                               | 공격 주기 `traitFire`, 스침 범위 `traitGraze`, 자석 거리, 탄 속도 배율(음풍), 탄 지우기(비천)                                                                    |
+| `app/loop.ts`                               | 공격 주기 `traitFire`, 스침 범위 `traitGraze`, 자석 거리, 탄 속도 배율(음풍), 탄 지우기(비천)                                                                    |
 | `entities/enemies.ts`                           | 풍운객 근접 처치 충전 → 근접 처치 시 주변 탄 제거, 치명타, 엽전 +50%(매설영)                                                                                     |
 | `entities/player.ts`                            | 피격 처리에 불굴, 기본 공격 관통(목청완)·추적(매의 눈)                                                                                                           |
 | `entities/pickups.ts`                           | 무아지경 시간(한소운), 자석(황연청)                                                                                                                              |
@@ -328,9 +328,9 @@
 
 | 파일                                                               | 고칠 내용                                                                                        |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `systems/run-plan.ts`, `systems/scene-flow.ts`                     | 관문 계획 → 스테이지 하나. 장면 순서: 스테이지 선택 → 편성 → 비행 ↔ 만남 → 보스 → 결과           |
-| `systems/stage-phases.ts`, `systems/flow.ts`                       | 시간 기준 길이 → 거리 기준, 관문 통과 처리(회복, 필살기 +1) 제거, 하늘 지역도 좌우 이동으로 고정 |
-| `entities/player.ts`, `systems/loop.ts`, `ui/input.ts`             | 상하 이동(`skyMinY`·`skyMaxY`, 위·아래 키, 끌기 y)을 끔                                          |
+| `systems/run-plan.ts`, `app/scene-flow.ts`                     | 관문 계획 → 스테이지 하나. 장면 순서: 스테이지 선택 → 편성 → 비행 ↔ 만남 → 보스 → 결과           |
+| `systems/stage-phases.ts`, `app/flow.ts`                       | 시간 기준 길이 → 거리 기준, 관문 통과 처리(회복, 필살기 +1) 제거, 하늘 지역도 좌우 이동으로 고정 |
+| `entities/player.ts`, `app/loop.ts`, `ui/input.ts`             | 상하 이동(`skyMinY`·`skyMaxY`, 위·아래 키, 끌기 y)을 끔                                          |
 | `scenes/crossroads.ts`                                             | 갈림길 → 만남 화면(인연 의뢰 또는 행인 행동)                                                     |
 | `systems/quest.ts`                                                 | 의뢰 기한을 "다음 게이지까지"로, 성공 보상을 인연 단계·엽전으로, 호감도 제거                     |
 | `systems/relationship.ts`                                          | 다음 인연 고리 → 저울 해금과 카드로 고르기                                                       |
@@ -373,7 +373,7 @@
 
 ### 6.6 2단계 구현 기록
 
-- **흐름**: 스테이지 선택 → 편대 → 비행 ↔ 만남 → 보스 → 결과(`systems/scene-flow.ts`). (2026-11: 스테이지 선택은 로비의 스테이지 카드로 옮겼다. [메타 성장 계획](meta-progression-plan.md)) `systems/run-plan.ts`와 `scenes/dono.ts`·`tuhak.ts`·`inn.ts`를 지웠다. `scenes/final-gate.ts`는 흐름 밖에 남겼다(심마 데이터는 `data/stages.ts`의 `SIMMA`).
+- **흐름**: 스테이지 선택 → 편대 → 비행 ↔ 만남 → 보스 → 결과(`app/scene-flow.ts`). (2026-11: 스테이지 선택은 로비의 스테이지 카드로 옮겼다. [메타 성장 계획](meta-progression-plan.md)) `systems/run-plan.ts`와 `scenes/dono.ts`·`tuhak.ts`·`inn.ts`를 지웠다. `scenes/final-gate.ts`는 흐름 밖에 남겼다(심마 데이터는 `data/stages.ts`의 `SIMMA`).
 - **스테이지**: `data/courses.ts` → `data/stages.ts`. 스테이지마다 배경(`world`), 지형, 보스, 거리, 게이지 크기. `G.state.stage`가 스테이지 번호(1~6)라서 적 강도·보스 체력이 번호를 따른다. 하늘 배경의 상하 이동은 `TUNE.freeFlight = false`로 꺼 두었다(코드는 남김).
 - **새 파일**: `systems/encounter.ts`(처치 게이지·만남 열기), `systems/alignment.ts`(저울·해금·후보), `scenes/encounter.ts`(인연 의뢰·행인 화면, 갈림길 화면을 대신함).
 - **인연 단계**: `data/npcs.ts`의 `side`·`unlock`·`levels`, `data/skills.ts`는 인연 기술 18개(인연마다 1·2·3단계). 1단계 수치는 읽는 곳에서 `bondGraze`·`bondArmor`·`bondFireRate`·`bondPower`로 쓰고, 체력·필살기는 배울 때 한 번 더한다. 2·3단계는 기존 발동 장치(`trig`, 주기 기술)를 그대로 쓴다. 기술 ID는 그림과 맞물려 있어 옛 이름을 유지했다(예: 운류보 = `biyeon`, 녹림도법 = `art_dobeop`).

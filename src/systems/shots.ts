@@ -1,5 +1,5 @@
-// The hero's shots each frame (systems/loop.ts): they fly (homing ones steer), and meet enemies (원근: only at the
-// enemy's own depth, systems/plane.ts) or erase a hazard. (Split from systems/loop.ts, 2026-12-04.)
+// The hero's shots each frame (app/loop.ts): they fly (homing ones steer), and meet enemies (원근: only at the
+// enemy's own depth, systems/plane.ts) or erase a hazard. (Split from app/loop.ts, 2026-12-04.)
 import { present } from '../core/presentation';
 import { G } from '../core/context';
 import { tone } from '../core/audio';

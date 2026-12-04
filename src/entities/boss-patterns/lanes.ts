@@ -2,7 +2,7 @@ import type { Boss } from '../../core/state-types';
 import { G } from '../../core/context';
 import { W } from '../../core/dom';
 import { clamp } from '../../core/math';
-import { region } from '../../systems/flow';
+import { region } from '../../systems/stage-info';
 import type { BossPatternDef } from './types';
 import { bulletSpeed, bulletY, lockSafeLane, orb, orbSpeed, rowAround, throwY, throwsOrbs } from './shared';
 

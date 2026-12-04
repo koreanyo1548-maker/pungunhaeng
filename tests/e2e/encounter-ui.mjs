@@ -94,7 +94,7 @@ try {
     }
     // The encounter skin must not leak into the hero screen / other choices.
     await page.evaluate(async () => {
-      (await import('/src/systems/flow.ts')).start();
+      (await import('/src/app/flow.ts')).start();
     });
     assert.equal(await page.locator('#choice.encounter-screen').count(), 0);
     assert.deepEqual(errors, []);

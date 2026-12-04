@@ -109,7 +109,7 @@ button:disabled {
   margin-top: 8px;
 }
 
-/* Result: the score and the 엽전 banked, each with the bonuses it got (systems/flow.ts end). */
+/* Result: the score and the 엽전 banked, each with the bonuses it got (app/flow.ts end). */
 .result-section {
   margin: 14px 0 0;
   padding: 12px 14px;

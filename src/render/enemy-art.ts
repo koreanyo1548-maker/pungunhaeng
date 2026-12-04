@@ -2,7 +2,7 @@ import { G } from '../core/context';
 import { propArt, rockHitArt } from '../core/assets';
 import { reduced } from '../core/dom';
 import { enemyFrameIndex } from './util';
-import { skyStage } from '../systems/flow';
+import { skyStage } from '../systems/stage-info';
 import { RANKS } from '../data/enemies';
 import { battleChestArt } from '../core/battle-item-art';
 import { tinted } from './placeholder-art';

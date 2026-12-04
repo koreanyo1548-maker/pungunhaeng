@@ -1,6 +1,6 @@
-// Enemies each frame (systems/loop.ts): the boss's own cycle, the 정예 적's path, rows coming down, and what happens
+// Enemies each frame (app/loop.ts): the boss's own cycle, the 정예 적's path, rows coming down, and what happens
 // when one reaches the hero: a touch hurts, passing close is a 스침 (원근: at the hero's face, systems/plane.ts; 탑뷰:
-// the old boxes). (Split from systems/loop.ts, 2026-12-04.)
+// the old boxes). (Split from app/loop.ts, 2026-12-04.)
 import { G } from '../core/context';
 import { H } from '../core/dom';
 import { liveBoss } from '../core/state-types';

@@ -9,8 +9,8 @@ import { fxRnd } from '../core/math';
 import { BR } from '../data/branches';
 import { HEROES } from '../data/heroes';
 import { clearBullets, shotPower } from '../systems/combat';
-import { movementTier, skyStage } from '../systems/flow';
-import { go } from '../systems/scene-flow';
+import { movementTier, skyStage } from '../systems/stage-info';
+import { sceneFlow } from '../core/scene-port';
 import { activeHeroId } from '../systems/formation';
 import { basicShotOptions, cloneOffsets } from '../systems/hero-effects';
 import { factor } from '../systems/factors';
@@ -37,7 +37,7 @@ export function damagePlayer() {
     const fallen = activeHeroId();
     G.state.heroHealth[fallen].fallen = true;
     present.label(HEROES[fallen].name + ' 전투불능', G.player.x, G.player.y - 65, '#ffac96', 20);
-    go('result', false);
+    sceneFlow.go('result', false);
   } else present.label('피격', G.player.x, G.player.y - 55, '#ffac96', 21);
 }
 export function shoot() {

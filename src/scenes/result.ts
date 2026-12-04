@@ -5,7 +5,7 @@ import { BR } from '../data/branches';
 import { BASELINE } from '../data/baseline';
 import { HEROES } from '../data/heroes';
 import { SKILLS } from '../data/skills';
-import { region } from '../systems/flow';
+import { region } from '../systems/stage-info';
 
 /** The road so far (pause and result screens): the hero, the 권능 결정체 taken, and the 권능 held. */
 export function runSummary() {

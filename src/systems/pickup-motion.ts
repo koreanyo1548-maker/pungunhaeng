@@ -1,5 +1,5 @@
-// 골드 and items each frame (systems/loop.ts): pulled in by the 자석, lying on the field (원근) or popping and falling
-// (탑뷰), and taken when the hero comes close. (Split from systems/loop.ts, 2026-12-04.)
+// 골드 and items each frame (app/loop.ts): pulled in by the 자석, lying on the field (원근) or popping and falling
+// (탑뷰), and taken when the hero comes close. (Split from app/loop.ts, 2026-12-04.)
 import { G } from '../core/context';
 import { W } from '../core/dom';
 import { clamp } from '../core/math';

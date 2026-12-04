@@ -1,3 +1,4 @@
+import { run, runHero } from '../core/run';
 import type { Foe } from '../core/state-types';
 import { present } from '../core/presentation';
 import { BAT_DRAW_SIZE } from '../core/slime-battle-art';
@@ -29,7 +30,7 @@ export function spawnRow() {
   const id = ++G.rowId,
     chestSlot = random() < BASELINE.chest.perRow ? Math.floor(rnd(0, 5)) : -1;
   G.rows.set(id, { remaining: 5, missed: false });
-  if (chestSlot >= 0) G.state.drops.chest++;
+  if (chestSlot >= 0) run().drops.chest++;
   const tiers = rowTiers(),
     base = stepTier();
   for (let i = 0; i < 5; i++) {
@@ -37,7 +38,7 @@ export function spawnRow() {
       rank = tier - 1,
       r = RANKS[rank],
       hp = enemyHealth(tier),
-      stagger = G.state.stage % 3 === 0 ? Math.abs(i - 2) * 22 : G.state.stage % 3 === 2 ? i * 16 : 0;
+      stagger = run().stage % 3 === 0 ? Math.abs(i - 2) * 22 : run().stage % 3 === 2 ? i * 16 : 0;
     if (i === chestSlot) {
       const ch = enemyHealth(strongTier());
       G.enemies.push({
@@ -118,7 +119,7 @@ export function hyperFinish() {
   for (const e of G.enemies) if (!e.dead && !e.boss && !e.elite && e.y > -40) kill(e, true);
   G.flash = Math.max(G.flash, 0.35);
   G.shake = Math.max(G.shake, 8);
-  present.ring(G.player.x, G.player.y, '#fff2b0', 20, 520, 0.55);
+  present.ring(runHero().x, runHero().y, '#fff2b0', 20, 520, 0.55);
   tone(120, 0.5, 'sawtooth', 0.16, 600);
 }
 export function resolveRow(e: Foe, missed = false) {
@@ -129,11 +130,11 @@ export function resolveRow(e: Foe, missed = false) {
   if (row.remaining === 0) {
     if (!row.missed) {
       addScore(ROW_CLEAR_SCORE);
-      if (!G.state.blasting)
-        present.label(`한 줄 전멸 +${ROW_CLEAR_SCORE * (G.state.double > 0 ? 2 : 1)}`, W / 2, 270, '#a3ffe0', 18);
+      if (!run().blasting)
+        present.label(`한 줄 전멸 +${ROW_CLEAR_SCORE * (run().double > 0 ? 2 : 1)}`, W / 2, 270, '#a3ffe0', 18);
       present.ring(240, 270, '#a3ffe0', 10, 160, 0.42);
       tone(880, 0.12, 'sine', 0.12, 1320);
-      if (!G.state.blasting) {
+      if (!run().blasting) {
         emit('rowClear');
       }
     }
@@ -154,14 +155,14 @@ export function kill(e: Foe, byHyper = false) {
   e.dead = true;
   // a 권능 결정체 is taken at once, however the enemy fell (shots, 필살기, 무아지경)
   if (e.crystal) gainCrystal(e);
-  G.state.kills++;
-  G.state.combo++;
-  G.state.comboTimer = 2;
-  const dy = G.player.y - e.y,
+  run().kills++;
+  run().combo++;
+  run().comboTimer = 2;
+  const dy = runHero().y - e.y,
     // 근접 × is for the player's own close kills: not the boss, not what 무아지경 cuts down by itself
     near = e.boss || byHyper ? 1 : dy < TUNE.nearDy ? 3 : dy < 304 ? 2 : 1,
-    mult = comboMult(G.state.combo);
-  addScore((e.boss ? bossScore(G.state.stage) : killScore(e.rank)) * near * mult);
+    mult = comboMult(run().combo);
+  addScore((e.boss ? bossScore(run().stage) : killScore(e.rank)) * near * mult);
   const color = e.boss ? region().color : e.color;
   present.wreck(e, e.boss ? 1.3 : 0.42);
   if (e.boss) {
@@ -197,23 +198,23 @@ export function kill(e: Foe, byHyper = false) {
         i * 0.14,
       );
     G.flash = reduced ? 0.06 : 0.24;
-    G.state.cleared++;
+    run().cleared++;
     setPhase('clear');
   } else {
     onComboKill();
     // 무아지경 kills drop 엽전 only: an item from them could chain 무아지경 without end
     if (e.chest) dropChestCoins(e.x, e.y);
     else dropLoot(e.x, e.y, coinsForKill(), !byHyper);
-    if (near > 1 && !G.state.blasting) present.label('근접 ×' + near, e.x, e.y, '#ffe0a0', 15);
+    if (near > 1 && !run().blasting) present.label('근접 ×' + near, e.x, e.y, '#ffe0a0', 15);
     resolveRow(e);
-    if (G.state.combo % 10 === 0) {
-      if (!G.state.blasting) present.label(G.state.combo + ' 연속!', 240, 205, '#fff3b8', 22);
+    if (run().combo % 10 === 0) {
+      if (!run().blasting) present.label(run().combo + ' 연속!', 240, 205, '#fff3b8', 22);
       tone(720, 0.15, 'triangle', 0.13, 1100);
       // every 10th kill of a 연속 처치 (천마군림); not from the 필살기, which clears the screen at once
-      if (!G.state.blasting) emit('combo', { combo: G.state.combo });
+      if (!run().blasting) emit('combo', { combo: run().combo });
     }
-    if (!byHyper && !G.state.blasting) {
-      if (G.player.y - e.y < TUNE.nearDy) {
+    if (!byHyper && !run().blasting) {
+      if (runHero().y - e.y < TUNE.nearDy) {
         emit('nearKill', { e });
       }
       emit('kill', { e });
@@ -255,7 +256,7 @@ export function hitEnemy(e: Foe, damage: number, skill?: string) {
   if (e.hp <= 0) kill(e);
 }
 export function meteor() {
-  const x = clamp(G.player.x + rnd(-28, 28), 30, W - 30);
+  const x = clamp(runHero().x + rnd(-28, 28), 30, W - 30);
   G.hazards.push({ kind: 'meteor', x, y: -70, warn: BASELINE.meteor.warn, r: 23, vy: 620 });
   if (!region().singleMeteor) {
     const other = x < W / 2 ? W - 65 : 65;
@@ -288,6 +289,6 @@ export function strongestEnemy() {
   return best;
 }
 export function spear() {
-  const x = random() < 0.5 ? clamp(G.player.x + rnd(-75, 75), 30, W - 30) : rnd(30, W - 30);
+  const x = random() < 0.5 ? clamp(runHero().x + rnd(-75, 75), 30, W - 30) : rnd(30, W - 30);
   G.hazards.push({ kind: 'spear', skin: region().skin, x, y: -70, warn: 0.45, r: 8, vy: rnd(520, 600) });
 }

@@ -2,6 +2,7 @@
 // from data/heroes.ts. Also the parts of the basic shot and of hits that 권능 change (홍련화, 그림자 분신).
 // (2026-11: the entry skills went with the party of two; 어검진, 홍련화, 그림자 분신 and 관창 became 권능.)
 // Gameplay rolls (critical hits) use the gameplay stream (rnd); looks use the effect stream.
+import { run, runHero } from '../core/run';
 import type { Foe } from '../core/state-types';
 import { present } from '../core/presentation';
 import { G } from '../core/context';
@@ -42,7 +43,7 @@ export const grazeReach = () => (traitEffect('grazeReach') ?? 1) * (1 + factor('
 /** How far 엽전 are pulled in from: 0 without a magnet. The 자석 item: BASELINE.magnet.graze × the 스침 거리, raised by
  *  the 자석 범위 factor. (2026-11-30: 황연청's trait is no longer a magnet.) */
 export const magnetReach = () =>
-  G.state.magnet > 0 ? TUNE.grazeRadius * BASELINE.magnet.graze * (1 + factor('magnetPct')) : 0;
+  run().magnet > 0 ? TUNE.grazeRadius * BASELINE.magnet.graze * (1 + factor('magnetPct')) : 0;
 /** 한소운: 무아지경 item duration multiplier. */
 export const hyperItemScale = () => 1 + (traitEffect('hyperItem') ?? 0);
 /** seconds of a 무아지경 item: the base × 한소운, + the 무아지경 시간 factor (gear) */
@@ -58,7 +59,7 @@ export function attackBonus() {
 
 /** Traits that act once, when the hero is set: 철혈's health, 운학's 필살기, and the hero's gear. */
 export function applyStartTraits() {
-  const s = G.state,
+  const s = run(),
     id = s.hero;
   const trait = HEROES[id].trait;
   if (trait?.effect === 'health') {
@@ -83,7 +84,7 @@ export const KILL_COINS = 1;
 export function coinsForKill(): number {
   const bonus = (traitEffect('coinBonus') ?? 0) + factor('coinPct');
   if (!bonus) return KILL_COINS;
-  const s = G.state;
+  const s = run();
   s.coinFrac = (s.coinFrac ?? 0) + KILL_COINS * bonus;
   const extra = Math.floor(s.coinFrac + 1e-9);
   s.coinFrac -= extra;
@@ -93,27 +94,27 @@ export function coinsForKill(): number {
 /** 비천: every Nth kill of a combo sends a flying sword at the nearest enemy. A broken combo starts over. */
 export function onComboKill() {
   const n = traitEffect('comboSword');
-  if (n === undefined || G.state.combo % n !== 0) return;
-  fireShot(G.player.x, G.player.y - 40, 0, D() * 4, {
+  if (n === undefined || run().combo % n !== 0) return;
+  fireShot(runHero().x, runHero().y - 40, 0, D() * 4, {
     kind: 'sword',
     homing: true,
     vy: 760,
     color: HEROES[activeHeroId()].color,
   });
-  present.ring(G.player.x, G.player.y - 20, HEROES[activeHeroId()].color, 6, 46, 0.25);
+  present.ring(runHero().x, runHero().y - 20, HEROES[activeHeroId()].color, 6, 46, 0.25);
 }
 
 // Critical hits: 홍련's trait rolls a chance. 필살기 never crits. (홍련화, the 권능 that made every hit critical, was
 // removed 2026-12-01.)
 /** Damage after a possible critical hit, with its feedback. */
 export function critical(e: Foe, damage: number): number {
-  if (G.state.blasting) return damage;
+  if (run().blasting) return damage;
   const chance = factor('critChance');
   if (chance <= 0 || (chance < 1 && rnd(0, 1) >= chance)) return damage;
   // ×2, + the 치명타 피해 factor (gear)
   const mult = 2 + factor('critDamage');
-  if (G.time - (G.state.critLabel ?? -1) > 0.12) {
-    G.state.critLabel = G.time;
+  if (G.time - (run().critLabel ?? -1) > 0.12) {
+    run().critLabel = G.time;
     present.label('치명', e.x, e.y - 30, '#ff8fb0', 15);
   }
   return damage * mult;

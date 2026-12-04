@@ -1,3 +1,4 @@
+import { run, runHero } from '../core/run';
 import { present } from '../core/presentation';
 import { TUNE } from '../data/tune';
 import { emit } from '../core/events';
@@ -16,46 +17,45 @@ import { basicShotOptions, cloneOffsets } from '../systems/hero-effects';
 import { factor } from '../systems/factors';
 
 export function damagePlayer() {
-  if (G.mode !== 'play' || G.player.hp <= 0 || G.player.inv > 0 || G.state.hyper > 0 || G.state.phase === 'clear')
-    return;
-  G.player.hp--;
-  G.state.combo = 0;
-  G.state.lastHurt = G.time;
-  G.player.inv = 1.9 + factor('hitInvuln');
-  G.state.combo = 0;
-  G.state.comboTimer = 0;
+  if (G.mode !== 'play' || runHero().hp <= 0 || runHero().inv > 0 || run().hyper > 0 || run().phase === 'clear') return;
+  runHero().hp--;
+  run().combo = 0;
+  run().lastHurt = G.time;
+  runHero().inv = 1.9 + factor('hitInvuln');
+  run().combo = 0;
+  run().comboTimer = 0;
   G.shake = 11;
   G.flash = 0.2;
-  if (!present.pfx('hurt', G.player.x, G.player.y)) {
-    present.impact(G.player.x, G.player.y, '#c3ffff', 85);
-    present.burst(G.player.x, G.player.y, '#b4ffff', 25, 220);
-    present.ring(G.player.x, G.player.y, '#b4ffff', 10, 100, 0.4);
+  if (!present.pfx('hurt', runHero().x, runHero().y)) {
+    present.impact(runHero().x, runHero().y, '#c3ffff', 85);
+    present.burst(runHero().x, runHero().y, '#b4ffff', 25, 220);
+    present.ring(runHero().x, runHero().y, '#b4ffff', 10, 100, 0.4);
   }
   boom(true);
   if (navigator.vibrate) navigator.vibrate(40);
-  if (G.player.hp <= 0) {
+  if (runHero().hp <= 0) {
     const fallen = activeHeroId();
-    G.state.heroHealth[fallen].fallen = true;
-    present.label(HEROES[fallen].name + ' 전투불능', G.player.x, G.player.y - 65, '#ffac96', 20);
+    run().heroHealth[fallen].fallen = true;
+    present.label(HEROES[fallen].name + ' 전투불능', runHero().x, runHero().y - 65, '#ffac96', 20);
     sceneFlow.go('result', false);
-  } else present.label('피격', G.player.x, G.player.y - 55, '#ffac96', 21);
+  } else present.label('피격', runHero().x, runHero().y - 55, '#ffac96', 21);
 }
 export function shoot() {
-  G.player.muzzle = 0.09;
-  G.player.swing = 1;
-  G.player.swingCount++;
-  if (!HEROES[activeHeroId()].slime && G.player.swingCount % 3 === 0)
-    present.paintFX(1, G.player.x + 15, G.player.y - 35, 82, 0.22, -0.55, 0, 0.5);
+  runHero().muzzle = 0.09;
+  runHero().swing = 1;
+  runHero().swingCount++;
+  if (!HEROES[activeHeroId()].slime && runHero().swingCount % 3 === 0)
+    present.paintFX(1, runHero().x + 15, runHero().y - 35, 82, 0.22, -0.55, 0, 0.5);
   // Every hero shoots the same: one shot a volley at every level (the level raises its power), two lines side by side
   // while the 듀얼샷 item lasts; traits and gear add piercing, 그림자 분신 (a 권능) clones.
   const extra = basicShotOptions(),
-    lines = G.state.dual > 0 ? [-9, 9] : [0];
+    lines = run().dual > 0 ? [-9, 9] : [0];
   for (const from of [0, ...cloneOffsets()])
     for (const x of lines)
       G.shots.push({
-        x: G.player.x + from + x,
-        y: G.player.y - 34,
-        prevY: G.player.y - 34,
+        x: runHero().x + from + x,
+        y: runHero().y - 34,
+        prevY: runHero().y - 34,
         vx: 0,
         // BASELINE.shotSpeed: about 2.2 screen heights a second (docs/balance-baseline.md)
         vy: BASELINE.shotSpeed,
@@ -70,7 +70,7 @@ export function shoot() {
         art: HEROES[activeHeroId()].slime ? 'slime' : undefined,
         ...extra,
       });
-  if (G.state.hyper <= 0) tone(850, 0.065, 'sine', 0.035, 250);
+  if (run().hyper <= 0) tone(850, 0.065, 'sine', 0.035, 250);
 }
 export function borrowedSword() {
   return skyStage() && HEROES[activeHeroId()].terrain === 'ground';
@@ -78,62 +78,62 @@ export function borrowedSword() {
 export function heroPose() {
   if (reduced || borrowedSword()) return 0;
   const airborne = HEROES[activeHeroId()].terrain === 'sky';
-  if (airborne) return Math.abs(G.player.tilt) > 0.045 ? (G.player.tilt < 0 ? 2 : 3) : Math.floor(G.time * 4) % 2;
-  return Math.floor(G.state.runPhase / 1.8) % 4;
+  if (airborne) return Math.abs(runHero().tilt) > 0.045 ? (runHero().tilt < 0 ? 2 : 3) : Math.floor(G.time * 4) % 2;
+  return Math.floor(run().runPhase / 1.8) % 4;
 }
 export function updateMartialMotion(dt: number, oldX: number) {
   const tier = movementTier(),
-    speed = Math.abs(G.player.x - oldX) / Math.max(0.001, dt);
-  G.state.runPhase += dt * 18;
-  G.state.jumpPhase += dt * 5;
-  G.player.step = Math.max(0, G.player.step - dt);
-  G.player.swing = Math.max(0, G.player.swing - dt * 7);
-  G.state.stepTimer -= dt;
-  G.state.ghostTimer -= dt;
+    speed = Math.abs(runHero().x - oldX) / Math.max(0.001, dt);
+  run().runPhase += dt * 18;
+  run().jumpPhase += dt * 5;
+  runHero().step = Math.max(0, runHero().step - dt);
+  runHero().swing = Math.max(0, runHero().swing - dt * 7);
+  run().stepTimer -= dt;
+  run().ghostTimer -= dt;
   // Repeated short steps preserve control, rather than locking movement into a dash.
-  if (speed > 90 && G.state.stepTimer <= 0) {
-    G.player.step = 0.19;
-    G.player.stepDir = Math.sign(G.player.x - oldX) || 1;
-    G.state.stepTimer = 0.21;
-    if (['flight', 'boss'].includes(G.state.phase)) {
-      if (G.player.stepDir !== G.state.lastStepDir && G.time - (G.state.lastStepTime || -9) < 0.5) emit('zigzag');
-      G.state.lastStepDir = G.player.stepDir;
-      G.state.lastStepTime = G.time;
+  if (speed > 90 && run().stepTimer <= 0) {
+    runHero().step = 0.19;
+    runHero().stepDir = Math.sign(runHero().x - oldX) || 1;
+    run().stepTimer = 0.21;
+    if (['flight', 'boss'].includes(run().phase)) {
+      if (runHero().stepDir !== run().lastStepDir && G.time - (run().lastStepTime || -9) < 0.5) emit('zigzag');
+      run().lastStepDir = runHero().stepDir;
+      run().lastStepTime = G.time;
       emit('step', { x: oldX });
     }
-    present.burst(G.player.x, G.player.y + 31, tier === 0 ? '#d7bd8b' : '#adf4e7', tier === 0 ? 6 : 4, 85);
-    if (!reduced) present.afterimage({ x: oldX, y: G.player.y, pose: heroPose(), angle: G.player.tilt, life: 0.22 });
+    present.burst(runHero().x, runHero().y + 31, tier === 0 ? '#d7bd8b' : '#adf4e7', tier === 0 ? 6 : 4, 85);
+    if (!reduced) present.afterimage({ x: oldX, y: runHero().y, pose: heroPose(), angle: runHero().tilt, life: 0.22 });
   }
-  if ((speed > 80 || G.state.hyper > 0) && G.state.ghostTimer <= 0 && !reduced) {
-    G.state.ghostTimer = 0.065;
-    present.afterimage({ x: oldX, y: G.player.y + 5, pose: heroPose(), angle: G.player.tilt, life: 0.24 });
+  if ((speed > 80 || run().hyper > 0) && run().ghostTimer <= 0 && !reduced) {
+    run().ghostTimer = 0.065;
+    present.afterimage({ x: oldX, y: runHero().y + 5, pose: heroPose(), angle: runHero().tilt, life: 0.24 });
   }
-  G.state.trailTimer -= dt;
-  if (G.state.trailTimer <= 0) {
-    G.state.trailTimer = tier === 0 ? 0.18 : tier === 1 ? 0.1 : 0.055;
+  run().trailTimer -= dt;
+  if (run().trailTimer <= 0) {
+    run().trailTimer = tier === 0 ? 0.18 : tier === 1 ? 0.1 : 0.055;
     if (tier === 0) {
       present.footprint({
-        x: G.player.x + (Math.floor(G.state.runPhase / Math.PI) % 2 ? 9 : -9),
-        y: G.player.y + 39,
+        x: runHero().x + (Math.floor(run().runPhase / Math.PI) % 2 ? 9 : -9),
+        y: runHero().y + 39,
         life: 0.5,
         tier: 0,
       });
-      present.burst(G.player.x, G.player.y + 39, '#d7c89e', 2, 35);
-    } else if (tier === 2 || G.state.hyper > 0)
+      present.burst(runHero().x, runHero().y + 39, '#d7c89e', 2, 35);
+    } else if (tier === 2 || run().hyper > 0)
       present.particle({
-        x: G.player.x + fxRnd(-9, 9),
-        y: G.player.y + 40,
+        x: runHero().x + fxRnd(-9, 9),
+        y: runHero().y + 40,
         vx: fxRnd(-12, 12),
-        vy: G.state.hyper > 0 ? 260 : 95,
+        vy: run().hyper > 0 ? 260 : 95,
         life: 0.35,
         max: 0.35,
         r: 2,
         color: '#bffff0',
       });
   }
-  if (tier === 1 && Math.sin(G.state.jumpPhase) >= 0 && Math.sin(G.state.jumpPhase - dt * 5) < 0) {
-    present.footprint({ x: G.player.x, y: G.player.y + 40, life: 0.9, tier: 1 });
-    present.ring(G.player.x, G.player.y + 35, '#ddffe6', 5, 42, 0.32);
-    present.burst(G.player.x, G.player.y + 35, '#bcdfcc', 6, 65);
+  if (tier === 1 && Math.sin(run().jumpPhase) >= 0 && Math.sin(run().jumpPhase - dt * 5) < 0) {
+    present.footprint({ x: runHero().x, y: runHero().y + 40, life: 0.9, tier: 1 });
+    present.ring(runHero().x, runHero().y + 35, '#ddffe6', 5, 42, 0.32);
+    present.burst(runHero().x, runHero().y + 35, '#bcdfcc', 6, 65);
   }
 }

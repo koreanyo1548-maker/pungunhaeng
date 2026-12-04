@@ -2,6 +2,7 @@
 // (systems/crystal.ts). Three 권능 (systems/resonance.ts rollChoices): a new one or the next level of one held. One tap
 // picks it; the
 // fight waits until then (no countdown: it is a decision).
+import { run } from '../core/run';
 import { G } from '../core/context';
 import { skillImage } from '../core/assets';
 import { BR } from '../data/branches';
@@ -17,9 +18,9 @@ export function openResonance() {
   if (!offers.length) return done('resonance');
   openChoice({
     resonance: true,
-    eyebrow: `S${G.state.stage} ${region().name} · 권능 ${G.state.resonances + 1}`,
+    eyebrow: `S${run().stage} ${region().name} · 권능 ${run().resonances + 1}`,
     title: '권능',
-    sub: `${G.state.skills.length} / ${SKILL_SLOTS}`,
+    sub: `${run().skills.length} / ${SKILL_SLOTS}`,
     cards: offers.map(id => {
       const d = SKILLS[id],
         step = offerStep(id);
@@ -31,7 +32,7 @@ export function openResonance() {
         title: d.name,
         desc: `${skillEffect(id, step.to)}<br><small>${d.axis} 성장</small>`,
         onPick: () => {
-          G.state.resonances++;
+          run().resonances++;
           learn(id);
           done('resonance');
         },

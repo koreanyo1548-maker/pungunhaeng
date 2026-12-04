@@ -1,3 +1,4 @@
+import { runHero } from '../core/run';
 import { G } from '../core/context';
 import { artImage } from '../core/assets';
 import { $ } from '../core/dom';
@@ -160,6 +161,6 @@ function tapToGo(seconds: number, go: () => void) {
 export function resumePlay() {
   $('choice').classList.add('hidden');
   G.mode = 'play';
-  G.player.inv = Math.max(G.player.inv, 0.8);
+  runHero().inv = Math.max(runHero().inv, 0.8);
   syncHUD();
 }

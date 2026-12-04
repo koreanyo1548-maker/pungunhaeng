@@ -3,6 +3,7 @@
 // second half, cut in five, one, two, three, four, then all five slots are tier k+1, at random places. No slot is
 // kept weak: a party that is not strong enough cannot break through. The next step starts all over at its own tier.
 // The run speeds up with the stage's progress.
+import { run } from '../core/run';
 import { region, stageDistance } from './stage-info';
 import { G } from '../core/context';
 import { random } from '../core/rng';
@@ -11,7 +12,7 @@ import { BASELINE } from '../data/baseline';
 const TOP = BASELINE.tierHealthMultipliers.length;
 
 /** 0 at the start of a stage, 1 at the boss */
-export const stageProgress = () => Math.min(1, Math.max(0, G.state.distance / stageDistance()));
+export const stageProgress = () => Math.min(1, Math.max(0, run().distance / stageDistance()));
 /** how much faster the run is than at its start: 1 → 1 + speedUp at the boss */
 export const speedFactor = () => 1 + BASELINE.speedUp * stageProgress();
 /** how much faster rows come down than at the start: like the run, but on S1 it grows BASELINE.s1DescentPower times

@@ -1,5 +1,6 @@
 // The 정예 적's marks and the 장비 상자, drawn in code until Codex draws them (docs/codex-art-handoff.md): a red
 // halo under the enemy art, a wide health bar with "정예", and the box flying to the hero when it is caught.
+import { runHero } from '../core/run';
 import { atWorld } from './perspective';
 import { G } from '../core/context';
 import { ctx, reduced } from '../core/dom';
@@ -86,8 +87,8 @@ export function drawBoxFly() {
   if (!f) return;
   const k = Math.min(1, f.t / BOX_FLY),
     e = 1 - (1 - k) * (1 - k),
-    x = f.x + (G.player.x - f.x) * e,
-    y = f.y + (G.player.y - 40 - f.y) * e - Math.sin(k * Math.PI) * 60;
+    x = f.x + (runHero().x - f.x) * e,
+    y = f.y + (runHero().y - 40 - f.y) * e - Math.sin(k * Math.PI) * 60;
   // (원근 시점 테스트: at its projected place, render/perspective.ts)
   atWorld(x, y, () => drawFlyingBox(x, y, k));
 }

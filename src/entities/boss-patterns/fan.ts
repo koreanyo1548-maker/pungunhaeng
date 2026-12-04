@@ -1,3 +1,4 @@
+import { runHero } from '../../core/run';
 import { present } from '../../core/presentation';
 import type { Boss } from '../../core/state-types';
 import { G } from '../../core/context';
@@ -34,7 +35,7 @@ function orbVolley(e: Boss) {
   } else {
     const speed = orbSpeed(),
       time = flightTime(e, speed);
-    for (let i = 0; i < 3; i++) orb(e.x, throwY(e) - i * 46, (G.player.x - e.x) / (time + (i * 46) / speed), speed);
+    for (let i = 0; i < 3; i++) orb(e.x, throwY(e) - i * 46, (runHero().x - e.x) / (time + (i * 46) / speed), speed);
   }
 }
 /** 탑뷰: a fan of bullets aimed at where the hero was (7 below 45% health) */

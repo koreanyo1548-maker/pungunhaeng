@@ -2,6 +2,7 @@
 // buffs, the hero, the stage's phase, 권능, enemies, hazards, pickups. The order matters (the gameplay random stream
 // is drawn in this order), so it stays as it is. The parts live in their own files since 2026-12-04
 // (docs/refactor-audit.md 2단계): hero-move, shots, enemy-contacts, hazard-contacts, pickup-motion.
+import { run, runHero } from '../core/run';
 import { G } from '../core/context';
 import { H, W } from '../core/dom';
 import { BASELINE } from '../data/baseline';
@@ -31,27 +32,27 @@ export function update(dt: number) {
     dt *= 0.12;
   }
   G.time += dt;
-  G.state.elapsed += dt;
+  run().elapsed += dt;
   // the run speeds up with the stage's progress (systems/ladder.ts); 무아지경 runs BASELINE.hyper.speed times faster
-  const pace = speedFactor() * (G.state.hyper > 0 ? BASELINE.hyper.speed : 1);
-  G.state.distance += dt * runSpeed(G.state.stage) * pace;
+  const pace = speedFactor() * (run().hyper > 0 ? BASELINE.hyper.speed : 1);
+  run().distance += dt * runSpeed(run().stage) * pace;
   addScore(dt * RUN_SCORE);
-  G.scrollStep = dt * (G.state.phase === 'clear' ? 500 : (185 + Math.min(difficulty() * 24, 120)) * Math.min(pace, 6));
+  G.scrollStep = dt * (run().phase === 'clear' ? 500 : (185 + Math.min(difficulty() * 24, 120)) * Math.min(pace, 6));
   G.scroll += G.scrollStep;
-  const hyperBefore = G.state.hyper;
-  G.state.hyper = Math.max(0, G.state.hyper - dt);
+  const hyperBefore = run().hyper;
+  run().hyper = Math.max(0, run().hyper - dt);
   // 무아지경 ends with the whole screen bursting: the enemies left turn into 엽전
-  if (hyperBefore > 0 && G.state.hyper <= 0) hyperFinish();
-  G.state.magnet = Math.max(0, G.state.magnet - dt);
-  G.state.double = Math.max(0, G.state.double - dt);
-  G.state.dual = Math.max(0, G.state.dual - dt);
-  G.state.timeStop = Math.max(0, G.state.timeStop - dt);
-  G.player.inv = Math.max(0, G.player.inv - dt);
-  G.player.muzzle = Math.max(0, G.player.muzzle - dt);
+  if (hyperBefore > 0 && run().hyper <= 0) hyperFinish();
+  run().magnet = Math.max(0, run().magnet - dt);
+  run().double = Math.max(0, run().double - dt);
+  run().dual = Math.max(0, run().dual - dt);
+  run().timeStop = Math.max(0, run().timeStop - dt);
+  runHero().inv = Math.max(0, runHero().inv - dt);
+  runHero().muzzle = Math.max(0, runHero().muzzle - dt);
   G.shake = Math.max(0, G.shake - realDt * 22);
   G.flash = Math.max(0, G.flash - realDt * 1.8);
-  G.state.comboTimer -= dt;
-  if (G.state.comboTimer <= 0) G.state.combo = 0;
+  run().comboTimer -= dt;
+  if (run().comboTimer <= 0) run().combo = 0;
   updatePlayer(dt);
 
   if (!updatePhase(dt)) return;

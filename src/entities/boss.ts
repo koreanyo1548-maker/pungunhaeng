@@ -1,3 +1,4 @@
+import { run, runHero } from '../core/run';
 import { present } from '../core/presentation';
 import type { Boss } from '../core/state-types';
 import { G } from '../core/context';
@@ -14,8 +15,8 @@ export { ORB_R } from './boss-patterns/shared';
 
 /** warning phase: clear the field and show the boss intro (entered via setPhase('warning')) */
 export function bossSpawn() {
-  G.state.phaseTimer = 2;
-  G.state.hyper = 0;
+  run().phaseTimer = 2;
+  run().hyper = 0;
   G.enemies = [];
   G.hazards = [];
   G.pickups = [];
@@ -59,8 +60,8 @@ export function telegraphBoss(e: Boss) {
   e.action = 'telegraph';
   const p = BOSS_PATTERNS[e.pattern];
   e.timer = p.warn;
-  e.targetX = clamp(G.player.x, 64, W - 64);
-  e.targetY = G.player.y;
+  e.targetX = clamp(runHero().x, 64, W - 64);
+  e.targetY = runHero().y;
   e.attackTimer = 0;
   e.volley = 0;
   present.paintFX(6, e.x, e.y + 15, 140, 0.55, 0, 0, 0.5);

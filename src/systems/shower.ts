@@ -4,6 +4,7 @@
 // the first ones at random places, the last BASELINE.shower.aimed where the hero is when they are marked. Rows come
 // back when the BASELINE.shower.resumeWith-th 운석 starts to fall (and the boss warning, after the last step's).
 // Gameplay random only.
+import { run, runHero } from '../core/run';
 import { present } from '../core/presentation';
 import { G } from '../core/context';
 import { W } from '../core/dom';
@@ -19,23 +20,23 @@ function drop(x: number) {
 }
 
 /** a shower is running: no rows (and no single 운석) come */
-export const showerOn = () => !!G.state.shower;
+export const showerOn = () => !!run().shower;
 
 /** Starts a shower for the step that just ended, once per step. */
 function start(step: number) {
-  G.state.showerSteps.push(step);
+  run().showerSteps.push(step);
   const c = BASELINE.shower;
-  G.state.shower = { marked: 0, next: 0, left: (c.resumeWith - 1) * c.gap + BASELINE.meteor.warn };
+  run().shower = { marked: 0, next: 0, left: (c.resumeWith - 1) * c.gap + BASELINE.meteor.warn };
   present.announce('流星雨', '운석 소나기', '떨어질 자리를 보고 피하라', '#ff8a5c', 1.4);
 }
 
 /** Whether the step `step` ending now brings a shower (and has not had one). */
-const due = (step: number) => step >= BASELINE.shower.fromStep && !G.state.showerSteps.includes(step);
+const due = (step: number) => step >= BASELINE.shower.fromStep && !run().showerSteps.includes(step);
 
 /** A step of flight: starts a shower when a step ends, marks its 운석. `atBoss`: the stage's distance is run (the
  *  last step ends). Returns false while a shower holds the boss warning back. */
 export function updateShower(dt: number, atBoss: boolean): boolean {
-  const s = G.state;
+  const s = run();
   if (!s.shower) {
     // the step that has just ended: the one before the current, or the last one at the boss
     const ended = atBoss ? BASELINE.steps : ladderStep() - 1;
@@ -48,7 +49,7 @@ export function updateShower(dt: number, atBoss: boolean): boolean {
   while (sh.marked < c.count && sh.next <= 0) {
     // the last `aimed` are marked where the hero is now; the others anywhere on the screen
     const aimed = sh.marked >= c.count - c.aimed;
-    drop(aimed ? clamp(G.player.x, 30, W - 30) : rnd(40, W - 40));
+    drop(aimed ? clamp(runHero().x, 30, W - 30) : rnd(40, W - 40));
     sh.marked++;
     sh.next += c.gap;
   }

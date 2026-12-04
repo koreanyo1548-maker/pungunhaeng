@@ -1,3 +1,4 @@
+import { runHero } from '../../core/run';
 import type { Boss } from '../../core/state-types';
 import { G } from '../../core/context';
 import { W } from '../../core/dom';
@@ -34,9 +35,9 @@ export const orbSpeed = () => 210 + Math.min(70, difficulty() * 14);
 /** where the boss's throws start */
 export const throwY = (e: Boss) => e.y + 40;
 /** seconds an orb takes from the boss to the hero's line: sideways speeds are set so it arrives where meant */
-export const flightTime = (e: Boss, speed: number) => (G.player.y - throwY(e)) / speed;
+export const flightTime = (e: Boss, speed: number) => (runHero().y - throwY(e)) / speed;
 /** 탑뷰: how fast the boss's bullets go, and where they start */
 export const bulletSpeed = () => 200 + Math.min(80, difficulty() * 16);
 export const bulletY = (e: Boss) => e.y + 60;
 /** 탑뷰 and the first wall's gap: the lane beside the hero's when the warning starts */
-export const lockSafeLane = (e: Boss) => clamp(Math.round((G.player.x - 48) / 96) + (e.cycle % 2 ? 1 : -1), 0, 4);
+export const lockSafeLane = (e: Boss) => clamp(Math.round((runHero().x - 48) / 96) + (e.cycle % 2 ? 1 : -1), 0, 4);

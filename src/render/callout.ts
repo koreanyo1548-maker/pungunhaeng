@@ -1,5 +1,6 @@
 // Small first-use / upgrade labels only. Repeated quest action guides are rendered elsewhere.
 // Cosmetic only: no gameplay state, timers or RNG are changed.
+import { run, runHero } from '../core/run';
 import type { SkillId } from '../data/skills';
 import { G } from '../core/context';
 import { W, ctx, reduced } from '../core/dom';
@@ -23,7 +24,7 @@ function freeSlot(force: boolean) {
   return oldest.slot;
 }
 
-/** A 권능 announces once per learned level. `s` is its instance in G.state.skills. */
+/** A 권능 announces once per learned level. `s` is its instance in run().skills. */
 export function skillCallout(s: { id: string }) {
   if (lastAt.has(s)) return;
   const slot = freeSlot(false);
@@ -57,7 +58,7 @@ export function clearCallouts() {
   live.length = 0;
 }
 export function updateCallouts(dt: number) {
-  if (G.mode !== 'play' || !G.player || G.player.hp <= 0) {
+  if (G.mode !== 'play' || !G.player || runHero().hp <= 0) {
     live.length = 0;
     return;
   }
@@ -66,8 +67,8 @@ export function updateCallouts(dt: number) {
 }
 export function drawCallouts() {
   for (const c of live) {
-    const x = clamp(G.player.x, 112, W - 112),
-      y = G.player.y - 104 - c.slot * 50,
+    const x = clamp(runHero().x, 112, W - 112),
+      y = runHero().y - 104 - c.slot * 50,
       strike = reduced ? 1 : Math.min(1, c.age / 0.09), // slammed down like a seal, then held
       scale = 1 + (1 - strike) ** 2 * 0.08,
       alpha = Math.min(1, c.age / 0.05, (LIFE - c.age) / 0.25);

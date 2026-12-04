@@ -5,6 +5,7 @@
 // three 권능 are offered (scenes/resonance.ts).
 // An enemy that gets away takes its crystal with it: that chance is lost. Every run has the same six chances.
 // The world: the 권능 condensed in a 마물 is taken in by the protagonist, reshaped, and passed on to the daughter.
+import { run } from '../core/run';
 import { present } from '../core/presentation';
 import { G } from '../core/context';
 import { chime } from '../core/audio';
@@ -23,8 +24,8 @@ export const crystalAt = (k: number) => (stageDistance() * (k + 0.5)) / BASELINE
 
 /** In a row just spawned (`id`), give one enemy the crystal when the next one is due (gameplay random). */
 export function placeCrystal(id: number) {
-  const c = G.state.crystals;
-  if (c.placed >= BASELINE.crystal.count || G.state.distance < crystalAt(c.placed)) return;
+  const c = run().crystals;
+  if (c.placed >= BASELINE.crystal.count || run().distance < crystalAt(c.placed)) return;
   const slots = G.enemies.filter(e => e.row === id && !e.dead && !e.chest && !e.rock && !e.elite);
   if (!slots.length) return;
   slots[Math.min(slots.length - 1, Math.floor(random() * slots.length))].crystal = true;
@@ -33,7 +34,7 @@ export function placeCrystal(id: number) {
 
 /** A crystal enemy was killed: the crystal is taken at once; its 권능 choice opens at the next safe step. */
 export function gainCrystal(e: { x: number; y: number }) {
-  const c = G.state.crystals;
+  const c = run().crystals;
   c.got++;
   c.pending++;
   c.wait = CRYSTAL_FLIGHT;
@@ -46,24 +47,24 @@ export function gainCrystal(e: { x: number; y: number }) {
 
 /** how far the run is toward the next crystal, 0 to 1 (the HUD's bar); 1 once all are out */
 export function crystalProgress() {
-  const c = G.state.crystals;
+  const c = run().crystals;
   if (c.placed >= BASELINE.crystal.count) return 1;
   const from = c.placed ? crystalAt(c.placed - 1) : 0;
-  return Math.max(0, Math.min(1, (G.state.distance - from) / (crystalAt(c.placed) - from)));
+  return Math.max(0, Math.min(1, (run().distance - from) / (crystalAt(c.placed) - from)));
 }
 /** metres to the next crystal, or null once all are out */
 export function crystalLeft(): number | null {
-  const c = G.state.crystals;
-  return c.placed >= BASELINE.crystal.count ? null : Math.max(0, crystalAt(c.placed) - G.state.distance);
+  const c = run().crystals;
+  return c.placed >= BASELINE.crystal.count ? null : Math.max(0, crystalAt(c.placed) - run().distance);
 }
 
 /** Opens a waiting 권능 choice once its crystal has reached the hero (CRYSTAL_FLIGHT s of game time). Called at the
  *  end of a step; false when it opened (the step is over). */
 export function updateEncounter(dt = 0): boolean {
-  const c = G.state.crystals;
+  const c = run().crystals;
   if (G.mode !== 'play' || c.pending <= 0) return true;
   c.wait = Math.max(0, (c.wait ?? 0) - dt);
-  if (c.wait > 0 || !['flight', 'boss'].includes(G.state.phase)) return true;
+  if (c.wait > 0 || !['flight', 'boss'].includes(run().phase)) return true;
   c.pending--;
   sceneFlow.go('resonance');
   return false;

@@ -103,7 +103,7 @@ if (location.hash.includes('debug'))
     },
     /** take a 권능 결정체 now, as killing its enemy would (the 권능 choice opens at the end of the next step) */
     crystal() {
-      gainCrystal(G.player);
+      gainCrystal(G.player!);
     },
     /** open a 권능 choice now */
     resonate() {

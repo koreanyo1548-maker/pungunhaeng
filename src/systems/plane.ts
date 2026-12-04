@@ -4,6 +4,7 @@
 // only across: its body touching the hero's body hurts, its outline reaching the hero's picture is a 스침. Before and
 // behind the slab nothing touches, however the pictures overlap. The hero's own shots meet an enemy at that enemy's
 // depth in the same way (app/loop.ts). The top view (`#view=top`) keeps its old rules: `planeRules` is false.
+import { runHero } from '../core/run';
 import { G } from '../core/context';
 import { PLAYER_Y } from '../core/dom';
 import { BOSS_LOOK, WORLD, heroR, perspectiveView } from '../core/view';
@@ -75,10 +76,10 @@ export function hazardFace(h: { kind: HazardKind; r: number }): Face {
 }
 
 /** its body meets the hero's body across */
-export const touches = (x: number, f: Face) => Math.abs(x - G.player.x) < f.body + HERO_BODY;
+export const touches = (x: number, f: Face) => Math.abs(x - runHero().x) < f.body + HERO_BODY;
 /** its outline reaches the hero's picture (a 스침, when the bodies do not touch). 2026-12-03 (사용자): before, its
  *  outline had to reach the hero's small body, so a 운석 or a boss orb was a 스침 only within an 8-11 px band and
  *  slipping between two bats of a row was none. */
 /** `reach`: the 스침 범위 multiplier (systems/hero-effects.ts grazeReach: 묵영's trait, 운무의 gear) widens the hero's
  *  outline for 스침 (2026-12-03 사용자: before, it did nothing in this view) */
-export const brushes = (x: number, f: Face, reach = 1) => Math.abs(x - G.player.x) < f.edge + HERO_OUTLINE * reach;
+export const brushes = (x: number, f: Face, reach = 1) => Math.abs(x - runHero().x) < f.edge + HERO_OUTLINE * reach;

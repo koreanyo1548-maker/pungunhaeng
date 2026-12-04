@@ -1,3 +1,4 @@
+import { run, runHero } from '../core/run';
 import type { Foe } from '../core/state-types';
 import { present } from '../core/presentation';
 import type { Hazard } from '../core/state-types';
@@ -28,24 +29,24 @@ export function shotPower() {
 }
 /** 필살기 (data/blasts.ts): the hero's own; one less to use. */
 export function blast() {
-  if (G.mode !== 'play' || G.state.bombs <= 0 || ['clear', 'warning'].includes(G.state.phase)) return;
-  G.state.bombs--;
+  if (G.mode !== 'play' || run().bombs <= 0 || ['clear', 'warning'].includes(run().phase)) return;
+  run().bombs--;
   const kind: BlastKind = HEROES[activeHeroId()].blast ?? 'clear';
   present.actionCallout(kind === 'clear' ? 'blast' : kind);
   if (kind === 'clear') clearBlast();
   else if (kind === 'timestop') {
-    G.state.timeStop = TIME_STOP_SECONDS;
-    present.ring(G.player.x, G.player.y, '#c9d8ff', 20, 950, 0.7);
+    run().timeStop = TIME_STOP_SECONDS;
+    present.ring(runHero().x, runHero().y, '#c9d8ff', 20, 950, 0.7);
     G.flash = 0.15;
     tone(220, 0.5, 'sine', 0.12, 110);
   } else if (kind === 'gold') {
     rainCoins(GOLD_RAIN);
-    present.ring(G.player.x, G.player.y, '#ffdf87', 16, 700, 0.6);
+    present.ring(runHero().x, runHero().y, '#ffdf87', 16, 700, 0.6);
     chime();
   } else {
-    G.state.volley = VOLLEY.seconds;
-    G.state.volleyTimer = 0;
-    present.ring(G.player.x, G.player.y, '#8ed6cc', 14, 260, 0.45);
+    run().volley = VOLLEY.seconds;
+    run().volleyTimer = 0;
+    present.ring(runHero().x, runHero().y, '#8ed6cc', 14, 260, 0.45);
     tone(660, 0.2, 'triangle', 0.1, 990);
   }
   if (kind !== 'clear') emit('blast', { killed: 0 });
@@ -55,38 +56,38 @@ export function blast() {
 /** 광역: every enemy and 운석 on screen is gone, the boss takes a big hit, 1.5 s of invulnerability */
 function clearBlast() {
   G.hazards = [];
-  const before = G.state.kills;
-  G.state.blasting = true;
+  const before = run().kills;
+  run().blasting = true;
   for (const e of G.enemies) hitEnemy(e, e.boss ? TUNE.attack * TUNE.blastBoss : e.hp + 1);
-  G.state.blasting = false;
-  const killed = G.state.kills - before;
+  run().blasting = false;
+  const killed = run().kills - before;
   if (killed > 0) {
-    present.label(killed + '명 처치 · ' + G.state.combo + '연속', 240, 280, BR.gi.color, 20, 0.75);
+    present.label(killed + '명 처치 · ' + run().combo + '연속', 240, 280, BR.gi.color, 20, 0.75);
   }
   emit('blast', { killed });
-  present.skillBurst('blast', G.player.x, G.player.y - 40, 460, 0.85, '#7fe6cf');
-  present.paintFX(3, G.player.x, G.player.y - 25, 270, 0.45);
+  present.skillBurst('blast', runHero().x, runHero().y - 40, 460, 0.85, '#7fe6cf');
+  present.paintFX(3, runHero().x, runHero().y - 25, 270, 0.45);
   present.paintFX(3, 240, 330, 300, 0.4, 0, 0.12, 0.25);
-  present.ring(G.player.x, G.player.y, '#abfff0', 20, 950, 0.65);
-  present.ring(G.player.x, G.player.y, '#fff5c4', 10, 750, 0.5);
-  if (!present.pfx('mana', G.player.x, G.player.y + 30, { palette: BLAST })) {
-    present.impact(G.player.x, G.player.y, '#d5ffed', 130);
-    present.burst(G.player.x, G.player.y, '#beffeb', 18, 320);
+  present.ring(runHero().x, runHero().y, '#abfff0', 20, 950, 0.65);
+  present.ring(runHero().x, runHero().y, '#fff5c4', 10, 750, 0.5);
+  if (!present.pfx('mana', runHero().x, runHero().y + 30, { palette: BLAST })) {
+    present.impact(runHero().x, runHero().y, '#d5ffed', 130);
+    present.burst(runHero().x, runHero().y, '#beffeb', 18, 320);
   }
-  G.player.inv = Math.max(G.player.inv, 1.5);
+  runHero().inv = Math.max(runHero().inv, 1.5);
   G.shake = 10;
   G.flash = 0.2;
   boom(true);
 }
 /** 유도 다발: while it lasts, homing swords of one basic shot's power, VOLLEY.perSecond a second. */
 export function updateVolley(dt: number) {
-  if (!(G.state.volley > 0)) return;
-  G.state.volley -= dt;
-  G.state.volleyTimer -= dt;
-  while (G.state.volleyTimer <= 0 && G.state.volley > -dt) {
-    G.state.volleyTimer += 1 / VOLLEY.perSecond;
-    const side = (G.state.volleyCount = (G.state.volleyCount ?? 0) + 1) % 2 ? 1 : -1;
-    fireShot(G.player.x + side * 14, G.player.y - 36, side * 260, D(), {
+  if (!(run().volley > 0)) return;
+  run().volley -= dt;
+  run().volleyTimer -= dt;
+  while (run().volleyTimer <= 0 && run().volley > -dt) {
+    run().volleyTimer += 1 / VOLLEY.perSecond;
+    const side = (run().volleyCount = (run().volleyCount ?? 0) + 1) % 2 ? 1 : -1;
+    fireShot(runHero().x + side * 14, runHero().y - 36, side * 260, D(), {
       kind: 'sword',
       homing: true,
       vy: 760,
@@ -130,7 +131,7 @@ export function fireShot(x: number, y: number, vx: number, dmg: number, o: ShotO
 export function fan(n: number, spread: number, dmg: number, color: string, kind = 'knife', art?: string) {
   for (let i = 0; i < n; i++) {
     const a = (i - (n - 1) / 2) * spread;
-    fireShot(G.player.x, G.player.y - 30, Math.sin(a) * 820, dmg, { kind, art, color, vy: Math.cos(a) * 820 });
+    fireShot(runHero().x, runHero().y - 30, Math.sin(a) * 820, dmg, { kind, art, color, vy: Math.cos(a) * 820 });
   }
 }
 /** Area burst is optional when the caller paints a separate swing; real hits always keep their impact cue. */
@@ -165,23 +166,23 @@ export function clearBullets(x: number, y: number, r: number) {
 }
 export function graze(h: Hazard) {
   h.grazed = true;
-  G.state.grazes++;
-  const gx = (h.x + G.player.x) / 2,
-    gy = (h.y + G.player.y) / 2;
+  run().grazes++;
+  const gx = (h.x + runHero().x) / 2,
+    gy = (h.y + runHero().y) / 2;
   if (!present.pfx('hit', gx, gy, { palette: GRAZE })) present.burst(gx, gy, BR.yu.color, 5, 120);
-  if (G.time - (G.state.lastGraze || -1) > 0.06) {
+  if (G.time - (run().lastGraze || -1) > 0.06) {
     tone(1500, 0.04, 'sine', 0.04, 2100);
-    G.state.lastGraze = G.time;
+    run().lastGraze = G.time;
   }
   emit('graze', { h, x: h.x, y: h.y });
 }
 export function grazeEnemy(e: Foe) {
-  G.state.grazes++;
-  const gx = (e.x + G.player.x) / 2;
-  if (!present.pfx('hit', gx, G.player.y, { palette: GRAZE })) present.burst(gx, G.player.y, BR.yu.color, 5, 120);
-  if (G.time - (G.state.lastGraze || -1) > 0.06) {
+  run().grazes++;
+  const gx = (e.x + runHero().x) / 2;
+  if (!present.pfx('hit', gx, runHero().y, { palette: GRAZE })) present.burst(gx, runHero().y, BR.yu.color, 5, 120);
+  if (G.time - (run().lastGraze || -1) > 0.06) {
     tone(1500, 0.04, 'sine', 0.04, 2100);
-    G.state.lastGraze = G.time;
+    run().lastGraze = G.time;
   }
   emit('graze', { x: e.x, y: e.y, e });
 }

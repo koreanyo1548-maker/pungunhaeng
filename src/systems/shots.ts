@@ -1,5 +1,6 @@
 // The hero's shots each frame (app/loop.ts): they fly (homing ones steer), and meet enemies (원근: only at the
 // enemy's own depth, systems/plane.ts) or erase a hazard. (Split from app/loop.ts, 2026-12-04.)
+import { runHero } from '../core/run';
 import type { Shot } from '../core/state-types';
 import { present } from '../core/presentation';
 import { G } from '../core/context';
@@ -30,7 +31,7 @@ export function updateShots(dt: number): void {
       if (Math.abs(s.x - e.x) < r && s.prevY >= e.y - deep && s.y <= e.y + deep) {
         hitEnemy(e, s.damage, s.skill);
         // a basic shot landing inside the 근접 ×3 line (붕산권)
-        if (s.basic && G.player.y - e.y < TUNE.nearDy) emit('nearHit', { e });
+        if (s.basic && runHero().y - e.y < TUNE.nearDy) emit('nearHit', { e });
         if (s.pierce) {
           (s.hits ??= new Set()).add(e);
           continue;

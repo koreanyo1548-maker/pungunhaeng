@@ -1,5 +1,6 @@
 // 골드 and items each frame (app/loop.ts): pulled in by the 자석, lying on the field (원근) or popping and falling
 // (탑뷰), and taken when the hero comes close. (Split from app/loop.ts, 2026-12-04.)
+import { runHero } from '../core/run';
 import { G } from '../core/context';
 import { W } from '../core/dom';
 import { clamp } from '../core/math';
@@ -37,8 +38,8 @@ function magnetPull(p: Pickup, dx: number, dy: number, dist: number, reach: numb
   }
   // close enough to reach the hero this step: it lands on the hero (taken below)
   if (along > 0 && along * dt >= dist) {
-    p.x = G.player.x;
-    p.y = G.player.y;
+    p.x = runHero().x;
+    p.y = runHero().y;
     return;
   }
   p.x += p.vx * dt;
@@ -50,8 +51,8 @@ export function updatePickups(dt: number): void {
     // no magnet by default (not in 무아지경 either): only the 자석 item pulls 엽전 in, from BASELINE.magnet.graze × the
     // 스침 거리 (items are not pulled). Otherwise a pickup pops up from the kill and falls (entities/pickups.ts) and has
     // to be caught.
-    const dx = G.player.x - p.x,
-      dy = G.player.y - p.y,
+    const dx = runHero().x - p.x,
+      dy = runHero().y - p.y,
       dist = Math.hypot(dx, dy),
       reach = magnetReach();
     if (reach > 0 && isCoinLike(p.kind) && (p.pull !== undefined || dist < reach)) {
@@ -73,6 +74,6 @@ export function updatePickups(dt: number): void {
       p.vx *= Math.exp(-dt * 1.2);
     }
     const take = heroR(isCoinLike(p.kind) ? PICKUP_REACH.coin : PICKUP_REACH.item);
-    if (dist < take || Math.hypot(G.player.x - p.x, G.player.y - p.y) < take) collect(p);
+    if (dist < take || Math.hypot(runHero().x - p.x, runHero().y - p.y) < take) collect(p);
   }
 }

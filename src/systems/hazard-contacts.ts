@@ -1,6 +1,7 @@
 // 운석, boss orbs and bullets each frame (app/loop.ts): their warning counts down, they move, and reaching the hero
 // they hurt or are a 스침 (원근: at the hero's face, systems/plane.ts; 탑뷰: by distance). (Split from app/loop.ts,
 // 2026-12-04.)
+import { run } from '../core/run';
 import { present } from '../core/presentation';
 import { G } from '../core/context';
 import { HAZARD_KINDS } from '../data/hazard-kinds';
@@ -11,7 +12,7 @@ import { viewRules } from './view-rules';
 
 export function updateHazards(dt: number): boolean {
   // 필살기 타임 스톱: 운석 and their warnings stand still too
-  const frozen = G.state.timeStop > 0;
+  const frozen = run().timeStop > 0;
   for (const h of G.hazards) {
     if (h.warn > 0) {
       if (!frozen) h.warn -= dt;

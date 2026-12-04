@@ -1,3 +1,4 @@
+import { runHero } from '../core/run';
 import { G } from '../core/context';
 import { soundToggle } from '../core/audio';
 import { $, H, W, canvas } from '../core/dom';
@@ -35,14 +36,14 @@ canvas.addEventListener('pointerdown', e => {
   if (G.mode !== 'play') return;
   e.preventDefault();
   canvas.setPointerCapture(e.pointerId);
-  G.pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, start: G.player.target, startY: G.player.targetY };
+  G.pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, start: runHero().target, startY: runHero().targetY };
 });
 canvas.addEventListener('pointermove', e => {
   if (G.mode !== 'play' || G.pointer?.id !== e.pointerId) return;
   const rect = canvas.getBoundingClientRect();
-  G.player.target = clamp(G.pointer.start + (((e.clientX - G.pointer.x) * W) / rect.width) * 1.12, 24, W - 24);
+  runHero().target = clamp(G.pointer.start + (((e.clientX - G.pointer.x) * W) / rect.width) * 1.12, 24, W - 24);
   if (TUNE.freeFlight && skyStage())
-    G.player.targetY = clamp(
+    runHero().targetY = clamp(
       G.pointer.startY + (((e.clientY - G.pointer.y) * H) / rect.height) * 1.12,
       TUNE.skyMinY,
       TUNE.skyMaxY,

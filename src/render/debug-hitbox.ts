@@ -4,6 +4,7 @@
 //     hurts), dashed yellow out to its edge — the hero's body in green and its picture dashed yellow (a 스침 when the yellows meet), and the hero's face slab (two lines):
 //     only while a face is inside the slab does it touch or brush the hero;
 //   - the top view: the old boxes around each thing (red touching, dashed yellow 스침), green the hero's point.
+import { runHero } from '../core/run';
 import { G } from '../core/context';
 import { PLAYER_Y, ctx } from '../core/dom';
 import { TUNE } from '../data/tune';
@@ -71,8 +72,8 @@ export function drawHitboxes() {
         false,
       );
     // a 스침 when a thing's dashed outline reaches the hero's (its picture)
-    box(G.player.x, G.player.y, HERO_OUTLINE * grazeReach(), 8, '#ffe14d', true);
-    box(G.player.x, G.player.y, HERO_BODY, 8, '#3dff7a');
+    box(runHero().x, runHero().y, HERO_OUTLINE * grazeReach(), 8, '#ffe14d', true);
+    box(runHero().x, runHero().y, HERO_BODY, 8, '#3dff7a');
     for (const e of G.enemies) {
       if (e.dead) continue;
       const f = enemyFace(e);
@@ -86,7 +87,7 @@ export function drawHitboxes() {
     return;
   }
   const graze = heroR(TUNE.grazeRadius * grazeReach());
-  ring(G.player.x, G.player.y, heroR(10), '#3dff7a');
+  ring(runHero().x, runHero().y, heroR(10), '#3dff7a');
   for (const e of G.enemies) {
     if (e.dead) continue;
     const r = enemyR(e);

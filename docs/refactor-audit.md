@@ -151,6 +151,10 @@
   - 전체 strict는 톱니바퀴로: `tsconfig.strict.json` + `tests/strict/ratchet.mjs`가 파일마다 strict 오류 수를 `tests/strict/baseline.json`과 비교. 늘면 실패(PR checks에 `npm run typecheck:strict`), 줄면 `--update`로 낮춘다. 지금 1310개(60개 파일, 작업 전 1471개·69개 파일).
   - 남은 strict 오류 대부분은 `G.state`·`G.player`가 "없을 수도 있음"(타이틀 화면)이라서. 판 중에만 쓰는 코드에 판 상태를 넘겨주는 방식으로 바꾸면 크게 준다(다음 후보).
   - `test:equiv` 9개 장면 SAME.
+- **7단계 이어서** (2026-12-04): 판 상태 접근 정리.
+  - `src/core/run.ts` `run()`·`runHero()`: 판 중에만 도는 코드(규칙, 필드 그리기, 판 중 HUD)가 판 상태·주인공을 읽는 한 곳. `G.state`·`G.player`는 타이틀에서 정말 없으므로 `G`에서는 그대로 "없을 수도 있음", 판 전에 돌 수 있는 코드는 `G.state?.`로 확인한다. 같은 객체를 돌려주므로 동작은 같다. `G.state.x`·`G.player.x` 387곳을 바꿈.
+  - 캔버스 `ctx`를 한 곳(`core/dom.ts`)에서 2D 컨텍스트로 선언(브라우저에서 늘 있음).
+  - strict 오류 1310 → 112(23개 파일). 기준을 낮춤. `test:equiv` 9개 장면 SAME.
 
 ## 5. 이번에 하지 않는 것
 

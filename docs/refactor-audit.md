@@ -109,6 +109,10 @@
 
 - **0단계** (2026-12-04, #93): `npm run test:equiv`. main과 지금 코드를 같은 시드·입력으로 7개 장면 돌려 상태(1초)·화면(5초) 비교. `combat-layout.mjs`도 지금 흐름으로.
 - **1단계** (2026-12-04): 타입 정리. `Hazard`(운석·죽창·보스 탄·탄), `Pickup`, `Boss`(보스 전용 필드를 `Enemy`에서 분리, `liveBoss` 타입 가드), `BossAction`·`BossPattern`, 이벤트 데이터(`Foe`·`Hazard`). 타입이 찾아낸 죽은 코드 하나 제거(아무도 넣지 않는 `h.foe` 분기). 실행 중 순환 47 → 47(늘지 않음). `test:equiv` 7개 장면 SAME.
+- **2단계** (2026-12-04): 종류 표와 `loop.ts` 나누기.
+  - `data/hazard-kinds.ts`: 운석·보스 탄·죽창·탄의 규칙 한 줄씩(판정 폭과 비율, 줄과 함께 빨라지는지, 하늘에서 떨어지는지, 경고 모양). `systems/plane.ts` 면, 루프, 렌더러의 `kind ===` 분기를 대신한다. 그림은 `render/projectiles.ts`의 `HAZARD_ART`(종류마다 하나), 줍는 효과는 `entities/pickups.ts`의 `TAKE`(종류마다 하나). 새 종류를 넣으면 타입이 빠진 표를 알려 준다.
+  - `systems/loop.ts` 401줄 → 112줄(순서만 정함): `hero-move`, `shots`, `enemy-contacts`, `hazard-contacts`, `pickup-motion`. 호출 순서 그대로.
+  - `test:equiv` 7개 장면 SAME, `tests/e2e/perspective.mjs`·`boss-orbs.mjs` 통과, 실행 중 순환 47 그대로.
 
 ## 5. 이번에 하지 않는 것
 

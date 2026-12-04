@@ -8,6 +8,8 @@ import { G } from '../core/context';
 import { PLAYER_Y } from '../core/dom';
 import { BOSS_LOOK, WORLD, heroR, perspectiveView } from '../core/view';
 import { TUNE } from '../data/tune';
+import { HAZARD_KINDS } from '../data/hazard-kinds';
+import type { HazardKind } from '../core/state-types';
 
 /** whether this view judges by faces (the perspective view) */
 export const planeRules = perspectiveView;
@@ -65,11 +67,11 @@ export function enemyFace(e: {
   if (e.chest) return face(e.size, 'rock');
   return face(e.face ?? e.size, 'bat');
 }
-/** A hazard's face: a 운석 as drawn (2.7 × 1.25 × r square), a boss orb with its glow (2.75 r), a 죽창 as before. */
-export function hazardFace(h: { kind: string; r: number }): Face {
-  if (h.kind === 'meteor') return face(h.r * 3.375, 'meteor');
-  if (h.kind === 'orb') return face(h.r * 2.75, 'orb');
-  return face(h.r * 4, 'spear');
+/** A hazard's face, from its kind's width and ratios (data/hazard-kinds.ts): a 운석 as drawn, a boss orb with its
+ *  glow, a 죽창 and a bullet as before. */
+export function hazardFace(h: { kind: HazardKind; r: number }): Face {
+  const k = HAZARD_KINDS[h.kind];
+  return face(k.width(h.r), k.face);
 }
 
 /** its body meets the hero's body across */

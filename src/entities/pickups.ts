@@ -93,32 +93,41 @@ export function pickItem(roll: number): (typeof ITEMS)[number] {
 export function dropChestCoins(x: number, y: number) {
   for (let i = 0; i < BASELINE.chest.coins; i++) addPickup('coin', x + rnd(-20, 20), y + rnd(-14, 14), true);
 }
-export function collect(p: Pickup) {
-  p.dead = true;
-  if (p.kind === 'coin') {
+/** What taking each kind does (2026-12-04, docs/refactor-audit.md 2단계: one entry per kind, the type makes the list
+ *  complete). Its picture is in render/projectiles.ts. */
+const TAKE: Record<PickupKind, (p: Pickup) => void> = {
+  coin: p => {
     G.state.coins++;
     addScore(COIN_SCORE);
     emit('coin', { n: 1 });
     if (G.state.coins % 3 === 0) tone(1400 + (G.state.coins % 5) * 100, 0.045, 'sine', 0.045, 1800);
     if (!pfx('collect', p.x, p.y + 40, { palette: COIN })) burst(p.x, p.y, '#ffdf87', 3, 60);
-  } else if (p.kind === 'magnet') {
+  },
+  magnet: () => {
     G.state.magnet = ITEM_SECONDS;
     ring(G.player.x, G.player.y, '#8fe3b0', 10, 170, 0.4);
     chime();
-  } else if (p.kind === 'double') {
+  },
+  double: () => {
     G.state.double = doubleSeconds();
     ring(G.player.x, G.player.y, '#ffd36e', 10, 170, 0.4);
     chime();
-  } else if (p.kind === 'dual') {
+  },
+  dual: () => {
     G.state.dual = ITEM_SECONDS + factor('dualSeconds');
     ring(G.player.x, G.player.y, '#ff9a7a', 10, 170, 0.4);
     chime();
-  } else {
+  },
+  hyper: () => {
     G.state.hyper = Math.max(G.state.hyper, hyperSeconds(BASELINE.hyper.seconds));
     G.player.inv = Math.max(G.player.inv, G.state.hyper + 0.6);
     G.hazards = [];
     G.flash = 0.22;
     ring(G.player.x, G.player.y, '#c5f9ff', 10, 200, 0.45);
     tone(160, 0.65, 'sawtooth', 0.14, 700);
-  }
+  },
+};
+export function collect(p: Pickup) {
+  p.dead = true;
+  TAKE[p.kind](p);
 }

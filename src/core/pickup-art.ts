@@ -1,5 +1,5 @@
 import sheetUrl from '../assets/images/pickups/combat.webp';
-import type { PickupKind } from '../entities/pickups';
+import type { PickupKind } from './state-types';
 import { cropArt, loadImage } from './image';
 
 const cells = ['coin', 'magnet', 'double', 'dual', 'hyper'] as const satisfies readonly PickupKind[];

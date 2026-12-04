@@ -1,7 +1,7 @@
 import { createHeroHealth, BASE_HEALTH } from './hero-health';
 import type { Meta } from '../data/meta';
 import { BASELINE } from '../data/baseline';
-import type { RunState, Player, Enemy, Shot, HeroHealth } from './state-types';
+import type { RunState, Player, Enemy, Foe, Shot, HeroHealth, Hazard, Pickup } from './state-types';
 
 export function createRunState(meta: Meta): RunState {
   return {
@@ -96,10 +96,10 @@ export function createRunTransient() {
     flash: 0,
     hitstop: 0,
     toastTimer: 0,
-    enemies: [] as Enemy[],
+    enemies: [] as Foe[],
     shots: [] as Shot[],
-    hazards: [] as any[],
-    pickups: [] as any[],
+    hazards: [] as Hazard[],
+    pickups: [] as Pickup[],
     particles: [] as any[],
     labels: [] as any[],
     rings: [] as any[],

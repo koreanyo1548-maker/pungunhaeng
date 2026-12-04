@@ -1,3 +1,4 @@
+import { liveBoss } from '../core/state-types';
 import { pickupPicture } from '../core/pickup-art';
 import { G } from '../core/context';
 import { profile } from '../core/profile';
@@ -70,7 +71,7 @@ export function syncHUD() {
   $('stagefill').style.width = (G.state.phase === 'flight' ? Math.min(100, gauge * 100) : 0) + '%';
   $('bombcount').textContent = G.state.bombs;
   $('blast').disabled = !G.state.bombs || G.mode !== 'play' || ['clear', 'warning'].includes(G.state.phase);
-  const boss = G.enemies.find(e => e.boss && !e.dead);
+  const boss = G.enemies.find(liveBoss);
   $('bossbar').classList.toggle('hidden', !boss);
   $('hud').classList.toggle('boss', !!boss);
   $('stageHud').classList.toggle('hidden', !!boss);

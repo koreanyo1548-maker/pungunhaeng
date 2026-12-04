@@ -1,3 +1,4 @@
+import type { Hazard } from '../core/state-types';
 import { BASIC_SHOT_ART, drawSkillShot, heroShotFrame } from '../render/skill-animation';
 import { G } from '../core/context';
 import { atShot } from './perspective';
@@ -72,7 +73,7 @@ function drawShot(s) {
 /** 죽창 and 운석 are drawn larger than their hit (render only; the hit radius stays `r`) */
 const SPEAR_ART = 1.25,
   METEOR_ART = 1.25;
-export function drawMartialHazard(h) {
+export function drawMartialHazard(h: Hazard) {
   if (h.dead) return;
   const r = Math.max(5, h.r);
   const angle = Math.atan2(h.vy || 1, h.vx || 0) - Math.PI / 2;
@@ -123,9 +124,9 @@ export function drawMartialHazard(h) {
     drawGlow('meteor', h.x, h.y, 1.57, heading, h.x * 0.017);
     drawVfxSprite(combatProjectileArt[4], h.x, h.y, r * 2.7 * METEOR_ART, r * 2.7 * METEOR_ART, angle);
   } else {
-    const index = h.foe ? 5 : ({ 3: 0, 6: 1, 7: 2, 8: 3 }[region().type] ?? 2);
-    const im = h.foe ? projectileArt[index] : combatProjectileArt[index];
-    drawVfxSprite(im, h.x, h.y, r * 2.8, r * 2.8, angle + Math.PI);
+    // a boss bullet (탑뷰). (2026-12-04: a `foe` branch that nothing ever set was removed)
+    const index = { 3: 0, 6: 1, 7: 2, 8: 3 }[region().type] ?? 2;
+    drawVfxSprite(combatProjectileArt[index], h.x, h.y, r * 2.8, r * 2.8, angle + Math.PI);
   }
   ctx.restore();
 }

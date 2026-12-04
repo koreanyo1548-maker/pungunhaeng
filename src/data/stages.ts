@@ -1,3 +1,4 @@
+import type { BossPattern } from '../core/state-types';
 // Stages: one boss per stage, opened in order (docs/ability-redesign-plan.md, 4.1). A run is one stage: the
 // party runs `distance` metres through the stage's background, then its boss comes.
 // `world` picks the background and how the hero is drawn (0 산길, 1 대숲, 2 운해). Movement is left-right on
@@ -15,7 +16,7 @@ export interface Stage {
   world: 0 | 1 | 2;
   skin?: string;
   hint: string;
-  patterns: string[];
+  patterns: BossPattern[];
   /** metres to run before the boss comes (data/baseline.ts `stageLength`: about 3 minutes with 무아지경) */
   distance: number;
   /** enemy health × this (the tier ladder's health; not the boss, not the 정예 적's hits). 2026-12-01: S1 half,

@@ -1,3 +1,4 @@
+import type { Hazard } from '../core/state-types';
 import { bossR, enemyR } from '../core/view';
 import { actionCallout } from '../render/callout';
 import { skillCue, skillBurst } from '../render/skill-animation';
@@ -165,7 +166,7 @@ export function clearBullets(x, y, r) {
       burst(h.x, h.y, BR.art.color, 4, 80);
     }
 }
-export function graze(h) {
+export function graze(h: Hazard) {
   h.grazed = true;
   G.state.grazes++;
   const gx = (h.x + G.player.x) / 2,

@@ -1,3 +1,4 @@
+import { liveBoss } from '../core/state-types';
 import { G } from '../core/context';
 import { H, W, ctx } from '../core/dom';
 import { clamp } from '../core/math';
@@ -9,7 +10,7 @@ import { HERO_BODY, HERO_OUTLINE, enemyFace } from '../systems/plane';
 /** 원근 (docs/perspective-world.md): the charge's lane and a wall's gap as roads on the field, drawn under every
  *  enemy, the boss and the hero (render/renderer.ts; the user, 2026-12-03) */
 export function drawBossRoads() {
-  const e = G.enemies.find(e => e.boss && !e.dead);
+  const e = G.enemies.find(liveBoss);
   if (!e || !perspectiveOn()) return;
   if (e.action === 'telegraph' || (e.action === 'attack' && e.pattern === 'lanes')) {
     const pulse = 0.55 + Math.sin(G.time * 12) * 0.25;
@@ -27,7 +28,7 @@ export function drawBossRoads() {
   }
 }
 export function drawBossWarnings() {
-  const e = G.enemies.find(e => e.boss && !e.dead);
+  const e = G.enemies.find(liveBoss);
   if (!e) return;
   const color = region().color;
   // (원근: the roads are drawn under everything, drawBossRoads)

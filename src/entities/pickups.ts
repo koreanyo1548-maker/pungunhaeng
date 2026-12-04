@@ -1,3 +1,4 @@
+import type { Pickup } from '../core/state-types';
 // Pickups: 엽전 and the in-play items (docs/combat-stats.md). They drop from kills: each pops up from where the enemy
 // was, slows, then falls (PICKUP_FALL) and leaves the screen unless it is caught; only a magnet (황연청, the 자석
 // item) pulls them in (systems/loop.ts). A kill drops one 엽전 and, with BASELINE.itemDrop.chance, one item picked by its
@@ -24,7 +25,8 @@ import { BASELINE } from '../data/baseline';
 
 const COIN = ramp('#ffdf87');
 
-export type PickupKind = 'coin' | 'hyper' | 'magnet' | 'double' | 'dual';
+export type { PickupKind } from '../core/state-types';
+import type { PickupKind } from '../core/state-types';
 /** the items a kill can drop (picked by BASELINE.itemDrop.weights) */
 export const ITEMS = ['hyper', 'magnet', 'double', 'dual'] as const;
 /** seconds the 자석, 점수 두 배 and 듀얼샷 items last */
@@ -91,7 +93,7 @@ export function pickItem(roll: number): (typeof ITEMS)[number] {
 export function dropChestCoins(x: number, y: number) {
   for (let i = 0; i < BASELINE.chest.coins; i++) addPickup('coin', x + rnd(-20, 20), y + rnd(-14, 14), true);
 }
-export function collect(p) {
+export function collect(p: Pickup) {
   p.dead = true;
   if (p.kind === 'coin') {
     G.state.coins++;

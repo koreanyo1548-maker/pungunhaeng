@@ -124,7 +124,7 @@ export interface Shot {
   pierceLeft?: number;
   /** the shot erases the first hazard it touches (은침 ★5) */
   erase?: boolean;
-  hits?: Set<Enemy>;
+  hits?: Set<Foe>;
   dead?: boolean;
 }
 export interface Enemy {
@@ -151,24 +151,11 @@ export interface Enemy {
   row?: number;
   weak?: boolean;
   shape?: number[];
-  boss?: boolean;
-  action?: string;
+  /** the boss is a Boss (below) */
+  boss?: false;
+  /** seconds on its path (the 정예 적, systems/elite.ts) */
   timer?: number;
-  cast?: number;
   recoil?: number;
-  enraged?: boolean;
-  trailClock?: number;
-  pattern?: string;
-  cycle?: number;
-  attackTimer?: number;
-  volley?: number;
-  targetX?: number;
-  targetY?: number;
-  safeLane?: number;
-  /** 원근: the middle of the first wall's gap (entities/boss.ts) */
-  gapX?: number;
-  /** 원근 boss: a fan's second throw, waiting (entities/boss.ts) */
-  lateFan?: { wait: number; gap: number; step: number };
   orbHit?: number;
   grazed?: boolean;
   lastImpact?: number;
@@ -176,4 +163,95 @@ export interface Enemy {
   elite?: boolean;
   /** it carries a 권능 결정체 (systems/crystal.ts): killing it gives the crystal */
   crystal?: boolean;
+}
+/** what the boss is doing (entities/boss.ts) */
+export type BossAction = 'enter' | 'telegraph' | 'attack' | 'recover' | 'return';
+/** its attacks, in the order its stage lists them (data/stages.ts `patterns`) */
+export type BossPattern = 'fan' | 'lanes' | 'dive';
+/** the boss of a stage (entities/boss.ts): an enemy with its own attack cycle (2026-12-04: its fields were on every
+ *  enemy before) */
+export interface Boss extends Omit<Enemy, 'boss'> {
+  boss: true;
+  action: BossAction;
+  timer: number;
+  /** seconds left of its casting pose */
+  cast?: number;
+  trailClock?: number;
+  pattern: BossPattern;
+  /** attacks so far (picks the next pattern) */
+  cycle: number;
+  attackTimer: number;
+  volley: number;
+  /** where it aims, and the lane a wall leaves open: set at each telegraph */
+  targetX?: number;
+  targetY?: number;
+  safeLane?: number;
+  /** 원근: the middle of the first wall's gap */
+  gapX?: number;
+  /** 원근: a fan's second throw, waiting */
+  lateFan?: { wait: number; gap: number; step: number };
+  /** below 45% health */
+  enraged?: boolean;
+}
+/** anything in the enemy list */
+export type Foe = Enemy | Boss;
+/** the boss, alive (a type guard: `G.enemies.find(liveBoss)` is a Boss) */
+export const liveBoss = (e: Foe): e is Boss => !!e.boss && !e.dead;
+
+// ---- things that come at the hero and things to pick up (2026-12-04, docs/refactor-audit.md 1단계: they were any[])
+
+interface HazardBase {
+  x: number;
+  y: number;
+  /** its radius (its face at the hero's depth comes from it, systems/plane.ts hazardFace) */
+  r: number;
+  vy: number;
+  vx?: number;
+  /** seconds of warning left before it moves (0: moving) */
+  warn: number;
+  dead?: boolean;
+  grazed?: boolean;
+}
+/** a 운석: falls straight after its warning (entities/enemies.ts meteor, systems/shower.ts) */
+export interface Meteor extends HazardBase {
+  kind: 'meteor';
+}
+/** a 죽창 (to be removed) */
+export interface Spear extends HazardBase {
+  kind: 'spear';
+  skin: string;
+}
+/** a boss orb (원근, entities/boss.ts) */
+export interface Orb extends HazardBase {
+  kind: 'orb';
+  vx: number;
+  color: string;
+}
+/** a boss bullet (탑뷰, entities/boss.ts) */
+export interface Bullet extends HazardBase {
+  kind: 'bullet';
+  vx: number;
+  color: string;
+}
+export type Hazard = Meteor | Spear | Orb | Bullet;
+export type HazardKind = Hazard['kind'];
+
+export type PickupKind = 'coin' | 'hyper' | 'magnet' | 'double' | 'dual';
+/** 골드 or an item lying in the field (entities/pickups.ts) */
+export interface Pickup {
+  kind: PickupKind;
+  x: number;
+  y: number;
+  r: number;
+  /** seconds before it goes */
+  life: number;
+  /** its bob (drawing) */
+  phase: number;
+  vx: number;
+  vy: number;
+  /** seconds an item hangs at the top of its pop */
+  hang: number;
+  /** caught by the magnet (systems/loop.ts magnetPull) */
+  pull?: number;
+  dead?: boolean;
 }

@@ -1,3 +1,5 @@
+import { liveBoss } from '../core/state-types';
+import type { Pickup } from '../core/state-types';
 import { SHOT_SLAB, atPlane, brushes, enemyFace, hazardFace, planeRules, touches } from './plane';
 import { bossR, enemyR, heroR, perspectiveView } from '../core/view';
 import { G } from '../core/context';
@@ -167,7 +169,7 @@ function updateEnemies(dt: number): boolean {
     e.recoil = Math.max(0, (e.recoil || 0) - dt);
     if (frozen && (e.boss || e.elite)) continue;
     const prevY = e.y;
-    if (e.boss) {
+    if (liveBoss(e)) {
       updateBoss(e, dt);
       if (G.mode !== 'play') return false;
       continue;
@@ -289,7 +291,7 @@ function updateHazards(dt: number): boolean {
 /** A coin caught by the 자석 (BASELINE.magnet): a hop away from the hero when caught (with some of its own speed),
  *  then steered in, keeping its speed so it curves in; the pull is half at the edge of the reach and full at the hero, the sideways speed fades.
  *  `p.pull` marks a caught coin (it stays caught). */
-function magnetPull(p, dx: number, dy: number, dist: number, reach: number, dt: number) {
+function magnetPull(p: Pickup, dx: number, dy: number, dist: number, reach: number, dt: number) {
   const m = BASELINE.magnet,
     ux = dx / Math.max(1, dist),
     uy = dy / Math.max(1, dist);

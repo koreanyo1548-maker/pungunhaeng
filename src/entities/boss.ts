@@ -1,3 +1,4 @@
+import type { Boss } from '../core/state-types';
 import { HERO_OUTLINE, atPlane, enemyFace, hazardFace, planeRules, touches } from '../systems/plane';
 import { enemyR, heroR } from '../core/view';
 import { G } from '../core/context';
@@ -56,7 +57,7 @@ export function createBoss() {
     volley: 0,
   });
 }
-export function telegraphBoss(e) {
+export function telegraphBoss(e: Boss) {
   e.pattern = region().patterns[e.cycle % 3];
   e.cycle++;
   e.action = 'telegraph';
@@ -101,17 +102,17 @@ function rowAround(gap: number, step: number) {
   return xs;
 }
 /** the first wall's gap: beside the hero's lane when the warning starts (the same lane rule as the top view) */
-export const firstGap = e => clamp(48 + e.safeLane * 96, 80, W - 80);
+export const firstGap = (e: Boss) => clamp(48 + e.safeLane * 96, 80, W - 80);
 const orbSpeed = () => 210 + Math.min(70, difficulty() * 14);
 /** a fan from the boss whose orbs arrive every `step` px outward from a gap at `gap` (sideways speeds set so each
  *  arrives where meant) */
-function fan(e, gap: number, step: number) {
+function fan(e: Boss, gap: number, step: number) {
   const speed = orbSpeed(),
     originY = e.y + 40,
     time = (G.player.y - originY) / speed;
   for (const x of rowAround(gap, step)) orb(e.x, originY, (x - e.x) / time, speed);
 }
-function orbAttack(e) {
+function orbAttack(e: Boss) {
   const speed = orbSpeed(),
     originY = e.y + 40,
     // seconds an orb takes from the boss to the hero's line: sideways speeds are set so it arrives where meant
@@ -135,7 +136,7 @@ function orbAttack(e) {
     for (let i = 0; i < 3; i++) orb(e.x, originY - i * 46, (G.player.x - e.x) / (time + (i * 46) / speed), speed);
   }
 }
-export function bossAttack(e) {
+export function bossAttack(e: Boss) {
   const speed = 200 + Math.min(80, difficulty() * 16),
     originY = e.y + 60;
   if (planeRules) orbAttack(e);
@@ -177,7 +178,7 @@ export function bossAttack(e) {
   tone(210, 0.12, 'triangle', 0.1, 100);
   ring(e.x, originY, region().color, 5, 38, 0.2);
 }
-export function updateBoss(e, dt) {
+export function updateBoss(e: Boss, dt: number) {
   e.timer -= dt;
   e.cast = Math.max(0, (e.cast || 0) - dt);
   e.trailClock = (e.trailClock || 0) - dt;

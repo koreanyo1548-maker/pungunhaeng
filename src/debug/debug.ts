@@ -1,3 +1,4 @@
+import { liveBoss } from '../core/state-types';
 import { syncHUD } from '../ui/hud';
 import { runSeed } from '../core/rng';
 import { G } from '../core/context';
@@ -118,7 +119,7 @@ if (location.hash.includes('debug'))
     /** a stage's 기준 점수 (systems/score.ts) */
     referenceScore,
     killBoss() {
-      const b = G.enemies.find(e => e.boss && !e.dead);
+      const b = G.enemies.find(liveBoss);
       if (b) {
         b.action = 'recover';
         hitEnemy(b, 1e7);

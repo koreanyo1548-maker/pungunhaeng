@@ -1,4 +1,5 @@
 import { liveBoss } from '../core/state-types';
+import type { Boss, BossPattern } from '../core/state-types';
 import { G } from '../core/context';
 import { H, W, ctx } from '../core/dom';
 import { clamp } from '../core/math';
@@ -7,39 +8,23 @@ import { atReach, atWorld, centreLine, drawRoad, perspectiveOn, project, worldVe
 import { BOSS_LOOK } from '../core/view';
 import { HERO_BODY, HERO_OUTLINE, enemyFace } from '../systems/plane';
 
-/** 원근 (docs/perspective-world.md): the charge's lane and a wall's gap as roads on the field, drawn under every
- *  enemy, the boss and the hero (render/renderer.ts; the user, 2026-12-03) */
-export function drawBossRoads() {
-  const e = G.enemies.find(liveBoss);
-  if (!e || !perspectiveOn()) return;
-  if (e.action === 'telegraph' || (e.action === 'attack' && e.pattern === 'lanes')) {
-    const pulse = 0.55 + Math.sin(G.time * 12) * 0.25;
-    // a red road where it comes, with a centre line (the user, 2026-12-03)
-    const reach = enemyFace(e).body + HERO_BODY;
-    if (e.pattern === 'dive') drawRoad(e.targetX - reach, e.targetX + reach, '#ff4a3a', pulse + 0.2);
-    else if (e.pattern === 'lanes' && e.action === 'telegraph') {
-      // the first wall: red roads where it is solid, the gap (as wide as the hero's picture) left clear with a green
-      // centre line (entities/boss.ts)
-      const gap = e.gapX ?? 240;
-      drawRoad(0, gap - HERO_OUTLINE, '#ff4a3a', pulse + 0.2, false);
-      drawRoad(gap + HERO_OUTLINE, W, '#ff4a3a', pulse + 0.2, false);
-      centreLine(gap, '#8effd5', pulse + 0.3);
-    }
-  }
+/** Each pattern's warning (2026-12-04, docs/refactor-audit.md 3단계; its rules are in entities/boss-patterns/):
+ *  - `road` (원근): roads on the field, drawn under every enemy, the boss and the hero (the user, 2026-12-03);
+ *  - `flat` (탑뷰): bands, arrows and marks over the field;
+ *  - `whileAttacking`: it stays up during the attack too (a wall's lanes). */
+interface BossWarning {
+  road?(e: Boss, pulse: number): void;
+  flat(e: Boss, color: string, pulse: number): void;
+  whileAttacking?: boolean;
 }
-export function drawBossWarnings() {
-  const e = G.enemies.find(liveBoss);
-  if (!e) return;
-  const color = region().color;
-  // (원근: the roads are drawn under everything, drawBossRoads)
-  if (perspectiveOn() && (e.action === 'telegraph' || (e.action === 'attack' && e.pattern === 'lanes'))) return;
-  if (e.action === 'telegraph' || (e.action === 'attack' && e.pattern === 'lanes')) {
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
-    const pulse = 0.13 + Math.sin(G.time * 12) * 0.04;
-    ctx.fillStyle = color;
-    if (e.pattern === 'dive') {
+const BOSS_WARNINGS: Record<BossPattern, BossWarning> = {
+  dive: {
+    // a red road where it comes, with a centre line (the user, 2026-12-03)
+    road: (e, pulse) => {
+      const reach = enemyFace(e).body + HERO_BODY;
+      drawRoad(e.targetX - reach, e.targetX + reach, '#ff4a3a', pulse + 0.2);
+    },
+    flat: (e, color, pulse) => {
       // (원근 시점 테스트: the band and its arrows at their projected places, render/perspective.ts)
       ctx.globalAlpha = pulse;
       worldVerticalBand(e.targetX - 74, e.targetX + 74, 200, H);
@@ -59,7 +44,20 @@ export function drawBossWarnings() {
           ctx.stroke();
         });
       }
-    } else if (e.pattern === 'lanes') {
+    },
+  },
+  lanes: {
+    whileAttacking: true,
+    road: (e, pulse) => {
+      if (e.action !== 'telegraph') return;
+      // the first wall: red roads where it is solid, the gap (as wide as the hero's picture) left clear with a green
+      // centre line (entities/boss-patterns/lanes.ts)
+      const gap = e.gapX ?? 240;
+      drawRoad(0, gap - HERO_OUTLINE, '#ff4a3a', pulse + 0.2, false);
+      drawRoad(gap + HERO_OUTLINE, W, '#ff4a3a', pulse + 0.2, false);
+      centreLine(gap, '#8effd5', pulse + 0.3);
+    },
+    flat: (e, color, pulse) => {
       for (let lane = 0; lane < 5; lane++) {
         if (lane === e.safeLane) {
           ctx.fillStyle = '#8effd5';
@@ -87,7 +85,11 @@ export function drawBossWarnings() {
         ctx.stroke();
         ctx.setLineDash([]);
       }
-    } else {
+    },
+  },
+  fan: {
+    // (원근: none; the fan is read from the orbs themselves)
+    flat: e => {
       ctx.globalAlpha = 0.65;
       ctx.setLineDash([10, 10]);
       const from = project(e.x, e.y + 60),
@@ -108,7 +110,32 @@ export function drawBossWarnings() {
         ctx.lineTo(e.targetX, e.targetY + 38);
         ctx.stroke();
       });
-    }
+    },
+  },
+};
+/** its warning is up: while it warns, and during the attack for a pattern that keeps it */
+const warning = (e: Boss) =>
+  e.action === 'telegraph' || (e.action === 'attack' && !!BOSS_WARNINGS[e.pattern].whileAttacking);
+
+/** 원근 (docs/perspective-world.md): the warning roads on the field, drawn under everything (render/renderer.ts) */
+export function drawBossRoads() {
+  const e = G.enemies.find(liveBoss);
+  if (!e || !perspectiveOn()) return;
+  if (warning(e)) BOSS_WARNINGS[e.pattern].road?.(e, 0.55 + Math.sin(G.time * 12) * 0.25);
+}
+export function drawBossWarnings() {
+  const e = G.enemies.find(liveBoss);
+  if (!e) return;
+  const color = region().color;
+  // (원근: the roads are drawn under everything, drawBossRoads)
+  if (perspectiveOn() && warning(e)) return;
+  if (warning(e)) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    const pulse = 0.13 + Math.sin(G.time * 12) * 0.04;
+    ctx.fillStyle = color;
+    BOSS_WARNINGS[e.pattern].flat(e, color, pulse);
     ctx.restore();
   }
   if (e.action === 'recover') {

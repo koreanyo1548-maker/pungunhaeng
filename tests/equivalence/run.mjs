@@ -10,7 +10,7 @@
 // the 권능 held, and a hash of every enemy, hazard, shot and pickup (place, health, kind). With pixels (the default),
 // a hash of the canvas every 5 s too: drawing uses its own random stream, so a pure refactoring draws the same.
 // Scenarios cover both views (원근 the default, 탑뷰 #view=top), a ground stage (S1) and a sky stage (S4), the boss
-// fight (S1, S2) and a run holding 권능. The hero is in god mode (99 health) so every run lasts.
+// fight (S1, S2, and below 45% health) and a run holding 권능. The hero is in god mode (99 health) so every run lasts.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -26,6 +26,9 @@ const SCENARIOS = [
   { name: 'ref-boss-s1', view: 'ref', stage: 0, hero: 0, seconds: 40, boss: true },
   { name: 'ref-boss-s2', view: 'ref', stage: 1, hero: 3, seconds: 40, boss: true },
   { name: 'top-boss-s1', view: 'top', stage: 0, hero: 0, seconds: 40, boss: true },
+  // the boss below 45% health (its denser fan, 7 bullets): its health is held there
+  { name: 'ref-boss-low', view: 'ref', stage: 0, hero: 0, seconds: 30, boss: true, low: true },
+  { name: 'top-boss-low', view: 'top', stage: 0, hero: 0, seconds: 30, boss: true, low: true },
 ];
 
 const args = process.argv.slice(2),
@@ -125,6 +128,11 @@ async function play(file, sc, browser) {
     picks = 0;
   // ticks of 0.1 s (6 frames)
   for (let k = 0; k < sc.seconds * 10;) {
+    if (sc.low)
+      await g.eval(() => {
+        const b = window.__g.enemies.find(e => e.boss);
+        if (b && b.hp > b.maxHp * 0.4) b.hp = b.maxHp * 0.4;
+      });
     const mode = await g.mode();
     if (mode === 'result') break;
     if (mode === 'choice') {

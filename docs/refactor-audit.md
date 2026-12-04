@@ -113,6 +113,12 @@
   - `data/hazard-kinds.ts`: 운석·보스 탄·죽창·탄의 규칙 한 줄씩(판정 폭과 비율, 줄과 함께 빨라지는지, 하늘에서 떨어지는지, 경고 모양). `systems/plane.ts` 면, 루프, 렌더러의 `kind ===` 분기를 대신한다. 그림은 `render/projectiles.ts`의 `HAZARD_ART`(종류마다 하나), 줍는 효과는 `entities/pickups.ts`의 `TAKE`(종류마다 하나). 새 종류를 넣으면 타입이 빠진 표를 알려 준다.
   - `systems/loop.ts` 401줄 → 112줄(순서만 정함): `hero-move`, `shots`, `enemy-contacts`, `hazard-contacts`, `pickup-motion`. 호출 순서 그대로.
   - `test:equiv` 7개 장면 SAME, `tests/e2e/perspective.mjs`·`boss-orbs.mjs` 통과, 실행 중 순환 47 그대로.
+- **3단계** (2026-12-04): 보스 패턴 레지스트리.
+  - `src/entities/boss-patterns/`: 패턴마다 한 파일(`fan.ts` 부채꼴·조준 3발, `lanes.ts` 벽, `dive.ts` 돌진)이 같은 약속(`types.ts` `BossPatternDef`: 예고 시간, 조준 고정, 공격 시간, 한 번의 사격, 쏘는 간격, 공격 끝)을 지키고 `index.ts`에 등록. 원근 구체와 탑뷰 탄은 패턴 파일 안에서 나뉜다. 공통(보스 자리, 구체, 빈틈 계산)은 `shared.ts`.
+  - `entities/boss.ts`는 모든 패턴에 같은 순환(등장 → 예고 → 공격 → 빈틈)만. `e.pattern === …` 분기가 없다.
+  - 경고 그림은 `render/boss-ui.ts` `BOSS_WARNINGS`(패턴마다 원근 길·탑뷰 표시).
+  - 새 패턴 = 패턴 파일 하나 + 등록 한 줄 + 경고 그림 한 항목(타입이 빠진 곳을 알려 줌). 보스마다 다른 패턴 목록은 스테이지 데이터(`patterns`)에서.
+  - `test:equiv`에 보스 체력 45% 아래 장면 2개 추가(원근·탑뷰, 9개 장면). 9개 모두 SAME, `boss-orbs.mjs` 통과, 실행 중 순환 47 그대로.
 
 ## 5. 이번에 하지 않는 것
 

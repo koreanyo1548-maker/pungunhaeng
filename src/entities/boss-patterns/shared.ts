@@ -1,15 +1,16 @@
 import type { Boss } from '../../core/state-types';
 import { G } from '../../core/context';
-import { BOSS_Y, W } from '../../core/dom';
+import { W } from '../../core/dom';
 import { clamp } from '../../core/math';
-import { HERO_OUTLINE, hazardFace, planeRules } from '../../systems/plane';
+import { HERO_OUTLINE, hazardFace } from '../../systems/plane';
+import { viewRules } from '../../systems/view-rules';
 import { difficulty, region } from '../../systems/flow';
 
-/** where the boss stands, and where it comes in and back from: in the perspective view far away, its head just below
- *  the boss bar (centre at about 29% of the screen; the user, 2026-12-03: further back than 180, so its fan has room
- *  to spread); in the top view as before */
-export const REST_Y = planeRules ? 120 : BOSS_Y,
-  FAR_Y = planeRules ? -260 : -140;
+/** where the boss stands, and where it comes in and back from (each view's: systems/view-rules.ts) */
+export const REST_Y = viewRules.bossRestY,
+  FAR_Y = viewRules.bossFarY;
+/** it throws orbs judged at the hero's face (원근) rather than the top view's bullets */
+export const throwsOrbs = viewRules.bossThrows === 'orbs';
 
 // 원근 (docs/perspective-world.md): the boss stays where it is and throws orbs — faces that grow as they come and are
 // judged at the hero's face (systems/plane.ts), to be dodged only. Every volley leaves a gap the hero's whole picture

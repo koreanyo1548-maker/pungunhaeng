@@ -1,157 +1,198 @@
-// Deterministic equivalence check: two builds get the same seeded Math.random, the same synthetic clock
-// (requestAnimationFrame / performance.now driven by __step) and the same scripted input.
-// Snapshots of game state are compared; any divergence means the builds do not behave identically.
-// usage: node tests/equivalence/run.mjs <a.html> <b.html> [seed] [steps] [stage]
-// stage: index on the stage select (0 = S1 산길, 3 = S4 부유암, a 운해 stage)
-// env FRAME_MS (default 1000/60): display frame interval; each scripted step always covers 100 ms of game time.
-// FRAME_MS_B overrides it for build B, e.g. to compare 60 Hz against 120 Hz.
-import { createRequire } from 'module';
-const { chromium } = createRequire(import.meta.url)('playwright'); // resolved via NODE_PATH or a local install
-import path from 'path';
+// 동등성 검사 (리팩토링 안전망, docs/refactor-audit.md 0단계, 2026-12-04): two builds play the same scenarios with
+// the same seed, the same synthetic clock and the same scripted input, and their game state is compared every second
+// of game time. Any difference means the builds do not play the same. A refactoring PR must pass this against main.
+//
+//   node tests/equivalence/run.mjs --base origin/main     builds that ref and this checkout (single file) and compares
+//   node tests/equivalence/run.mjs a.html b.html           compares two builds already made
+//   options: --only <name,...> (scenarios), --no-pixels (skip the canvas check), --seed <n>
+//
+// What is compared, every second: mode, scene phase, stage, score, kills, 골드, hp, combo, 스침, time, the hero's place,
+// the 권능 held, and a hash of every enemy, hazard, shot and pickup (place, health, kind). With pixels (the default),
+// a hash of the canvas every 5 s too: drawing uses its own random stream, so a pure refactoring draws the same.
+// Scenarios cover both views (원근 the default, 탑뷰 #view=top), a ground stage (S1) and a sky stage (S4), the boss
+// fight (S1, S2) and a run holding 권능. The hero is in god mode (99 health) so every run lasts.
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { chromium } from 'playwright';
+import { openGame } from '../lib/harness.mjs';
 
-const [, , A, B, seedArg = '12345', stepsArg = '2400', courseArg = '0'] = process.argv;
+const SCENARIOS = [
+  { name: 'ref-s1', view: 'ref', stage: 0, hero: 0, seconds: 60 },
+  { name: 'top-s1', view: 'top', stage: 0, hero: 0, seconds: 60 },
+  { name: 'ref-s4-sky', view: 'ref', stage: 3, hero: 1, seconds: 60 },
+  { name: 'ref-s1-skills', view: 'ref', stage: 0, hero: 2, seconds: 45, skills: ['grimja', 'eogeom', 'gitan'] },
+  { name: 'ref-boss-s1', view: 'ref', stage: 0, hero: 0, seconds: 40, boss: true },
+  { name: 'ref-boss-s2', view: 'ref', stage: 1, hero: 3, seconds: 40, boss: true },
+  { name: 'top-boss-s1', view: 'top', stage: 0, hero: 0, seconds: 40, boss: true },
+];
 
-// Optional equipped skills exercise cosmetic changes under identical combat conditions.
-const equippedSkills = (process.env.EQUIP_SKILLS || '').split(',').filter(Boolean);
-const frameMsA = Number(process.env.FRAME_MS || 1000 / 60);
-const frameMsB = Number(process.env.FRAME_MS_B || frameMsA);
+const args = process.argv.slice(2),
+  opt = name => {
+    const i = args.indexOf(name);
+    return i >= 0 ? args.splice(i, 2)[1] : undefined;
+  },
+  flag = name => {
+    const i = args.indexOf(name);
+    if (i >= 0) args.splice(i, 1);
+    return i >= 0;
+  };
+const base = opt('--base'),
+  only = opt('--only')?.split(','),
+  seed = Number(opt('--seed') ?? 21),
+  pixels = !flag('--no-pixels');
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 
-const init = (seed, frameMs) => `(() => {
-  let s = ${seed} | 0;
-  Math.random = function () { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  let now = 0, q = [];
-  window.requestAnimationFrame = cb => { q.push(cb); return q.length; };
-  window.cancelAnimationFrame = () => {};
-  performance.now = () => now;
-  window.__step = n => { for (let i = 0; i < n; i++) { now += ${frameMs}; const c = q; q = []; for (const f of c) f(now); } };
-})();`;
+/** build `ref` in a temporary worktree (its own checkout, this checkout's node_modules) and this checkout */
+function buildBoth(ref) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'equiv-base-'));
+  const run = (cmd, a, cwd) => execFileSync(cmd, a, { cwd, stdio: ['ignore', 'ignore', 'inherit'] });
+  run('git', ['worktree', 'add', '--quiet', '--detach', dir, ref], root);
+  symlinkSync(path.join(root, 'node_modules'), path.join(dir, 'node_modules'));
+  run('npx', ['vite', 'build', '--mode', 'single', '--logLevel', 'error'], dir);
+  run('npx', ['vite', 'build', '--mode', 'single', '--logLevel', 'error'], root);
+  return {
+    a: path.join(dir, 'dist-single/index.html'),
+    b: path.join(root, 'dist-single/index.html'),
+    done: () => {
+      run('git', ['worktree', 'remove', '--force', dir], root);
+      rmSync(dir, { recursive: true, force: true });
+    },
+  };
+}
 
-async function run(file, seed, steps, course, frameMs) {
-  const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 480, height: 800 } });
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
-  await page.addInitScript(init(seed, frameMs));
-  await page.goto('file://' + path.resolve(file) + '#debug&roster', { timeout: 120000 });
-  await page.waitForFunction(() => !document.getElementById('start').disabled, null, { timeout: 120000, polling: 200 });
-  // newer builds: the stage is picked on the lobby card before 강호에 나서기; older ones: from a list after it
-  const lobby = await page.evaluate(course => {
-    if (!document.getElementById('stagePrev')) return false;
-    while (!document.getElementById('stagePrev').disabled) document.getElementById('stagePrev').click();
-    for (let k = 0; k < course; k++) document.getElementById('stageNext').click();
-    return true;
-  }, course);
-  await page.evaluate(() => document.getElementById('start').click());
-  const pick = () =>
-    page.evaluate(() => {
-      const el =
-        document.querySelector('#choice .act') || document.querySelector('#choice button.card:not([disabled])');
-      if (el) el.click();
-    });
-  if (!lobby) await page.evaluate(i => document.querySelectorAll('#choice button.card')[i].click(), course);
-  // the 편대 screen: one screen (pick the first two, then 출발) in newer builds, two steps in older ones
-  await page.evaluate(() => {
-    const party = document.querySelectorAll('#choice .party-hero');
-    if (party.length) {
-      party[0].click();
-      party[1].click();
-      document.getElementById('formationConfirm').click();
-      return;
-    }
-    for (let i = 0; i < 2; i++) {
-      const confirm = document.getElementById('formationConfirm');
-      document.querySelectorAll('#choice button.card')[0].click();
-      confirm?.click();
-    }
-  });
-  await pick();
-  await page.evaluate(ids => {
-    window.__g.god();
-    for (const id of ids) window.__g.learn(id);
-  }, equippedSkills);
-  const snaps = [];
-  let held = null;
-  for (let k = 0; k < steps; k++) {
-    const mode = await page.evaluate(() => window.__g.mode);
+/** in the page: the state compared (numbers rounded, lists hashed) */
+const snapshot = () => {
+  const g = window.__g,
+    s = g.state,
+    p = g.player,
+    r = n => (typeof n === 'number' ? Math.round(n * 100) : n);
+  const hash = list => {
+    let h = 2166136261;
+    const text = list.join(';');
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    return `${list.length}:${(h >>> 0).toString(16)}`;
+  };
+  return {
+    mode: g.mode,
+    scene: g.scene,
+    phase: s.phase,
+    stage: s.stage,
+    score: Math.round(s.score),
+    kills: s.kills,
+    coins: s.coins,
+    hp: p.hp,
+    combo: s.combo,
+    grazes: s.grazes,
+    distance: Math.round(s.distance),
+    player: [r(p.x), r(p.y)],
+    skills: s.skills.map(x => `${x.id}${x.level}`).join(','),
+    enemies: hash(g.enemies.map(e => [r(e.x), r(e.y), r(e.hp), e.boss ? e.action + e.pattern : e.type].join(','))),
+    hazards: hash(g.hazards.map(h => [h.kind, r(h.x), r(h.y), r(h.warn)].join(','))),
+    shots: hash(g.shots.map(x => [r(x.x), r(x.y), r(x.damage)].join(','))),
+    pickups: hash(g.pickups.map(x => [x.kind, r(x.x), r(x.y)].join(','))),
+  };
+};
+/** in the page: a hash of the canvas pixels */
+const canvasHash = () => {
+  const c = document.getElementById('canvas'),
+    d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let h = 2166136261;
+  for (let i = 0; i < d.length; i += 4) h = Math.imul(h ^ (d[i] | (d[i + 1] << 8) | (d[i + 2] << 16)), 16777619);
+  return (h >>> 0).toString(16);
+};
+
+async function play(file, sc, browser) {
+  const g = await openGame(file, { browser, seed, hash: `&view=${sc.view}` });
+  await g.hero(sc.hero);
+  await g.setOut(sc.stage);
+  await g.step(2);
+  await g.eval(
+    ([skills, boss]) => {
+      const G = window.__g;
+      G.god();
+      for (const id of skills) G.learn(id);
+      if (boss) {
+        G.state.crystals.placed = 6;
+        G.skipFlight();
+      }
+    },
+    [sc.skills ?? [], !!sc.boss],
+  );
+  const out = { snaps: [], pixels: [] };
+  let held = null,
+    picks = 0;
+  // ticks of 0.1 s (6 frames)
+  for (let k = 0; k < sc.seconds * 10;) {
+    const mode = await g.mode();
+    if (mode === 'result') break;
     if (mode === 'choice') {
-      await pick();
+      // a choice (권능 결정체 and the like): the first enabled card
+      if (++picks > 50) throw new Error(`${sc.name}: stuck on a choice`);
+      await g.eval(() => {
+        const el =
+          document.querySelector('#choice .act') || document.querySelector('#choice button.card:not([disabled])');
+        el?.click();
+      });
+      await g.step(1);
       continue;
     }
-    if (mode === 'result') break;
+    // input: left 0.7 s, right 0.7 s, still 0.7 s; 필살기 now and then
     const want = Math.floor(k / 7) % 3 === 0 ? 'ArrowLeft' : Math.floor(k / 7) % 3 === 1 ? 'ArrowRight' : null;
     if (want !== held) {
-      if (held) await page.keyboard.up(held);
-      if (want) await page.keyboard.down(want);
+      if (held) await g.page.keyboard.up(held);
+      if (want) await g.page.keyboard.down(want);
       held = want;
     }
-    if (k % 97 === 50) await page.keyboard.press(' ');
-    if (k % 23 === 11 && course === 3) await page.keyboard.press('ArrowUp'); // ignored: no up-down movement
-    await page.evaluate(n => window.__step(n), Math.round(100 / frameMs));
-    if (k % 40 === 0)
-      snaps.push(
-        await page.evaluate(() => {
-          const g = window.__g,
-            s = g.state,
-            p = g.player;
-          return {
-            mode: g.mode,
-            stage: s.stage,
-            phase: s.phase,
-            score: Math.round(s.score),
-            kills: s.kills,
-            coins: s.coins,
-            hp: p.hp,
-            bombs: s.bombs,
-            meetTimer: Math.round((s.meetTimer ?? s.gauge) * 100),
-            virtue: s.align ?? `${s.good},${s.evil}`,
-            encounters: s.encounters,
-            combo: s.combo,
-            x: Math.round(p.x * 100),
-            y: Math.round(p.y * 100),
-            active: s.active,
-            enemies: g.enemies.length,
-            quest: s.quest && [s.quest.npc, s.quest.t, Math.round(s.quest.prog), s.quest.done],
-            skills: s.skills.map(x => x.id).join(','),
-            bond: JSON.stringify(s.bond),
-            path: s.path.map(x => x.npc + x.mode + x.result).join('|'),
-          };
-        }),
-      );
+    if (k % 97 === 50) await g.key(' ');
+    await g.step(6);
+    k++;
+    if (k % 10 === 0) out.snaps.push(await g.eval(snapshot));
+    if (pixels && k % 50 === 0) out.pixels.push(await g.eval(canvasHash));
   }
-  await browser.close();
-  return { snaps, errors };
+  out.errors = g.errors;
+  await g.page.close();
+  return out;
 }
 
-const steps = +stepsArg,
-  seed = +seedArg,
-  course = +courseArg;
-const [ra, rb] = await Promise.all([run(A, seed, steps, course, frameMsA), run(B, seed, steps, course, frameMsB)]);
-let diverged = -1;
-for (let i = 0; i < Math.max(ra.snaps.length, rb.snaps.length); i++) {
-  if (JSON.stringify(ra.snaps[i]) !== JSON.stringify(rb.snaps[i])) {
-    diverged = i;
-    break;
+const build = base ? buildBoth(base) : null;
+const [A, B] = build ? [build.a, build.b] : args;
+if (!A || !B || !existsSync(A) || !existsSync(B)) {
+  console.error('usage: node tests/equivalence/run.mjs --base <ref>   or   run.mjs <a.html> <b.html>');
+  process.exit(2);
+}
+const [ba, bb] = await Promise.all([chromium.launch(), chromium.launch()]);
+let failed = 0;
+try {
+  for (const sc of SCENARIOS.filter(s => !only || only.includes(s.name))) {
+    const [ra, rb] = await Promise.all([play(A, sc, ba), play(B, sc, bb)]);
+    const problems = [];
+    if (ra.errors.length || rb.errors.length) problems.push(`page errors: A ${ra.errors} / B ${rb.errors}`);
+    const n = Math.max(ra.snaps.length, rb.snaps.length);
+    for (let i = 0; i < n && problems.length < 1; i++) {
+      const a = ra.snaps[i],
+        b = rb.snaps[i];
+      if (JSON.stringify(a) === JSON.stringify(b)) continue;
+      const keys = Object.keys({ ...a, ...b }).filter(key => JSON.stringify(a?.[key]) !== JSON.stringify(b?.[key]));
+      problems.push(
+        `state differs at ${i + 1} s: ${keys.map(key => `${key} A=${JSON.stringify(a?.[key])} B=${JSON.stringify(b?.[key])}`).join(', ')}`,
+      );
+    }
+    const px = ra.pixels.findIndex((h, i) => h !== rb.pixels[i]);
+    if (!problems.length && px >= 0) problems.push(`canvas differs at ${(px + 1) * 5} s (state the same)`);
+    const last = ra.snaps.at(-1) ?? {};
+    if (problems.length) {
+      failed++;
+      console.log(`DIFF ${sc.name}: ${problems.join('; ')}`);
+    } else
+      console.log(
+        `SAME ${sc.name}: ${ra.snaps.length} s, score ${last.score}, kills ${last.kills}, phase ${last.phase}` +
+          (pixels ? `, ${ra.pixels.length} canvas checks` : ''),
+      );
   }
+} finally {
+  await Promise.all([ba.close(), bb.close()]);
+  build?.done();
 }
-console.log(
-  JSON.stringify({
-    seed,
-    course,
-    snapshots: [ra.snaps.length, rb.snaps.length],
-    last: ra.snaps.at(-1),
-    errors: [ra.errors, rb.errors],
-  }),
-);
-if (ra.errors.length || rb.errors.length) process.exit(1);
-if (diverged >= 0) {
-  console.log(
-    'DIVERGED at snapshot',
-    diverged,
-    '\nA:',
-    JSON.stringify(ra.snaps[diverged]),
-    '\nB:',
-    JSON.stringify(rb.snaps[diverged]),
-  );
-  process.exit(1);
-}
-console.log('IDENTICAL');
+process.exit(failed ? 1 : 0);

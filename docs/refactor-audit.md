@@ -1,6 +1,6 @@
 # 리팩토링 점검 보고서 (1단계)
 
-2026-12-03, 기준 main `10c7d5d`. 사용자 요청: 코드를 점검하고, 앞으로의 확장성과 SOLID 원칙을 기준으로 리팩토링 계획을 세운다. 이 문서는 점검과 계획만 담는다(코드는 바꾸지 않음). 실제 작업은 사용자가 고른 단계부터 작은 PR로 한다.
+2026-12-03 작성, 2026-12-04 최신 main `886faa0`(Codex #90 골드·아이템 아이콘, #92 다층 하늘 스크롤 반영)으로 다시 셈. 사용자 요청: 코드를 점검하고, 앞으로의 확장성과 SOLID 원칙을 기준으로 리팩토링 계획을 세운다. 이 문서는 점검과 계획만 담는다(코드는 바꾸지 않음). 실제 작업은 사용자가 고른 단계부터 작은 PR로 한다.
 
 범위: `src/`(그림 파일과 `src/vendor/` 제외), `tests/`. 그림과 변환은 Codex 담당이라 건드리지 않는다.
 
@@ -10,14 +10,14 @@
 
 | 항목 | 지금 | 뜻 |
 |---|---|---|
-| 코드 | TS 97개 파일, 약 10,200줄 | 파일 크기는 대체로 작음(가장 큰 `systems/loop.ts` 401줄) |
-| 순환 import | **87개** (madge) | 모듈이 서로를 물고 있어 하나만 떼어 바꾸기 어렵다 |
+| 코드 | TS 98개 파일, 약 10,200줄 | 파일 크기는 대체로 작음(가장 큰 `systems/loop.ts` 401줄) |
+| 순환 import | **89개** (madge) | 모듈이 서로를 물고 있어 하나만 떼어 바꾸기 어렵다 |
 | 규칙 → 그리기 직접 호출 | `systems/`·`entities/` 14개 파일이 `render/`·`ui/`를 import | 규칙 코드가 연출·HUD를 직접 부름(D 위반) |
-| 전역 상태 `G` | 40여 개 파일, `loop.ts`만 92곳 | 누구나 무엇이든 읽고 씀(D·I 위반) |
+| 전역 상태 `G` | 50개 파일, `loop.ts`만 92곳 | 누구나 무엇이든 읽고 씀(D·I 위반) |
 | 타입 | `strict: false`, `hazards`·`pickups`가 `any[]`, 이벤트 데이터 `any` | 보스 탄·운석·죽창이 한 모양으로 섞임(L 위반 위험) |
 | 시점 분기 | `planeRules`·`perspectiveOn()`이 12개 파일 약 45곳 | 새 규칙마다 두 시점 if를 여기저기 추가(O 위반) |
-| 보스 패턴 분기 | `'fan'·'lanes'·'dive'` 문자열 if가 2개 파일 29곳 | 새 패턴 = 여러 곳 수정(O 위반) |
-| 물체 종류 분기 | `kind === '…'` 35곳(projectiles 12, pickups 6 …) | 새 탄·아이템 = 여러 곳 수정(O 위반) |
+| 보스 패턴 분기 | `'fan'·'lanes'·'dive'` 문자열 if가 2개 파일 22곳 | 새 패턴 = 여러 곳 수정(O 위반) |
+| 물체 종류 분기 | `kind === '…'` 31곳(projectiles 9, pickups 6 …) | 새 탄·아이템 = 여러 곳 수정(O 위반) |
 | 안전망 | 동등성 테스트(`tests/equivalence/`)가 옛 흐름을 가정해 main끼리도 실패 | 리팩토링이 플레이를 바꾸지 않았는지 자동으로 못 봄 |
 
 ## 2. 잘 되어 있는 것 (살린다)
@@ -33,8 +33,8 @@
 
 ### A. 의존 방향이 거꾸로 (D: 추상에 의존)
 - 규칙 코드가 연출을 직접 부른다: `combat.ts`가 `fx`·`pfx`·`callout`·`skill-animation`·`hud`를, `enemies.ts`가 `enemy-art`·`contact-fx`를, `flow.ts`가 `ui/lobby`·`scenes/result`를 import.
-- 아래층이 위층을 부른다: `core/assets.ts` → `ui/lobby`·`ui/hud`, `data/skills.ts` → `systems/combat`·`entities/enemies`.
-- 그래서 import 순환 87개. 예: `core/context → run-state → state-types → data/skills → entities/enemies → pickups → render/fx → render/actors → entities/player → systems/combat → ui/hud → …`.
+- 아래층이 위층을 부른다: `core/assets.ts` → `ui/lobby`·`ui/hud`·`render/gear-art`, `data/skills.ts` → `systems/combat`·`entities/enemies`, `core/pickup-art.ts` → `entities/pickups`(타입만, #90에서 새로 생김).
+- 그래서 import 순환 89개. 예: `core/context → run-state → state-types → data/skills → entities/enemies → pickups → render/fx → render/actors → entities/player → systems/combat → ui/hud → …`.
 - 아픈 점: 규칙만 따로 돌리기(헤드리스 시뮬, 서버 검증), 연출 갈아 끼우기, 모듈 하나 테스트가 어렵다. 순서에 따라 초기화 버그가 날 수 있다.
 - 제안: 층을 `core → data → 규칙(systems·entities) → 표현(render·ui·scenes)`으로 정하고 위로 가는 호출은 이벤트로 바꾼다. 규칙은 "적이 맞음", "피격", "권능 발동"만 알리고, 연출·HUD가 구독한다. HUD 갱신(`syncHUD`)도 이벤트 하나로.
 - 위험: 중. 연출이 불리는 순서가 바뀔 수 있다(연출 난수만 쓰므로 게임 결과는 그대로, 화면 효과는 미세하게 다를 수 있음).
@@ -66,12 +66,12 @@
 - 위험: 중(판정 경계값이 그대로여야 함. `tests/e2e/perspective.mjs`가 지킴).
 
 ### F. `systems/loop.ts`가 너무 많은 일 (S)
-- 시간·버프 감소, 입력 이동, 자동 사격, 탄-적 충돌, 적 이동·부딪힘·스침, 운석·탄 판정, 엽전 자석·줍기, 목록 정리, HUD 갱신이 한 파일.
+- 시간·버프 감소, 입력 이동, 자동 사격, 탄-적 충돌, 적 이동·부딪힘·스침, 운석·탄 판정, 골드 자석·줍기, 목록 정리, HUD 갱신이 한 파일.
 - 제안: `movement`, `shots`(탄-적), `contacts`(적·운석 부딪힘·스침), `pickups`, `buffs`로 나누고 `loop.ts`는 순서만 정한다. **호출 순서는 그대로** 둔다(게임 난수 순서가 결과를 정함).
 - 위험: 낮음~중.
 
 ### G. 물체 종류 문자열 분기 (O)
-- 탄·운석·죽창·아이템 종류마다 `kind === '…'`가 그리기(`projectiles.ts` 12곳), 줍기(`pickups.ts` 6곳), 연출(`contact-fx.ts`), 판정(`plane.ts`)에 나뉘어 있다.
+- 탄·운석·죽창·아이템 종류마다 `kind === '…'`가 그리기(`projectiles.ts` 9곳), 줍기(`pickups.ts` 6곳), 연출(`contact-fx.ts`), 판정(`plane.ts`)에 나뉘어 있다.
 - 제안: 종류 표 하나에 `face`(판정 비율), `draw`, `onTouch`, `warn`을 모은다. 새 탄 = 표 한 줄.
 - 위험: 낮음.
 

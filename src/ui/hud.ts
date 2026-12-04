@@ -1,3 +1,4 @@
+import { run, runHero } from '../core/run';
 import { liveBoss } from '../core/state-types';
 import { pickupPicture } from '../core/pickup-art';
 import { G } from '../core/context';
@@ -46,36 +47,35 @@ export function announce(top: string, title: string, sub: string, color = '#ffe0
   G.banner = { top, title, sub, color, life: duration, total: duration };
 }
 export function syncHUD() {
-  $('score').textContent = fmt(G.state.score);
-  $('runCoins').textContent = fmt(G.state.coins);
+  $('score').textContent = fmt(run().score);
+  $('runCoins').textContent = fmt(run().coins);
   syncItemTimers();
-  $('distance').textContent = fmt(G.state.distance) + ' m';
-  if (G.heartCache !== G.player.hp * 10 + G.player.maxHp) {
-    G.heartCache = G.player.hp * 10 + G.player.maxHp;
+  $('distance').textContent = fmt(run().distance) + ' m';
+  if (G.heartCache !== runHero().hp * 10 + runHero().maxHp) {
+    G.heartCache = runHero().hp * 10 + runHero().maxHp;
     $('hearts').innerHTML = Array.from(
-      { length: G.player.maxHp },
-      (_, i) => `<span class="${i < G.player.hp ? '' : 'lost'}">♥</span>`,
+      { length: runHero().maxHp },
+      (_, i) => `<span class="${i < runHero().hp ? '' : 'lost'}">♥</span>`,
     ).join('');
-    $('hearts').setAttribute('aria-label', `남은 체력 ${G.player.hp}`);
+    $('hearts').setAttribute('aria-label', `남은 체력 ${runHero().hp}`);
   }
   // the stage box: the stage, the way to the next 권능 결정체 (the bar), and the distance left to the boss
-  const left = Math.max(0, stageDistance() - G.state.distance),
+  const left = Math.max(0, stageDistance() - run().distance),
     gauge = crystalProgress(),
     next = crystalLeft();
-  $('stage').textContent =
-    `S${G.state.stage} ${region().name} · ${next === null ? '결정체 끝' : `결정체 ${fmt(next)}m`}`;
+  $('stage').textContent = `S${run().stage} ${region().name} · ${next === null ? '결정체 끝' : `결정체 ${fmt(next)}m`}`;
   syncQuestHUD();
   $('stageName').textContent =
-    G.state.phase === 'flight' ? `권능 ${G.state.resonances}번 · 보스까지 ${fmt(left)}m` : `${region().boss} 출현`;
-  $('stagefill').style.width = (G.state.phase === 'flight' ? Math.min(100, gauge * 100) : 0) + '%';
-  $('bombcount').textContent = G.state.bombs;
-  $('blast').disabled = !G.state.bombs || G.mode !== 'play' || ['clear', 'warning'].includes(G.state.phase);
+    run().phase === 'flight' ? `권능 ${run().resonances}번 · 보스까지 ${fmt(left)}m` : `${region().boss} 출현`;
+  $('stagefill').style.width = (run().phase === 'flight' ? Math.min(100, gauge * 100) : 0) + '%';
+  $('bombcount').textContent = run().bombs;
+  $('blast').disabled = !run().bombs || G.mode !== 'play' || ['clear', 'warning'].includes(run().phase);
   const boss = G.enemies.find(liveBoss);
   $('bossbar').classList.toggle('hidden', !boss);
   $('hud').classList.toggle('boss', !!boss);
   $('stageHud').classList.toggle('hidden', !!boss);
   if (boss) {
-    $('bossname').textContent = 'S' + G.state.stage + ' · ' + region().boss;
+    $('bossname').textContent = 'S' + run().stage + ' · ' + region().boss;
     $('bossfill').style.width = (100 * Math.max(0, boss.hp)) / boss.maxHp + '%';
     $('bosspercent').textContent = Math.ceil((Math.max(0, boss.hp) / boss.maxHp) * 100) + '%';
     $('bossbar').classList.toggle('exposed', boss.action === 'recover');
@@ -91,11 +91,13 @@ export function syncHUD() {
 }
 export function syncQuestHUD() {
   // the 권능 held, with their level; a chip lights when its skill goes off (or while a window skill is on)
-  const key = G.state.skills.map(s => s.id + s.level).join();
+  const key = run()
+    .skills.map(s => s.id + s.level)
+    .join();
   if (key !== G.skillsKey) {
     G.skillsKey = key;
-    $('skills').innerHTML = G.state.skills
-      .map(s => {
+    $('skills').innerHTML = run()
+      .skills.map(s => {
         const d = SKILLS[s.id];
         return `<span class="chip" data-id="${s.id}" title="${d.name} Lv ${s.level}" style="--c:${BR[d.br].color}">${artImage(skillImage(s.id))}<i class="stars">${s.level}</i></span>`;
       })
@@ -103,7 +105,7 @@ export function syncQuestHUD() {
   }
   for (const el of $('skills').children) {
     const id = (el as HTMLElement).dataset.id,
-      sk = G.state.skills.find(x => x.id === id);
+      sk = run().skills.find(x => x.id === id);
     el.classList.toggle(
       'lit',
       // (a 권능 that stays on, 어검진 and 그림자 분신, stays lit while it is out: data/skills.ts isOn)
@@ -112,14 +114,14 @@ export function syncQuestHUD() {
   }
   {
     const cb = $('combo');
-    cb.classList.toggle('off', G.state.combo < 5 || G.mode !== 'play');
-    $('comboNum').textContent = G.state.combo;
-    $('comboMult').textContent = '점수 ×' + Math.min(5, 1 + Math.floor(G.state.combo / 10));
+    cb.classList.toggle('off', run().combo < 5 || G.mode !== 'play');
+    $('comboNum').textContent = run().combo;
+    $('comboMult').textContent = '점수 ×' + Math.min(5, 1 + Math.floor(run().combo / 10));
   }
   syncSwapHUD();
   // the strip (where the 공명의 조짐 was) is hidden since 2026-11-30 (no 결정체 gauge in play; the pause and result
   // screens still say how many were taken). Its contents are kept up to date for when it comes back.
-  const c = G.state.crystals,
+  const c = run().crystals,
     el = $('questHud'),
     all = BASELINE.crystal.count;
   el.classList.add('hidden');
@@ -144,8 +146,8 @@ export function syncQuestHUD() {
 export function syncSwapHUD() {
   const ub = $('blast');
   ub.style.setProperty('--c', '#ffd77a');
-  ub.style.setProperty('--p', G.state.bombs > 0 ? '100' : '0');
-  ub.classList.toggle('cool', !G.state.bombs);
+  ub.style.setProperty('--p', run().bombs > 0 ? '100' : '0');
+  ub.classList.toggle('cool', !run().bombs);
   $('ultHint').textContent = '';
   // 오른쪽 줄의 적이 버튼 뒤를 지나가면 버튼을 흐리게 해서 적을 가리지 않는다.
   const veil = G.enemies.some(e => !e.dead && !e.boss && e.x > W - 120 && e.y > H * 0.42 && e.y < H * 0.7);
@@ -160,14 +162,14 @@ function syncItemTimers() {
     ['dual', '듀얼샷'],
     ['hyper', '무적'],
   ] as const;
-  const key = effects.map(([id]) => Math.ceil(G.state[id])).join();
+  const key = effects.map(([id]) => Math.ceil(run()[id])).join();
   const box = $('itemTimers');
   if (box.dataset.key === key) return;
   box.dataset.key = key;
   box.innerHTML = effects
-    .filter(([id]) => G.state[id] > 0)
+    .filter(([id]) => run()[id] > 0)
     .map(([id, name]) => {
-      return `<span aria-label="${name} ${Math.ceil(G.state[id])}초" title="${name}"><img src="${pickupPicture(id)}" alt="">${Math.ceil(G.state[id])}s</span>`;
+      return `<span aria-label="${name} ${Math.ceil(run()[id])}초" title="${name}"><img src="${pickupPicture(id)}" alt="">${Math.ceil(run()[id])}s</span>`;
     })
     .join('');
 }

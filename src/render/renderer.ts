@@ -1,3 +1,4 @@
+import { run, runHero } from '../core/run';
 import type { Foe } from '../core/state-types';
 import { FX } from './fx-state';
 import { BOSS_LOOK } from '../core/view';
@@ -150,7 +151,7 @@ export function draw() {
   ctx.globalAlpha = 1;
   // 필살기 타임 스톱: a cold tint over the field while everything stands still (fades out in its last half second)
   if (G.state?.timeStop > 0) {
-    ctx.fillStyle = `rgba(120,140,200,${0.16 * Math.min(1, G.state.timeStop / 0.5)})`;
+    ctx.fillStyle = `rgba(120,140,200,${0.16 * Math.min(1, run().timeStop / 0.5)})`;
     ctx.fillRect(0, 0, W, H);
   }
   drawHitboxes();
@@ -159,7 +160,7 @@ export function draw() {
   drawBossIntro();
   drawBanner();
   if (G.flash > 0) {
-    ctx.fillStyle = `rgba(${G.player.hp > 0 ? '215,255,239' : '255,140,100'},${Math.min(0.45, G.flash)})`;
+    ctx.fillStyle = `rgba(${runHero().hp > 0 ? '215,255,239' : '255,140,100'},${Math.min(0.45, G.flash)})`;
     ctx.fillRect(0, 0, W, H);
   }
   ctx.restore();

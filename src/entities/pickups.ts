@@ -1,3 +1,4 @@
+import { run, runHero } from '../core/run';
 import { present } from '../core/presentation';
 import type { Pickup } from '../core/state-types';
 // Pickups: 엽전 and the in-play items (docs/combat-stats.md). They drop from kills: each pops up from where the enemy
@@ -76,8 +77,8 @@ export function dropLoot(x: number, y: number, coins: number, items = true) {
   if (!items || random() >= BASELINE.itemDrop.chance * (1 + factor('dropPct'))) return;
   const kind = pickItem(random());
   addPickup(kind, x, y);
-  G.state.drops[kind]++;
-  if (kind === 'hyper') G.state.hyperDrops++;
+  run().drops[kind]++;
+  if (kind === 'hyper') run().hyperDrops++;
 }
 /** the item a roll (0 to 1) picks by BASELINE.itemDrop.weights */
 export function pickItem(roll: number): (typeof ITEMS)[number] {
@@ -94,33 +95,33 @@ export function dropChestCoins(x: number, y: number) {
  *  complete). Its picture is in render/projectiles.ts. */
 const TAKE: Record<PickupKind, (p: Pickup) => void> = {
   coin: p => {
-    G.state.coins++;
+    run().coins++;
     addScore(COIN_SCORE);
     emit('coin', { n: 1 });
-    if (G.state.coins % 3 === 0) tone(1400 + (G.state.coins % 5) * 100, 0.045, 'sine', 0.045, 1800);
+    if (run().coins % 3 === 0) tone(1400 + (run().coins % 5) * 100, 0.045, 'sine', 0.045, 1800);
     if (!present.pfx('collect', p.x, p.y + 40, { palette: COIN })) present.burst(p.x, p.y, '#ffdf87', 3, 60);
   },
   magnet: () => {
-    G.state.magnet = ITEM_SECONDS;
-    present.ring(G.player.x, G.player.y, '#8fe3b0', 10, 170, 0.4);
+    run().magnet = ITEM_SECONDS;
+    present.ring(runHero().x, runHero().y, '#8fe3b0', 10, 170, 0.4);
     chime();
   },
   double: () => {
-    G.state.double = doubleSeconds();
-    present.ring(G.player.x, G.player.y, '#ffd36e', 10, 170, 0.4);
+    run().double = doubleSeconds();
+    present.ring(runHero().x, runHero().y, '#ffd36e', 10, 170, 0.4);
     chime();
   },
   dual: () => {
-    G.state.dual = ITEM_SECONDS + factor('dualSeconds');
-    present.ring(G.player.x, G.player.y, '#ff9a7a', 10, 170, 0.4);
+    run().dual = ITEM_SECONDS + factor('dualSeconds');
+    present.ring(runHero().x, runHero().y, '#ff9a7a', 10, 170, 0.4);
     chime();
   },
   hyper: () => {
-    G.state.hyper = Math.max(G.state.hyper, hyperSeconds(BASELINE.hyper.seconds));
-    G.player.inv = Math.max(G.player.inv, G.state.hyper + 0.6);
+    run().hyper = Math.max(run().hyper, hyperSeconds(BASELINE.hyper.seconds));
+    runHero().inv = Math.max(runHero().inv, run().hyper + 0.6);
     G.hazards = [];
     G.flash = 0.22;
-    present.ring(G.player.x, G.player.y, '#c5f9ff', 10, 200, 0.45);
+    present.ring(runHero().x, runHero().y, '#c5f9ff', 10, 200, 0.45);
     tone(160, 0.65, 'sawtooth', 0.14, 700);
   },
 };

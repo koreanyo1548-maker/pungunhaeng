@@ -1,5 +1,6 @@
 // The stage's numbers, as the rules ask them (2026-12-04, docs/refactor-audit.md 5단계: split from app/flow.ts,
 // which runs the run's lifecycle and calls the lobby, result and HUD; the rules ask these and no more).
+import { run } from '../core/run';
 import { G } from '../core/context';
 import { clamp } from '../core/math';
 import { BASELINE, tierHealth } from '../data/baseline';
@@ -20,7 +21,7 @@ export function region() {
 export const skyStage = () => !!G.state && G.mode !== 'title' && region().world === 2;
 /** stage number as difficulty: 0 on stage 1, about 1.8 on stage 6 */
 export function difficulty() {
-  return Math.log2(G.state.stage + 1) - 1;
+  return Math.log2(run().stage + 1) - 1;
 }
 /** metres to run before the boss */
 export function stageDistance() {

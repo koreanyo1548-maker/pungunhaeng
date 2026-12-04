@@ -1,3 +1,4 @@
+import { run } from '../core/run';
 import { applyStartTraits } from '../systems/hero-effects';
 import { rollElite } from '../systems/elite';
 // Run flow as a scene state machine. Every screen of a run is a scene. A scene only reports that it finished
@@ -34,7 +35,7 @@ export function go(scene: Scene, arg?: any): void {
     case 'hero': {
       // the hero shown in the lobby (2026-11-30: no 영웅 고르기 screen any more)
       const hero = lobbyHero();
-      G.state.hero = hero;
+      run().hero = hero;
       profile.formation = [hero];
       saveProfile();
       return done('hero');
@@ -53,7 +54,7 @@ export function go(scene: Scene, arg?: any): void {
 /** A scene reports that it finished; the transition is decided here. */
 export function done(scene: Scene, outcome?: any): void {
   switch (scene) {
-    case 'hero': // the hero is set (G.state.hero)
+    case 'hero': // the hero is set (run().hero)
       applyStartTraits();
       rollElite();
       return go('stage');

@@ -1,6 +1,7 @@
 // Enemies each frame (app/loop.ts): the boss's own cycle, the 정예 적's path, rows coming down, and what happens
 // when one reaches the hero: a touch hurts, passing close is a 스침 (원근: at the hero's face, systems/plane.ts; 탑뷰:
 // the old boxes). (Split from app/loop.ts, 2026-12-04.)
+import { run, runHero } from '../core/run';
 import { region } from './stage-info';
 import { G } from '../core/context';
 import { H } from '../core/dom';
@@ -17,7 +18,7 @@ import { viewRules } from './view-rules';
 export function updateEnemies(dt: number): boolean {
   const descent = region().gentleRows ? BASELINE.s1Descent : BASELINE.descent,
     // 필살기 타임 스톱: every enemy and the boss stand still (they can still be hit, and touched)
-    frozen = G.state.timeStop > 0;
+    frozen = run().timeStop > 0;
   for (const e of G.enemies) {
     if (e.dead) continue;
     e.hit = Math.max(0, e.hit - dt);
@@ -35,10 +36,10 @@ export function updateEnemies(dt: number): boolean {
       continue;
     }
     if (!frozen) {
-      e.y += dt * descent * descentFactor() * (G.state.hyper > 0 ? BASELINE.hyper.descent : 1);
-      if (region().rowSway) e.x = e.baseX + Math.sin(G.state.stageTime * 1.1 + e.row) * 10;
+      e.y += dt * descent * descentFactor() * (run().hyper > 0 ? BASELINE.hyper.descent : 1);
+      if (region().rowSway) e.x = e.baseX + Math.sin(run().stageTime * 1.1 + e.row) * 10;
     }
-    if (G.state.hyper > 0 && e.y > G.player.y - 220) {
+    if (run().hyper > 0 && e.y > runHero().y - 220) {
       kill(e, true);
       continue;
     }

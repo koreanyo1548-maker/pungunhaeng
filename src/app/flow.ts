@@ -1,3 +1,4 @@
+import { run } from '../core/run';
 import { resetFx } from '../render/fx-state';
 import { lobbyStage, lobbyStageOpen, showLobby } from '../ui/lobby';
 import { createRunState, createPlayer, createRunTransient } from '../core/run-state';
@@ -57,13 +58,13 @@ export function start() {
   // Everything a run takes from the profile, fixed for the whole run (see core/profile.ts).
   const meta = metaSnapshot();
   G.state = createRunState(meta);
-  G.player = createPlayer(W, PLAYER_Y, () => G.state.heroHealth[G.state.hero]);
+  G.player = createPlayer(W, PLAYER_Y, () => run().heroHealth[run().hero]);
   $('toast').classList.remove('show');
   showBest();
   syncHUD();
   tone(440, 0.2, 'triangle', 0.2, 880);
   // the stage on the lobby card, then the hero of the run
-  G.state.stage = lobbyStage();
+  run().stage = lobbyStage();
   go('hero');
 }
 export function pause() {
@@ -88,40 +89,40 @@ export function end(victory = false) {
   if (G.mode !== 'play') return;
   G.mode = 'result';
   G.banner = null;
-  G.state.victory = victory;
-  if (victory) G.state.score += VICTORY_SCORE;
+  run().victory = victory;
+  if (victory) run().score += VICTORY_SCORE;
   // 정산 (systems/score.ts): the share of the 기준 점수 adds to the 엽전 left, which go to the bank with the clear
   // bonus; beating the boss opens the next stage. (2026-11: the 정 score bonus and the 사 엽전 bonus went with 정·사.)
-  G.state.baseScore = Math.round(G.state.score);
-  const b = runBonus(G.state.score, G.state.stage);
+  run().baseScore = Math.round(run().score);
+  const b = runBonus(run().score, run().stage);
   // 거리 점수 보너스 (a factor): a share of the distance run, in metres
-  const distanceBonus = Math.floor(G.state.distance * factor('distanceScorePct'));
-  G.state.score = Math.round(G.state.score) + distanceBonus;
-  const record = G.state.score > profile.best;
-  if (record) profile.best = Math.floor(G.state.score);
-  const kept = settle(G.state.coins, false, b.coinBonus),
-    banked = settle(G.state.coins, victory, b.coinBonus),
+  const distanceBonus = Math.floor(run().distance * factor('distanceScorePct'));
+  run().score = Math.round(run().score) + distanceBonus;
+  const record = run().score > profile.best;
+  if (record) profile.best = Math.floor(run().score);
+  const kept = settle(run().coins, false, b.coinBonus),
+    banked = settle(run().coins, victory, b.coinBonus),
     pct = (v: number) => Math.round(v * 100) + '%';
   // beating the boss opens the next stage (the lobby shows it)
-  if (victory) openNextStage(G.state.stage);
+  if (victory) openNextStage(run().stage);
   profile.coins += banked;
   saveProfile();
   // the result (docs/meta-progression-plan.md): the title, the score and the 엽전 banked, each with its bonuses
   const row = (label: string, value: string) => `<div class="result-row"><span>${label}</span><b>${value}</b></div>`;
-  const left = G.state.coins,
+  const left = run().coins,
     fromTier = kept - left;
   $('resultTitle').textContent = victory ? '승리' : '전투 종료';
   $('newRecord').classList.toggle('hidden', !record);
   $('scoreRows').innerHTML =
-    row('기본 점수', fmt(G.state.baseScore)) + (distanceBonus ? row('거리 점수 보너스', '+' + fmt(distanceBonus)) : '');
-  $('finalScore').textContent = fmt(G.state.score);
+    row('기본 점수', fmt(run().baseScore)) + (distanceBonus ? row('거리 점수 보너스', '+' + fmt(distanceBonus)) : '');
+  $('finalScore').textContent = fmt(run().score);
   $('coinRows').innerHTML =
     row('획득 골드', fmt(left)) +
     (b.tier ? row(`기준 점수 달성 +${pct(b.tier)}`, `+${fmt(fromTier)}`) : '') +
     (banked > kept ? row('보스 처치', `+${fmt(banked - kept)}`) : '');
   $('bankedCoins').textContent = fmt(banked);
   // the 장비 상자 won from the 정예 적 open now (kept even when the run is lost)
-  const won = Array.from({ length: G.state.elite?.boxes ?? 0 }, () => openBox('elite'));
+  const won = Array.from({ length: run().elite?.boxes ?? 0 }, () => openBox('elite'));
   $('gearSection').classList.toggle('hidden', !won.length);
   ($('gearBoxIcon') as HTMLImageElement).src = gearBoxPicture();
   $('gearRows').innerHTML = won
@@ -158,7 +159,7 @@ export function beginStage() {
   const r = region();
   // the looping glows behind 죽창 and 운석 are rendered to frames once (render/glows.ts)
   prepareGlows();
-  announce('S' + G.state.stage + ' · ' + r.name, josa(r.boss, '을', '를') + ' 찾아서', r.hint, r.color, 2.4);
+  announce('S' + run().stage + ' · ' + r.name, josa(r.boss, '을', '를') + ' 찾아서', r.hint, r.color, 2.4);
   chime();
   syncHUD();
 }

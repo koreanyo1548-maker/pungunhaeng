@@ -25,6 +25,7 @@
 //
 // The default view uses the painted airborne sky (render/sky.ts). The projection below remains
 // the combat coordinate plane; there is no visible ground. Top view retains its original scenery.
+import { run, runHero } from '../core/run';
 import { G } from '../core/context';
 import { drawSky } from './sky';
 
@@ -158,7 +159,7 @@ export function atPickup(pk: { x: number; y: number; life: number }, draw: () =>
 
 /** Draws the hero (and what stays on it) at its projected place, as a thing (WORLD). */
 export function atHero(draw: () => void) {
-  atWorld(G.player.x, G.player.y, draw);
+  atWorld(runHero().x, runHero().y, draw);
 }
 
 /** A copy of the list ordered far to near (the game's own list is never reordered). */
@@ -243,7 +244,7 @@ export function projectBackground() {
 /** streaks out from the vanishing point of the floor's lines (screen (240, −404)): a few faint ones while running,
  *  many bright fast ones in 무아지경 */
 function drawSpeedLines(horizon: number) {
-  const hyper = G.mode === 'play' && G.state.hyper > 0,
+  const hyper = G.mode === 'play' && run().hyper > 0,
     n = hyper ? 40 : 12,
     vx = W / 2,
     vy = TOP - (PY - TOP) * (SX0 / (1 - SX0)),

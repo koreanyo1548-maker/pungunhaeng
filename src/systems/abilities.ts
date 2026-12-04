@@ -1,3 +1,4 @@
+import { run, runHero } from '../core/run';
 import type { SkillDef } from '../data/skills';
 import { present } from '../core/presentation';
 import { withSkill } from '../core/skill-context';
@@ -12,11 +13,11 @@ import type { SkillInstance } from '../core/state-types';
 // the 근접 ×3 line, every 10th kill of a 연속 처치), tick skills on their period while the stage fights, and aura
 // skills (어검진) every frame while it fights; 어검진's clock (systems/skill-state.ts) runs only then.
 export { hasSkill } from './skill-state';
-const fighting = () => ['flight', 'boss'].includes(G.state.phase);
+const fighting = () => ['flight', 'boss'].includes(run().phase);
 
 export function trig(type: SkillDef['trig'], data = {}) {
   if (!G.state) return;
-  for (const s of [...G.state.skills]) {
+  for (const s of [...run().skills]) {
     const d = SKILLS[s.id];
     if (d.trig !== type || G.time < (s.ready || 0)) continue;
     executeSkill(s, cooldown(d, s.level), () => d.fx?.(data, s.level, s));
@@ -25,7 +26,7 @@ export function trig(type: SkillDef['trig'], data = {}) {
 export function updateSkills(dt: number) {
   present.ageStrikes(dt);
   if (!fighting()) return;
-  for (const s of [...G.state.skills]) {
+  for (const s of [...run().skills]) {
     const d = SKILLS[s.id];
     if (d.trig === 'aura') {
       s.clock = (s.clock ?? 0) + dt;
@@ -38,11 +39,11 @@ export function updateSkills(dt: number) {
 }
 /** A 권능 chosen: a new one (level 1), or the next level of one held. It lasts for the run. */
 export function learn(id: SkillId) {
-  const held = G.state.skills.find(s => s.id === id);
+  const held = run().skills.find(s => s.id === id);
   if (held) {
     held.level = Math.min(SKILL_LEVEL_MAX, held.level + 1);
     present.resetCallout(held);
-  } else G.state.skills.push({ id, level: 1 });
+  } else run().skills.push({ id, level: 1 });
   present.queueSkillLearn(id);
   present.syncHUD();
 }
@@ -63,7 +64,7 @@ function performSkill(s: SkillInstance, fn: () => void): boolean {
   withSkill(id, fn);
   if (d.needsTarget && !hasTarget) return false;
   present.skillCallout(s);
-  if (!d.ownCue) present.skillCue(id, G.player.x, G.player.y - 45, 115);
+  if (!d.ownCue) present.skillCue(id, runHero().x, runHero().y - 45, 115);
   return true;
 }
 

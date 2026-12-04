@@ -1,4 +1,5 @@
 /** Painted six-frame sequences. Black atlases are intentional additive light passes, not masks. */
+import { run, runHero } from '../core/run';
 import { atHero, atReach, atWorld } from './perspective';
 import { SKILLS } from '../data/skills';
 import { G } from '../core/context';
@@ -113,7 +114,7 @@ export function skillBurst(id: string, x: number, y: number, size: number, durat
     duration,
     impact: false,
     follow: false,
-    stage: G.state.stage,
+    stage: run().stage,
   });
   screenWash(x, y, color, duration * 0.8, 0.34);
 }
@@ -168,7 +169,7 @@ export function skillCue(
     impact,
     follow,
     area,
-    stage: G.state.stage,
+    stage: run().stage,
   });
   return true;
 }
@@ -183,19 +184,19 @@ export function updateSkillAnimations(dt: number) {
     const c = cues[i];
     if (c.age >= c.duration || c.stage !== G.state?.stage) cues.splice(i, 1);
   }
-  if (!G.player || !G.state || G.player.hp <= 0 || ['title', 'result', 'choice'].includes(G.mode)) {
+  if (!G.player || !G.state || runHero().hp <= 0 || ['title', 'result', 'choice'].includes(G.mode)) {
     cues.length = 0;
     washes.length = 0;
     auras.clear();
     return;
   }
-  if (G.mode === 'play' && ['flight', 'boss'].includes(G.state.phase)) {
+  if (G.mode === 'play' && ['flight', 'boss'].includes(run().phase)) {
     // a 권능 just learned or raised shows itself once at the hero
-    for (const id of learned.splice(0)) skillCue(id, G.player.x, G.player.y, 110);
+    for (const id of learned.splice(0)) skillCue(id, runHero().x, runHero().y, 110);
   }
   for (const [id, a] of auras)
-    if (G.time >= a.end || !['flight', 'boss'].includes(G.state.phase)) {
-      skillCue(id, G.player.x, G.player.y, a.size, true);
+    if (G.time >= a.end || !['flight', 'boss'].includes(run().phase)) {
+      skillCue(id, runHero().x, runHero().y, a.size, true);
       auras.delete(id);
     }
 }
@@ -215,8 +216,8 @@ export function drawSkillAnimations() {
           : c.impact
             ? 3 + Math.min(2, Math.floor(t * 3))
             : Math.min(5, Math.floor(t * 6));
-    const x = c.follow ? G.player.x : c.x,
-      y = c.follow ? G.player.y - 25 : c.y;
+    const x = c.follow ? runHero().x : c.x,
+      y = c.follow ? runHero().y - 25 : c.y;
     // (원근, core/view.ts: an area burst is how far it reaches; any other is an effect, sized as things are)
     (c.area ? atReach : atWorld)(x, y, () =>
       drawSkillFrame(
@@ -232,9 +233,9 @@ export function drawSkillAnimations() {
       ),
     );
   }
-  if (G.player?.hp <= 0 || !G.state || !['flight', 'boss'].includes(G.state.phase)) return;
+  if (G.player?.hp <= 0 || !G.state || !['flight', 'boss'].includes(run().phase)) return;
   const f = reduced ? 2 : [1, 2, 3, 2][Math.floor(G.time * 6) % 4];
-  for (const [id, a] of auras) atHero(() => drawSkillFrame(id, f, G.player.x, G.player.y, a.size, 0.38));
+  for (const [id, a] of auras) atHero(() => drawSkillFrame(id, f, runHero().x, runHero().y, a.size, 0.38));
 }
 /** heroes' basic shots are drawn this many times their old size (data/tune.ts `basicShot`) */
 export const BASIC_SHOT_ART = TUNE.basicShot.art;

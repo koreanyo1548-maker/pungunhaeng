@@ -3,6 +3,7 @@
 // its old boxes and distances. Both keep the same promise (ViewRules), so the game asks `viewRules` and never which
 // view it is in. Drawing has its own one place (render/perspective.ts: atWorld, atReach …).
 // (For a later mode that picks the view in the lobby: the view is chosen once, here and in core/view.ts.)
+import { runHero } from '../core/run';
 import type { Enemy, Foe, Hazard, Pickup } from '../core/state-types';
 import { G } from '../core/context';
 import { BOSS_Y, H } from '../core/dom';
@@ -41,13 +42,13 @@ const PERSPECTIVE: ViewRules = {
   id: 'ref',
   bodyHits: (e, prevY) => atPlane(prevY, e.y) && touches(e.x, enemyFace(e)),
   enemyContact(e, prevY) {
-    if (G.player.hp <= 0 || !atPlane(prevY, e.y)) return null;
+    if (runHero().hp <= 0 || !atPlane(prevY, e.y)) return null;
     const f = enemyFace(e);
     if (touches(e.x, f)) return 'touch';
     return !e.grazed && brushes(e.x, f, grazeReach()) ? 'graze' : null;
   },
   hazardContact(h, prevY) {
-    if (h.dead || G.player.hp <= 0 || !atPlane(prevY, h.y)) return null;
+    if (h.dead || runHero().hp <= 0 || !atPlane(prevY, h.y)) return null;
     const f = hazardFace(h);
     if (touches(h.x, f)) return 'touch';
     return !h.grazed && brushes(h.x, f, grazeReach()) ? 'graze' : null;
@@ -71,29 +72,29 @@ const PERSPECTIVE: ViewRules = {
 const TOP: ViewRules = {
   id: 'top',
   bodyHits: e =>
-    Math.abs(G.player.x - e.x) < enemyR(e) + heroR(10) && Math.abs(G.player.y - e.y) < enemyR(e) + heroR(12),
+    Math.abs(runHero().x - e.x) < enemyR(e) + heroR(10) && Math.abs(runHero().y - e.y) < enemyR(e) + heroR(12),
   enemyContact(e) {
     // 스침: an enemy passing close beside the player (not touching) counts once. Between two enemies of a row both
     // count, so slipping through a gap is two.
     if (
       !e.grazed &&
-      G.player.hp > 0 &&
-      Math.abs(e.y - G.player.y) < enemyR(e) + heroR(12) &&
-      Math.abs(e.x - G.player.x) >= enemyR(e) + heroR(10) &&
-      Math.abs(e.x - G.player.x) < enemyR(e) + heroR(10) + heroR(TUNE.grazeRadius * grazeReach() * 1.15)
+      runHero().hp > 0 &&
+      Math.abs(e.y - runHero().y) < enemyR(e) + heroR(12) &&
+      Math.abs(e.x - runHero().x) >= enemyR(e) + heroR(10) &&
+      Math.abs(e.x - runHero().x) < enemyR(e) + heroR(10) + heroR(TUNE.grazeRadius * grazeReach() * 1.15)
     )
       return 'graze';
     return TOP.bodyHits(e, e.y) ? 'touch' : null;
   },
   hazardContact(h) {
     const body = heroR(10),
-      d = Math.hypot(h.x - G.player.x, h.y - G.player.y);
+      d = Math.hypot(h.x - runHero().x, h.y - runHero().y);
     if (
       !h.grazed &&
       !h.dead &&
       d >= h.r + body &&
       d < h.r + body + heroR(TUNE.grazeRadius * grazeReach()) &&
-      G.player.hp > 0
+      runHero().hp > 0
     )
       return 'graze';
     return !h.dead && d < h.r + body ? 'touch' : null;

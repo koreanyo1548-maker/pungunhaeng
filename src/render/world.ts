@@ -1,3 +1,4 @@
+import { run } from '../core/run';
 import type { Footprint } from './fx-state';
 import { FX } from './fx-state';
 import { atWorld, perspectiveOn } from './perspective';
@@ -48,7 +49,7 @@ export function background() {
     }
     ctx.restore();
   }
-  const hyper = G.mode === 'play' && G.state.hyper > 0;
+  const hyper = G.mode === 'play' && run().hyper > 0;
   ctx.strokeStyle = hyper ? '#d6ffeaaa' : tier === 0 ? '#efdcab30' : '#e5fff52d';
   ctx.lineWidth = hyper ? 2 : 1;
   for (let i = 0; i < (hyper ? 28 : 9); i++) {

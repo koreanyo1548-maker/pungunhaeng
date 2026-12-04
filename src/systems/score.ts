@@ -4,6 +4,7 @@
 //   invincible bot (BASELINE.referenceScore, before 공명). A run's share of it sets the 엽전 bonus.
 // - 정산: reaching 100/150/200% of the 기준 점수 adds 10/20/30% to the 엽전 banked (ACHIEVE_TIERS).
 //   (2026-11: the 정 score bonus and the 사 엽전 bonus were removed with 정·사.)
+import { run } from '../core/run';
 import { G } from '../core/context';
 import { BASELINE, runSpeed, stageDifficulty } from '../data/baseline';
 
@@ -36,7 +37,7 @@ export { runSpeed, stageDifficulty };
 
 /** Adds score; 점수 두 배 doubles it while it runs. */
 export function addScore(points: number) {
-  G.state.score += points * (G.state.double > 0 ? 2 : 1);
+  run().score += points * (run().double > 0 ? 2 : 1);
 }
 
 /** The end-of-run bonus for a score on a stage. */

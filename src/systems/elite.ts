@@ -6,6 +6,7 @@
 // the hero, then goes on down out of the bottom of the screen; touching it is a hit. Every hit takes one of its health, whatever the damage, so what
 // counts is how often it is hit. Caught, it gives a 장비 상자 at once, opened on the result screen. Rows keep coming
 // while it is out. Gameplay random only.
+import { run } from '../core/run';
 import { present } from '../core/presentation';
 import { viewRules } from './view-rules';
 import { G } from '../core/context';
@@ -35,7 +36,7 @@ export function eliteStep(rolls: number[], bonus = 0): number {
 }
 /** Where this run's 정예 적 comes: rolled once, when the party is set (the same number of rolls every run). */
 export function rollElite() {
-  const s = G.state,
+  const s = run(),
     rolls = E().chances.map(() => random()),
     where = random(),
     step = eliteStep(rolls, factor('eliteChance'));
@@ -45,9 +46,9 @@ export function rollElite() {
 /** Brings the 정예 적 out when its distance is reached (during the flight, never during a 운석 소나기: it waits for
  *  the shower to end); moves a won box to the hero. */
 export function updateElite(dt: number) {
-  const el = G.state.elite;
+  const el = run().elite;
   if (el?.fly && (el.fly.t += dt) > BOX_FLY) el.fly = undefined;
-  if (!el || el.out || el.at < 0 || G.state.phase !== 'flight' || G.state.distance < el.at || showerOn()) return;
+  if (!el || el.out || el.at < 0 || run().phase !== 'flight' || run().distance < el.at || showerOn()) return;
   el.out = true;
   const hp = E().health,
     x = rnd(150, W - 150);
@@ -106,7 +107,7 @@ export function moveElite(e: Enemy, dt: number): boolean {
 
 /** The 정예 적 is caught: a 장비 상자 (opened on the result screen). */
 export function catchElite(e: Foe) {
-  const el = G.state.elite!;
+  const el = run().elite!;
   el.caught = true;
   el.boxes++;
   addScore(E().score);

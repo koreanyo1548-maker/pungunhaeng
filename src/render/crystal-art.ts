@@ -4,6 +4,7 @@
 //   - when it is killed, the crystal flies to the hero on a curve and bursts there (CRYSTAL_FLIGHT s).
 // The crystal is taken the moment the enemy dies; its 권능 choice opens when the flight ends (systems/crystal.ts). The
 // curve's random bend uses the effect stream. Until the art has loaded, the old shapes are drawn in code.
+import { runHero } from '../core/run';
 import type { Foe } from '../core/state-types';
 import { G } from '../core/context';
 import { ctx, reduced } from '../core/dom';
@@ -86,17 +87,17 @@ export function updateCrystalFlights(dt: number) {
     if (f.age >= CRYSTAL_FLIGHT) {
       flights.splice(i, 1);
       if (!G.player) continue;
-      ring(G.player.x, G.player.y, CRYSTAL_COLOR, 12, 110, 0.45);
-      ring(G.player.x, G.player.y, '#efe6ff', 6, 70, 0.3);
-      burst(G.player.x, G.player.y - 10, CRYSTAL_COLOR, reduced ? 6 : 14, 220);
+      ring(runHero().x, runHero().y, CRYSTAL_COLOR, 12, 110, 0.45);
+      ring(runHero().x, runHero().y, '#efe6ff', 6, 70, 0.3);
+      burst(runHero().x, runHero().y - 10, CRYSTAL_COLOR, reduced ? 6 : 14, 220);
     }
   }
 }
 
 /** where a flight is at time t (0 to 1): a curve from the enemy to the hero, easing in as it closes */
 function flightAt(f: Flight, t: number) {
-  const tx = G.player.x,
-    ty = G.player.y - 10,
+  const tx = runHero().x,
+    ty = runHero().y - 10,
     k = t * t * (3 - 2 * t),
     // the bend: sideways at the start, none at the end
     side = Math.sin(Math.PI * t) * 70 * f.bend;

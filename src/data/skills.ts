@@ -1,3 +1,4 @@
+import { runHero } from '../core/run';
 import type { BranchId } from './branches';
 import { bossR, enemyR, heroR } from '../core/view';
 import { G } from '../core/context';
@@ -76,8 +77,8 @@ export function swordPositions(L: number, angle: number) {
   return Array.from({ length: n }, (_, i) => {
     const a = angle + (i * Math.PI * 2) / n;
     return {
-      x: G.player.x + Math.cos(a) * EOGEOM.radius,
-      y: G.player.y - 10 + Math.sin(a) * EOGEOM.radius,
+      x: runHero().x + Math.cos(a) * EOGEOM.radius,
+      y: runHero().y - 10 + Math.sin(a) * EOGEOM.radius,
       a,
     };
   });
@@ -95,7 +96,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     fx: (_, L) => {
       const n = at(GITAN.shots, L);
       for (let i = 0; i < n; i++)
-        fireShot(G.player.x, G.player.y - 30, (i - (n - 1) / 2) * 160, D() * GITAN.power, {
+        fireShot(runHero().x, runHero().y - 30, (i - (n - 1) / 2) * 160, D() * GITAN.power, {
           kind: 'orb',
           color: BR.gi.color,
           homing: true,
@@ -111,7 +112,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     cd: () => TAEGUK.every,
     effect: L => `${TAEGUK.every}초마다 큰 추적탄 · 위력 ${pct(at(TAEGUK.power, L))}`,
     fx: (_, L) =>
-      fireShot(G.player.x, G.player.y - 30, 0, D() * at(TAEGUK.power, L), {
+      fireShot(runHero().x, runHero().y - 30, 0, D() * at(TAEGUK.power, L), {
         kind: 'orb',
         color: BR.yu.color,
         homing: true,
@@ -137,7 +138,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     fx: (_, L) => {
       const n = JANYOUNG.shots;
       for (let i = 0; i < n; i++)
-        fireShot(G.player.x + (i - (n - 1) / 2) * 12, G.player.y - 25, 0, D() * at(JANYOUNG.power, L), {
+        fireShot(runHero().x + (i - (n - 1) / 2) * 12, runHero().y - 25, 0, D() * at(JANYOUNG.power, L), {
           kind: 'qi',
           color: BR.yu.color,
         });
@@ -209,7 +210,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     cd: L => at(GWANCHANG.every, L),
     effect: L => `${at(GWANCHANG.every, L)}초마다 정면으로 관통 창 · 위력 ${pct(GWANCHANG.power)}`,
     fx: () =>
-      fireShot(G.player.x, G.player.y - 42, 0, D() * GWANCHANG.power, {
+      fireShot(runHero().x, runHero().y - 42, 0, D() * GWANCHANG.power, {
         kind: 'gang',
         pierce: true,
         w: 16,

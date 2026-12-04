@@ -1,3 +1,4 @@
+import { run, runHero } from '../core/run';
 import type { Foe } from '../core/state-types';
 import { HEROES } from '../data/heroes';
 import { FX } from './fx-state';
@@ -139,28 +140,28 @@ export function drawHeroSprite(pose: number, x: number, y: number, angle = 0, al
   ctx.restore();
 }
 export function drawMartialPlayer() {
-  if (G.player.hp <= 0) return;
+  if (runHero().hp <= 0) return;
   const tier = movementTier(),
-    hop = tier === 1 ? Math.max(0, Math.sin(G.state.jumpPhase)) * 12 : 0,
-    bob = tier === 0 ? Math.sin(G.state.runPhase * 2) * 1.5 : Math.sin(G.time * 5) * 2;
+    hop = tier === 1 ? Math.max(0, Math.sin(run().jumpPhase)) * 12 : 0,
+    bob = tier === 0 ? Math.sin(run().runPhase * 2) * 1.5 : Math.sin(G.time * 5) * 2;
   if (!perspectiveView) {
     ctx.save();
     ctx.fillStyle = tier === 2 ? '#14364133' : '#1a322951';
     ctx.beginPath();
-    ctx.ellipse(G.player.x, G.player.y + 40, 22 - hop * 0.45, 7 - hop * 0.12, 0, 0, Math.PI * 2);
+    ctx.ellipse(runHero().x, runHero().y + 40, 22 - hop * 0.45, 7 - hop * 0.12, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
   for (const a of FX.afterimages) drawHeroSprite(a.pose, a.x, a.y, a.angle, (a.life / a.total) * 0.32, true);
   ctx.save();
-  if (G.player.inv > 0 && G.state.hyper <= 0) ctx.globalAlpha = 0.6 + Math.abs(Math.sin(G.time * 20)) * 0.4;
+  if (runHero().inv > 0 && run().hyper <= 0) ctx.globalAlpha = 0.6 + Math.abs(Math.sin(G.time * 20)) * 0.4;
   if (tier === 1 && !perspectiveView) {
     ctx.save();
     ctx.strokeStyle = '#e1fdd6';
     ctx.globalAlpha *= 0.36 * (1 - hop / 16);
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(G.player.x, G.player.y + 39, 29, 9, 0, 0, Math.PI * 2);
+    ctx.ellipse(runHero().x, runHero().y + 39, 29, 9, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
@@ -171,18 +172,18 @@ export function drawMartialPlayer() {
     ctx.lineWidth = 2;
     for (const side of [-1, 1]) {
       ctx.beginPath();
-      ctx.moveTo(G.player.x + side * 14, G.player.y + 20);
+      ctx.moveTo(runHero().x + side * 14, runHero().y + 20);
       ctx.quadraticCurveTo(
-        G.player.x + side * 27,
-        G.player.y + 60,
-        G.player.x + side * 12 + Math.sin(G.time * 8) * 7,
-        G.player.y + 95,
+        runHero().x + side * 27,
+        runHero().y + 60,
+        runHero().x + side * 12 + Math.sin(G.time * 8) * 7,
+        runHero().y + 95,
       );
       ctx.stroke();
     }
     ctx.restore();
   }
-  if (G.state.hyper > 0) {
+  if (run().hyper > 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     ctx.strokeStyle = '#ffdf8b';
@@ -190,7 +191,7 @@ export function drawMartialPlayer() {
     ctx.shadowColor = '#ffe7a1';
     ctx.shadowBlur = 18;
     ctx.beginPath();
-    ctx.ellipse(G.player.x, G.player.y, 53, 72, Math.sin(G.time * 3) * 0.2, 0, Math.PI * 2);
+    ctx.ellipse(runHero().x, runHero().y, 53, 72, Math.sin(G.time * 3) * 0.2, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
@@ -198,25 +199,25 @@ export function drawMartialPlayer() {
     ctx.save();
     ctx.shadowColor = '#bff8ea';
     ctx.shadowBlur = 14;
-    drawVfxSprite(projectileArt[1], G.player.x, G.player.y + 46, 50, 156, Math.PI / 2 + G.player.tilt * 0.4, 1);
+    drawVfxSprite(projectileArt[1], runHero().x, runHero().y + 46, 50, 156, Math.PI / 2 + runHero().tilt * 0.4, 1);
     ctx.restore();
     ctx.save();
     ctx.globalAlpha *= 0.35;
     ctx.strokeStyle = '#c9fff1';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(G.player.x - 50, G.player.y + 46);
-    ctx.lineTo(G.player.x + 50, G.player.y + 46);
+    ctx.moveTo(runHero().x - 50, runHero().y + 46);
+    ctx.lineTo(runHero().x + 50, runHero().y + 46);
     ctx.stroke();
     ctx.restore();
   }
-  drawHeroSprite(heroPose(), G.player.x, G.player.y + bob - hop, G.player.tilt * (tier === 2 ? 0.65 : 1.5));
-  if (G.player.swing > 0 && !HEROES[activeHeroId()].slime) {
-    const t = 1 - G.player.swing;
+  drawHeroSprite(heroPose(), runHero().x, runHero().y + bob - hop, runHero().tilt * (tier === 2 ? 0.65 : 1.5));
+  if (runHero().swing > 0 && !HEROES[activeHeroId()].slime) {
+    const t = 1 - runHero().swing;
     ctx.save();
-    ctx.translate(G.player.x, G.player.y - hop - 20);
+    ctx.translate(runHero().x, runHero().y - hop - 20);
     ctx.rotate(-0.5 + t * 0.9);
-    ctx.globalAlpha *= G.player.swing * 0.8;
+    ctx.globalAlpha *= runHero().swing * 0.8;
     ctx.strokeStyle = '#f8ffe2';
     ctx.shadowColor = '#7cebd1';
     ctx.shadowBlur = 12;
@@ -229,7 +230,7 @@ export function drawMartialPlayer() {
   // Center marker keeps the hit area readable through airborne poses.
   ctx.fillStyle = '#fff7cc';
   ctx.beginPath();
-  ctx.arc(G.player.x, G.player.y, 2.3, 0, Math.PI * 2);
+  ctx.arc(runHero().x, runHero().y, 2.3, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }

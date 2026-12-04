@@ -135,6 +135,11 @@
   - `src/app/`(새 층): 판을 이끄는 모듈 `loop.ts`(프레임 루프), `flow.ts`(판 시작·정지·끝·로비), `scene-flow.ts`(장면 순서). 이 층만 로비·결과·HUD·그리기를 부른다. 층: `core → data → 규칙(systems·entities) → 표현(render·ui·scenes) → app`.
   - 규칙 폴더(`systems/`, `entities/`, `data/`)에서 `render/`·`ui/`·`scenes/`를 가져오는 곳이 없다. 실행 중 순환 40 → 12.
   - `test:equiv` 9개 장면 SAME, `run-all.mjs` main과 같은 결과, `hero-kit.mjs` 통과.
+- **5단계 ③** (2026-12-04, 사용자 결정 "가벼운 방법"): `G`에서 그리기 전용 목록 떼기.
+  - `src/render/fx-state.ts` `FX`: 파편, 글자, 고리, 쓰러지는 적, 닿는 효과, 칠한 효과, 보스 잔상·이름표, 마무리 섬광, 주인공 잔상·발자국, 기둥 공격 그림. 종류마다 타입(전에는 `any[]`). 판 시작 때 비움(`app/flow.ts` `resetFx`).
+  - 규칙 코드가 넣던 것(잔상, 발자국, 발밑 먼지, 기둥 그림과 그 시간 흐름, 보스 잔상·이름표, 마무리)은 연출 포트(`present.*`)로, 같은 순간·같은 순서.
+  - `G`에는 게임 상태만 남는다(시간, 흔들림·섬광·히트스톱, 적·탄·운석·줍는 것, 줄, HUD 시계). 전면 분리는 하지 않음(50개 파일, 이득 작음).
+  - `test:equiv` 9개 장면 SAME, `run-all.mjs` main과 같은 결과, `skill-art.mjs`·`hero-kit.mjs` 통과(테스트가 `FX`를 보도록 고침).
 
 ## 5. 이번에 하지 않는 것
 

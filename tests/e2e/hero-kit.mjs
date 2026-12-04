@@ -53,6 +53,7 @@ try {
           'render/renderer',
           'app/loop',
           'ui/hud',
+          'render/fx-state',
         ].map(p => import('/src/' + p + '.ts')),
       )),
     );
@@ -72,7 +73,7 @@ try {
       G.time = 10;
       G.state.phase = 'flight';
       G.banner = null;
-      G.bossIntro = null;
+      M.FX.bossIntro = null;
       G.shots = [];
       G.enemies = [];
       G.hazards = [];

@@ -40,23 +40,24 @@ try {
             '/src/render/renderer.ts',
             '/src/render/pfx.ts',
             '/src/render/callout.ts',
+            '/src/render/fx-state.ts',
           ].map(p => import(p)),
         )),
       );
       while (!document.getElementById('stagePrev').disabled) document.getElementById('stagePrev').click(); // S1
       document.getElementById('start').click();
       // (출전 starts with the lobby's hero at once, 2026-11-30)
-      const { G } = M;
+      const { G, FX } = M;
       G.banner = null;
-      G.bossIntro = null;
+      FX.bossIntro = null;
       G.time = 10;
       G.state.phase = 'flight';
       window.resetArtCase = () => {
         M.clearSkillAnimations();
         M.clearPfx();
-        G.particles = [];
-        G.contactFX = [];
-        G.impacts = [];
+        FX.particles = [];
+        FX.contactFX = [];
+        FX.impacts = [];
         G.state.skills = [];
         G.state.bombs = 2;
         G.state.hyper = 0;
@@ -64,11 +65,11 @@ try {
         G.player.hp = 2;
         G.player.maxHp = 3;
         G.shots = [];
-        G.strikes = [];
+        FX.strikes = [];
         G.hazards = [];
-        G.labels = [];
-        G.paintedFX = [];
-        G.rings = [];
+        FX.labels = [];
+        FX.paintedFX = [];
+        FX.rings = [];
         G.mode = 'play';
         G.state.phase = 'flight';
         G.enemies = [
@@ -97,7 +98,7 @@ try {
     for (const id of ids) {
       const result = await page.evaluate(id => {
         resetArtCase();
-        const { G, SKILLS } = M;
+        const { G, SKILLS, FX } = M;
         M.learn(id);
         const d = SKILLS[id],
           e = G.enemies[0];
@@ -110,7 +111,7 @@ try {
           id,
           cues: M.skillAnimationSnapshot().cues.map(c => c.id),
           shots: G.shots.map(s => s.skill),
-          strikes: G.strikes.map(s => s.skill),
+          strikes: FX.strikes.map(s => s.skill),
           scope: M.visualSkill,
         };
       }, id);
@@ -120,7 +121,7 @@ try {
     }
     const lifecycle = await page.evaluate(() => {
       resetArtCase();
-      const { G } = M;
+      const { G, FX } = M;
       M.learn('art_cheonma');
       M.updateSkillAnimations(0); // the learning cue
       M.clearSkillAnimations();
@@ -128,7 +129,7 @@ try {
       // (천마군림 goes off on the 10th kill of a 연속 처치 since 2026-12-01)
       M.trig('combo', { combo: 10 });
       M.updateSkillAnimations(0);
-      const noTarget = M.skillAnimationSnapshot().cues.length + G.strikes.length;
+      const noTarget = M.skillAnimationSnapshot().cues.length + FX.strikes.length;
       M.clearSkillAnimations();
       return { noTarget, reset: M.skillAnimationSnapshot() };
     });

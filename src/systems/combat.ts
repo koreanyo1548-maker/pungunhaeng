@@ -60,8 +60,7 @@ function clearBlast() {
   G.state.blasting = false;
   const killed = G.state.kills - before;
   if (killed > 0) {
-    present.label(killed + '명 처치 · ' + G.state.combo + '연속', 240, 280, BR.gi.color, 20);
-    G.labels[G.labels.length - 1].delay = 0.75;
+    present.label(killed + '명 처치 · ' + G.state.combo + '연속', 240, 280, BR.gi.color, 20, 0.75);
   }
   emit('blast', { killed });
   present.skillBurst('blast', G.player.x, G.player.y - 40, 460, 0.85, '#7fe6cf');
@@ -153,7 +152,7 @@ export function column(x, dmg, color, w = 36, art = 'generic') {
   const target = G.enemies.find(e => Math.abs(e.x - x) < w + enemyR(e) && e.y > 0);
   // How long the strike stays on screen (display only; the damage above is already done).
   const show = art === 'rain' ? 0.6 : art === 'cheonma' ? 0.55 : 0.32;
-  G.strikes.push({ x, y: target?.y ?? 280, skill, w, color, art, life: show, total: show });
+  present.strike({ x, y: target?.y ?? 280, skill, w, color, art, life: show });
   tone(180, 0.18, 'sawtooth', 0.05, 90);
 }
 export function clearBullets(x, y, r) {

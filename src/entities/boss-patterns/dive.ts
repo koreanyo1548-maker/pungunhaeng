@@ -26,7 +26,7 @@ export const DIVE: BossPatternDef = {
   attacking: (e, dt) => {
     if (e.trailClock <= 0 && !reduced) {
       e.trailClock = 0.07;
-      G.bossTrails.push({ type: e.type, x: e.x, y: e.y, size: e.size, pose: 2, life: 0.28, total: 0.28 });
+      present.bossTrail({ type: e.type, x: e.x, y: e.y, size: e.size, pose: 2, life: 0.28 });
     }
     const prevY = e.y;
     e.y += dt * 920;

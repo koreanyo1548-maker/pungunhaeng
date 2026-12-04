@@ -1,3 +1,4 @@
+import { FX } from './fx-state';
 import { atWorld } from './perspective';
 import { G } from '../core/context';
 import { ctx, reduced } from '../core/dom';
@@ -8,7 +9,7 @@ import { pfx } from './pfx';
 export function contactFX(e, finishing = false) {
   const kind = e.rock ? 'stone' : e.rank >= 2 || e.boss ? 'armor' : 'slash';
   if (kind !== 'stone' && pfx(finishing ? 'kill' : kind === 'armor' ? 'armor' : 'hit', e.x, e.y + e.r * 0.15)) return;
-  const list = (G.contactFX ??= []);
+  const list = (FX.contactFX ??= []);
   if (list.length >= 64) list.shift();
   list.push({
     x: e.x,
@@ -27,13 +28,13 @@ export function contactFX(e, finishing = false) {
   });
 }
 export function updateContactFX(dt) {
-  G.contactFX ??= [];
-  for (const f of G.contactFX) f.life -= dt;
-  G.contactFX = G.contactFX.filter(f => f.life > 0);
+  FX.contactFX ??= [];
+  for (const f of FX.contactFX) f.life -= dt;
+  FX.contactFX = FX.contactFX.filter(f => f.life > 0);
 }
 export function drawContactFX() {
   // (원근 시점 테스트: each at its projected place, render/perspective.ts)
-  for (const f of G.contactFX || []) atWorld(f.x, f.y, () => drawContact(f));
+  for (const f of FX.contactFX || []) atWorld(f.x, f.y, () => drawContact(f));
 }
 function drawContact(f) {
   {

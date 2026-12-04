@@ -22,8 +22,7 @@ export function trig(type, data = {}) {
   }
 }
 export function updateSkills(dt) {
-  for (const s of G.strikes) s.life -= dt;
-  G.strikes = G.strikes.filter(s => s.life > 0);
+  present.ageStrikes(dt);
   if (!fighting()) return;
   for (const s of [...G.state.skills]) {
     const d = SKILLS[s.id];

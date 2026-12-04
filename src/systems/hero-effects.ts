@@ -2,13 +2,13 @@
 // from data/heroes.ts. Also the parts of the basic shot and of hits that 권능 change (홍련화, 그림자 분신).
 // (2026-11: the entry skills went with the party of two; 어검진, 홍련화, 그림자 분신 and 관창 became 권능.)
 // Gameplay rolls (critical hits) use the gameplay stream (rnd); looks use the effect stream.
+import { present } from '../core/presentation';
 import { G } from '../core/context';
 import { rnd } from '../core/math';
 import { HEROES } from '../data/heroes';
 import { TUNE } from '../data/tune';
 import { BASELINE } from '../data/baseline';
 import type { HeroId } from '../data/roster';
-import { burst, label, ring } from '../render/fx';
 import { D, aoe, clearBullets, fireShot } from './combat';
 import { activeHeroId, heroLevel } from './formation';
 import { factor, heroGearFactor } from './factors';
@@ -90,7 +90,7 @@ export function onComboKill() {
     vy: 760,
     color: HEROES.bicheon.color,
   });
-  ring(G.player.x, G.player.y - 20, HEROES.bicheon.color, 6, 46, 0.25);
+  present.ring(G.player.x, G.player.y - 20, HEROES.bicheon.color, 6, 46, 0.25);
 }
 
 // Critical hits: 홍련's trait rolls a chance. 필살기 never crits. (홍련화, the 권능 that made every hit critical, was
@@ -104,7 +104,7 @@ export function critical(e, damage: number): number {
   const mult = 2 + factor('critDamage');
   if (G.time - (G.state.critLabel ?? -1) > 0.12) {
     G.state.critLabel = G.time;
-    label('치명', e.x, e.y - 30, '#ff8fb0', 15);
+    present.label('치명', e.x, e.y - 30, '#ff8fb0', 15);
   }
   return damage * mult;
 }

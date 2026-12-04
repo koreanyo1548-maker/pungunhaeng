@@ -1,3 +1,4 @@
+import { present } from '../core/presentation';
 import type { Pickup } from '../core/state-types';
 // Pickups: 엽전 and the in-play items (docs/combat-stats.md). They drop from kills: each pops up from where the enemy
 // was, slows, then falls (PICKUP_FALL) and leaves the screen unless it is caught; only a magnet (황연청, the 자석
@@ -16,8 +17,7 @@ import { chime, tone } from '../core/audio';
 import { rnd } from '../core/math';
 import { W } from '../core/dom';
 import { random } from '../core/rng';
-import { burst, ring } from '../render/fx';
-import { pfx, ramp } from '../render/pfx';
+import { ramp } from '../core/color';
 import { hyperSeconds } from '../systems/hero-effects';
 import { factor } from '../systems/factors';
 import { COIN_SCORE, addScore } from '../systems/score';
@@ -98,21 +98,21 @@ const TAKE: Record<PickupKind, (p: Pickup) => void> = {
     addScore(COIN_SCORE);
     emit('coin', { n: 1 });
     if (G.state.coins % 3 === 0) tone(1400 + (G.state.coins % 5) * 100, 0.045, 'sine', 0.045, 1800);
-    if (!pfx('collect', p.x, p.y + 40, { palette: COIN })) burst(p.x, p.y, '#ffdf87', 3, 60);
+    if (!present.pfx('collect', p.x, p.y + 40, { palette: COIN })) present.burst(p.x, p.y, '#ffdf87', 3, 60);
   },
   magnet: () => {
     G.state.magnet = ITEM_SECONDS;
-    ring(G.player.x, G.player.y, '#8fe3b0', 10, 170, 0.4);
+    present.ring(G.player.x, G.player.y, '#8fe3b0', 10, 170, 0.4);
     chime();
   },
   double: () => {
     G.state.double = doubleSeconds();
-    ring(G.player.x, G.player.y, '#ffd36e', 10, 170, 0.4);
+    present.ring(G.player.x, G.player.y, '#ffd36e', 10, 170, 0.4);
     chime();
   },
   dual: () => {
     G.state.dual = ITEM_SECONDS + factor('dualSeconds');
-    ring(G.player.x, G.player.y, '#ff9a7a', 10, 170, 0.4);
+    present.ring(G.player.x, G.player.y, '#ff9a7a', 10, 170, 0.4);
     chime();
   },
   hyper: () => {
@@ -120,7 +120,7 @@ const TAKE: Record<PickupKind, (p: Pickup) => void> = {
     G.player.inv = Math.max(G.player.inv, G.state.hyper + 0.6);
     G.hazards = [];
     G.flash = 0.22;
-    ring(G.player.x, G.player.y, '#c5f9ff', 10, 200, 0.45);
+    present.ring(G.player.x, G.player.y, '#c5f9ff', 10, 200, 0.45);
     tone(160, 0.65, 'sawtooth', 0.14, 700);
   },
 };

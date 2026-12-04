@@ -6,6 +6,7 @@
 // the hero, then goes on down out of the bottom of the screen; touching it is a hit. Every hit takes one of its health, whatever the damage, so what
 // counts is how often it is hit. Caught, it gives a 장비 상자 at once, opened on the result screen. Rows keep coming
 // while it is out. Gameplay random only.
+import { present } from '../core/presentation';
 import { viewRules } from './view-rules';
 import { G } from '../core/context';
 import { H, W } from '../core/dom';
@@ -15,8 +16,6 @@ import { chime, tone } from '../core/audio';
 import { BASELINE } from '../data/baseline';
 import type { Enemy } from '../core/state-types';
 import { damagePlayer } from '../entities/player';
-import { burst, label, ring } from '../render/fx';
-import { announce, syncHUD } from '../ui/hud';
 import { factor } from './factors';
 import { stageDistance } from './flow';
 import { showerOn } from './shower';
@@ -71,7 +70,7 @@ export function updateElite(dt: number) {
     elite: true,
     timer: 0,
   });
-  announce('精銳', '정예 출현', '놓치기 전에 쏘아라 · 잡으면 장비 상자', '#ff8f6e', 1.6);
+  present.announce('精銳', '정예 출현', '놓치기 전에 쏘아라 · 잡으면 장비 상자', '#ff8f6e', 1.6);
   tone(220, 0.3, 'sawtooth', 0.12, 440);
 }
 
@@ -100,7 +99,7 @@ export function moveElite(e: Enemy, dt: number): boolean {
   }
   if (e.y > H + 90) {
     e.dead = true;
-    label('정예 적이 달아났다', W / 2, 300, '#d6cdbd', 18);
+    present.label('정예 적이 달아났다', W / 2, 300, '#d6cdbd', 18);
   }
   return true;
 }
@@ -111,11 +110,11 @@ export function catchElite(e: Enemy) {
   el.caught = true;
   el.boxes++;
   addScore(E().score);
-  ring(e.x, e.y, '#ffcf6a', 16, 220, 0.6);
-  burst(e.x, e.y, '#ffcf6a', 30, 260);
+  present.ring(e.x, e.y, '#ffcf6a', 16, 220, 0.6);
+  present.burst(e.x, e.y, '#ffcf6a', 30, 260);
   // the box flies to the hero (drawn by render/elite-art.ts)
   el.fly = { x: e.x, y: e.y, t: 0 };
-  announce('裝備', '장비 상자 획득', '판이 끝나면 연다', '#ffcf6a', 1.4);
+  present.announce('裝備', '장비 상자 획득', '판이 끝나면 연다', '#ffcf6a', 1.4);
   chime();
-  syncHUD();
+  present.syncHUD();
 }

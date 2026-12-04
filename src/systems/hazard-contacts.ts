@@ -1,11 +1,10 @@
 // 운석, boss orbs and bullets each frame (systems/loop.ts): their warning counts down, they move, and reaching the hero
 // they hurt or are a 스침 (원근: at the hero's face, systems/plane.ts; 탑뷰: by distance). (Split from systems/loop.ts,
 // 2026-12-04.)
+import { present } from '../core/presentation';
 import { G } from '../core/context';
 import { HAZARD_KINDS } from '../data/hazard-kinds';
 import { damagePlayer } from '../entities/player';
-import { burst, impact } from '../render/fx';
-import { pfx } from '../render/pfx';
 import { graze } from './combat';
 import { descentFactor } from './ladder';
 import { viewRules } from './view-rules';
@@ -33,9 +32,9 @@ export function updateHazards(dt: number): boolean {
       damagePlayer();
       if (G.mode !== 'play') return false;
       h.dead = true;
-      if (!pfx('hurt', h.x, h.y)) {
-        impact(h.x, h.y, '#ffbc7a', 40);
-        burst(h.x, h.y, '#ffbc7a', 15, 180);
+      if (!present.pfx('hurt', h.x, h.y)) {
+        present.impact(h.x, h.y, '#ffbc7a', 40);
+        present.burst(h.x, h.y, '#ffbc7a', 15, 180);
       }
     }
   }

@@ -7,6 +7,7 @@
 //   warning field is cleared, boss intro plays for phaseTimer → boss
 //   boss    the boss fights; its death (entities/enemies.ts kill) → clear
 //   clear   the stage is announced, then the run ends with a victory
+import { present } from '../core/presentation';
 import { G } from '../core/context';
 import { chime } from '../core/audio';
 import { josa, rnd } from '../core/math';
@@ -14,7 +15,6 @@ import { bossSpawn, createBoss } from '../entities/boss';
 import { meteor, spawnRow, spear } from '../entities/enemies';
 import { rowGap } from './score';
 import { BASELINE } from '../data/baseline';
-import { announce } from '../ui/hud';
 import { region, stageDistance } from './flow';
 import { profile } from '../core/profile';
 import { STAGES, STAGE_COUNT } from '../data/stages';
@@ -114,7 +114,7 @@ function enterClear() {
   G.state.hyper = 0;
   G.player.inv = 4;
   const next = G.state.stage < STAGE_COUNT ? STAGES[G.state.stage] : null;
-  announce(
+  present.announce(
     'S' + G.state.stage + ' 돌파',
     region().boss + ' 처치',
     next && G.state.stage >= profile.stages

@@ -1,12 +1,10 @@
-import { skillCue, queueSkillLearn } from '../render/skill-animation';
+import { present } from '../core/presentation';
 import { withSkill } from '../core/skill-context';
-import { resetCallout, skillCallout } from '../render/callout';
 import { on } from '../core/events';
 import { G } from '../core/context';
 import { SKILLS, SKILL_LEVEL_MAX, cooldown } from '../data/skills';
 import type { SkillId } from '../data/skills';
 import { targetable } from '../entities/enemies';
-import { syncHUD } from '../ui/hud';
 import type { SkillInstance } from '../core/state-types';
 
 // 권능 at work (definitions in data/skills.ts). Event skills fire from combat events (a step, a 스침, a hit inside
@@ -43,10 +41,10 @@ export function learn(id: SkillId) {
   const held = G.state.skills.find(s => s.id === id);
   if (held) {
     held.level = Math.min(SKILL_LEVEL_MAX, held.level + 1);
-    resetCallout(held);
+    present.resetCallout(held);
   } else G.state.skills.push({ id, level: 1 });
-  queueSkillLearn(id);
-  syncHUD();
+  present.queueSkillLearn(id);
+  present.syncHUD();
 }
 
 // Skills with an action trigger fire from combat events (tick skills run in updateSkills).
@@ -63,8 +61,8 @@ function performSkill(s: SkillInstance, fn): boolean {
     hasTarget = G.enemies.some(targetable);
   withSkill(id, fn);
   if (id === 'art_cheonma' && !hasTarget) return false;
-  skillCallout(s);
-  if (!['bungsan', 'art_cheonma'].includes(id)) skillCue(id, G.player.x, G.player.y - 45, 115);
+  present.skillCallout(s);
+  if (!['bungsan', 'art_cheonma'].includes(id)) present.skillCue(id, G.player.x, G.player.y - 45, 115);
   return true;
 }
 

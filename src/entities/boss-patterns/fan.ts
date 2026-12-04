@@ -1,8 +1,8 @@
+import { present } from '../../core/presentation';
 import type { Boss } from '../../core/state-types';
 import { G } from '../../core/context';
 import { W } from '../../core/dom';
 import { clamp } from '../../core/math';
-import { ring } from '../../render/fx';
 import { region } from '../../systems/flow';
 import type { BossPatternDef } from './types';
 import { bulletSpeed, bulletY, flightTime, orb, orbSpeed, rowAround, throwY, throwsOrbs } from './shared';
@@ -70,7 +70,7 @@ export const FAN: BossPatternDef = {
       throwFan(e, e.lateFan.gap, e.lateFan.step);
       e.lateFan = undefined;
       e.cast = 0.32;
-      ring(e.x, e.y + 40, region().color, 5, 38, 0.2);
+      present.ring(e.x, e.y + 40, region().color, 5, 38, 0.2);
     }
   },
 };

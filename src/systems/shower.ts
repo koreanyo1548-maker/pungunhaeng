@@ -4,12 +4,12 @@
 // the first ones at random places, the last BASELINE.shower.aimed where the hero is when they are marked. Rows come
 // back when the BASELINE.shower.resumeWith-th 운석 starts to fall (and the boss warning, after the last step's).
 // Gameplay random only.
+import { present } from '../core/presentation';
 import { G } from '../core/context';
 import { W } from '../core/dom';
 import { clamp, rnd } from '../core/math';
 import { tone } from '../core/audio';
 import { BASELINE } from '../data/baseline';
-import { announce } from '../ui/hud';
 import { ladderStep } from './ladder';
 
 /** a 운석 of the shower at x (same as the single 운석: warned, then it falls) */
@@ -26,7 +26,7 @@ function start(step: number) {
   G.state.showerSteps.push(step);
   const c = BASELINE.shower;
   G.state.shower = { marked: 0, next: 0, left: (c.resumeWith - 1) * c.gap + BASELINE.meteor.warn };
-  announce('流星雨', '운석 소나기', '떨어질 자리를 보고 피하라', '#ff8a5c', 1.4);
+  present.announce('流星雨', '운석 소나기', '떨어질 자리를 보고 피하라', '#ff8a5c', 1.4);
 }
 
 /** Whether the step `step` ending now brings a shower (and has not had one). */

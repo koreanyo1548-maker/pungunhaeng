@@ -124,6 +124,11 @@
   - 규칙 코드(`systems/`, `entities/`)에서 `planeRules`·`perspectiveView` 분기가 사라졌다. 시점을 고르는 곳은 `viewRules` 한 줄(`core/view.ts`의 그리기 배율과 함께). 그리기는 전부터 `render/perspective.ts` 한곳(`atWorld`·`atReach`).
   - 나중에 로비에서 시점을 고르게 하려면: `viewRules`와 `core/view.ts`의 배율을 페이지 열 때가 아니라 판 시작 때 고르게 바꾸면 된다(이번에는 고르는 시점을 바꾸지 않음).
   - 줍는 것의 움직임 수치를 `data/pickups.ts`로(규칙이 효과 코드를 가져오지 않게). `test:equiv` 9개 장면 SAME, `perspective.mjs`·`boss-orbs.mjs` 통과, 실행 중 순환 47 그대로.
+- **5단계 ①** (2026-12-04): 의존 방향 — 연출 포트.
+  - `src/core/presentation.ts` `present`: 규칙이 화면에 보여 달라고 하는 통로(효과, 쓰러지는 적, 권능 연출·초식 이름, 결정체 비행, HUD 갱신·알림). 렌더러와 HUD가 시작할 때 채운다(`render/present-install.ts`, `main.ts`가 맨 먼저 불러옴). 동기 호출·같은 순서라 화면이 같다.
+  - 규칙 모듈(`systems/` 전투·적·운석·탄·줍기·정예·결정체·권능·소나기·단계, `entities/` 전부, 보스 패턴)이 `render/`·`ui/`를 가져오지 않는다. 쓰러지는 적 그림 고르기는 렌더 쪽(`present.wreck`)으로, 색 띠(`ramp`)는 `core/color.ts`로.
+  - 남은 위쪽 의존: 판 흐름(`systems/flow.ts`, `scene-flow.ts`)과 프레임 루프(`loop.ts`)가 로비·결과·HUD·그리기를 부른다(앱을 이끄는 층). 다음에 정리.
+  - 실행 중 순환 47 → 40. `test:equiv` 9개 장면 SAME. `run-all.mjs`는 main과 같은 결과(엽전 → 골드 이름 변경 때문에 결과 화면 문구 검사 2개가 main에서도 실패).
 
 ## 5. 이번에 하지 않는 것
 

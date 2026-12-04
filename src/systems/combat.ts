@@ -1,7 +1,6 @@
+import { present } from '../core/presentation';
 import type { Hazard } from '../core/state-types';
 import { bossR, enemyR } from '../core/view';
-import { actionCallout } from '../render/callout';
-import { skillCue, skillBurst } from '../render/skill-animation';
 import { visualSkill } from '../core/skill-context';
 import { emit } from '../core/events';
 import { G } from '../core/context';
@@ -9,8 +8,7 @@ import { TUNE } from '../data/tune';
 import { boom, chime, tone } from '../core/audio';
 import { BR } from '../data/branches';
 import { hitEnemy } from '../entities/enemies';
-import { burst, impact, label, paintFX, ring } from '../render/fx';
-import { pfx, ramp } from '../render/pfx';
+import { ramp } from '../core/color';
 import { hasSkill } from './skill-state';
 import { attackBonus, heroAttack } from './hero-effects';
 import { activeHeroId } from './formation';
@@ -18,7 +16,6 @@ import { HEROES } from '../data/heroes';
 import { BLASTS, GOLD_RAIN, TIME_STOP_SECONDS, VOLLEY } from '../data/blasts';
 import type { BlastKind } from '../data/blasts';
 import { rainCoins } from '../entities/pickups';
-import { notify, syncHUD } from '../ui/hud';
 
 const BLAST = ramp('#7fe6cf'),
   GRAZE = ramp(BR.yu.color);
@@ -33,26 +30,26 @@ export function blast() {
   if (G.mode !== 'play' || G.state.bombs <= 0 || ['clear', 'warning'].includes(G.state.phase)) return;
   G.state.bombs--;
   const kind: BlastKind = HEROES[activeHeroId()].blast ?? 'clear';
-  actionCallout(kind === 'clear' ? 'blast' : kind);
+  present.actionCallout(kind === 'clear' ? 'blast' : kind);
   if (kind === 'clear') clearBlast();
   else if (kind === 'timestop') {
     G.state.timeStop = TIME_STOP_SECONDS;
-    ring(G.player.x, G.player.y, '#c9d8ff', 20, 950, 0.7);
+    present.ring(G.player.x, G.player.y, '#c9d8ff', 20, 950, 0.7);
     G.flash = 0.15;
     tone(220, 0.5, 'sine', 0.12, 110);
   } else if (kind === 'gold') {
     rainCoins(GOLD_RAIN);
-    ring(G.player.x, G.player.y, '#ffdf87', 16, 700, 0.6);
+    present.ring(G.player.x, G.player.y, '#ffdf87', 16, 700, 0.6);
     chime();
   } else {
     G.state.volley = VOLLEY.seconds;
     G.state.volleyTimer = 0;
-    ring(G.player.x, G.player.y, '#8ed6cc', 14, 260, 0.45);
+    present.ring(G.player.x, G.player.y, '#8ed6cc', 14, 260, 0.45);
     tone(660, 0.2, 'triangle', 0.1, 990);
   }
   if (kind !== 'clear') emit('blast', { killed: 0 });
-  notify(BLASTS[kind].name, 0.8);
-  syncHUD();
+  present.notify(BLASTS[kind].name, 0.8);
+  present.syncHUD();
 }
 /** 광역: every enemy and 운석 on screen is gone, the boss takes a big hit, 1.5 s of invulnerability */
 function clearBlast() {
@@ -63,18 +60,18 @@ function clearBlast() {
   G.state.blasting = false;
   const killed = G.state.kills - before;
   if (killed > 0) {
-    label(killed + '명 처치 · ' + G.state.combo + '연속', 240, 280, BR.gi.color, 20);
+    present.label(killed + '명 처치 · ' + G.state.combo + '연속', 240, 280, BR.gi.color, 20);
     G.labels[G.labels.length - 1].delay = 0.75;
   }
   emit('blast', { killed });
-  skillBurst('blast', G.player.x, G.player.y - 40, 460, 0.85, '#7fe6cf');
-  paintFX(3, G.player.x, G.player.y - 25, 270, 0.45);
-  paintFX(3, 240, 330, 300, 0.4, 0, 0.12, 0.25);
-  ring(G.player.x, G.player.y, '#abfff0', 20, 950, 0.65);
-  ring(G.player.x, G.player.y, '#fff5c4', 10, 750, 0.5);
-  if (!pfx('mana', G.player.x, G.player.y + 30, { palette: BLAST })) {
-    impact(G.player.x, G.player.y, '#d5ffed', 130);
-    burst(G.player.x, G.player.y, '#beffeb', 18, 320);
+  present.skillBurst('blast', G.player.x, G.player.y - 40, 460, 0.85, '#7fe6cf');
+  present.paintFX(3, G.player.x, G.player.y - 25, 270, 0.45);
+  present.paintFX(3, 240, 330, 300, 0.4, 0, 0.12, 0.25);
+  present.ring(G.player.x, G.player.y, '#abfff0', 20, 950, 0.65);
+  present.ring(G.player.x, G.player.y, '#fff5c4', 10, 750, 0.5);
+  if (!present.pfx('mana', G.player.x, G.player.y + 30, { palette: BLAST })) {
+    present.impact(G.player.x, G.player.y, '#d5ffed', 130);
+    present.burst(G.player.x, G.player.y, '#beffeb', 18, 320);
   }
   G.player.inv = Math.max(G.player.inv, 1.5);
   G.shake = 10;
@@ -142,9 +139,9 @@ export function aoe(x, y, r, dmg, color, areaBurst = true) {
     if (e.dead) continue;
     if (Math.hypot(e.x - x, e.y - y) < r + (e.boss ? bossR(40) : enemyR(e) * 0.5)) hitEnemy(e, dmg, visualSkill);
   }
-  if (areaBurst && (!visualSkill || !skillCue(visualSkill, x, y, r * 2, true, false, true))) {
-    paintFX(color === BR.yu.color ? 4 : 2, x, y, r * 2, 0.38, 0, 0, 0.72);
-    ring(x, y, color, 10, r, 0.35);
+  if (areaBurst && (!visualSkill || !present.skillCue(visualSkill, x, y, r * 2, true, false, true))) {
+    present.paintFX(color === BR.yu.color ? 4 : 2, x, y, r * 2, 0.38, 0, 0, 0.72);
+    present.ring(x, y, color, 10, r, 0.35);
   }
 }
 export function column(x, dmg, color, w = 36, art = 'generic') {
@@ -163,7 +160,7 @@ export function clearBullets(x, y, r) {
   for (const h of G.hazards)
     if (!h.warn && !h.dead && Math.hypot(h.x - x, h.y - y) < r) {
       h.dead = true;
-      burst(h.x, h.y, BR.art.color, 4, 80);
+      present.burst(h.x, h.y, BR.art.color, 4, 80);
     }
 }
 export function graze(h: Hazard) {
@@ -171,7 +168,7 @@ export function graze(h: Hazard) {
   G.state.grazes++;
   const gx = (h.x + G.player.x) / 2,
     gy = (h.y + G.player.y) / 2;
-  if (!pfx('hit', gx, gy, { palette: GRAZE })) burst(gx, gy, BR.yu.color, 5, 120);
+  if (!present.pfx('hit', gx, gy, { palette: GRAZE })) present.burst(gx, gy, BR.yu.color, 5, 120);
   if (G.time - (G.state.lastGraze || -1) > 0.06) {
     tone(1500, 0.04, 'sine', 0.04, 2100);
     G.state.lastGraze = G.time;
@@ -181,7 +178,7 @@ export function graze(h: Hazard) {
 export function grazeEnemy(e) {
   G.state.grazes++;
   const gx = (e.x + G.player.x) / 2;
-  if (!pfx('hit', gx, G.player.y, { palette: GRAZE })) burst(gx, G.player.y, BR.yu.color, 5, 120);
+  if (!present.pfx('hit', gx, G.player.y, { palette: GRAZE })) present.burst(gx, G.player.y, BR.yu.color, 5, 120);
   if (G.time - (G.state.lastGraze || -1) > 0.06) {
     tone(1500, 0.04, 'sine', 0.04, 2100);
     G.state.lastGraze = G.time;

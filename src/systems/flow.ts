@@ -130,7 +130,7 @@ export function end(victory = false) {
     row('기본 점수', fmt(G.state.baseScore)) + (distanceBonus ? row('거리 점수 보너스', '+' + fmt(distanceBonus)) : '');
   $('finalScore').textContent = fmt(G.state.score);
   $('coinRows').innerHTML =
-    row('획득 재화', fmt(left)) +
+    row('획득 골드', fmt(left)) +
     (b.tier ? row(`기준 점수 달성 +${pct(b.tier)}`, `+${fmt(fromTier)}`) : '') +
     (banked > kept ? row('보스 처치', `+${fmt(banked - kept)}`) : '');
   $('bankedCoins').textContent = fmt(banked);
@@ -170,7 +170,7 @@ export function home() {
 }
 export function beginStage() {
   const r = region();
-  // the looping glows behind 죽창, 운석, 엽전 and items are rendered to frames once (render/glows.ts)
+  // the looping glows behind 죽창 and 운석 are rendered to frames once (render/glows.ts)
   prepareGlows();
   announce('S' + G.state.stage + ' · ' + r.name, josa(r.boss, '을', '를') + ' 찾아서', r.hint, r.color, 2.4);
   chime();

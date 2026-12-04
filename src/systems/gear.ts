@@ -53,7 +53,7 @@ export const enchantMaterials = (target: Gear) =>
 export function plusBlock(target: Gear): string | null {
   if (target.plus >= PLUS_MAX) return '최대 강화';
   if (!plusMaterials(target).length) return `재료가 없다 (착용하지 않은 ${GEAR_ITEMS[target.item].name} 1개)`;
-  if (profile.coins < plusCost(target.grade, target.plus)) return '엽전이 모자라다';
+  if (profile.coins < plusCost(target.grade, target.plus)) return '골드가 모자라다';
   return null;
 }
 /** 강화 +1: uses up the weakest same item and 엽전. False when it cannot. */

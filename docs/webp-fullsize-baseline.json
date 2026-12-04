@@ -6,11 +6,11 @@
     "method": 6,
     "exact": true
   },
-  "fileCount": 62,
-  "originalBytes": 88353471,
-  "webpBytes": 58305026,
-  "savedBytes": 30048445,
-  "reductionPercent": 34.01,
+  "fileCount": 64,
+  "originalBytes": 89416462,
+  "webpBytes": 58932356,
+  "savedBytes": 30484106,
+  "reductionPercent": 34.09,
   "files": [
     {
       "source": "art/originals/ambient/inn-collection.png",
@@ -626,11 +626,31 @@
       "source": "art/originals/perspective/sky.png",
       "runtime": "src/assets/images/perspective/sky.webp",
       "width": 971,
-      "height": 1619,
-      "originalBytes": 1641196,
-      "webpBytes": 1170134,
-      "sourceSha256": "5c66873e385aadb2784ac500710f14f84bc2c252c274e5751a9ff08496a5745b",
-      "webpSha256": "eeb6ba77a90c44f32da66f2c536987708e8159ba887bd1a99cdbaaf3d2f12ae2"
+      "height": 1620,
+      "originalBytes": 1527458,
+      "webpBytes": 941444,
+      "sourceSha256": "73b61c8ad51316eadbfd07c5e0d3abc5994ee8f58a91c6fd1d6f52f8a42ebe91",
+      "webpSha256": "5cb8320fc58a65bed09640d6c73d4ffe92223011d7d06aae0e6d6bf7bd4c22c0"
+    },
+    {
+      "source": "art/originals/pickups/combat.png",
+      "runtime": "src/assets/images/pickups/combat.webp",
+      "width": 768,
+      "height": 512,
+      "originalBytes": 318398,
+      "webpBytes": 219410,
+      "sourceSha256": "997900cdb191e7c4af79dc8104998ac483099bd89c28db795e1b7c9e15555ed8",
+      "webpSha256": "41995ac2efa8cae0cb5d596cd559fc984d1a69cf76351dbbd9e292440128376c"
+    },
+    {
+      "source": "art/originals/perspective/scenery.png",
+      "runtime": "src/assets/images/perspective/scenery.webp",
+      "width": 1536,
+      "height": 1024,
+      "originalBytes": 858331,
+      "webpBytes": 636610,
+      "sourceSha256": "491c7ac95b8d20edcbfb39fbff946a3379dcb6337929fd59fdf4121c13d57fb0",
+      "webpSha256": "92beba0074cb98073fdf04a45341152a67e47f1f65594a84ec1146eb24ba718b"
     }
   ]
 }

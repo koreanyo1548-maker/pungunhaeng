@@ -7,8 +7,7 @@
 import { runHero } from '../core/run';
 import { G } from '../core/context';
 import { PLAYER_Y } from '../core/dom';
-import { BOSS_LOOK, WORLD, heroR, perspectiveView } from '../core/view';
-import { TUNE } from '../data/tune';
+import { BOSS_LOOK, WORLD, perspectiveView } from '../core/view';
 import { HAZARD_KINDS } from '../data/hazard-kinds';
 import type { HazardKind } from '../core/state-types';
 
@@ -16,12 +15,14 @@ import type { HazardKind } from '../core/state-types';
 export const planeRules = perspectiveView;
 /** half the depth of the hero's face slab (logical px): a thing is judged while it is this close to the hero's line */
 export const SLAB = 16;
-/** half the width of the hero's body (px at the hero's depth): its 10 px core as a thing (WORLD), small, as a bullet
- *  game's hit point (the hero's picture is wider) */
-export const HERO_BODY = heroR(10);
-/** half the width of the hero's whole picture at its depth (the slime and rider fill 61% of the 114 × sizeScale
- *  frame, measured 2026-12-02): a gap left for the hero is at least this wide on each side (entities/boss.ts) */
-export const HERO_OUTLINE = heroR((114 * TUNE.sizeScale * 0.61) / 2);
+/** The hero has two widths at its depth (px), and every judgement uses one of them (2026-12-07, 사용자: "피격 31, 스침
+ *  130으로 … 이걸로 적용해줘"; before, 엽전 and items had their own reach, docs/perspective-world.md):
+ *  - its body, 31 across: a thing's body touching it hurts. Smaller than the picture, as a bullet game's hit point;
+ *  - its outline, 130 across, about its whole picture (the slime and rider fill 61% of the 114 × sizeScale frame,
+ *    measured 2026-12-02: 127): a thing's outline reaching it is a 스침, and a 엽전 or item whose centre comes inside
+ *    it is taken. A gap left for the hero is at least this wide on each side (entities/boss-patterns/shared.ts). */
+export const HERO_BODY = 31 / 2;
+export const HERO_OUTLINE = 130 / 2;
 /** half the depth within which a shot meets an enemy at its depth */
 export const SHOT_SLAB = 24;
 
@@ -83,3 +84,5 @@ export const touches = (x: number, f: Face) => Math.abs(x - runHero().x) < f.bod
 /** `reach`: the 스침 범위 multiplier (systems/hero-effects.ts grazeReach: 묵영's trait, 운무의 gear) widens the hero's
  *  outline for 스침 (2026-12-03 사용자: before, it did nothing in this view) */
 export const brushes = (x: number, f: Face, reach = 1) => Math.abs(x - runHero().x) < f.edge + HERO_OUTLINE * reach;
+/** a 엽전 or item whose centre is inside the hero's outline across (the 스침 범위 multipliers do not widen it) */
+export const takes = (x: number) => Math.abs(x - runHero().x) < HERO_OUTLINE;

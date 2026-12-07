@@ -22,9 +22,12 @@
 ### kill-pop — 처치 펑
 
 - 순간: kill · 상태: **시안** · 고른 안: 없음
-- 안: A, B, C
-- 조정 항목: size(크기 (적 반폭 ×)), flash(섬광), flashMs(섬광 시간 ms), ball(불덩이), ballMs(불덩이 시간 ms), warm(따뜻한 색 섞기), ring(충격 고리), ringScale(고리 퍼짐 ×), ringMs(고리 시간 ms), chunks(파편 수), chunkSpeed(파편 속도 px/s), chunkMs(파편 시간 ms), smoke(연기), smokeMs(연기 시간 ms), ink(먹 번짐 (무협)), seal(붉은 낙관), lobes(불덩이 덩어리 수 (0이면 부드러운 빛))
+- 안: A, B
+- 조정 항목: size(크기 (적 반폭 ×)), flash(섬광), flashMs(섬광 시간 ms), ball(불덩이), ballMs(불덩이 시간 ms), warm(따뜻한 색 섞기), ring(충격 고리), ringScale(고리 퍼짐 ×), ringMs(고리 시간 ms), chunks(파편 수), chunkSpeed(파편 속도 px/s), chunkMs(파편 시간 ms), smoke(연기), smokeMs(연기 시간 ms), lobes(불덩이 덩어리 수 (0이면 부드러운 빛))
 
 기록:
 
 - 2026-12-07 · 사용자: 난 펑 터지는 연출이면 좋겠거든?
+- 2026-12-07 · 사용자: 이제 이 프로젝트 무협 세계관 아니야
+- 2026-12-07 · Claude: 무협 느낌의 안 C(먹 번짐·붉은 낙관)와 그 조정 항목(ink, seal)을 뺌. 되돌리지 않는다.
+- 2026-12-07 · 사용자: A안만 gif로 보여줘

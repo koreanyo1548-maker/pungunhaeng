@@ -98,20 +98,6 @@
       "step": 10,
       "default": 380
     },
-    "ink": {
-      "label": "먹 번짐 (무협)",
-      "min": 0,
-      "max": 1,
-      "step": 0.05,
-      "default": 0
-    },
-    "seal": {
-      "label": "붉은 낙관",
-      "min": 0,
-      "max": 1,
-      "step": 0.05,
-      "default": 0
-    },
     "lobes": {
       "label": "불덩이 덩어리 수 (0이면 부드러운 빛)",
       "min": 0,
@@ -136,9 +122,7 @@
       "chunkSpeed": 260,
       "chunkMs": 280,
       "smoke": 0,
-      "smokeMs": 380,
-      "ink": 0,
-      "seal": 0
+      "smokeMs": 380
     },
     "B": {
       "size": 1.05,
@@ -155,28 +139,7 @@
       "chunkSpeed": 300,
       "chunkMs": 300,
       "smoke": 0.7,
-      "smokeMs": 420,
-      "ink": 0,
-      "seal": 0
-    },
-    "C": {
-      "size": 0.9,
-      "flash": 0.8,
-      "flashMs": 40,
-      "ball": 0,
-      "ballMs": 230,
-      "lobes": 6,
-      "warm": 0.5,
-      "ring": 0,
-      "ringScale": 1.4,
-      "ringMs": 200,
-      "chunks": 5,
-      "chunkSpeed": 240,
-      "chunkMs": 280,
-      "smoke": 0,
-      "smokeMs": 380,
-      "ink": 1,
-      "seal": 0.8
+      "smokeMs": 420
     }
   }
 }

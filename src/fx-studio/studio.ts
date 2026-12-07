@@ -58,7 +58,7 @@ async function boot(opts: { stage?: number; hero?: string } = {}) {
   return true;
 }
 /** sets a stage up: rows of the stage's real enemies at the scene's depth, the effect (and its numbers) on kills */
-function scene(name: SceneName, pick: { effect: string; params: FxParams } | null) {
+function scene(name: SceneName, pick: { effect: string; params: FxParams } | null, lead = 0) {
   const sc = SCENES[name];
   G.enemies = [];
   G.hazards = [];
@@ -83,21 +83,23 @@ function scene(name: SceneName, pick: { effect: string; params: FxParams } | nul
   // (no 보물상자 in a sheet: they are their own moment)
   G.enemies = G.enemies.filter(e => !e.chest);
   const bats = G.enemies.filter(e => !e.boss);
-  if (sc.crowd) bats.slice(0, 10).forEach((e, i) => schedule.push({ at: i * 0.1, e, done: false }));
+  if (sc.crowd) bats.slice(0, 10).forEach((e, i) => schedule.push({ at: lead + i * 0.1, e, done: false }));
   else {
     const middle = bats.reduce((a, b) => (Math.abs(b.x - W / 2) < Math.abs(a.x - W / 2) ? b : a));
-    schedule.push({ at: 0, e: middle, done: false });
+    schedule.push({ at: lead, e: middle, done: false });
   }
   draw();
   const t = schedule[0].e,
     p = project(t.x, t.y);
   return { x: p.x, y: p.y, size: (t.face ?? t.size) * WORLD * p.s };
 }
-/** moves time on by `ms` (60 steps a second): kills when due, the effects, the 골드; then draws */
+/** moves time on by `ms` (in steps of about 1/60 s, shorter for slow motion): kills when due, the effects, the 골드;
+ *  then draws */
 function step(ms: number) {
-  const n = Math.round(ms / (1000 / 60));
+  if (ms <= 0) return draw();
+  const n = Math.max(1, Math.round(ms / (1000 / 60)));
   for (let i = 0; i < n; i++) {
-    const dt = 1 / 60;
+    const dt = ms / 1000 / n;
     for (const k of schedule)
       if (!k.done && clock >= k.at - 1e-9) {
         k.done = true;
@@ -120,6 +122,15 @@ function tile(x: number, y: number, w: number, h: number, scale: number, label: 
   g.imageSmoothingEnabled = false;
   g.drawImage(canvas, x, y, w, h, 0, 0, c.width, c.height);
   tiles.push({ canvas: c, label, row });
+}
+/** one piece of the canvas now, as a PNG data URL (frames of a GIF) */
+function frame(x: number, y: number, w: number, h: number, scale: number) {
+  const c = document.createElement('canvas');
+  c.width = Math.round(w * scale);
+  c.height = Math.round(h * scale);
+  const g = c.getContext('2d') as CanvasRenderingContext2D;
+  g.drawImage(canvas, x, y, w, h, 0, 0, c.width, c.height);
+  return c.toDataURL('image/png');
 }
 /** the kept pieces as one sheet: a row per `row` name, a title line on top; returns a PNG data URL */
 function sheet(title: string) {
@@ -178,7 +189,7 @@ function catalog() {
   );
 }
 
-const api = { boot, scene, step, tile, sheet, cost, catalog, variantParams, H, W };
+const api = { boot, scene, step, tile, frame, sheet, cost, catalog, variantParams, H, W };
 (window as unknown as { __fx: typeof api }).__fx = api;
 
 // ---- in a browser by hand: a panel of sliders (the CLI drives `__fx` instead; navigator.webdriver is set then)

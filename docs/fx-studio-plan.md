@@ -34,6 +34,7 @@
 ## 시안 시트 형식
 
 - `npm run fx -- shot <연출> [--variants A,B|all] [--scenes far,mid,near,crowd] [--views ref,top] [--current] [--stage 1] [--hero pungun]`
+- 움직임은 `npm run fx -- gif <연출> <안> [--scene far] [--slow 4]`: 실제 속도와 느린 화면(×4) GIF 두 개, 약 360px. ffmpeg가 있으면 그것으로, 없으면 Pillow로 만든다.
 - 무대: `far`(먼 줄: 실제 처치의 대부분, S1 약 80%), `mid`, `near`, `crowd`(1초에 10마리, 세 줄). 적과 줄 배치는 그 스테이지의 실제 것.
 - 칸: 직전 · 17 · 33 · 67 · 100 · 150 · 200 · 300 · 450ms(확대), 몰림은 0 · 150 · 300 · 500 · 800ms(화면 대부분). 줄: `--current`면 지금 게임 연출, 그다음 안들.
 - 몰림 무대에서 연출 그리기 비용(ms/프레임)을 함께 출력한다.

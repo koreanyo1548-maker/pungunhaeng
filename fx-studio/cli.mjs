@@ -3,6 +3,7 @@
 //   npm run fx -- list
 //   npm run fx -- shot <effect> [--variants A,B|all] [--scenes far,mid,near,crowd] [--views ref,top]
 //                               [--current] [--stage 1] [--hero pungun] [--no-build]
+//   npm run fx -- gif <effect> <variant> [--scene far|mid|near|crowd] [--view ref|top] [--slow 4]
 //   npm run fx -- set <effect> <variant> name=value ... [--from <variant>]
 //   npm run fx -- note <effect> "what the user said" [--by 사용자|Claude|Codex]
 //   npm run fx -- status <effect> <시안|검토 중|확정|적용>
@@ -11,7 +12,7 @@
 //   npm run fx -- doc                        (docs/fx-catalog.md from the catalog)
 // Sheets go to fx-studio/out/ (not in git). The hero, enemies and sky are the game's own (src/fx-studio/studio.ts).
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -187,6 +188,108 @@ async function shot(effect) {
   for (const f of written) console.log(path.relative(ROOT, f));
 }
 
+/** a GIF of one 안 at real speed and in slow motion (`--slow`, default ×4), in the scene's game look */
+async function gif(effect, variant) {
+  const p = preset(effect),
+    sc = opt('scene', 'far'),
+    view = opt('view', 'ref'),
+    slow = Number(opt('slow', '4')),
+    stage = Number(opt('stage', '1')),
+    hero = opt('hero', ''),
+    noBuild = flag('no-build');
+  if (!p.variants[variant]) fail(`${effect} has no 안 ${variant}`);
+  if (!noBuild)
+    execFileSync('npx', ['vite', 'build', '--mode', 'single', '--logLevel', 'error'], { cwd: ROOT, stdio: 'inherit' });
+  const { chromium } = await import('playwright');
+  const { openGame } = await import('../tests/lib/harness.mjs');
+  const browser = await chromium.launch();
+  const dir = path.join(P.out, effect),
+    tmp = path.join(P.out, '.frames');
+  mkdirSync(dir, { recursive: true });
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 13),
+    written = [];
+  try {
+    const g = await openGame(path.join(ROOT, 'dist-single/index.html'), {
+      browser,
+      seed: 21,
+      hash: `&fx&view=${view}`,
+    });
+    await g.eval(o => window.__fx.boot(o), { stage, hero });
+    const params = await g.eval(([e, v]) => window.__fx.variantParams(e, v), [effect, variant]);
+    for (const speed of [1, slow]) {
+      const lead = 0.25,
+        at = await g.eval(
+          ([s, e, prm, l]) => window.__fx.scene(s, { effect: e, params: prm }, l),
+          [sc, effect, params, lead],
+        ),
+        side = sc === 'crowd' ? 480 : Math.max(160, Math.min(360, Math.round(at.size * 4))),
+        // (about 360 px wide, the crop kept inside the canvas)
+        scale = sc === 'crowd' ? 0.75 : 360 / side,
+        box =
+          sc === 'crowd'
+            ? [0, 60, 480, 560]
+            : [
+                Math.max(0, Math.min(480 - side, at.x - side / 2)),
+                Math.max(0, Math.min(800 - side, at.y - side / 2)),
+                side,
+                side,
+              ],
+        frameMs = 1000 / 30,
+        n = Math.ceil(((lead + 0.9) * 1000 * speed) / frameMs);
+      rmSync(tmp, { recursive: true, force: true });
+      mkdirSync(tmp, { recursive: true });
+      for (let i = 0; i < n; i++) {
+        const url = await g.eval(([b, k]) => window.__fx.frame(b[0], b[1], b[2], b[3], k), [box, scale]);
+        writeFileSync(path.join(tmp, `${String(i).padStart(4, '0')}.png`), Buffer.from(url.split(',')[1], 'base64'));
+        await g.eval(ms => window.__fx.step(ms), frameMs / speed);
+      }
+      const file = path.join(dir, `${stamp}-${variant}-${sc}-${speed === 1 ? '실속도' : 'slow' + speed}.gif`);
+      makeGif(tmp, file, Math.round(frameMs));
+      written.push(file);
+    }
+    if (g.errors.length) console.log('  page errors:', g.errors);
+    await g.page.close();
+  } finally {
+    await browser.close();
+    if (!process.env.FX_KEEP_FRAMES) rmSync(tmp, { recursive: true, force: true });
+  }
+  for (const f of written) console.log(path.relative(ROOT, f));
+}
+/** frames → GIF: ffmpeg's palette from the whole clip when it is there, else Pillow with a palette per frame */
+function makeGif(dir, out, ms) {
+  try {
+    execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' });
+    execFileSync(
+      'ffmpeg',
+      [
+        '-y',
+        '-loglevel',
+        'error',
+        '-framerate',
+        String(1000 / ms),
+        '-i',
+        path.join(dir, '%04d.png'),
+        '-vf',
+        'split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',
+        '-loop',
+        '0',
+        out,
+      ],
+      { stdio: 'inherit' },
+    );
+  } catch {
+    execFileSync('python3', ['-I', '-c', GIF_PY, dir, out, String(ms)], { stdio: 'inherit' });
+  }
+}
+const GIF_PY = `
+import sys, glob
+from PIL import Image
+src, out, ms = sys.argv[1], sys.argv[2], int(sys.argv[3])
+frames = [Image.open(f).convert('RGB').quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+          for f in sorted(glob.glob(src + '/*.png'))]
+frames[0].save(out, save_all=True, append_images=frames[1:], duration=ms, loop=0)
+`;
+
 function set(effect, variant) {
   const f = path.join(P.presets, effect + '.json'),
     p = preset(effect),
@@ -294,6 +397,9 @@ switch (cmd) {
     break;
   case 'shot':
     await shot(args.shift() ?? fail('shot <effect>'));
+    break;
+  case 'gif':
+    await gif(args.shift() ?? fail('gif <effect> <variant>'), args.shift() ?? fail('gif <effect> <variant>'));
     break;
   case 'set':
     set(args.shift() ?? fail('set <effect> <variant> k=v'), args.shift() ?? fail('set <effect> <variant> k=v'));

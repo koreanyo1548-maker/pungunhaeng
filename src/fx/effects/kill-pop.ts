@@ -4,9 +4,10 @@
 //   flash  a white disc, full size at once, fading fast
 //   ball   a fireball in the enemy's colour warmed toward orange, swelling a little
 //   ring   a shock ring pushed outward
-//   chunks a few thick shards thrown out (ink drops with `ink`)
+//   chunks a few thick shards thrown out
 //   smoke  a few soft puffs drifting apart
-//   ink    an ink blot instead of the fireball (a 무협 brush look), and `seal` a small red seal
+// (2026-12-07, 사용자: "이제 이 프로젝트 무협 세계관 아니야": the ink blot and red seal look was dropped; do not bring
+// it back)
 import { mulberry32 } from '../../core/rng';
 import type { FxDef, FxParams } from '../types';
 
@@ -46,23 +47,11 @@ export const KILL_POP: FxDef = {
         a: rnd() * Math.PI * 2,
         d: R * (0.2 + rnd() * 0.3),
       })),
-      blot = Array.from({ length: 14 }, () => 0.85 + rnd() * 0.35),
-      drops = Array.from({ length: p.ink > 0 ? 6 : 0 }, () => ({
-        a: rnd() * Math.PI * 2,
-        d: 1.2 + rnd() * 0.7,
-        r: 0.08 + rnd() * 0.1,
-      })),
-      sealTurn = (rnd() - 0.5) * 0.5,
-      lobeTurn = rnd() * Math.PI * 2,
+      // (15 numbers the dropped ink look drew: skipped so the 안 keep the shapes shown on 2026-12-07)
+      skipped = Array.from({ length: 15 }, () => rnd()).length,
+      lobeTurn = rnd() * Math.PI * 2 + skipped * 0,
       lobeR = Array.from({ length: 10 }, () => 0.36 + rnd() * 0.14),
-      dur = Math.max(
-        p.flashMs,
-        p.ballMs,
-        p.ringMs,
-        p.chunkMs,
-        p.smoke > 0 ? p.smokeMs : 0,
-        p.seal > 0 ? p.ballMs * 1.6 : 0,
-      );
+      dur = Math.max(p.flashMs, p.ballMs, p.ringMs, p.chunkMs, p.smoke > 0 ? p.smokeMs : 0);
     let t = 0;
     return {
       x: at.x,
@@ -81,33 +70,6 @@ export const KILL_POP: FxDef = {
             c.fillStyle = rgba('#3b3346', p.smoke * 0.45 * (1 - k));
             c.beginPath();
             c.arc(Math.cos(f.a) * d, Math.sin(f.a) * d, R * (0.45 + 0.55 * ease(k)), 0, Math.PI * 2);
-            c.fill();
-          }
-        }
-        // ink blot (instead of the fireball)
-        if (p.ink > 0 && t < p.ballMs) {
-          const k = t / p.ballMs,
-            r = R * (0.95 + 0.2 * ease(k));
-          c.fillStyle = rgba('#140d16', p.ink * fadeOut(k, 0.45));
-          c.beginPath();
-          blot.forEach((m, i) => {
-            const a = (i / blot.length) * Math.PI * 2,
-              x = Math.cos(a) * r * m,
-              y = Math.sin(a) * r * m;
-            if (i) c.lineTo(x, y);
-            else c.moveTo(x, y);
-          });
-          c.closePath();
-          c.fill();
-          for (const d of drops) {
-            c.beginPath();
-            c.arc(
-              Math.cos(d.a) * R * d.d * (0.8 + 0.4 * ease(k)),
-              Math.sin(d.a) * R * d.d * (0.8 + 0.4 * ease(k)),
-              R * d.r,
-              0,
-              Math.PI * 2,
-            );
             c.fill();
           }
         }
@@ -148,7 +110,7 @@ export const KILL_POP: FxDef = {
         // shock ring
         if (p.ring > 0 && t < p.ringMs) {
           const k = t / p.ringMs;
-          c.strokeStyle = rgba(p.ink > 0 ? '#2a1a24' : '#ffe2a8', p.ring * (1 - k));
+          c.strokeStyle = rgba('#ffe2a8', p.ring * (1 - k));
           c.lineWidth = Math.max(0.5, R * 0.16 * (1 - k));
           c.beginPath();
           c.arc(0, 0, R * (1 + (p.ringScale - 1) * ease(k)), 0, Math.PI * 2);
@@ -166,16 +128,13 @@ export const KILL_POP: FxDef = {
             c.translate(x, y);
             c.rotate(h.a + h.spin * s);
             c.globalAlpha = 1 - k;
-            c.fillStyle = p.ink > 0 ? '#140d16' : dark;
+            c.fillStyle = dark;
             c.beginPath();
-            if (p.ink > 0) c.arc(0, 0, h.s * 0.6, 0, Math.PI * 2);
-            else {
-              c.moveTo(-h.s, -h.s * 0.45);
-              c.lineTo(h.s, -h.s * 0.2);
-              c.lineTo(h.s * 0.6, h.s * 0.5);
-              c.lineTo(-h.s * 0.8, h.s * 0.35);
-              c.closePath();
-            }
+            c.moveTo(-h.s, -h.s * 0.45);
+            c.lineTo(h.s, -h.s * 0.2);
+            c.lineTo(h.s * 0.6, h.s * 0.5);
+            c.lineTo(-h.s * 0.8, h.s * 0.35);
+            c.closePath();
             c.fill();
             c.restore();
           }
@@ -187,14 +146,6 @@ export const KILL_POP: FxDef = {
           c.beginPath();
           c.arc(0, 0, R * (0.95 - 0.1 * k), 0, Math.PI * 2);
           c.fill();
-        }
-        // a small red seal over the ink
-        if (p.seal > 0 && t > 40 && t < p.ballMs * 1.6) {
-          const k = (t - 40) / (p.ballMs * 1.6 - 40),
-            s = R * 0.34;
-          c.rotate(sealTurn);
-          c.fillStyle = rgba('#c8322b', p.seal * fadeOut(k, 0.6));
-          c.fillRect(-s / 2, -s / 2, s, s);
         }
         c.restore();
       },

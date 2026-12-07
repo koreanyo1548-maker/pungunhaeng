@@ -7,6 +7,10 @@
 //   smokeSize  how big each puff (×)
 //   smokeLife  how long it lasts (×)
 //   rise       how much it drifts up (1 the original's, 0 out every way alike)
+// and so are the bits thrown out (sparks, embers, burning brands; "파편이 튀는 거리가 너무 넓어 좁게 하던가 파편을
+// 줄여줘"):
+//   debris       how many (×)
+//   debrisReach  how far they, and the fireball's puffs, fly (× their speed)
 // The particle recipe is adapted from Sprite Fusion's open-source explosion
 // (https://www.spritefusion.com/pixel-art-vfx/explosion), MIT License, Copyright (c) 2026 Hugo Duprez, as the
 // original says.
@@ -28,6 +32,8 @@ export const meta = {
     smokeSize: 1,
     smokeLife: 1,
     rise: 1,
+    debris: 1,
+    debrisReach: 1,
   },
 };
 
@@ -53,7 +59,9 @@ export function create(o) {
       ps.spawn(P.SMOKE, x, y, vx, vy, life * o.smokeLife, col, size * o.smokeSize, delay, flag);
       ps.list[ps.list.length - 1].tuned = true;
     },
-    many = n => Math.round(n * o.smoke);
+    many = n => Math.round(n * o.smoke),
+    bits = n => Math.round(n * o.debris),
+    reach = o.debrisReach;
 
   flashes.push({ r: RAD * 1.05, life: 0.06, max: 0.06 });
   rings.push(
@@ -77,7 +85,7 @@ export function create(o) {
   for (let i = 0; i < Math.round(28 * POWER); i++) {
     const a = R.range(0, TAU),
       d = R.range(0, RAD * 0.55),
-      sp = R.range(40, 210) * POWER;
+      sp = R.range(40, 210) * POWER * reach;
     ps.spawn(
       P.FIRE,
       Math.cos(a) * d,
@@ -109,7 +117,7 @@ export function create(o) {
   // the original's column of fire thrown straight up; out every way as `rise` goes to 0
   for (let i = 0; i < 5; i++) {
     const a = -Math.PI / 2 + R.range(-Math.PI, Math.PI) * (1 - up),
-      sp = R.range(100, 180);
+      sp = R.range(100, 180) * reach;
     ps.spawn(
       P.FIRE,
       R.range(-RAD * 0.25, RAD * 0.25),
@@ -139,27 +147,27 @@ export function create(o) {
       PF.BIG,
     );
   }
-  for (let i = 0; i < Math.round(80 * POWER); i++) {
+  for (let i = 0; i < bits(80 * POWER); i++) {
     const a = R.range(0, TAU),
-      sp = R.range(140, 380) * POWER;
-    ps.spawn(P.SPARK, 0, 0, Math.cos(a) * sp, Math.sin(a) * sp - 70, R.range(0.18, 0.6));
+      sp = R.range(140, 380) * POWER * reach;
+    ps.spawn(P.SPARK, 0, 0, Math.cos(a) * sp, Math.sin(a) * sp - 70 * reach, R.range(0.18, 0.6));
   }
-  for (let i = 0; i < Math.round(40 * POWER); i++) {
+  for (let i = 0; i < bits(40 * POWER); i++) {
     const a = R.range(0, TAU),
-      sp = R.range(30, 150);
+      sp = R.range(30, 150) * reach;
     ps.spawn(
       P.EMBER,
       Math.cos(a) * RAD * 0.4,
       Math.sin(a) * RAD * 0.4,
       Math.cos(a) * sp,
-      Math.sin(a) * sp - 75,
+      Math.sin(a) * sp - 75 * reach,
       R.range(1.2, 2.6),
       F[3],
     );
   }
-  for (let i = 0; i < Math.round(R.range(9, 14) * Math.max(0, POWER - 0.55)); i++) {
+  for (let i = 0; i < Math.round(R.range(9, 14) * Math.max(0, POWER - 0.55) * o.debris); i++) {
     const a = -Math.PI / 2 + R.range(-1.35, 1.35),
-      sp = R.range(170, 330);
+      sp = R.range(170, 330) * reach;
     ps.spawn(P.BRAND, 0, 0, Math.cos(a) * sp, Math.sin(a) * sp, R.range(0.7, 1.3));
   }
 

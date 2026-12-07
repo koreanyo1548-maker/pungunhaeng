@@ -10,6 +10,10 @@ export const KILL_BLAST: FxDef = {
   title: '처치 펑 (공중 폭발)',
   moment: 'kill',
   seeded: true,
-  start: (at, p) =>
-    playPixel(AIR_BLAST, at, p, { smoke: p.smoke, smokeSize: p.smokeSize, smokeLife: p.smokeLife, rise: p.rise }),
+  start(at, p) {
+    // every number but how it is played (size on screen, frames, light, length) goes to the module as its option
+    const { size, fps, light, maxMs, ...opts } = p;
+    void [size, fps, light, maxMs];
+    return playPixel(AIR_BLAST, at, p, opts);
+  },
 };

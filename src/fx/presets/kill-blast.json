@@ -69,6 +69,13 @@
       "max": 1.5,
       "step": 0.05,
       "default": 1
+    },
+    "brands": {
+      "label": "불붙은 조각 수 (원본 ×; 위로 튄 뒤 화면 아래로 길게 떨어짐)",
+      "min": 0,
+      "max": 1.5,
+      "step": 0.05,
+      "default": 1
     }
   },
   "variants": {
@@ -82,7 +89,8 @@
       "smokeLife": 0.6,
       "rise": 0,
       "debris": 1,
-      "debrisReach": 1
+      "debrisReach": 1,
+      "brands": 1
     },
     "B": {
       "size": 2.4,
@@ -94,7 +102,8 @@
       "smokeLife": 0.6,
       "rise": 0,
       "debris": 0.5,
-      "debrisReach": 0.6
+      "debrisReach": 0.6,
+      "brands": 0
     },
     "C": {
       "size": 2.4,
@@ -106,7 +115,8 @@
       "smokeLife": 0.6,
       "rise": 0,
       "debris": 0.35,
-      "debrisReach": 0.4
+      "debrisReach": 0.4,
+      "brands": 0
     }
   }
 }

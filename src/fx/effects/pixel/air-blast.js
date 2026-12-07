@@ -11,6 +11,8 @@
 // 줄여줘"):
 //   debris       how many (×)
 //   debrisReach  how far they, and the fireball's puffs, fly (× their speed)
+//   brands       how many burning brands (×): on the ground they land and burn; here they fall on down the screen
+//                (사용자: "마지막에 보면 파편 2,3개 정도가 멀리 튀는 거 있잖아")
 // The particle recipe is adapted from Sprite Fusion's open-source explosion
 // (https://www.spritefusion.com/pixel-art-vfx/explosion), MIT License, Copyright (c) 2026 Hugo Duprez, as the
 // original says.
@@ -34,6 +36,7 @@ export const meta = {
     rise: 1,
     debris: 1,
     debrisReach: 1,
+    brands: 1,
   },
 };
 
@@ -165,7 +168,7 @@ export function create(o) {
       F[3],
     );
   }
-  for (let i = 0; i < Math.round(R.range(9, 14) * Math.max(0, POWER - 0.55) * o.debris); i++) {
+  for (let i = 0; i < Math.round(R.range(9, 14) * Math.max(0, POWER - 0.55) * o.brands); i++) {
     const a = -Math.PI / 2 + R.range(-1.35, 1.35),
       sp = R.range(170, 330) * reach;
     ps.spawn(P.BRAND, 0, 0, Math.cos(a) * sp, Math.sin(a) * sp, R.range(0.7, 1.3));

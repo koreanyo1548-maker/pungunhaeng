@@ -182,7 +182,6 @@ export function kill(e: Foe, byHyper = false) {
       boom(e.boss);
       G.lastBoom = G.time;
     }
-    G.hitstop = Math.max(G.hitstop, e.boss ? 0.09 : 0.018);
   }
   if (e.boss) {
     present.finisher(e.x, e.y);

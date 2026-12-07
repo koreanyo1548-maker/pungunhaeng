@@ -58,9 +58,9 @@ PR 작성자는 늘 사용자 계정이라 PR 목록만으로는 구분되지 �
 
 ## 연출 공방 (연출 시안 도구)
 
-- 연출(이펙트)을 만들 때는 [연출 공방](fx-studio-plan.md)을 쓴다. Claude와 Codex가 함께 쓴다.
+- 연출(이펙트)을 만들 때는 [연출 공방](fx-studio-plan.md)을 쓴다. Claude와 Codex가 함께 쓴다. 연출의 결과 작업 순서는 [연출 지침](fx-guidelines.md)을 따른다.
 - 연출 스크립트(`src/fx/effects/`)와 도구(`src/fx-studio/`, `fx-studio/`)는 Claude, 연출에 쓰는 그림(흰 바탕 효과 시트 등)은 Codex가 `art/`와 `src/assets/`에 둔다. 도구 폴더에는 그림을 두지 않는다(`npm run fx -- doctor`).
-- 시안은 `npm run fx -- shot <연출> --current`로 뽑아 대화로 보여 주고, 사용자의 말은 `npm run fx -- note`로 남긴다. 조정은 `set`, 확정은 `confirm`. 기록은 [연출 목록](fx-catalog.md)에 자동으로 정리된다.
+- 시안은 `npm run fx -- shot <연출> --current`(시트)나 `npm run fx -- gif <연출> A,B,C`(나란히 놓은 GIF, 실제 속도·4배 느리게)로 뽑아 대화로 보여 주고, 사용자의 말은 `npm run fx -- note`로 남긴다. 조정은 `set`, 확정은 `confirm`. 기록은 [연출 목록](fx-catalog.md)에 자동으로 정리된다.
 
 ## 4. 빌드 공유
 

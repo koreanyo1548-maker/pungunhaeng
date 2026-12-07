@@ -3,7 +3,7 @@
     "kill-legacy": {
       "title": "처치 (예전)",
       "moment": "kill",
-      "status": "적용",
+      "status": "대체됨",
       "chosen": "default",
       "notes": [
         {
@@ -62,8 +62,8 @@
     "kill-blast": {
       "title": "처치 펑 (공중 폭발)",
       "moment": "kill",
-      "status": "시안",
-      "chosen": null,
+      "status": "적용",
+      "chosen": "C",
       "notes": [
         {
           "date": "2026-12-07",
@@ -94,6 +94,21 @@
           "date": "2026-12-07",
           "by": "Claude",
           "text": "멀리 가는 것은 불붙은 조각(brand): 원본에서는 땅에 떨어져 타지만 공중엔 바닥이 없어 화면 아래로 길게 떨어짐. 수를 brands로 따로 뺌. B·C는 brands 0."
+        },
+        {
+          "date": "2026-12-07",
+          "by": "Claude",
+          "text": "확정: 안 C를 게임의 kill에 등록"
+        },
+        {
+          "date": "2026-12-07",
+          "by": "사용자",
+          "text": "C로 하자. B는 좀 더 정예 같은 거에 쓸거니까 저장해두고."
+        },
+        {
+          "date": "2026-12-07",
+          "by": "Claude",
+          "text": "B는 정예 적 처치용 후보로 보관(presets/kill-blast.json의 안 B; 정예 처치는 아직 예전 연출). 적용 시 함께: 일반 처치의 흔들림과 잔해·하트스톱(처치 후 느려짐) 제거, 움직임 줄이기·#legacyfx에서는 예전 처치 연출. 한 프레임에 다시 그리는 처치 효과 3개까지, 그림판 200px, C 길이 1초."
         }
       ]
     }

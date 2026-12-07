@@ -76,6 +76,13 @@
       "max": 1.5,
       "step": 0.05,
       "default": 1
+    },
+    "frame": {
+      "label": "효과 그림판 크기 px (0 원본 300; 작을수록 가볍고, 밖으로 나간 것은 안 그려짐)",
+      "min": 0,
+      "max": 300,
+      "step": 10,
+      "default": 0
     }
   },
   "variants": {
@@ -90,7 +97,8 @@
       "rise": 0,
       "debris": 1,
       "debrisReach": 1,
-      "brands": 1
+      "brands": 1,
+      "frame": 0
     },
     "B": {
       "size": 2.4,
@@ -103,20 +111,22 @@
       "rise": 0,
       "debris": 0.5,
       "debrisReach": 0.6,
-      "brands": 0
+      "brands": 0,
+      "frame": 200
     },
     "C": {
       "size": 2.4,
       "fps": 24,
       "light": 1,
-      "maxMs": 1200,
+      "maxMs": 1000,
       "smoke": 0.55,
       "smokeSize": 0.7,
       "smokeLife": 0.6,
       "rise": 0,
       "debris": 0.35,
       "debrisReach": 0.4,
-      "brands": 0
+      "brands": 0,
+      "frame": 200
     }
   }
 }

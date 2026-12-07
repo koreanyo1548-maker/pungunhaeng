@@ -26,11 +26,8 @@ import { updatePhase } from '../systems/stage-phases';
 
 export function update(dt: number) {
   if (G.mode !== 'play') return;
+  // (the hitstop, a slowdown after kills, was removed 2026-12-07: "하트스톱은 필요없고")
   const realDt = dt;
-  if (G.hitstop > 0) {
-    G.hitstop -= dt;
-    dt *= 0.12;
-  }
   G.time += dt;
   run().elapsed += dt;
   // the run speeds up with the stage's progress (systems/ladder.ts); 무아지경 runs BASELINE.hyper.speed times faster

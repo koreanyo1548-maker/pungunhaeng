@@ -4,6 +4,6 @@ import type { FxMoment } from './types';
 
 // fx-registry:start
 export const FX_REGISTRY: Record<FxMoment, { effect: string; variant: string }> = {
-  kill: { effect: 'kill-legacy', variant: 'default' },
+  kill: { effect: 'kill-blast', variant: 'C' },
 };
 // fx-registry:end

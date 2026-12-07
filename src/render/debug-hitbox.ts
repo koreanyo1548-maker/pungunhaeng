@@ -3,13 +3,15 @@
 //   - the perspective view (systems/plane.ts): each face as a bar across it at its depth — red its body (touching
 //     hurts), dashed yellow out to its edge — the hero's body in green and its picture dashed yellow (a 스침 when the yellows meet), and the hero's face slab (two lines):
 //     only while a face is inside the slab does it touch or brush the hero;
-//   - the top view: the old boxes around each thing (red touching, dashed yellow 스침), green the hero's point.
+//   - the top view: the old boxes around each thing (red touching, dashed yellow 스침), green the hero's point;
+//   - both: how close the hero takes 엽전 (gold ring) and items (sky blue), the 자석's pull dashed gold.
 import { runHero } from '../core/run';
 import { G } from '../core/context';
 import { PLAYER_Y, ctx } from '../core/dom';
 import { TUNE } from '../data/tune';
 import { bossR, enemyR, heroR } from '../core/view';
-import { grazeReach } from '../systems/hero-effects';
+import { grazeReach, magnetReach } from '../systems/hero-effects';
+import { PICKUP_REACH } from '../data/pickups';
 import { HERO_BODY, HERO_OUTLINE, SLAB, enemyFace, hazardFace, planeRules } from '../systems/plane';
 import { project } from './perspective';
 
@@ -57,6 +59,15 @@ function bar(x: number, y: number, body: number, edge: number) {
   box(x, y, body, thick, '#ff3355');
 }
 
+/** how close the hero takes a pickup (systems/pickup-motion.ts, the distance from its centre on the field): 엽전 in
+ *  gold, items in sky blue, and the 자석's pull (when it is on) dashed gold */
+function pickupReach() {
+  const { x, y } = runHero();
+  ring(x, y, heroR(PICKUP_REACH.coin), '#ffc83d');
+  ring(x, y, heroR(PICKUP_REACH.item), '#5fd0ff');
+  const m = magnetReach();
+  if (m > 0) ring(x, y, m, '#ffc83d', true);
+}
 export function drawHitboxes() {
   if (!ON || !G.state || !G.player) return;
   if (planeRules) {
@@ -74,6 +85,7 @@ export function drawHitboxes() {
     // a 스침 when a thing's dashed outline reaches the hero's (its picture)
     box(runHero().x, runHero().y, HERO_OUTLINE * grazeReach(), 8, '#ffe14d', true);
     box(runHero().x, runHero().y, HERO_BODY, 8, '#3dff7a');
+    pickupReach();
     for (const e of G.enemies) {
       if (e.dead) continue;
       const f = enemyFace(e);
@@ -88,6 +100,7 @@ export function drawHitboxes() {
   }
   const graze = heroR(TUNE.grazeRadius * grazeReach());
   ring(runHero().x, runHero().y, heroR(10), '#3dff7a');
+  pickupReach();
   for (const e of G.enemies) {
     if (e.dead) continue;
     const r = enemyR(e);

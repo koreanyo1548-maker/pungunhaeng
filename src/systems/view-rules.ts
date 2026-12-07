@@ -9,9 +9,9 @@ import { G } from '../core/context';
 import { BOSS_Y, H } from '../core/dom';
 import { enemyR, heroR } from '../core/view';
 import { TUNE } from '../data/tune';
-import { PICKUP_FALL } from '../data/pickups';
+import { PICKUP_FALL, PICKUP_REACH } from '../data/pickups';
 import { grazeReach } from './hero-effects';
-import { SHOT_SLAB, atPlane, brushes, enemyFace, hazardFace, planeRules, touches } from './plane';
+import { SHOT_SLAB, atPlane, brushes, enemyFace, hazardFace, planeRules, takes, touches } from './plane';
 
 /** what a thing does to the hero this step */
 export type Contact = 'touch' | 'graze' | null;
@@ -28,6 +28,8 @@ export interface ViewRules {
   shotDepth(r: number): number;
   /** a pickup not caught by the magnet: how it moves this step (before the screen edges throw it back) */
   pickupFall(p: Pickup, dt: number): void;
+  /** the hero takes a 엽전 or item this step (it moved from `prevX`, `prevY`) */
+  pickupTaken(p: Pickup, prevX: number, prevY: number): boolean;
   /** where the boss stands, and where it comes in and back from */
   bossRestY: number;
   bossFarY: number;
@@ -60,6 +62,9 @@ const PERSPECTIVE: ViewRules = {
     p.vy = 0;
     p.y += G.scrollStep;
   },
+  // as it crosses the hero's face slab, its centre inside the hero's outline (one line with the 스침, 2026-12-07); one
+  // that has passed the hero is missed
+  pickupTaken: (p, _prevX, prevY) => atPlane(prevY, p.y) && takes(p.x),
   // far away, its head just below the boss bar (centre at about 29% of the screen; the user, 2026-12-03)
   bossRestY: 120,
   bossFarY: -260,
@@ -107,6 +112,12 @@ const TOP: ViewRules = {
       p.vy = 0;
     } else p.vy = Math.min(PICKUP_FALL.max, p.vy + PICKUP_FALL.gravity * dt);
     p.y += p.vy * dt;
+  },
+  // within PICKUP_REACH of the hero's point (엽전 nearer, items farther), before or after this step's move
+  pickupTaken(p, prevX, prevY) {
+    const take = heroR(p.kind === 'coin' ? PICKUP_REACH.coin : PICKUP_REACH.item),
+      { x, y } = runHero();
+    return Math.hypot(x - prevX, y - prevY) < take || Math.hypot(x - p.x, y - p.y) < take;
   },
   bossRestY: BOSS_Y,
   bossFarY: -140,

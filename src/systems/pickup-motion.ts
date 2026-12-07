@@ -5,9 +5,8 @@ import { G } from '../core/context';
 import { W } from '../core/dom';
 import { clamp } from '../core/math';
 import type { Pickup } from '../core/state-types';
-import { heroR } from '../core/view';
 import { BASELINE } from '../data/baseline';
-import { PICKUP_REACH, collect, isCoinLike } from '../entities/pickups';
+import { collect, isCoinLike } from '../entities/pickups';
 import { viewRules } from './view-rules';
 import { magnetReach } from './hero-effects';
 
@@ -48,6 +47,8 @@ function magnetPull(p: Pickup, dx: number, dy: number, dist: number, reach: numb
 export function updatePickups(dt: number): void {
   for (const p of G.pickups) {
     p.life -= dt;
+    const prevX = p.x,
+      prevY = p.y;
     // no magnet by default (not in 무아지경 either): only the 자석 item pulls 엽전 in, from BASELINE.magnet.graze × the
     // 스침 거리 (items are not pulled). Otherwise a pickup pops up from the kill and falls (entities/pickups.ts) and has
     // to be caught.
@@ -73,7 +74,8 @@ export function updatePickups(dt: number): void {
       }
       p.vx *= Math.exp(-dt * 1.2);
     }
-    const take = heroR(isCoinLike(p.kind) ? PICKUP_REACH.coin : PICKUP_REACH.item);
-    if (dist < take || Math.hypot(runHero().x - p.x, runHero().y - p.y) < take) collect(p);
+    // taken by the view's rule (systems/view-rules.ts: 원근, its centre inside the hero's outline as it crosses the
+    // hero's face slab; 탑뷰, within reach of the hero's point)
+    if (viewRules.pickupTaken(p, prevX, prevY)) collect(p);
   }
 }

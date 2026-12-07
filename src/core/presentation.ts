@@ -23,6 +23,8 @@ export interface Presentation {
   ring(x: number, y: number, color: string, r?: number, max?: number, life?: number): void;
   /** a falling enemy left where it fell (`life` seconds) */
   wreck(e: Foe, life: number): void;
+  /** a game moment with its own effect (src/fx: the registry picks the effect and its 안) */
+  moment(moment: 'kill', at: { x: number; y: number; size: number; color: string; foe?: Foe }): void;
   /** one particle (dust under the hero's feet) */
   particle(p: {
     x: number;
@@ -87,6 +89,7 @@ export const present: Presentation = {
   paintFX: nothing,
   ring: nothing,
   wreck: nothing,
+  moment: nothing,
   particle: nothing,
   afterimage: nothing,
   footprint: nothing,

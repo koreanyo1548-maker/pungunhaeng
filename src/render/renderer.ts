@@ -1,3 +1,4 @@
+import { drawEffects } from '../fx/runner';
 import { run, runHero } from '../core/run';
 import type { Foe } from '../core/state-types';
 import { FX } from './fx-state';
@@ -63,6 +64,8 @@ export function draw() {
   }
   drawExtraFX();
   drawPaintedFX();
+  // (effects of game moments, src/fx)
+  drawEffects();
   drawMartialShots();
   drawSkillFX();
   for (const h of G.hazards) {

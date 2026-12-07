@@ -5,6 +5,7 @@
 - Preserve the existing gameplay rules, collision geometry, attack cadence and seeded simulation when polishing presentation, unless a gameplay change is requested.
 - Keep gameplay RNG separate from effect RNG.
 - For art tasks, refer to [풍운행 아트 스타일 기준](docs/art-style-reference.md) for the existing art references and in-game review criteria.
+- For effect (연출) tasks, follow [연출 지침](docs/fx-guidelines.md) and make 안 in the effect studio (`npm run fx`).
 - Validate changes with typecheck, format check and builds. The browser game tests (`npm test` e2e, UI and `tests/e2e/`, `tests/equivalence/`) are run by hand only for large structural changes or when the user asks (`docs/workflow.md` section 3). Single-file sharing uses `npm run build:single`.
 - Balance and game feel are judged only by the user's own play (`docs/workflow.md` section 8). Do not run the balance bot (`tests/sim/balance.mjs`, `npm run test:sim`) to judge or tune balance, and do not claim a change "feels right" from bot numbers. Apply the requested adjustment, open the PR; the user merges, plays and asks for the next adjustment.
 

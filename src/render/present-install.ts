@@ -1,5 +1,6 @@
 // Fills in the game's presentation port (core/presentation.ts) with the renderer and the HUD (2026-12-04,
 // docs/refactor-audit.md 5단계). Loaded first by main.ts.
+import { playMoment } from '../fx/runner';
 import { FX } from './fx-state';
 import { installPresentation } from '../core/presentation';
 import { fxRnd } from '../core/math';
@@ -56,6 +57,7 @@ installPresentation({
   bossTrail: t => FX.bossTrails.push({ ...t, total: t.life }),
   bossIntro: i => (FX.bossIntro = { ...i, total: i.life }),
   finisher: (x, y) => (FX.finisher = { x, y, life: 1.25, total: 1.25 }),
+  moment: playMoment,
   contactFX,
   pfx: (kind, x, y, extra) => pfx(kind as PfxKind, x, y, extra),
   pfxOn,

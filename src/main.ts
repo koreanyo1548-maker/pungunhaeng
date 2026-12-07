@@ -29,3 +29,5 @@ registerStatListeners();
 registerAbilityListeners();
 load();
 requestAnimationFrame(frame);
+// the effect studio (docs/fx-studio-plan.md): `#fx` in the address
+if (/[#&]fx(&|$)/.test(location.hash)) void import('./fx-studio/studio');

@@ -94,7 +94,6 @@ export function createRunTransient() {
     lastBoom: -1,
     shake: 0,
     flash: 0,
-    hitstop: 0,
     toastTimer: 0,
     enemies: [] as Foe[],
     shots: [] as Shot[],

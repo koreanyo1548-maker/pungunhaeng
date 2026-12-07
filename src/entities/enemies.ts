@@ -164,8 +164,8 @@ export function kill(e: Foe, byHyper = false) {
     mult = comboMult(run().combo);
   addScore((e.boss ? bossScore(run().stage) : killScore(e.rank)) * near * mult);
   const color = e.boss ? region().color : e.color;
-  present.wreck(e, e.boss ? 1.3 : 0.42);
   if (e.boss) {
+    present.wreck(e, 1.3);
     present.paintFX(1, e.x, e.y, 190, 0.38, fxRnd(-0.6, 0.6));
     const shade = ramp(color);
     if (!present.pfx('plasma', e.x, e.y, { palette: shade, accent: shade.slice(1, 6) })) {
@@ -173,17 +173,15 @@ export function kill(e: Foe, byHyper = false) {
       present.burst(e.x, e.y, color, 65, 330);
       present.ring(e.x, e.y, color, 8, 300, 1);
     }
-  } else {
-    present.contactFX(e, true);
-    if (e.rock || !present.pfxOn()) present.burst(e.x, e.y, e.rock ? '#b4a489' : color, e.rock ? 5 : 3, 110);
   }
-  G.shake = Math.max(G.shake, e.boss ? 14 : 2.4);
+  // (an enemy's kill: its effect is chosen in src/fx/registry.ts and tuned in the effect studio, `npm run fx`)
+  else present.moment('kill', { x: e.x, y: e.y, size: e.face ?? e.size, color, foe: e });
+  if (e.boss) G.shake = Math.max(G.shake, 14);
   if (!byHyper) {
     if (G.time - G.lastBoom > 0.055 || e.boss) {
       boom(e.boss);
       G.lastBoom = G.time;
     }
-    G.hitstop = Math.max(G.hitstop, e.boss ? 0.09 : 0.018);
   }
   if (e.boss) {
     present.finisher(e.x, e.y);

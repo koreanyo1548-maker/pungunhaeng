@@ -1,0 +1,104 @@
+{
+  "params": {
+    "which": {
+      "label": "PixelFX 효과 (0 지금 처치, 1 작은 폭발, 2 만화 펑, 3 펑 연기, 4 묵직한 타격, 5 빨려듦, 6 어둠 폭발, 7 플라즈마, 8 마나)",
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "default": 1
+    },
+    "size": {
+      "label": "크기 (효과 그림 폭 = 적 폭 ×)",
+      "min": 0.5,
+      "max": 5,
+      "step": 0.05,
+      "default": 2
+    },
+    "fps": {
+      "label": "그림 장 수 /초",
+      "min": 8,
+      "max": 30,
+      "step": 1,
+      "default": 24
+    },
+    "light": {
+      "label": "빛 세기",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 1
+    },
+    "maxMs": {
+      "label": "최대 길이 ms (긴 효과 자르기)",
+      "min": 200,
+      "max": 4000,
+      "step": 50,
+      "default": 1200
+    }
+  },
+  "variants": {
+    "now-crit": {
+      "which": 0,
+      "size": 1.6,
+      "fps": 24,
+      "light": 1,
+      "maxMs": 1200
+    },
+    "small-explosion": {
+      "which": 1,
+      "size": 2.4,
+      "fps": 24,
+      "light": 1,
+      "maxMs": 1200
+    },
+    "cartoon-pow": {
+      "which": 2,
+      "size": 1.6,
+      "fps": 24,
+      "light": 1,
+      "maxMs": 1200
+    },
+    "poof": {
+      "which": 3,
+      "size": 1.7,
+      "fps": 24,
+      "light": 1,
+      "maxMs": 1200
+    },
+    "blunt-hit": {
+      "which": 4,
+      "size": 1.7,
+      "fps": 24,
+      "light": 1,
+      "maxMs": 1200
+    },
+    "implosion": {
+      "which": 5,
+      "size": 1.8,
+      "fps": 24,
+      "light": 1,
+      "maxMs": 1200
+    },
+    "dark-explosion": {
+      "which": 6,
+      "size": 2.3,
+      "fps": 24,
+      "light": 1,
+      "maxMs": 1200
+    },
+    "plasma": {
+      "which": 7,
+      "size": 1.8,
+      "fps": 24,
+      "light": 1,
+      "maxMs": 1200
+    },
+    "mana-burst": {
+      "which": 8,
+      "size": 1.6,
+      "fps": 24,
+      "light": 1,
+      "maxMs": 1200
+    }
+  }
+}

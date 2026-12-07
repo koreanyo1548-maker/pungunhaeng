@@ -1,0 +1,145 @@
+{
+  "params": {
+    "size": {
+      "label": "크기 (적 반폭 ×)",
+      "min": 0.4,
+      "max": 2,
+      "step": 0.05,
+      "default": 0.8
+    },
+    "flash": {
+      "label": "섬광",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 1
+    },
+    "flashMs": {
+      "label": "섬광 시간 ms",
+      "min": 20,
+      "max": 200,
+      "step": 5,
+      "default": 70
+    },
+    "ball": {
+      "label": "불덩이",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 1
+    },
+    "ballMs": {
+      "label": "불덩이 시간 ms",
+      "min": 60,
+      "max": 500,
+      "step": 10,
+      "default": 200
+    },
+    "warm": {
+      "label": "따뜻한 색 섞기",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.6
+    },
+    "ring": {
+      "label": "충격 고리",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.7
+    },
+    "ringScale": {
+      "label": "고리 퍼짐 ×",
+      "min": 1,
+      "max": 3,
+      "step": 0.05,
+      "default": 1.7
+    },
+    "ringMs": {
+      "label": "고리 시간 ms",
+      "min": 60,
+      "max": 500,
+      "step": 10,
+      "default": 220
+    },
+    "chunks": {
+      "label": "파편 수",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "default": 5
+    },
+    "chunkSpeed": {
+      "label": "파편 속도 px/s",
+      "min": 60,
+      "max": 600,
+      "step": 10,
+      "default": 260
+    },
+    "chunkMs": {
+      "label": "파편 시간 ms",
+      "min": 60,
+      "max": 600,
+      "step": 10,
+      "default": 280
+    },
+    "smoke": {
+      "label": "연기",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.5
+    },
+    "smokeMs": {
+      "label": "연기 시간 ms",
+      "min": 100,
+      "max": 800,
+      "step": 10,
+      "default": 380
+    },
+    "lobes": {
+      "label": "불덩이 덩어리 수 (0이면 부드러운 빛)",
+      "min": 0,
+      "max": 9,
+      "step": 1,
+      "default": 6
+    }
+  },
+  "variants": {
+    "A": {
+      "size": 0.9,
+      "flash": 1,
+      "flashMs": 50,
+      "ball": 1,
+      "ballMs": 200,
+      "lobes": 6,
+      "warm": 0.55,
+      "ring": 0.6,
+      "ringScale": 1.45,
+      "ringMs": 200,
+      "chunks": 0,
+      "chunkSpeed": 260,
+      "chunkMs": 280,
+      "smoke": 0,
+      "smokeMs": 380
+    },
+    "B": {
+      "size": 1.05,
+      "flash": 1,
+      "flashMs": 50,
+      "ball": 1,
+      "ballMs": 240,
+      "lobes": 7,
+      "warm": 0.75,
+      "ring": 0.45,
+      "ringScale": 1.5,
+      "ringMs": 220,
+      "chunks": 6,
+      "chunkSpeed": 300,
+      "chunkMs": 300,
+      "smoke": 0.7,
+      "smokeMs": 420
+    }
+  }
+}

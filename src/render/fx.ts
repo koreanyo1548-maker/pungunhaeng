@@ -1,3 +1,4 @@
+import { updateEffects } from '../fx/runner';
 import type { Boss, Foe } from '../core/state-types';
 import type { Impact, PaintedFx, Wreck } from './fx-state';
 import { FX } from './fx-state';
@@ -44,6 +45,7 @@ export function impact(x: number, y: number, color: string, size = 40) {
   FX.impacts.push({ x, y, color, size, life: 0.28, total: 0.28 });
 }
 export function effects(dt: number) {
+  updateEffects(dt);
   updateSkillAnimations(dt);
   updateCrystalFlights(dt);
   updateCallouts(dt);

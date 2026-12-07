@@ -5,3 +5,6 @@ test-results/
 tests/**/out/
 *.log
 .DS_Store
+
+# effect studio sheets (npm run fx -- shot)
+fx-studio/out/

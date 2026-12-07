@@ -1,0 +1,24 @@
+{
+  "effects": {
+    "kill-legacy": {
+      "title": "처치 (예전)",
+      "moment": "kill",
+      "status": "적용",
+      "chosen": "default",
+      "notes": [
+        {
+          "date": "2026-12-07",
+          "by": "Claude",
+          "text": "연출 공방 이전의 처치 연출을 감싼 것. 점검: 임팩트가 0.1초 뒤에 커지며 나옴, 잔가루 0.4초, 반투명 적 그림이 남음, 일반 처치도 흔들림."
+        }
+      ]
+    },
+    "kill-pop": {
+      "title": "처치 펑",
+      "moment": "kill",
+      "status": "시안",
+      "chosen": null,
+      "notes": [{ "date": "2026-12-07", "by": "사용자", "text": "난 펑 터지는 연출이면 좋겠거든?" }]
+    }
+  }
+}

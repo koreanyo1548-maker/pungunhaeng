@@ -56,6 +56,12 @@ PR 작성자는 늘 사용자 계정이라 PR 목록만으로는 구분되지 �
 
 - Cloudflare 빌드·배포 상태(사용자가 관리한다)
 
+## 연출 공방 (연출 시안 도구)
+
+- 연출(이펙트)을 만들 때는 [연출 공방](fx-studio-plan.md)을 쓴다. Claude와 Codex가 함께 쓴다.
+- 연출 스크립트(`src/fx/effects/`)와 도구(`src/fx-studio/`, `fx-studio/`)는 Claude, 연출에 쓰는 그림(흰 바탕 효과 시트 등)은 Codex가 `art/`와 `src/assets/`에 둔다. 도구 폴더에는 그림을 두지 않는다(`npm run fx -- doctor`).
+- 시안은 `npm run fx -- shot <연출> --current`로 뽑아 대화로 보여 주고, 사용자의 말은 `npm run fx -- note`로 남긴다. 조정은 `set`, 확정은 `confirm`. 기록은 [연출 목록](fx-catalog.md)에 자동으로 정리된다.
+
 ## 4. 빌드 공유
 
 - 확인용 단일 HTML은 각 도구가 대화로 전달한다(Claude는 파일로 보내고, Codex는 자기 방식대로). PR checks의 artifact에도 같은 빌드가 남는다.

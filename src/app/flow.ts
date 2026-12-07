@@ -1,3 +1,4 @@
+import { clearEffects } from '../fx/runner';
 import { run } from '../core/run';
 import { resetFx } from '../render/fx-state';
 import { lobbyStage, lobbyStageOpen, showLobby } from '../ui/lobby';
@@ -51,6 +52,7 @@ export function start() {
   G.keys.clear();
   Object.assign(G, createRunTransient());
   resetFx();
+  clearEffects();
   clearPfx();
   clearSkillAnimations();
   clearCallouts();

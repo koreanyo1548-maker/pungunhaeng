@@ -1,0 +1,40 @@
+{
+  "params": {
+    "size": { "label": "크기 (효과 그림 폭 = 적 폭 ×)", "min": 0.5, "max": 5, "step": 0.05, "default": 2.4 },
+    "fps": { "label": "그림 장 수 /초", "min": 8, "max": 30, "step": 1, "default": 24 },
+    "light": { "label": "빛 세기", "min": 0, "max": 1, "step": 0.05, "default": 1 },
+    "maxMs": { "label": "길이 ms (끝 0.25초 동안 사라짐)", "min": 300, "max": 3000, "step": 50, "default": 1200 },
+    "smoke": { "label": "연기 양 (원본 ×)", "min": 0, "max": 1.5, "step": 0.05, "default": 1 },
+    "smokeSize": { "label": "연기 크기 (원본 ×)", "min": 0.3, "max": 1.5, "step": 0.05, "default": 1 },
+    "smokeLife": { "label": "연기 길이 (원본 ×)", "min": 0.3, "max": 1.5, "step": 0.05, "default": 1 },
+    "rise": {
+      "label": "연기가 위로 오르는 정도 (1 원본, 0 사방으로 고르게)",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 1
+    }
+  },
+  "variants": {
+    "A": {
+      "size": 2.4,
+      "fps": 24,
+      "light": 1,
+      "maxMs": 1200,
+      "smoke": 0.55,
+      "smokeSize": 0.7,
+      "smokeLife": 0.6,
+      "rise": 0
+    },
+    "rise-orig": {
+      "size": 2.4,
+      "fps": 24,
+      "light": 1,
+      "maxMs": 1200,
+      "smoke": 1,
+      "smokeSize": 1,
+      "smokeLife": 1,
+      "rise": 1
+    }
+  }
+}

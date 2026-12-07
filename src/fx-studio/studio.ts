@@ -66,6 +66,8 @@ function scene(name: SceneName, pick: { effect: string; params: FxParams } | nul
   G.shots = [];
   G.rows.clear();
   G.banner = null;
+  // (each scene starts its 연속 처치 afresh, so no "10 연속!" from earlier scenes shows on a sheet)
+  run().combo = 0;
   resetFx();
   clearEffects();
   clearPfx();

@@ -3,7 +3,7 @@
 //   npm run fx -- list
 //   npm run fx -- shot <effect> [--variants A,B|all] [--scenes far,mid,near,crowd] [--views ref,top]
 //                               [--current] [--stage 1] [--hero pungun] [--no-build]
-//   npm run fx -- gif <effect> <variant> [--scene far|mid|near|crowd] [--view ref|top] [--slow 4]
+//   npm run fx -- gif <effect> <variant>[,<variant>…] [--length 0.9] [--scene far|mid|near|crowd] [--view ref|top] [--slow 4]
 //   npm run fx -- set <effect> <variant> name=value ... [--from <variant>]
 //   npm run fx -- note <effect> "what the user said" [--by 사용자|Claude|Codex]
 //   npm run fx -- status <effect> <시안|검토 중|확정|적용>
@@ -188,16 +188,19 @@ async function shot(effect) {
   for (const f of written) console.log(path.relative(ROOT, f));
 }
 
-/** a GIF of one 안 at real speed and in slow motion (`--slow`, default ×4), in the scene's game look */
-async function gif(effect, variant) {
+/** a GIF of one 안 (or a grid of several, `a,b,c`) at real speed and in slow motion (`--slow`, default ×4), in the scene's game look */
+async function gif(effect, variantArg) {
   const p = preset(effect),
+    variants = variantArg.split(','),
+    grid = variants.length > 1,
+    length = Number(opt('length', '0.9')),
     sc = opt('scene', 'far'),
     view = opt('view', 'ref'),
     slow = Number(opt('slow', '4')),
     stage = Number(opt('stage', '1')),
     hero = opt('hero', ''),
     noBuild = flag('no-build');
-  if (!p.variants[variant]) fail(`${effect} has no 안 ${variant}`);
+  for (const v of variants) if (!p.variants[v]) fail(`${effect} has no 안 ${v}`);
   if (!noBuild)
     execFileSync('npx', ['vite', 'build', '--mode', 'single', '--logLevel', 'error'], { cwd: ROOT, stdio: 'inherit' });
   const { chromium } = await import('playwright');
@@ -215,36 +218,45 @@ async function gif(effect, variant) {
       hash: `&fx&view=${view}`,
     });
     await g.eval(o => window.__fx.boot(o), { stage, hero });
-    const params = await g.eval(([e, v]) => window.__fx.variantParams(e, v), [effect, variant]);
     for (const speed of [1, slow]) {
-      const lead = 0.25,
-        at = await g.eval(
-          ([s, e, prm, l]) => window.__fx.scene(s, { effect: e, params: prm }, l),
-          [sc, effect, params, lead],
-        ),
-        side = sc === 'crowd' ? 480 : Math.max(160, Math.min(360, Math.round(at.size * 4))),
-        // (about 360 px wide, the crop kept inside the canvas)
-        scale = sc === 'crowd' ? 0.75 : 360 / side,
-        box =
-          sc === 'crowd'
-            ? [0, 60, 480, 560]
-            : [
-                Math.max(0, Math.min(480 - side, at.x - side / 2)),
-                Math.max(0, Math.min(800 - side, at.y - side / 2)),
-                side,
-                side,
-              ],
-        frameMs = 1000 / 30,
-        n = Math.ceil(((lead + 0.9) * 1000 * speed) / frameMs);
       rmSync(tmp, { recursive: true, force: true });
-      mkdirSync(tmp, { recursive: true });
-      for (let i = 0; i < n; i++) {
-        const url = await g.eval(([b, k]) => window.__fx.frame(b[0], b[1], b[2], b[3], k), [box, scale]);
-        writeFileSync(path.join(tmp, `${String(i).padStart(4, '0')}.png`), Buffer.from(url.split(',')[1], 'base64'));
-        await g.eval(ms => window.__fx.step(ms), frameMs / speed);
+      for (const [vi, variant] of variants.entries()) {
+        const params = await g.eval(([e, v]) => window.__fx.variantParams(e, v), [effect, variant]);
+        const lead = 0.25,
+          at = await g.eval(
+            ([s, e, prm, l]) => window.__fx.scene(s, { effect: e, params: prm }, l),
+            [sc, effect, params, lead],
+          ),
+          side = sc === 'crowd' ? 480 : Math.max(160, Math.min(360, Math.round(at.size * 4))),
+          // (about 360 px wide, 240 in a grid of several 안; the crop kept inside the canvas)
+          scale = (sc === 'crowd' ? 0.75 : 360 / side) * (grid ? 2 / 3 : 1),
+          box =
+            sc === 'crowd'
+              ? [0, 60, 480, 560]
+              : [
+                  Math.max(0, Math.min(480 - side, at.x - side / 2)),
+                  Math.max(0, Math.min(800 - side, at.y - side / 2)),
+                  side,
+                  side,
+                ],
+          n = Math.ceil(((lead + length) * 1000 * speed) / FRAME_MS),
+          vdir = path.join(tmp, 'v' + vi);
+        mkdirSync(vdir, { recursive: true });
+        for (let i = 0; i < n; i++) {
+          const url = await g.eval(([b, k]) => window.__fx.frame(b[0], b[1], b[2], b[3], k), [box, scale]);
+          writeFileSync(path.join(vdir, `${String(i).padStart(4, '0')}.png`), Buffer.from(url.split(',')[1], 'base64'));
+          await g.eval(ms => window.__fx.step(ms), FRAME_MS / speed);
+        }
       }
-      const file = path.join(dir, `${stamp}-${variant}-${sc}-${speed === 1 ? '실속도' : 'slow' + speed}.gif`);
-      makeGif(tmp, file, Math.round(frameMs));
+      // several 안: one grid GIF, each tile labelled
+      let frames = path.join(tmp, 'v0');
+      if (grid) {
+        frames = path.join(tmp, 'grid');
+        execFileSync('python3', ['-I', '-c', GRID_PY, tmp, frames, ...variants], { stdio: 'inherit' });
+      }
+      const name = grid ? 'grid' : variants[0],
+        file = path.join(dir, `${stamp}-${name}-${sc}-${speed === 1 ? '실속도' : 'slow' + speed}.gif`);
+      makeGif(frames, file, Math.round(FRAME_MS));
       written.push(file);
     }
     if (g.errors.length) console.log('  page errors:', g.errors);
@@ -255,6 +267,7 @@ async function gif(effect, variant) {
   }
   for (const f of written) console.log(path.relative(ROOT, f));
 }
+const FRAME_MS = 1000 / 30;
 /** frames → GIF: ffmpeg's palette from the whole clip when it is there, else Pillow with a palette per frame */
 function makeGif(dir, out, ms) {
   try {
@@ -281,6 +294,23 @@ function makeGif(dir, out, ms) {
     execFileSync('python3', ['-I', '-c', GIF_PY, dir, out, String(ms)], { stdio: 'inherit' });
   }
 }
+const GRID_PY = `
+import sys, glob, os
+from PIL import Image, ImageDraw
+src, out, names = sys.argv[1], sys.argv[2], sys.argv[3:]
+os.makedirs(out, exist_ok=True)
+dirs = [sorted(glob.glob(os.path.join(src, 'v%d' % i, '*.png'))) for i in range(len(names))]
+w, h = Image.open(dirs[0][0]).size
+cols = min(3, len(names)); rows = (len(names) + cols - 1) // cols
+for k in range(min(len(d) for d in dirs)):
+    sheet = Image.new('RGB', (cols * (w + 4) - 4, rows * (h + 18)), (24, 20, 30))
+    d = ImageDraw.Draw(sheet)
+    for i, n in enumerate(names):
+        x, y = (i % cols) * (w + 4), (i // cols) * (h + 18)
+        sheet.paste(Image.open(dirs[i][k]).convert('RGB'), (x, y + 18))
+        d.text((x + 4, y + 3), n, fill=(240, 236, 228))
+    sheet.save(os.path.join(out, '%04d.png' % k))
+`;
 const GIF_PY = `
 import sys, glob
 from PIL import Image

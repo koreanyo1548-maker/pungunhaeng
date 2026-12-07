@@ -9,7 +9,13 @@ export type PixelEffectId =
   | 'explosions/plasma-explosion'
   | 'fire/fireball'
   | 'projectiles/laser-bolt'
-  | 'holy/sunburst';
+  | 'holy/sunburst'
+  | 'explosions/small-explosion'
+  | 'explosions/cartoon-pow'
+  | 'explosions/implosion'
+  | 'spawn/poof'
+  | 'impacts/blunt-hit'
+  | 'shadow/dark-explosion';
 export interface PixelEffectModule {
   meta: { size: [number, number]; origin: [number, number]; duration: number; loop?: boolean; fps?: number };
 }

@@ -40,6 +40,24 @@
           "text": "A안만 gif로 보여줘"
         }
       ]
+    },
+    "kill-pixelfx": {
+      "title": "처치 (PixelFX)",
+      "moment": "kill",
+      "status": "시안",
+      "chosen": null,
+      "notes": [
+        {
+          "date": "2026-12-07",
+          "by": "사용자",
+          "text": "흠....너무 단조로운데? 퀄리티가 너무 떨어져. Pixelfx에 이런 것 밖에 없디?"
+        },
+        {
+          "date": "2026-12-07",
+          "by": "Claude",
+          "text": "kill-pop은 도형으로만 그려 재질감이 없었다. PixelFX 원본(patch-gg/pixelfx, 효과 245개)에서 공중 처치에 맞는 짧은 효과를 골라 갤러리로 보여 준다: 작은 폭발, 만화 펑, 펑 연기, 묵직한 타격, 빨려듦, 어둠 폭발, 플라즈마, 마나, 지금 처치(치명타)."
+        }
+      ]
     }
   }
 }

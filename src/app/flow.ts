@@ -43,7 +43,7 @@ import { region } from '../systems/stage-info';
 import { HEROES } from '../data/heroes';
 import { settleGrowth } from '../systems/hero-growth';
 import type { RunGrowth } from '../systems/hero-growth';
-import { STAGE_STARS, STONE_NAMES } from '../data/growth';
+import { STONE_NAMES } from '../data/growth';
 
 export function start() {
   if (!G.loaded || !lobbyStageOpen()) return;
@@ -160,20 +160,16 @@ export function end(victory = false) {
   G.pointer = null;
   tone(190, 0.4, 'triangle', 0.3, 65);
 }
-/** the 성장 rows of the result: experience (and levels gained), 돌파석, the stage's stars and their rewards */
+/** the 성장 rows of the result, short (2026-12-08 사용자: "UI들에 너무 텍스트가 많아"): experience with the levels gained,
+ *  돌파석, the stage's stars (new ones lit), the star rewards */
 function growthRows(g: RunGrowth, row: (label: string, value: string) => string) {
-  const name = HEROES[g.hero].name,
-    stars = g.stars.map(on => (on ? '★' : '☆')).join('');
+  const stars = g.stars.map((on, i) => (on ? `<i class="${g.fresh.includes(i) ? 'new' : ''}">★</i>` : '☆')).join('');
   return (
-    row(`${name} 경험치`, '+' + fmt(g.exp)) +
-    (g.levels.to > g.levels.from ? row('레벨 업', `Lv ${g.levels.from} → ${g.levels.to}`) : '') +
+    row('경험치', `+${fmt(g.exp)}${g.levels.to > g.levels.from ? ` · Lv ${g.levels.from}→${g.levels.to}` : ''}`) +
     (g.stones ? row(STONE_NAMES[g.stones.kind], '+' + g.stones.n) : '') +
-    row(
-      `S${run().stage} 별${g.fresh.length ? ' · 새로 ' + g.fresh.map(i => STAGE_STARS[i].label).join(', ') : ''}`,
-      `<span class="stars">${stars}</span>`,
-    ) +
+    row(`S${run().stage} 별`, `<span class="stars">${stars}</span>`) +
     g.pieces.map(id => row('별 보상', `${HEROES[id].name} 조각 +1`)).join('') +
-    (g.tickets ? row('별 보상', `선택 조각권 +${g.tickets}`) : '')
+    (g.tickets ? row('별 보상', `조각권 +${g.tickets}`) : '')
   );
 }
 export function home() {

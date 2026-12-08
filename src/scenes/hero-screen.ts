@@ -152,13 +152,17 @@ function levelSheet() {
     L = Math.max(0, heroStars(hero) - 1),
     blast = BLASTS[h.blast ?? 'clear'];
   const bar = `<div class="hero-exp" role="progressbar" aria-label="경험치" aria-valuenow="${Math.min(exp, need)}" aria-valuemax="${need}"><i style="width:${Math.min(100, (100 * exp) / need)}%"></i></div>
-    <small class="hero-sheet-note">${atCap ? `경험치 ${fmt(exp)} 모아 둠 · 한계 돌파 뒤 레벨로` : `경험치 ${fmt(exp)} / ${fmt(need)} · 판의 점수만큼 쌓여요`}</small>`;
+    <small class="hero-sheet-note">경험치 ${fmt(exp)} / ${fmt(need)}${atCap ? ' · 돌파 후 적용' : ''}</small>`;
+  // (2026-12-08 사용자: "UI들에 너무 텍스트가 많아") the button names the 돌파 and the cap it opens; one line under it
+  // shows the stones and 골드 held against what it takes, short ones in red
   const b = nextBreak(hero),
     block = breakBlock(hero);
+  const cost = (have: number, want: number, label: string) =>
+    `<span class="${have < want ? 'short' : ''}">${label} ${fmt(have)}/${fmt(want)}</span>`;
   const button = !b
-    ? '<button class="primary" disabled>모든 한계 돌파 완료</button>'
-    : `<button class="primary" data-act="break" ${block ? 'disabled' : ''}>한계 돌파 ${breaks + 1} · ${STONE_NAMES[b.stone]} ${b.stones} · ${fmt(b.gold)} 골드</button><small class="hero-sheet-note">${block ?? `최대 Lv ${cap} → ${cap + BREAK_LEVELS}`} · 보유 ${STONE_NAMES[b.stone]} ${profile.stones[b.stone]} · ${fmt(profile.coins)} 골드</small>`;
-  return `<div class="hero-sheet-top"><div class="hero-sheet-info"><img src="${shotPicture(hero)}" alt=""><div><b>Lv ${level} / ${cap}</b><p>공격력 ${attackAt(level)} · 한계 돌파 ${breaks} / ${BREAK_MAX}</p></div></div>${bar}</div>
+    ? '<button class="primary" disabled>돌파 완료</button>'
+    : `<button class="primary" data-act="break" ${block ? 'disabled' : ''}>한계 돌파 · Lv ${cap + BREAK_LEVELS}까지</button><small class="hero-sheet-note hero-break-cost">${atCap ? '' : `<span class="short">Lv ${cap} 필요</span> · `}${cost(profile.stones[b.stone], b.stones, STONE_NAMES[b.stone])} · ${cost(profile.coins, b.gold, '골드')}</small>`;
+  return `<div class="hero-sheet-top"><div class="hero-sheet-info"><img src="${shotPicture(hero)}" alt=""><div><b>Lv ${level} / ${cap}</b><p>공격력 ${attackAt(level)} · 돌파 ${breaks}/${BREAK_MAX}</p></div></div>${bar}</div>
     <div class="hero-sheet-body"><p><b>필살기 「${blast.name}」</b> ${blast.desc}</p>${h.trait ? `<p><b>특성 「${h.trait.name}」</b> ${h.trait.desc(L)}</p>` : ''}${button}</div>`;
 }
 
@@ -175,12 +179,12 @@ function starSheet() {
       : `조각 ${pieces} / ${goal} · 다음 성급까지 ${goal - pieces}개`;
   // 선택 조각권 (a star reward, docs/hero-growth.md): a piece of this hero
   const ticket = profile.tickets
-    ? `<button class="primary" data-act="ticket" ${pieces >= PIECE_STEPS[LEVEL_MAX - 1] ? 'disabled' : ''}>선택 조각권 사용 · ${profile.tickets}장</button>`
+    ? `<button class="primary" data-act="ticket" ${pieces >= PIECE_STEPS[LEVEL_MAX - 1] ? 'disabled' : ''}>조각권 사용 (${profile.tickets})</button>`
     : '';
   return `<div class="hero-sheet-top"><div class="hero-sheet-info"><div><b>${starText(stars)}</b><p>${progress}</p></div></div>${ticket}</div>
     <ol class="hero-sheet-track">${PIECE_STEPS.map(
       (need, i) =>
-        `<li class="${i + 1 < stars ? 'done' : i + 1 === stars ? 'current' : 'next'}"><b>★${i + 1}</b><span>조각 ${need}개 · ${i ? '' : '합류 · '}최대 Lv ${(i + 1) * LEVELS_PER_STAR}${profile.breaks[hero] ? ` (+${profile.breaks[hero] * BREAK_LEVELS} 돌파)` : ''}${h.trait ? ' · ' + h.trait.desc(i) : ''}</span></li>`,
+        `<li class="${i + 1 < stars ? 'done' : i + 1 === stars ? 'current' : 'next'}"><b>★${i + 1}</b><span>조각 ${need}개 · ${i ? '' : '합류 · '}최대 Lv ${(i + 1) * LEVELS_PER_STAR}${profile.breaks[hero] ? ` +${profile.breaks[hero] * BREAK_LEVELS}` : ''}${h.trait ? ' · ' + h.trait.desc(i) : ''}</span></li>`,
     ).join('')}</ol>`;
 }
 

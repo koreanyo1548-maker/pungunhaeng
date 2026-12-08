@@ -85,7 +85,7 @@ try {
   });
   check(
     f,
-    /S2/.test(card) && /☆☆☆/.test(card) && /3 \/ 18/.test(card) && /★★★/.test(s1),
+    /S2/.test(card) && /☆☆☆/.test(card) && /3\/18/.test(card) && /★★★/.test(s1),
     `the lobby's stage cards show the stars (${card} | ${s1})`,
   );
 
@@ -95,7 +95,7 @@ try {
   check(f, a.hits === 0 && b.hits === 1, `the boss fight's hits are counted for 무피격 (${a.hits}, ${b.hits})`);
   check(
     f,
-    b.p.stageStars[0] === 7 && /S1별★★★/.test(b.growth.replace(/\s/g, '')) && !/새로/.test(b.growth),
+    b.p.stageStars[0] === 7 && /S1별★★★/.test(b.growth.replace(/\s/g, '')),
     `run 2: no new star, the old kept (${b.growth})`,
   );
   check(f, b.p.exp.pungun + b.p.levels.pungun > a.p.exp.pungun + a.p.levels.pungun - 1, 'run 2: experience again');

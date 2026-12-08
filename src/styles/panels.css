@@ -1234,3 +1234,16 @@ button:disabled {
     animation: none;
   }
 }
+/* the 성장 rows (docs/hero-growth.md): a stage's stars, the new ones lit */
+.result-row .stars {
+  color: #8d8573;
+  letter-spacing: 2px;
+}
+.result-row .stars i {
+  font-style: normal;
+  color: #e9c97a;
+}
+.result-row .stars i.new {
+  color: #fff3a0;
+  text-shadow: 0 0 6px #ffd76a;
+}

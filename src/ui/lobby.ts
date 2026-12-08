@@ -35,15 +35,12 @@ function draw() {
   const st = STAGES[shown - 1],
     locked = !lobbyStageOpen();
   $('stageCard').classList.toggle('locked', locked);
-  // (2026-12-08) the stage's three stars and every stage's, with the next star reward (docs/hero-growth.md)
-  const next = nextStarReward(),
-    stars = `<span class="stage-stars" aria-label="별 ${stageStarsOf(shown).filter(Boolean).length}개">${stageStarsOf(
-      shown,
-    )
-      .map(on => (on ? '★' : '☆'))
-      .join(
-        '',
-      )}<small>${totalStars()} / ${STAGE_COUNT * STAGE_STARS.length}${next ? ` · ${next.stars}개에 ${next.tickets ? '선택 조각권' : '조각'}` : ''}</small></span>`;
+  // (2026-12-08) the stage's three stars and every stage's (docs/hero-growth.md)
+  const stars = `<span class="stage-stars" aria-label="별 ${stageStarsOf(shown).filter(Boolean).length}개">${stageStarsOf(
+    shown,
+  )
+    .map(on => (on ? '★' : '☆'))
+    .join('')}<small>${totalStars()}/${STAGE_COUNT * STAGE_STARS.length}</small></span>`;
   $('stageCard').innerHTML =
     (locked ? `<span class="stage-lock">잠김 · S${shown - 1} 보스를 잡으면 열림</span>` : stars) +
     `<span class="stage-no">S${shown} · ${st.world === 2 ? '하늘' : '땅'}</span><h3>${st.name}</h3><p>보스 <b>${st.boss}</b> · ${fmt(st.distance)}m</p>`;

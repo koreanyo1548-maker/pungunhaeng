@@ -1185,7 +1185,7 @@ async function scenarioF(browser, seed) {
       !/특성/.test(owned0.level) &&
       owned0.shot &&
       /공격력 10/.test(owned0.level) &&
-      /한계 돌파 1/.test(owned0.action) &&
+      /한계 돌파 · Lv 15까지/.test(owned0.action) &&
       /경험치 0 \/ 400/.test(owned0.level) &&
       /조각 1 \/ 3/.test(owned0.stars) &&
       owned0.track === 'current,next,next,next,next',
@@ -1249,7 +1249,7 @@ async function scenarioF(browser, seed) {
   const below = await button();
   check(
     f,
-    below && /한계 돌파 1 · 하급 돌파석 3 · 500 골드/.test(below.text) && below.off,
+    below && /한계 돌파 · Lv 35까지/.test(below.text) && below.off,
     `below the cap the 돌파 waits (${JSON.stringify(below)})`,
   );
   await g.eval(() =>

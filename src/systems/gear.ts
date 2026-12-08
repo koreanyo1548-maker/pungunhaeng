@@ -29,7 +29,7 @@ export function openBox(kind: keyof typeof BOX_ODDS): Gear {
   }
   return addGear(item, grade);
 }
-/** Buys and opens n 장비 상자 with banked 엽전; null when the bank cannot pay. */
+/** Buys and opens n 장비 상자 with banked 골드; null when the bank cannot pay. */
 export function buyBoxes(n: number): Gear[] | null {
   if (profile.coins < GEAR_BOX_COST * n) return null;
   profile.coins -= GEAR_BOX_COST * n;
@@ -56,7 +56,7 @@ export function plusBlock(target: Gear): string | null {
   if (profile.coins < plusCost(target.grade, target.plus)) return '골드가 모자라다';
   return null;
 }
-/** 강화 +1: uses up the weakest same item and 엽전. False when it cannot. */
+/** 강화 +1: uses up the weakest same item and 골드. False when it cannot. */
 export function enhance(uid: number): boolean {
   const target = gearOf(uid);
   if (!target || plusBlock(target)) return false;
@@ -66,7 +66,7 @@ export function enhance(uid: number): boolean {
   saveProfile();
   return true;
 }
-/** 인챈트: uses up the material and 엽전, and puts a random factor of the slot's kind on the target (replacing one
+/** 인챈트: uses up the material and 골드, and puts a random factor of the slot's kind on the target (replacing one
  *  it had). Returns the target, or null when it cannot. */
 export function enchant(uid: number, material: number): Gear | null {
   const target = gearOf(uid),

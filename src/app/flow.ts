@@ -40,6 +40,10 @@ export {
   stageDistance,
 } from '../systems/stage-info';
 import { region } from '../systems/stage-info';
+import { HEROES } from '../data/heroes';
+import { settleGrowth } from '../systems/hero-growth';
+import type { RunGrowth } from '../systems/hero-growth';
+import { STAGE_STARS, STONE_NAMES } from '../data/growth';
 
 export function start() {
   if (!G.loaded || !lobbyStageOpen()) return;
@@ -93,8 +97,8 @@ export function end(victory = false) {
   G.banner = null;
   run().victory = victory;
   if (victory) run().score += VICTORY_SCORE;
-  // 정산 (systems/score.ts): the share of the 기준 점수 adds to the 엽전 left, which go to the bank with the clear
-  // bonus; beating the boss opens the next stage. (2026-11: the 정 score bonus and the 사 엽전 bonus went with 정·사.)
+  // 정산 (systems/score.ts): the share of the 기준 점수 adds to the 골드 left, which go to the bank with the clear
+  // bonus; beating the boss opens the next stage. (2026-11: the 정 score bonus and the 사 골드 bonus went with 정·사.)
   run().baseScore = Math.round(run().score);
   const b = runBonus(run().score, run().stage);
   // 거리 점수 보너스 (a factor): a share of the distance run, in metres
@@ -105,11 +109,20 @@ export function end(victory = false) {
   const kept = settle(run().coins, false, b.coinBonus),
     banked = settle(run().coins, victory, b.coinBonus),
     pct = (v: number) => Math.round(v * 100) + '%';
+  // 영웅 성장 (docs/hero-growth.md): experience from the score, 돌파석 from the boss, the stage's stars (before the next
+  // stage opens, so a first clear is known)
+  const growth = settleGrowth({
+    hero: run().hero,
+    stage: run().stage,
+    score: run().score,
+    victory,
+    bossHits: run().stats?.bossHits ?? 0,
+  });
   // beating the boss opens the next stage (the lobby shows it)
   if (victory) openNextStage(run().stage);
   profile.coins += banked;
   saveProfile();
-  // the result (docs/meta-progression-plan.md): the title, the score and the 엽전 banked, each with its bonuses
+  // the result (docs/meta-progression-plan.md): the title, the score and the 골드 banked, each with its bonuses
   const row = (label: string, value: string) => `<div class="result-row"><span>${label}</span><b>${value}</b></div>`;
   const left = run().coins,
     fromTier = kept - left;
@@ -123,6 +136,7 @@ export function end(victory = false) {
     (b.tier ? row(`기준 점수 달성 +${pct(b.tier)}`, `+${fmt(fromTier)}`) : '') +
     (banked > kept ? row('보스 처치', `+${fmt(banked - kept)}`) : '');
   $('bankedCoins').textContent = fmt(banked);
+  $('growthRows').innerHTML = growthRows(growth, row);
   // the 장비 상자 won from the 정예 적 open now (kept even when the run is lost)
   const won = Array.from({ length: run().elite?.boxes ?? 0 }, () => openBox('elite'));
   $('gearSection').classList.toggle('hidden', !won.length);
@@ -145,6 +159,22 @@ export function end(victory = false) {
   G.keys.clear();
   G.pointer = null;
   tone(190, 0.4, 'triangle', 0.3, 65);
+}
+/** the 성장 rows of the result: experience (and levels gained), 돌파석, the stage's stars and their rewards */
+function growthRows(g: RunGrowth, row: (label: string, value: string) => string) {
+  const name = HEROES[g.hero].name,
+    stars = g.stars.map(on => (on ? '★' : '☆')).join('');
+  return (
+    row(`${name} 경험치`, '+' + fmt(g.exp)) +
+    (g.levels.to > g.levels.from ? row('레벨 업', `Lv ${g.levels.from} → ${g.levels.to}`) : '') +
+    (g.stones ? row(STONE_NAMES[g.stones.kind], '+' + g.stones.n) : '') +
+    row(
+      `S${run().stage} 별${g.fresh.length ? ' · 새로 ' + g.fresh.map(i => STAGE_STARS[i].label).join(', ') : ''}`,
+      `<span class="stars">${stars}</span>`,
+    ) +
+    g.pieces.map(id => row('별 보상', `${HEROES[id].name} 조각 +1`)).join('') +
+    (g.tickets ? row('별 보상', `선택 조각권 +${g.tickets}`) : '')
+  );
 }
 export function home() {
   G.mode = 'title';

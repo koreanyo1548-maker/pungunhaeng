@@ -77,7 +77,7 @@ export function updatePhase(dt: number): boolean {
 function updateFlight(dt: number) {
   run().stageTime += dt;
   // rows come by distance in 무아지경: it runs BASELINE.hyper.speed times faster, so its rows come that much faster
-  // and it cuts through as many enemies a metre as running does (its kills score and drop 엽전)
+  // and it cuts through as many enemies a metre as running does (its kills score and drop 골드)
   // no rows and no single 운석 during a 운석 소나기 (systems/shower.ts)
   const shower = showerOn();
   if (!shower) {

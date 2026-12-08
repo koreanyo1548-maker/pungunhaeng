@@ -28,7 +28,7 @@ export interface ViewRules {
   shotDepth(r: number): number;
   /** a pickup not caught by the magnet: how it moves this step (before the screen edges throw it back) */
   pickupFall(p: Pickup, dt: number): void;
-  /** the hero takes a 엽전 or item this step (it moved from `prevX`, `prevY`) */
+  /** the hero takes a 골드 or item this step (it moved from `prevX`, `prevY`) */
   pickupTaken(p: Pickup, prevX: number, prevY: number): boolean;
   /** where the boss stands, and where it comes in and back from */
   bossRestY: number;
@@ -113,7 +113,7 @@ const TOP: ViewRules = {
     } else p.vy = Math.min(PICKUP_FALL.max, p.vy + PICKUP_FALL.gravity * dt);
     p.y += p.vy * dt;
   },
-  // within PICKUP_REACH of the hero's point (엽전 nearer, items farther), before or after this step's move
+  // within PICKUP_REACH of the hero's point (골드 nearer, items farther), before or after this step's move
   pickupTaken(p, prevX, prevY) {
     const take = heroR(p.kind === 'coin' ? PICKUP_REACH.coin : PICKUP_REACH.item),
       { x, y } = runHero();

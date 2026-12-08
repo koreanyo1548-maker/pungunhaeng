@@ -19,11 +19,14 @@ import {
   heroLevelCap,
   heroOwned,
   heroStars,
-  levelUp,
-  levelUpCost,
+  breakBlock,
+  limitBreak,
+  nextBreak,
   profile,
+  useTicket,
   wearer,
 } from '../core/profile';
+import { BREAK_LEVELS, BREAK_MAX, STONE_NAMES, expToNext } from '../data/growth';
 import { BLASTS } from '../data/blasts';
 import { addFactors, factorText } from '../data/factors';
 import type { Factors, FactorId } from '../data/factors';
@@ -136,18 +139,26 @@ function sheetHtml() {
 }
 
 // ---------------------------------------------------------------- 레벨
+// (2026-12-08, docs/hero-growth.md) levels come from the runs' 점수 as experience; at the cap, a 한계 돌파 (돌파석 from
+// stage bosses and 골드) raises it by BREAK_LEVELS
 function levelSheet() {
   const h = HEROES[hero],
     level = profile.levels[hero],
     cap = heroLevelCap(hero),
-    cost = levelUpCost(hero),
+    breaks = profile.breaks[hero],
+    need = expToNext(level),
+    exp = profile.exp[hero],
+    atCap = level >= cap,
     L = Math.max(0, heroStars(hero) - 1),
     blast = BLASTS[h.blast ?? 'clear'];
-  const button =
-    cost === null
-      ? '<button class="primary" disabled>최대 레벨</button>'
-      : `<button class="primary" data-act="levelup" ${profile.coins < cost ? 'disabled' : ''}>레벨업 · ${fmt(cost)}</button><small class="hero-sheet-note">Lv ${level} → ${level + 1} · 공격력 ${attackAt(level)} → ${attackAt(level + 1)} · 지닌 재화 ${fmt(profile.coins)}</small>`;
-  return `<div class="hero-sheet-top"><div class="hero-sheet-info"><img src="${shotPicture(hero)}" alt=""><div><b>Lv ${level} / ${cap}</b><p>공격력 ${attackAt(level)} · ${h.projectile} 한 번에 1발</p></div></div></div>
+  const bar = `<div class="hero-exp" role="progressbar" aria-label="경험치" aria-valuenow="${Math.min(exp, need)}" aria-valuemax="${need}"><i style="width:${Math.min(100, (100 * exp) / need)}%"></i></div>
+    <small class="hero-sheet-note">${atCap ? `경험치 ${fmt(exp)} 모아 둠 · 한계 돌파 뒤 레벨로` : `경험치 ${fmt(exp)} / ${fmt(need)} · 판의 점수만큼 쌓여요`}</small>`;
+  const b = nextBreak(hero),
+    block = breakBlock(hero);
+  const button = !b
+    ? '<button class="primary" disabled>모든 한계 돌파 완료</button>'
+    : `<button class="primary" data-act="break" ${block ? 'disabled' : ''}>한계 돌파 ${breaks + 1} · ${STONE_NAMES[b.stone]} ${b.stones} · ${fmt(b.gold)} 골드</button><small class="hero-sheet-note">${block ?? `최대 Lv ${cap} → ${cap + BREAK_LEVELS}`} · 보유 ${STONE_NAMES[b.stone]} ${profile.stones[b.stone]} · ${fmt(profile.coins)} 골드</small>`;
+  return `<div class="hero-sheet-top"><div class="hero-sheet-info"><img src="${shotPicture(hero)}" alt=""><div><b>Lv ${level} / ${cap}</b><p>공격력 ${attackAt(level)} · 한계 돌파 ${breaks} / ${BREAK_MAX}</p></div></div>${bar}</div>
     <div class="hero-sheet-body"><p><b>필살기 「${blast.name}」</b> ${blast.desc}</p>${h.trait ? `<p><b>특성 「${h.trait.name}」</b> ${h.trait.desc(L)}</p>` : ''}${button}</div>`;
 }
 
@@ -162,10 +173,14 @@ function starSheet() {
     : stars >= LEVEL_MAX
       ? `조각 ${pieces} · 최고 성급`
       : `조각 ${pieces} / ${goal} · 다음 성급까지 ${goal - pieces}개`;
-  return `<div class="hero-sheet-top"><div class="hero-sheet-info"><div><b>${starText(stars)}</b><p>${progress}</p></div></div></div>
+  // 선택 조각권 (a star reward, docs/hero-growth.md): a piece of this hero
+  const ticket = profile.tickets
+    ? `<button class="primary" data-act="ticket" ${pieces >= PIECE_STEPS[LEVEL_MAX - 1] ? 'disabled' : ''}>선택 조각권 사용 · ${profile.tickets}장</button>`
+    : '';
+  return `<div class="hero-sheet-top"><div class="hero-sheet-info"><div><b>${starText(stars)}</b><p>${progress}</p></div></div>${ticket}</div>
     <ol class="hero-sheet-track">${PIECE_STEPS.map(
       (need, i) =>
-        `<li class="${i + 1 < stars ? 'done' : i + 1 === stars ? 'current' : 'next'}"><b>★${i + 1}</b><span>조각 ${need}개 · ${i ? '' : '합류 · '}최대 Lv ${(i + 1) * LEVELS_PER_STAR}${h.trait ? ' · ' + h.trait.desc(i) : ''}</span></li>`,
+        `<li class="${i + 1 < stars ? 'done' : i + 1 === stars ? 'current' : 'next'}"><b>★${i + 1}</b><span>조각 ${need}개 · ${i ? '' : '합류 · '}최대 Lv ${(i + 1) * LEVELS_PER_STAR}${profile.breaks[hero] ? ` (+${profile.breaks[hero] * BREAK_LEVELS} 돌파)` : ''}${h.trait ? ' · ' + h.trait.desc(i) : ''}</span></li>`,
     ).join('')}</ol>`;
 }
 
@@ -225,8 +240,11 @@ function bind() {
         return step(-1);
       case 'next':
         return step(1);
-      case 'levelup':
-        if (levelUp(hero)) showBank();
+      case 'break':
+        if (limitBreak(hero)) showBank();
+        return render();
+      case 'ticket':
+        useTicket(hero);
         return render();
     }
   });

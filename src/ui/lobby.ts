@@ -6,7 +6,16 @@
 import { $ } from '../core/dom';
 import { heroPictures } from '../core/assets';
 import { fmt } from '../core/math';
-import { heroOwned, loadProfile, profile, saveProfile } from '../core/profile';
+import {
+  heroOwned,
+  loadProfile,
+  nextStarReward,
+  profile,
+  saveProfile,
+  stageStarsOf,
+  totalStars,
+} from '../core/profile';
+import { STAGE_STARS } from '../data/growth';
 import { HEROES } from '../data/heroes';
 import { PLAYABLE_HEROES } from '../data/meta';
 import type { HeroId } from '../data/meta';
@@ -26,8 +35,17 @@ function draw() {
   const st = STAGES[shown - 1],
     locked = !lobbyStageOpen();
   $('stageCard').classList.toggle('locked', locked);
+  // (2026-12-08) the stage's three stars and every stage's, with the next star reward (docs/hero-growth.md)
+  const next = nextStarReward(),
+    stars = `<span class="stage-stars" aria-label="별 ${stageStarsOf(shown).filter(Boolean).length}개">${stageStarsOf(
+      shown,
+    )
+      .map(on => (on ? '★' : '☆'))
+      .join(
+        '',
+      )}<small>${totalStars()} / ${STAGE_COUNT * STAGE_STARS.length}${next ? ` · ${next.stars}개에 ${next.tickets ? '선택 조각권' : '조각'}` : ''}</small></span>`;
   $('stageCard').innerHTML =
-    (locked ? `<span class="stage-lock">잠김 · S${shown - 1} 보스를 잡으면 열림</span>` : '') +
+    (locked ? `<span class="stage-lock">잠김 · S${shown - 1} 보스를 잡으면 열림</span>` : stars) +
     `<span class="stage-no">S${shown} · ${st.world === 2 ? '하늘' : '땅'}</span><h3>${st.name}</h3><p>보스 <b>${st.boss}</b> · ${fmt(st.distance)}m</p>`;
   ($('stagePrev') as HTMLButtonElement).disabled = shown <= 1;
   ($('stageNext') as HTMLButtonElement).disabled = shown >= lastShown();
@@ -86,7 +104,7 @@ $('stageNext').onclick = () => {
   draw();
 };
 
-// 데이터 초기화: the first tap asks (the button says so for 3 s), the second wipes the profile (엽전, heroes, levels,
+// 데이터 초기화: the first tap asks (the button says so for 3 s), the second wipes the profile (골드, heroes, levels,
 // 호감도, stages, best score and party) back to a new save.
 let resetArmed = 0;
 $('resetData').onclick = () => {

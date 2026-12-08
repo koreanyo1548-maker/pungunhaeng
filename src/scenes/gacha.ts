@@ -1,4 +1,4 @@
-// 뽑기 screen (2026-11-30 정리): 뽑기 and the 엽전 held on one line at the top, ✕ at the bottom right, then two sections, 영웅 뽑기 and
+// 뽑기 screen (2026-11-30 정리): 뽑기 and the 골드 held on one line at the top, ✕ at the bottom right, then two sections, 영웅 뽑기 and
 // 장비 상자, each with a line on what it gives and its 1회 / 10회 buttons (the price beside a coin). What came out is
 // shown over the screen (확인 closes it, 한 번 더 repeats the same draw). Opened from the lobby. The save-code handlers
 // at the end belong to 설정 (index.html #settings).

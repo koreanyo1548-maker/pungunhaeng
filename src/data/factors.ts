@@ -35,7 +35,7 @@ export type FactorKind = 'combat' | 'survival' | 'collect' | 'score';
 export type FactorInfo = {
   name: string;
   kind: FactorKind;
-  /** hero: belongs to the hero who has it (gear gives only these); party: a run-wide effect (item seconds, 엽전,
+  /** hero: belongs to the hero who has it (gear gives only these); party: a run-wide effect (item seconds, 골드,
    *  score), kept for a later source shared by the whole party (docs/equipment-plan.md 10장) */
   party?: boolean;
   /** how the value reads: a % (fraction), seconds, or a count */

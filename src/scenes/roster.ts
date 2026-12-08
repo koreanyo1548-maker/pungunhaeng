@@ -1,10 +1,11 @@
 // 영웅: who has joined, each hero's 성급 and level. Opened from the title screen.
 // Heroes join and rise in 성급 through pieces from 뽑기 (systems/gacha.ts); each 성급 opens ten levels, raised here
-// with banked 엽전 (레벨업). A level raises the attack (one shot a volley at every level).
+// by experience from the runs' 점수, and 한계 돌파 raises the cap (docs/hero-growth.md). A level raises the attack.
 import { heroPictures } from '../core/assets';
 import { shotPicture } from '../render/projectiles';
 import { $ } from '../core/dom';
-import { heroLevelCap, heroOwned, heroStars, levelUp, levelUpCost, profile } from '../core/profile';
+import { breakBlock, heroLevelCap, heroOwned, heroStars, limitBreak, nextBreak, profile } from '../core/profile';
+import { STONE_NAMES } from '../data/growth';
 import { fmt } from '../core/math';
 import { showBank } from '../ui/hud';
 import { HEROES } from '../data/heroes';
@@ -107,17 +108,17 @@ function detail(id: HeroId): Detail {
   };
 }
 
-/** The 레벨업 button: the next level's price, or why it cannot go up. */
+/** The 한계 돌파 button (2026-12-08: levels come from experience, docs/hero-growth.md): its price, or why not. */
 function levelAction(id: HeroId) {
-  const cost = levelUpCost(id),
-    level = profile.levels[id];
-  if (cost === null) return { label: '최대 레벨', disabled: true };
+  const b = nextBreak(id),
+    block = breakBlock(id);
+  if (!b) return { label: '모든 한계 돌파 완료', disabled: true };
   return {
-    label: `레벨업 · ${fmt(cost)}`,
-    note: `Lv ${level} → ${level + 1} · 공격력 ${attackAt(level)} → ${attackAt(level + 1)}`,
-    disabled: profile.coins < cost,
+    label: `한계 돌파 · ${STONE_NAMES[b.stone]} ${b.stones} · ${fmt(b.gold)}`,
+    note: block ?? '최대 레벨 +5',
+    disabled: !!block,
     onClick: () => {
-      if (levelUp(id)) showBank();
+      if (limitBreak(id)) showBank();
     },
   };
 }

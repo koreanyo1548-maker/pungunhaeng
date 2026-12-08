@@ -7,11 +7,13 @@ import {
   PIECES_MAX,
   STARTERS,
   emptyMeta,
+  PLAYABLE_HEROES,
   levelCap,
-  levelCost,
   pieceLevel,
   playable,
 } from '../data/meta';
+import { BREAKS, BREAK_MAX, STAGE_STARS, STAR_REWARDS, expToNext } from '../data/growth';
+import type { StoneKind } from '../data/growth';
 import { STAGE_COUNT } from '../data/stages';
 import { GEAR_ITEMS, GRADE_MAX, PLUS_MAX, SLOTS, enchantPool, enchantValue, gearFactors } from '../data/gear';
 import type { Gear, GearItemId, Slot } from '../data/gear';
@@ -27,13 +29,25 @@ const KEY = 'pungun-profile-v3';
 
 export type Profile = {
   v: 3;
-  /** 엽전 kept between runs, spent on 뽑기 */
+  /** 골드 kept between runs, spent on 뽑기 */
   coins: number;
   best: number;
   /** hero pieces: 1 unlocks the hero, more raise its 성급 */
   heroes: Record<HeroId, number>;
-  /** each hero's level: 1 to 10 × 성급, raised with 엽전 (levelUp) */
+  /** each hero's level: 1 to its cap (10 × 성급 + 5 × 한계 돌파), raised by experience (gainExp) */
   levels: Record<HeroId, number>;
+  /** experience toward each hero's next level (kept while at the cap, used once a 돌파 raises it) */
+  exp: Record<HeroId, number>;
+  /** each hero's 한계 돌파 done, 0 to BREAK_MAX (docs/hero-growth.md) */
+  breaks: Record<HeroId, number>;
+  /** 돌파석 held, from stage bosses */
+  stones: Record<StoneKind, number>;
+  /** each stage's stars as bits (data/growth.ts STAGE_STARS: 1 클리어, 2 보스전 무피격, 4 기준 점수) */
+  stageStars: number[];
+  /** star rewards given so far (data/growth.ts STAR_REWARDS, in order) */
+  starRewards: number;
+  /** 선택 조각권: a piece of the hero the player picks (the hero screen's 성급 sheet) */
+  tickets: number;
   /** 호감도 of each 인연 (it set the 인연's level, 1·3·6·10·15). 2026-11: kept in the save but nothing raises or reads it
    *  while 인연 are not used (공명 replaced them in play; addBond and metaSnapshot's `cards` are disconnected). */
   bonds: Record<NpcId, number>;
@@ -56,6 +70,12 @@ const fresh = (): Profile => ({
   best: 0,
   heroes: Object.fromEntries(HERO_IDS.map(id => [id, ROSTER || STARTERS.includes(id) ? 1 : 0])) as Profile['heroes'],
   levels: Object.fromEntries(HERO_IDS.map(id => [id, 1])) as Profile['levels'],
+  exp: Object.fromEntries(HERO_IDS.map(id => [id, 0])) as Profile['exp'],
+  breaks: Object.fromEntries(HERO_IDS.map(id => [id, 0])) as Profile['breaks'],
+  stones: { low: 0, high: 0 },
+  stageStars: Array.from({ length: STAGE_COUNT }, () => 0),
+  starRewards: 0,
+  tickets: 0,
   bonds: Object.fromEntries(NPC_IDS.map(id => [id, 0])) as Profile['bonds'],
   stages: ROSTER ? STAGE_COUNT : 1,
   formation: [],
@@ -75,8 +95,17 @@ export function sanitize(raw: any): Profile {
   p.best = whole(raw.best);
   // the starters (and, in debug, everyone) always keep at least their first piece
   for (const id of HERO_IDS) p.heroes[id] = Math.max(p.heroes[id], whole(raw.heroes?.[id], PIECES_MAX));
-  // a level stays within what the hero's 성급 allows; 인연 card pieces of older saves are not carried over
-  for (const id of HERO_IDS) p.levels[id] = Math.max(1, whole(raw.levels?.[id], levelCap(pieceLevel(p.heroes[id]))));
+  // a level stays within what the hero's 성급 and 돌파 allow; 인연 card pieces of older saves are not carried over.
+  // (2026-12-08: saves from before experience keep their levels and start with no experience)
+  for (const id of HERO_IDS) {
+    p.breaks[id] = whole(raw.breaks?.[id], BREAK_MAX);
+    p.levels[id] = Math.max(1, whole(raw.levels?.[id], levelCap(pieceLevel(p.heroes[id]), p.breaks[id])));
+    p.exp[id] = whole(raw.exp?.[id]);
+  }
+  p.stones = { low: whole(raw.stones?.low), high: whole(raw.stones?.high) };
+  p.stageStars = p.stageStars.map((_, i) => whole(raw.stageStars?.[i], (1 << STAGE_STARS.length) - 1));
+  p.starRewards = whole(raw.starRewards, STAR_REWARDS.length);
+  p.tickets = whole(raw.tickets);
   for (const id of NPC_IDS) p.bonds[id] = whole(raw.bonds?.[id]);
   p.stages = Math.max(p.stages, whole(raw.stages, STAGE_COUNT));
   // a hero in play the player has, or none
@@ -138,19 +167,93 @@ export const heroOwned = (id: HeroId) => profile.heroes[id] > 0;
 export const heroStars = (id: HeroId) => pieceLevel(profile.heroes[id]);
 /** an 인연's level from 호감도, 0 to 5 */
 export const bondOf = (id: NpcId) => pieceLevel(profile.bonds[id]);
-/** a hero's level, and the highest its 성급 allows */
+/** a hero's level, and the highest its 성급 and 한계 돌파 allow */
 export const heroLevelOf = (id: HeroId) => profile.levels[id];
-export const heroLevelCap = (id: HeroId) => levelCap(heroStars(id));
-/** 엽전 for the next level, or null when the hero is not joined or at its cap */
-export function levelUpCost(id: HeroId): number | null {
-  return heroOwned(id) && profile.levels[id] < heroLevelCap(id) ? levelCost(profile.levels[id]) : null;
+export const heroLevelCap = (id: HeroId) => levelCap(heroStars(id), profile.breaks[id]);
+
+// ---- 영웅 성장 (2026-12-08, docs/hero-growth.md): experience, 한계 돌파, 스테이지 별
+
+/** Spends a hero's experience on levels up to its cap; what is left waits for the next 돌파. */
+function levelFromExp(id: HeroId) {
+  while (profile.levels[id] < heroLevelCap(id) && profile.exp[id] >= expToNext(profile.levels[id])) {
+    profile.exp[id] -= expToNext(profile.levels[id]);
+    profile.levels[id]++;
+  }
 }
-/** Raises a hero one level with banked 엽전. False when it cannot (cap, not joined, short of 엽전). */
-export function levelUp(id: HeroId): boolean {
-  const cost = levelUpCost(id);
-  if (cost === null || profile.coins < cost) return false;
-  profile.coins -= cost;
-  profile.levels[id]++;
+/** Gives a hero experience (a run's 점수, data/growth.ts runExp). Returns the levels before and after. */
+export function gainExp(id: HeroId, amount: number) {
+  const from = profile.levels[id];
+  if (heroOwned(id)) {
+    profile.exp[id] += Math.max(0, Math.round(amount));
+    levelFromExp(id);
+  }
+  return { from, to: profile.levels[id] };
+}
+/** the hero's next 한계 돌파 (its stone, stones and 골드), or null when all are done */
+export const nextBreak = (id: HeroId) => (heroOwned(id) ? (BREAKS[profile.breaks[id]] ?? null) : null);
+/** why the next 돌파 cannot be done now, or null when it can */
+export function breakBlock(id: HeroId): string | null {
+  const b = nextBreak(id);
+  if (!b) return '모든 한계 돌파 완료';
+  if (profile.levels[id] < heroLevelCap(id)) return `Lv ${heroLevelCap(id)}에 닿으면 돌파할 수 있어요`;
+  if (profile.stones[b.stone] < b.stones) return '돌파석이 모자라요';
+  if (profile.coins < b.gold) return '골드가 모자라요';
+  return null;
+}
+/** Does the hero's next 한계 돌파 (its cap rises by 5 and waiting experience is spent). False when it cannot. */
+export function limitBreak(id: HeroId): boolean {
+  const b = nextBreak(id);
+  if (!b || breakBlock(id)) return false;
+  profile.stones[b.stone] -= b.stones;
+  profile.coins -= b.gold;
+  profile.breaks[id]++;
+  levelFromExp(id);
+  saveProfile();
+  return true;
+}
+/** Adds 돌파석. */
+export function addStones(kind: StoneKind, n: number) {
+  profile.stones[kind] += n;
+}
+/** a stage's three stars (true where earned) */
+export const stageStarsOf = (stage: number) => STAGE_STARS.map((_, i) => !!(profile.stageStars[stage - 1] & (1 << i)));
+/** stars earned over every stage */
+export const totalStars = () => profile.stageStars.reduce((n, bits) => n + popCount(bits), 0);
+const popCount = (bits: number) => STAGE_STARS.filter((_, i) => bits & (1 << i)).length;
+/** the next star reward, or null when all are given */
+export const nextStarReward = () => STAR_REWARDS[profile.starRewards] ?? null;
+/** Marks the stars a run earned on a stage; gives the star rewards now reached (a random hero piece each, or piece
+ *  tickets). Returns the stars new this time (indexes) and what the rewards gave. */
+export function earnStars(stage: number, earned: boolean[]) {
+  const before = profile.stageStars[stage - 1],
+    bits = earned.reduce((b, on, i) => (on ? b | (1 << i) : b), before);
+  profile.stageStars[stage - 1] = bits;
+  const fresh = STAGE_STARS.map((_, i) => i).filter(i => bits & (1 << i) && !(before & (1 << i)));
+  const gave: { pieces: HeroId[]; tickets: number } = { pieces: [], tickets: 0 };
+  for (let r = nextStarReward(); r && totalStars() >= r.stars; r = nextStarReward()) {
+    for (let i = 0; i < (r.pieces ?? 0); i++) {
+      const id = randomPiece();
+      if (id) gave.pieces.push(id);
+    }
+    profile.tickets += r.tickets ?? 0;
+    gave.tickets += r.tickets ?? 0;
+    profile.starRewards++;
+  }
+  return { fresh, gave };
+}
+/** a piece of a random hero in play not at their last 성급 (as 뽑기 gives; Math.random, outside any run) */
+function randomPiece(): HeroId | null {
+  const open = PLAYABLE_HEROES.filter(id => profile.heroes[id] < PIECES_MAX);
+  if (!open.length) return null;
+  const id = open[Math.floor(Math.random() * open.length)];
+  profile.heroes[id]++;
+  return id;
+}
+/** Uses a 선택 조각권 on a hero: one piece. False when there is none or the hero is at its last 성급. */
+export function useTicket(id: HeroId): boolean {
+  if (profile.tickets <= 0 || profile.heroes[id] >= PIECES_MAX || !playable(id)) return false;
+  profile.tickets--;
+  profile.heroes[id]++;
   saveProfile();
   return true;
 }

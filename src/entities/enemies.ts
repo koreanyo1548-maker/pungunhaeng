@@ -26,7 +26,7 @@ import { catchElite } from '../systems/elite';
 const ENRAGE = ramp('#ffa475');
 export function spawnRow() {
   // the tier ladder (systems/ladder.ts): the step's tier, and in the second half of the step 1 to 5 slots one tier up;
-  // now and then a slot holds a 보물상자 instead (as strong as the step's strong tier, it bursts into 엽전)
+  // now and then a slot holds a 보물상자 instead (as strong as the step's strong tier, it bursts into 골드)
   const id = ++G.rowId,
     chestSlot = random() < BASELINE.chest.perRow ? Math.floor(rnd(0, 5)) : -1;
   G.rows.set(id, { remaining: 5, missed: false });
@@ -113,7 +113,7 @@ export function spawnRow() {
   // the 권능 결정체 due (systems/crystal.ts): one slot of this row carries it
   placeCrystal(id);
 }
-/** The end of 무아지경: the whole screen bursts, and every enemy on it (not the boss) turns into 엽전. */
+/** The end of 무아지경: the whole screen bursts, and every enemy on it (not the boss) turns into 골드. */
 export function hyperFinish() {
   if (G.mode !== 'play') return;
   for (const e of G.enemies) if (!e.dead && !e.boss && !e.elite && e.y > -40) kill(e, true);
@@ -200,7 +200,7 @@ export function kill(e: Foe, byHyper = false) {
     setPhase('clear');
   } else {
     onComboKill();
-    // 무아지경 kills drop 엽전 only: an item from them could chain 무아지경 without end
+    // 무아지경 kills drop 골드 only: an item from them could chain 무아지경 without end
     if (e.chest) dropChestCoins(e.x, e.y);
     else dropLoot(e.x, e.y, coinsForKill(), !byHyper);
     if (near > 1 && !run().blasting) present.label('근접 ×' + near, e.x, e.y, '#ffe0a0', 15);

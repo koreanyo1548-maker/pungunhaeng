@@ -83,7 +83,9 @@ export function syncHUD() {
       boss.action === 'recover'
         ? '빈틈 · 피해 ×1.6'
         : boss.action === 'telegraph'
-          ? { fan: '암기 난사 예고', dive: '신법 돌진 예고', lanes: '검진 전개 예고' }[boss.pattern]
+          ? { fan: '암기 난사 예고', dive: '신법 돌진 예고', lanes: '검진 전개 예고', rockfall: '낙석 예고' }[
+              boss.pattern
+            ]
           : boss.action === 'attack'
             ? '공격 중'
             : '접근 중';

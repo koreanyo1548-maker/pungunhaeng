@@ -21,6 +21,8 @@ export interface HazardKindDef {
 export const HAZARD_KINDS: Record<HazardKind, HazardKindDef> = {
   // 운석: as drawn, a 2.7 × 1.25 × r square
   meteor: { width: r => r * 3.375, face: 'meteor', withDescent: true, inAir: true, warning: 'road' },
+  // the boss's 낙석: a 운석's stone, falling at its own pace (the attack's timing is the boss's, not the rows')
+  boulder: { width: r => r * 3.375, face: 'meteor', withDescent: false, inAir: true, warning: 'road' },
   // boss orb (원근): the sphere with its glow, 2.75 r
   orb: { width: r => r * 2.75, face: 'orb', withDescent: false, inAir: false, warning: 'road' },
   // 죽창 (to be removed)

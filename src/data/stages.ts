@@ -48,7 +48,8 @@ export const STAGES: Stage[] = [
     terrain: 'rock',
     world: 0,
     hint: '',
-    patterns: ['fan', 'dive', 'lanes'],
+    // 녹림 채주's own 낙석 between the shared attacks (docs/boss-signatures.md)
+    patterns: ['fan', 'rockfall', 'dive', 'lanes'],
     distance: stageLength(1),
     health: 0.5,
     gentleRows: true,
@@ -88,7 +89,7 @@ export const STAGES: Stage[] = [
     terrain: 'rock',
     world: 2,
     hint: '',
-    patterns: ['fan', 'dive', 'lanes'],
+    patterns: ['fan', 'rockfall', 'dive', 'lanes'],
     distance: stageLength(4),
     rowSway: true,
   },

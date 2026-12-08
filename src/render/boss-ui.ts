@@ -18,6 +18,9 @@ interface BossWarning {
   whileAttacking?: boolean;
 }
 const BOSS_WARNINGS: Record<BossPattern, BossWarning> = {
+  // 낙석: each stone's own road (the 운석's warning) shows where it lands from when the attack starts; the boss's
+  // warning is its pose and the 예고 line on the boss bar
+  rockfall: { flat: () => {} },
   dive: {
     // a red road where it comes, with a centre line (the user, 2026-12-03)
     road: (e, pulse) => {

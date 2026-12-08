@@ -55,7 +55,7 @@ export function createBoss() {
   });
 }
 export function telegraphBoss(e: Boss) {
-  e.pattern = region().patterns[e.cycle % 3];
+  e.pattern = region().patterns[e.cycle % region().patterns.length];
   e.cycle++;
   e.action = 'telegraph';
   const p = BOSS_PATTERNS[e.pattern];

@@ -167,7 +167,7 @@ export interface Enemy {
 /** what the boss is doing (entities/boss.ts) */
 export type BossAction = 'enter' | 'telegraph' | 'attack' | 'recover' | 'return';
 /** its attacks, in the order its stage lists them (data/stages.ts `patterns`) */
-export type BossPattern = 'fan' | 'lanes' | 'dive';
+export type BossPattern = 'fan' | 'lanes' | 'dive' | 'rockfall';
 /** the boss of a stage (entities/boss.ts): an enemy with its own attack cycle (2026-12-04: its fields were on every
  *  enemy before) */
 export interface Boss extends Omit<Enemy, 'boss'> {
@@ -188,6 +188,8 @@ export interface Boss extends Omit<Enemy, 'boss'> {
   safeLane?: number;
   /** 원근: the middle of the first wall's gap */
   gapX?: number;
+  /** 낙석: its first line comes from the left */
+  rockfallFromLeft?: boolean;
   /** 원근: a fan's second throw, waiting */
   lateFan?: { wait: number; gap: number; step: number };
   /** below 45% health */
@@ -216,6 +218,11 @@ interface HazardBase {
 export interface Meteor extends HazardBase {
   kind: 'meteor';
 }
+/** a stone the boss calls down (녹림 채주's 낙석, entities/boss-patterns/rockfall.ts): falls as a 운석 does, at its
+ *  own pace (not with the rows) */
+export interface Boulder extends HazardBase {
+  kind: 'boulder';
+}
 /** a 죽창 (to be removed) */
 export interface Spear extends HazardBase {
   kind: 'spear';
@@ -233,7 +240,7 @@ export interface Bullet extends HazardBase {
   vx: number;
   color: string;
 }
-export type Hazard = Meteor | Spear | Orb | Bullet;
+export type Hazard = Meteor | Boulder | Spear | Orb | Bullet;
 export type HazardKind = Hazard['kind'];
 
 export type PickupKind = 'coin' | 'hyper' | 'magnet' | 'double' | 'dual';

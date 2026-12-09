@@ -5,7 +5,7 @@
 //   - 한계 돌파: 돌파석 and 골드; each 돌파 raises the hero's level cap by BREAK_LEVELS past its 성급's;
 //   - 스테이지 별: three a stage (클리어, 보스전 무피격, 기준 점수), a record of how well it was played.
 // (2026-12-09, 사용자: "스테이지 보상으로 돌파석이랑 영웅 조각 주는 건 빼자": a boss no longer gives 돌파석, and stars no
-//  longer give hero pieces or 조각권. No other source of 돌파석 is set yet.)
+//  longer give hero pieces or 조각권. Since then 돌파석 are bought in the 상점, data/shop.ts.)
 // All numbers are first values, set by the user's play.
 
 /** experience from one level to the next */

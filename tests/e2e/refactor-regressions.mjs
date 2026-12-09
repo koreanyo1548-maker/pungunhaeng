@@ -23,7 +23,6 @@ try {
           '/src/core/profile.ts',
           '/src/ui/hud.ts',
           '/src/app/flow.ts',
-          '/src/scenes/gacha.ts',
           '/src/core/skill-context.ts',
           '/src/render/skill-animation.ts',
         ].map(path => import(path)),
@@ -33,12 +32,12 @@ try {
     M.loadProfile({ best: 99999 });
     window.highCode = M.exportCode();
     M.loadProfile({ best: 0 });
-    M.openGacha();
+    document.getElementById('openSettings').click();
     document.getElementById('saveCode').value = highCode;
     document.getElementById('saveLoad').click();
   });
   assert.equal(await p.locator('#introBest').textContent(), '최고 기록 99,999');
-  await p.locator('#gachaClose').click();
+  await p.locator('#settingsBack').click();
   const begin = () =>
     p.evaluate(() => {
       while (!document.getElementById('stagePrev').disabled) document.getElementById('stagePrev').click(); // S1

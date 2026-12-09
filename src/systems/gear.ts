@@ -4,7 +4,6 @@ import { addGear, gearOf, profile, removeGear, saveProfile, wearer } from '../co
 import {
   BOX_ODDS,
   ENCHANT_COST,
-  GEAR_BOX_COST,
   GEAR_ITEMS,
   GEAR_ITEM_IDS,
   PLUS_MAX,
@@ -14,28 +13,19 @@ import {
 } from '../data/gear';
 import type { Gear } from '../data/gear';
 
-/** Opens one box: a random item (all equally likely) at a 등급 by the box's odds. Saved. */
-export function openBox(kind: keyof typeof BOX_ODDS): Gear {
-  const item = GEAR_ITEM_IDS[Math.floor(Math.random() * GEAR_ITEM_IDS.length)],
-    odds = BOX_ODDS[kind];
-  let roll = Math.random(),
-    grade = 1;
+/** a 등급 by the odds of a 정예 적's box or of the 상점 (★1, ★2, ★3) */
+export function rollGrade(kind: keyof typeof BOX_ODDS) {
+  const odds = BOX_ODDS[kind];
+  let roll = Math.random();
   for (let i = 0; i < odds.length; i++) {
-    if (roll < odds[i]) {
-      grade = i + 1;
-      break;
-    }
+    if (roll < odds[i]) return i + 1;
     roll -= odds[i];
   }
-  return addGear(item, grade);
+  return 1;
 }
-/** Buys and opens n 장비 상자 with banked 골드; null when the bank cannot pay. */
-export function buyBoxes(n: number): Gear[] | null {
-  if (profile.coins < GEAR_BOX_COST * n) return null;
-  profile.coins -= GEAR_BOX_COST * n;
-  const out = Array.from({ length: n }, () => openBox('shop'));
-  saveProfile();
-  return out;
+/** Opens one box: a random item (all equally likely) at a 등급 by the box's odds. Saved. */
+export function openBox(kind: keyof typeof BOX_ODDS): Gear {
+  return addGear(GEAR_ITEM_IDS[Math.floor(Math.random() * GEAR_ITEM_IDS.length)], rollGrade(kind));
 }
 
 /** a piece nobody wears (a material can be used up) */

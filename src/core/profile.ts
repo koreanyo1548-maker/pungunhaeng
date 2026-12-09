@@ -8,6 +8,8 @@ import { STAGE_COUNT } from '../data/stages';
 import { GEAR_ITEMS, GRADE_MAX, PLUS_MAX, SLOTS, enchantPool, enchantValue, gearFactors } from '../data/gear';
 import type { Gear, GearItemId, Slot } from '../data/gear';
 import type { FactorId } from '../data/factors';
+import { SHOP_SLOTS, readOffer } from '../data/shop';
+import type { ShopOffer } from '../data/shop';
 import type { HeroId, Meta, NpcId } from '../data/meta';
 
 // Debug only (#debug&roster): every hero is unlocked (one piece each) and every stage is open, the way the game was
@@ -19,7 +21,7 @@ const KEY = 'pungun-profile-v3';
 
 export type Profile = {
   v: 3;
-  /** 골드 kept between runs, spent on 뽑기 */
+  /** 골드 kept between runs, spent in the 상점, on 한계 돌파 and on gear */
   coins: number;
   best: number;
   /** hero pieces: 1 unlocks the hero, more raise its 성급 */
@@ -30,7 +32,7 @@ export type Profile = {
   exp: Record<HeroId, number>;
   /** each hero's 한계 돌파 done, 0 to BREAK_MAX (docs/hero-growth.md) */
   breaks: Record<HeroId, number>;
-  /** 돌파석 held (2026-12-09: bosses no longer give them; none come in for now) */
+  /** 돌파석 held (2026-12-09: bought in the 상점; bosses no longer give them) */
   stones: Record<StoneKind, number>;
   /** each stage's stars as bits (data/growth.ts STAGE_STARS: 1 클리어, 2 보스전 무피격, 4 기준 점수) */
   stageStars: number[];
@@ -51,6 +53,9 @@ export type Profile = {
   equipped: Record<HeroId, Partial<Record<Slot, number>>>;
   /** the uid the next piece of gear gets */
   nextUid: number;
+  /** the 상점 (data/shop.ts, systems/shop.ts): its six offers (none before it is first opened) and when the next free
+   *  새로고침 comes (ms since 1970; 0 = now) */
+  shop: { offers: ShopOffer[]; freeAt: number };
 };
 
 const fresh = (): Profile => ({
@@ -70,6 +75,7 @@ const fresh = (): Profile => ({
   gear: [],
   equipped: Object.fromEntries(HERO_IDS.map(id => [id, {}])) as Profile['equipped'],
   nextUid: 1,
+  shop: { offers: [], freeAt: 0 },
 });
 
 const whole = (n: unknown, max = Number.MAX_SAFE_INTEGER) =>
@@ -121,6 +127,10 @@ export function sanitize(raw: any): Profile {
       worn.add(uid);
       p.equipped[id][slot] = uid;
     }
+  // the 상점: six offers that fit their slots, or none (it rolls new ones when opened)
+  const offers: (ShopOffer | null)[] = Array.isArray(raw.shop?.offers) ? raw.shop.offers.map(readOffer) : [];
+  if (offers.length === SHOP_SLOTS.length && offers.every(o => o)) p.shop.offers = offers as ShopOffer[];
+  p.shop.freeAt = whole(raw.shop?.freeAt);
   return p;
 }
 

@@ -7,7 +7,8 @@ import { artImage, skillImage } from '../core/assets';
 import { $, H, W } from '../core/dom';
 import { fmt } from '../core/math';
 import { BR } from '../data/branches';
-import { DRAW_COST, PLAYABLE_HEROES } from '../data/meta';
+import { PLAYABLE_HEROES } from '../data/meta';
+import { freeIn } from '../systems/shop';
 import { SKILLS } from '../data/skills';
 import { region, stageDistance } from '../systems/stage-info';
 import { CRYSTAL_COLOR, crystalLeft, crystalProgress } from '../systems/crystal';
@@ -34,14 +35,15 @@ export function showBest() {
 /** The bank of 골드 on the title screen. */
 export function showBank() {
   $('bankCoins').textContent = fmt(profile.coins);
-  // the ways in on the title: how far each one has come, and a mark on 뽑기 when a draw can be paid for
+  // the ways in on the title: how far each one has come, and a mark on 상점 when its free 새로고침 is back
   // (2026-11: the 인연 tile is hidden while 인연 are not used; index.html, scenes/cards.ts)
   const heroes = PLAYABLE_HEROES.filter(id => profile.heroes[id] > 0).length,
-    canDraw = profile.coins >= DRAW_COST;
+    wait = freeIn(),
+    free = !wait;
   $('hubHeroes').textContent = `${heroes} / ${PLAYABLE_HEROES.length}`;
-  $('hubDraw').textContent = canDraw ? '뽑기 가능' : `1회 ${DRAW_COST} 골드`;
-  $('hubBadge').classList.toggle('hidden', !canDraw);
-  $('openGacha').classList.toggle('ready', canDraw);
+  $('hubShop').textContent = free ? '무료 새로고침' : `${Math.ceil(wait / 60000)}분 뒤 무료`;
+  $('hubBadge').classList.toggle('hidden', !free);
+  $('openShop').classList.toggle('ready', free);
 }
 export function announce(top: string, title: string, sub: string, color = '#ffe0a0', duration = 2) {
   G.banner = { top, title, sub, color, life: duration, total: duration };

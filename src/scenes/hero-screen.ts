@@ -1,7 +1,7 @@
 // 영웅 화면 (2026-11-30, the user's wireframe; docs/concept-ui.md): one hero at a time over the whole game area.
 //   - The base: the name with the level and the 성급 stars at the top, the hero's picture large in the middle, arrows
 //     on both sides to the previous and next hero, and at the bottom the 레벨, 장비 and 성급 buttons.
-//   - ✕ at the bottom right, where the thumb is and where it is on every screen (뽑기, 설정, the gear dialog), goes
+//   - ✕ at the bottom right, where the thumb is and where it is on every screen (상점, 설정, the gear dialog), goes
 //     back one step, as Escape: a sheet first, then the screen. It stays above an open sheet, so the same ✕ lowers
 //     the sheet. (2026-11-30)
 //   - A button raises its sheet from the bottom over the picture (the name and stars stay above it).
@@ -122,7 +122,7 @@ function render() {
     stars = heroStars(hero);
   root().innerHTML = `<div class="panel hero-screen${sheet ? ' sheet-open' : ''}${owned ? '' : ' locked'}" style="--c:${h.color}">
     <header class="hero-screen-head"><h2 id="heroScreenName">${h.name}${owned ? ` <small>Lv ${profile.levels[hero]}</small>` : ''}</h2><span class="hero-screen-stars" aria-label="성급 ${stars}">${starText(stars)}</span></header>
-    <div class="hero-screen-art"><img src="${heroPictures[hero]}" alt="" draggable="false">${owned ? '' : '<em>잠김 · 뽑기로 합류</em>'}</div>
+    <div class="hero-screen-art"><img src="${heroPictures[hero]}" alt="" draggable="false">${owned ? '' : '<em>잠김 · 상점의 조각으로 합류</em>'}</div>
     <button class="hero-arrow prev" data-act="prev" aria-label="이전 영웅">‹</button>
     <button class="hero-arrow next" data-act="next" aria-label="다음 영웅">›</button>
     <nav class="hero-screen-menu">${SHEETS.map(s => `<button data-sheet="${s.id}" aria-pressed="${sheet === s.id}" ${!owned && s.id !== 'stars' ? 'disabled' : ''}>${s.label}</button>`).join('')}</nav>
@@ -173,7 +173,7 @@ function starSheet() {
     pieces = profile.heroes[hero],
     goal = stars >= LEVEL_MAX ? pieces : PIECE_STEPS[stars];
   const progress = !stars
-    ? '조각 0 / 1 · 1개면 합류 (뽑기)'
+    ? '조각 0 / 1 · 1개면 합류 (상점)'
     : stars >= LEVEL_MAX
       ? `조각 ${pieces} · 최고 성급`
       : `조각 ${pieces} / ${goal} · 다음 성급까지 ${goal - pieces}개`;
@@ -206,7 +206,7 @@ function gearSheet() {
       .map(([f, v]) => factorText(f as FactorId, v!))
       .join(' · ') || '착용한 장비가 없습니다';
   const empty = !profile.gear.length
-    ? '장비가 없습니다. 정예 적 보상이나 뽑기의 장비 상자로 얻을 수 있어요.'
+    ? '장비가 없습니다. 정예 적 보상이나 상점에서 얻을 수 있어요.'
     : '이 부위의 장비가 없습니다.';
   return `<div class="hero-gear-row"><div class="hero-gear-slots">${slots}</div></div>
     <p class="hero-gear-total" title="착용 효과 합계">${total}</p>

@@ -8,10 +8,10 @@
     "resampling": "LANCZOS; lossless encoding relative to the resized image"
   },
   "fileCount": 68,
-  "originalBytes": 97532960,
-  "webpBytes": 34211518,
-  "savedBytes": 63321442,
-  "reductionPercent": 64.92,
+  "originalBytes": 96836693,
+  "webpBytes": 34063190,
+  "savedBytes": 62773503,
+  "reductionPercent": 64.82,
   "build": {
     "fileCount": 48,
     "resizedCount": 40,
@@ -948,11 +948,11 @@
       "height": 701,
       "includedInBuild": false,
       "resized": true,
-      "originalBytes": 2903230,
-      "webpBytes": 520788,
-      "fullsizeWebpBytes": 1904058,
-      "sourceSha256": "5debb7a9d64f5e917865934d283ee9be3ad72edb4587db8c5e7f6ea9b8c81c8b",
-      "webpSha256": "5ec09def8dee80ed45f13c22d0a3fd92361c1630f956e1f4a1cdee3d018dbdf1"
+      "originalBytes": 2497152,
+      "webpBytes": 447704,
+      "fullsizeWebpBytes": 1621462,
+      "sourceSha256": "4df17d73af57045b994576f9d312ef5bee789ae91c07b9a419c300af61e025eb",
+      "webpSha256": "36dd1ee9d781830e784c3e05f0714595535fd8629238af7b18ddb092e866e0a5"
     },
     {
       "source": "art/originals/spectacle/lumina-cutin.png",
@@ -963,11 +963,11 @@
       "height": 701,
       "includedInBuild": false,
       "resized": true,
-      "originalBytes": 2634245,
-      "webpBytes": 570916,
-      "fullsizeWebpBytes": 1856046,
-      "sourceSha256": "668ec0513001fb0d80b1cf20bdec22b925769b92dd235b8b2fe0b92b1a10fefc",
-      "webpSha256": "fdef2cae019189383ddc1bedb2299336229c995d413d3a1ebd5d847a02867c3e"
+      "originalBytes": 2383953,
+      "webpBytes": 502494,
+      "fullsizeWebpBytes": 1630588,
+      "sourceSha256": "0fb4b129ffc5d94d7d8b1f77b2ea8d52cc2a836cb356f65887a68baa78c57eb1",
+      "webpSha256": "ef3aaca29f7c4c9db9f8166eb119526775156af7efb0071c10331c6ca1e0fcbb"
     },
     {
       "source": "art/originals/spectacle/rockfall.png",
@@ -978,11 +978,11 @@
       "height": 222,
       "includedInBuild": false,
       "resized": true,
-      "originalBytes": 154926,
-      "webpBytes": 31908,
-      "fullsizeWebpBytes": 97312,
-      "sourceSha256": "ad2b2161b06402c2f512d8a0514366316ea72cc74ac42975d92fdea916c8a272",
-      "webpSha256": "7a3185791144007361eb3f1a6869428d7d9069b21d2f855dc9c8ef203cb6ca1a"
+      "originalBytes": 115029,
+      "webpBytes": 25086,
+      "fullsizeWebpBytes": 71670,
+      "sourceSha256": "546e35c246612317035c133c0abd47f6cedbf2c204574327c7f204f31a869828",
+      "webpSha256": "3a3e67b533b3b54c85125eccc69dd609cf2dbe8ef07bef36d77fea69292ea076"
     },
     {
       "source": "art/originals/title-art.png",

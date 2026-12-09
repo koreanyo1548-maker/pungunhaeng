@@ -117,8 +117,8 @@ export function drawEnemy(e: Foe) {
   drawActor(e.type, e.x, e.y + bob - recoil * 5, e.size, pose, angle, e.hit, sx, sy);
 }
 export function drawHeroSprite(pose: number, x: number, y: number, angle = 0, alpha = 1, ghost = false) {
-  const slime = !!HEROES[activeHeroId()].slime;
-  if (slime) pose = reduced ? 0 : Math.floor(G.time * SLIME_HOVER_FPS) % 4;
+  const hero = HEROES[activeHeroId()];
+  if (hero.slime) pose = reduced ? 0 : Math.floor(G.time * SLIME_HOVER_FPS) % 4;
   const im = activeFrames()[pose];
   if (!im) return;
   ctx.save();
@@ -135,7 +135,7 @@ export function drawHeroSprite(pose: number, x: number, y: number, angle = 0, al
   }
   // Fixed atlas cells keep feet and body scale stable; cloth motion is painted into each frame.
   // 114 px, TUNE.sizeScale times (2026-12-01)
-  const size = 114 * TUNE.sizeScale;
+  const size = 114 * TUNE.sizeScale * (hero.art.frameScale ?? 1);
   ctx.drawImage(im, -size / 2, -size / 2, size, size);
   ctx.restore();
 }

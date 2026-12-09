@@ -35,6 +35,8 @@ export type Cell = { sheet: string; col?: number; row?: number };
 export type HeroArt = {
   /** four running (땅) or flying (하늘) frames: one row of a four-column sheet */
   frames: Cell;
+  /** Visual scale for the flight or running sprite, relative to the default hero. */
+  frameScale?: number;
   /** the face shown on cards, the HUD and menus */
   portrait: Cell;
   /** row of skills/swap-poses.webp drawn when the hero swaps in; none: no swap pose */

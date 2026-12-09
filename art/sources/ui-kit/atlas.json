@@ -1,0 +1,812 @@
+{
+  "axes": "x-right, y-down",
+  "rectUnits": "sheet pixels [x, y, width, height]",
+  "pivotUnits": "normalized [x, y] inside rect, origin top left",
+  "sliceUnits": "source pixels [top, right, bottom, left]",
+  "sheets": {
+    "surfaces": "sheets/surfaces.png",
+    "meters": "sheets/meters.png",
+    "symbols": "sheets/symbols.png",
+    "inventory": "sheets/inventory.png",
+    "ornaments": "sheets/ornaments.png"
+  },
+  "piecePattern": "pieces/{name}.webp",
+  "sprites": {
+    "stone-low": {
+      "sheet": "inventory",
+      "rect": [
+        137,
+        135,
+        154,
+        158
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "stone-high": {
+      "sheet": "inventory",
+      "rect": [
+        499,
+        77,
+        252,
+        261
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "shard-ticket": {
+      "sheet": "inventory",
+      "rect": [
+        898,
+        110,
+        283,
+        215
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "gear-weapon": {
+      "sheet": "inventory",
+      "rect": [
+        90,
+        496,
+        257,
+        272
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "gear-robe": {
+      "sheet": "inventory",
+      "rect": [
+        479,
+        482,
+        293,
+        296
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "gear-charm": {
+      "sheet": "inventory",
+      "rect": [
+        935,
+        489,
+        217,
+        280
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "gear-manual": {
+      "sheet": "inventory",
+      "rect": [
+        70,
+        909,
+        274,
+        266
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "mode-stage": {
+      "sheet": "inventory",
+      "rect": [
+        473,
+        922,
+        298,
+        228
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "mode-raid": {
+      "sheet": "inventory",
+      "rect": [
+        900,
+        887,
+        309,
+        260
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "button-primary": {
+      "sheet": "surfaces",
+      "rect": [
+        33,
+        164,
+        371,
+        95
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "slice": [
+        25,
+        44,
+        25,
+        44
+      ]
+    },
+    "button-secondary": {
+      "sheet": "surfaces",
+      "rect": [
+        448,
+        164,
+        368,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "slice": [
+        25,
+        44,
+        25,
+        44
+      ]
+    },
+    "button-danger": {
+      "sheet": "surfaces",
+      "rect": [
+        859,
+        164,
+        370,
+        95
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "slice": [
+        25,
+        44,
+        25,
+        44
+      ]
+    },
+    "tab-rest": {
+      "sheet": "surfaces",
+      "rect": [
+        31,
+        517,
+        373,
+        99
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "slice": [
+        25,
+        44,
+        25,
+        44
+      ]
+    },
+    "tab-selected": {
+      "sheet": "surfaces",
+      "rect": [
+        449,
+        517,
+        367,
+        101
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "slice": [
+        25,
+        44,
+        25,
+        44
+      ]
+    },
+    "panel": {
+      "sheet": "surfaces",
+      "rect": [
+        874,
+        478,
+        347,
+        168
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "slice": [
+        44,
+        45,
+        44,
+        45
+      ]
+    },
+    "frame-portrait": {
+      "sheet": "surfaces",
+      "rect": [
+        82,
+        753,
+        266,
+        412
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "frame-slot": {
+      "sheet": "surfaces",
+      "rect": [
+        452,
+        790,
+        354,
+        342
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "ring-action": {
+      "sheet": "surfaces",
+      "rect": [
+        873,
+        792,
+        342,
+        345
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "meter-track": {
+      "sheet": "meters",
+      "rect": [
+        33,
+        187,
+        352,
+        58
+      ],
+      "pivot": [
+        0,
+        0.5
+      ],
+      "slice": [
+        12,
+        32,
+        12,
+        32
+      ]
+    },
+    "meter-cyan": {
+      "sheet": "meters",
+      "rect": [
+        451,
+        187,
+        352,
+        58
+      ],
+      "pivot": [
+        0,
+        0.5
+      ],
+      "slice": [
+        12,
+        32,
+        12,
+        32
+      ]
+    },
+    "meter-red": {
+      "sheet": "meters",
+      "rect": [
+        869,
+        187,
+        352,
+        58
+      ],
+      "pivot": [
+        0,
+        0.5
+      ],
+      "slice": [
+        12,
+        32,
+        12,
+        32
+      ]
+    },
+    "meter-amber": {
+      "sheet": "meters",
+      "rect": [
+        33,
+        599,
+        353,
+        56
+      ],
+      "pivot": [
+        0,
+        0.5
+      ],
+      "slice": [
+        12,
+        32,
+        12,
+        32
+      ]
+    },
+    "meter-violet": {
+      "sheet": "meters",
+      "rect": [
+        451,
+        599,
+        352,
+        56
+      ],
+      "pivot": [
+        0,
+        0.5
+      ],
+      "slice": [
+        12,
+        32,
+        12,
+        32
+      ]
+    },
+    "chip-counter": {
+      "sheet": "meters",
+      "rect": [
+        877,
+        577,
+        337,
+        98
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "slice": [
+        23,
+        32,
+        23,
+        32
+      ]
+    },
+    "socket-round": {
+      "sheet": "meters",
+      "rect": [
+        95,
+        917,
+        227,
+        231
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "plate-quest": {
+      "sheet": "meters",
+      "rect": [
+        513,
+        917,
+        227,
+        221
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "slice": [
+        47,
+        47,
+        47,
+        47
+      ]
+    },
+    "banner": {
+      "sheet": "meters",
+      "rect": [
+        855,
+        982,
+        359,
+        94
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "slice": [
+        21,
+        55,
+        21,
+        55
+      ]
+    },
+    "play": {
+      "sheet": "symbols",
+      "rect": [
+        98,
+        80,
+        166,
+        187
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "pause": {
+      "sheet": "symbols",
+      "rect": [
+        404,
+        79,
+        149,
+        188
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "chevron": {
+      "sheet": "symbols",
+      "rect": [
+        721,
+        78,
+        127,
+        189
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotationsCW": [
+        0,
+        90,
+        180,
+        270
+      ]
+    },
+    "close": {
+      "sheet": "symbols",
+      "rect": [
+        997,
+        79,
+        190,
+        188
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "sound": {
+      "sheet": "symbols",
+      "rect": [
+        72,
+        382,
+        209,
+        190
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "mute": {
+      "sheet": "symbols",
+      "rect": [
+        374,
+        380,
+        195,
+        193
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "reset": {
+      "sheet": "symbols",
+      "rect": [
+        678,
+        363,
+        198,
+        222
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "settings": {
+      "sheet": "symbols",
+      "rect": [
+        984,
+        355,
+        215,
+        228
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "shop": {
+      "sheet": "symbols",
+      "rect": [
+        70,
+        656,
+        215,
+        218
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "roster": {
+      "sheet": "symbols",
+      "rect": [
+        344,
+        669,
+        252,
+        188
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "cards": {
+      "sheet": "symbols",
+      "rect": [
+        677,
+        652,
+        207,
+        220
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "chest": {
+      "sheet": "symbols",
+      "rect": [
+        970,
+        678,
+        239,
+        182
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "star": {
+      "sheet": "symbols",
+      "rect": [
+        63,
+        964,
+        215,
+        206
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "lock": {
+      "sheet": "symbols",
+      "rect": [
+        387,
+        954,
+        177,
+        226
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "heart": {
+      "sheet": "symbols",
+      "rect": [
+        668,
+        977,
+        224,
+        192
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "check": {
+      "sheet": "symbols",
+      "rect": [
+        977,
+        976,
+        225,
+        187
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "corner": {
+      "sheet": "ornaments",
+      "rect": [
+        96,
+        118,
+        243,
+        224
+      ],
+      "pivot": [
+        0.146091,
+        0.149554
+      ],
+      "rotationsCW": [
+        0,
+        90,
+        180,
+        270
+      ]
+    },
+    "rail": {
+      "sheet": "ornaments",
+      "rect": [
+        468,
+        209,
+        309,
+        26
+      ],
+      "pivot": [
+        0.006472,
+        0.5
+      ],
+      "rotationsCW": [
+        0,
+        90,
+        180,
+        270
+      ]
+    },
+    "pointer": {
+      "sheet": "ornaments",
+      "rect": [
+        947,
+        134,
+        151,
+        180
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotationsCW": [
+        0,
+        90,
+        180,
+        270
+      ]
+    },
+    "pointer-danger": {
+      "sheet": "ornaments",
+      "rect": [
+        115,
+        554,
+        218,
+        150
+      ],
+      "pivot": [
+        0.172018,
+        0.503333
+      ],
+      "rotationsCW": [
+        0,
+        90,
+        180,
+        270
+      ]
+    },
+    "wing": {
+      "sheet": "ornaments",
+      "rect": [
+        495,
+        546,
+        258,
+        148
+      ],
+      "pivot": [
+        0.046512,
+        0.594595
+      ],
+      "rotationsCW": [
+        0,
+        90,
+        180,
+        270
+      ]
+    },
+    "diamond": {
+      "sheet": "ornaments",
+      "rect": [
+        949,
+        535,
+        155,
+        178
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "crest": {
+      "sheet": "ornaments",
+      "rect": [
+        89,
+        898,
+        256,
+        247
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "warning": {
+      "sheet": "ornaments",
+      "rect": [
+        511,
+        919,
+        224,
+        199
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "glint": {
+      "sheet": "ornaments",
+      "rect": [
+        947,
+        932,
+        159,
+        168
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

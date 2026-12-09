@@ -1,8 +1,8 @@
 // 영웅 성장 (2026-12-08, docs/hero-growth.md): what a stage run gives the hero besides 골드. On a fresh save:
 //   - a won S1 run: experience = 1,000 × score ÷ 기준 점수 (S1 × 1.0) for the run's hero, levels from it (400, 500 …),
-//     3 하급 돌파석 the first time, the stars 클리어 · 보스전 무피격 · 기준 점수, and at 3 stars a hero piece;
-//   - a second won S1 run with a hit in the boss fight: 1 돌파석, no 무피격 star (stars are kept once earned);
-//   - a lost run: experience still, no 돌파석, no new star;
+//     the stars 클리어 · 보스전 무피격 · 기준 점수; no 돌파석 and no hero piece (2026-12-09: stages no longer give them);
+//   - a second won S1 run with a hit in the boss fight: no 무피격 star (stars are kept once earned);
+//   - a lost run: experience still, no new star;
 //   - the result screen shows it, the lobby's stage card shows the stars.
 // Run by hand (docs/workflow.md 3장).
 import { chromium } from 'playwright';
@@ -62,18 +62,18 @@ try {
   );
   check(
     f,
-    a.p.stones.low === 3 && a.p.stones.high === 0,
-    `run 1: 3 하급 돌파석, first clear (${JSON.stringify(a.p.stones)})`,
+    a.p.stones.low === 0 && a.p.stones.high === 0,
+    `run 1: no 돌파석 from the boss (${JSON.stringify(a.p.stones)})`,
   );
   check(f, a.p.stageStars[0] === 7, `run 1: all three stars on S1 (${a.p.stageStars[0]})`);
   const pieces = Object.values(a.p.heroes).reduce((n, v) => n + v, 0);
-  check(f, a.p.starRewards === 1 && pieces === 2, `run 1: 3 stars → a hero piece (${a.p.starRewards}, ${pieces})`);
+  check(f, pieces === 1 && a.p.tickets === 0, `run 1: 3 stars, no hero piece nor 조각권 (${pieces}, ${a.p.tickets})`);
   check(
     f,
     /경험치\+/.test(a.growth.replace(/\s/g, '')) &&
-      /하급 돌파석\+3/.test(a.growth) &&
+      !/돌파석/.test(a.growth) &&
       /★★★/.test(a.growth) &&
-      /별 보상/.test(a.growth),
+      !/별 보상|조각/.test(a.growth),
     `run 1: the result's 성장 rows (${a.growth})`,
   );
   await g.eval(() => document.getElementById('retry').click());
@@ -89,9 +89,9 @@ try {
     `the lobby's stage cards show the stars (${card} | ${s1})`,
   );
 
-  // 2. a second won run, hurt in the boss fight, below the 기준 점수: one stone, stars kept
+  // 2. a second won run, hurt in the boss fight, below the 기준 점수: stars kept
   const b = await run(g, { score: 0, win: true, hurt: true });
-  check(f, b.p.stones.low === 4, `run 2: one more 돌파석 (${b.p.stones.low})`);
+  check(f, b.p.stones.low === 0, `run 2: no 돌파석 (${b.p.stones.low})`);
   check(f, a.hits === 0 && b.hits === 1, `the boss fight's hits are counted for 무피격 (${a.hits}, ${b.hits})`);
   check(
     f,
@@ -119,4 +119,4 @@ if (f.length) {
   for (const x of f) console.log('FAIL', x);
   process.exit(1);
 }
-console.log('PASS hero growth: experience from 점수, 돌파석 from bosses, stage stars and their reward');
+console.log('PASS hero growth: experience from 점수, stage stars, no 돌파석 or pieces from stages');

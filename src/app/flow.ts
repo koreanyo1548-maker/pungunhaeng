@@ -47,7 +47,6 @@ import { region } from '../systems/stage-info';
 import { HEROES } from '../data/heroes';
 import { settleGrowth } from '../systems/hero-growth';
 import type { RunGrowth } from '../systems/hero-growth';
-import { STONE_NAMES } from '../data/growth';
 
 export function start() {
   if (!G.loaded || !lobbyStageOpen()) return;
@@ -187,10 +186,7 @@ function growthRows(g: RunGrowth, row: (label: string, value: string) => string)
       '경험치',
       `+${fmt(g.exp)}${g.levels.to > g.levels.from ? ` · Lv ${g.levels.from}→${g.levels.to}` : ''}`,
     ).replace('result-row', 'result-row exp-row') +
-    (g.stones ? row(STONE_NAMES[g.stones.kind], '+' + g.stones.n) : '') +
-    row(`S${run().stage} 별`, `<span class="stars">${stars}</span>`).replace('result-row', 'result-row stars-row') +
-    g.pieces.map(id => row('별 보상', `${HEROES[id].name} 조각 +1`)).join('') +
-    (g.tickets ? row('별 보상', `조각권 +${g.tickets}`) : '')
+    row(`S${run().stage} 별`, `<span class="stars">${stars}</span>`).replace('result-row', 'result-row stars-row')
   );
 }
 export function home() {

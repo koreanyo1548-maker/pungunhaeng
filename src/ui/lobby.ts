@@ -6,15 +6,7 @@
 import { $ } from '../core/dom';
 import { heroPictures } from '../core/assets';
 import { fmt } from '../core/math';
-import {
-  heroOwned,
-  loadProfile,
-  nextStarReward,
-  profile,
-  saveProfile,
-  stageStarsOf,
-  totalStars,
-} from '../core/profile';
+import { heroOwned, loadProfile, profile, saveProfile, stageStarsOf, totalStars } from '../core/profile';
 import { STAGE_STARS } from '../data/growth';
 import { HEROES } from '../data/heroes';
 import { PLAYABLE_HEROES } from '../data/meta';

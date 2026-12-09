@@ -2,8 +2,9 @@
 // from the same numbers the game checks, so what is drawn is what is hit. Display only.
 //   - the perspective view (systems/plane.ts): each face as a bar across it at its depth — red its body (touching
 //     hurts), dashed yellow out to its edge — the hero's body in green and its outline in yellow (a 스침 when the
-//     yellows meet; a 골드 or item, ringed green or red, is taken when its centre is inside it), and the hero's face
-//     slab (two lines): only while a thing is inside the slab does it touch, brush or get taken;
+//     yellows meet), and the hero's face slab (two lines): only while a thing is inside the slab does it touch or
+//     brush; the hero's whole picture (dashed sky blue): a 골드 or item, ringed green or red, is taken when its centre
+//     is inside it;
 //   - the top view: the old boxes around each thing (red touching, dashed yellow 스침), green the hero's point;
 //     how close the hero takes 골드 (gold ring) and items (sky blue);
 //   - both: the 자석's pull, dashed gold.
@@ -14,7 +15,16 @@ import { TUNE } from '../data/tune';
 import { bossR, enemyR, heroR } from '../core/view';
 import { grazeReach, magnetReach } from '../systems/hero-effects';
 import { PICKUP_REACH } from '../data/pickups';
-import { HERO_BODY, HERO_OUTLINE, SLAB, enemyFace, hazardFace, planeRules, takes } from '../systems/plane';
+import {
+  HERO_BODY,
+  HERO_OUTLINE,
+  HERO_PICTURE,
+  SLAB,
+  enemyFace,
+  hazardFace,
+  planeRules,
+  takes,
+} from '../systems/plane';
 import { project } from './perspective';
 
 const ON = typeof location !== 'undefined' && /[#&]hitbox\b/.test(location.hash);
@@ -92,8 +102,11 @@ export function drawHitboxes() {
     box(x, y, HERO_BODY, 8, '#3dff7a');
     const m = magnetReach();
     if (m > 0) ring(x, y, m, '#ffc83d', true);
-    // each 골드 and item: green when its centre is inside the outline across (taken as it crosses the slab), else red
-    for (const p of G.pickups) ring(p.x, p.y, p.kind === 'coin' ? 13 : 22, takes(p.x) ? '#3dff7a' : '#ff3355');
+    // the hero's whole picture, where a 골드 or item is taken; each one green when its centre is inside it, else red
+    const mid = PLAYER_Y + (HERO_PICTURE.down - HERO_PICTURE.up) / 2;
+    box(x, mid, HERO_OUTLINE, (HERO_PICTURE.up + HERO_PICTURE.down) / 2, '#5fd0ff', true);
+    for (const p of G.pickups)
+      ring(p.x, p.y, p.kind === 'coin' ? 13 : 22, takes(p.x, p.y, p.y) ? '#3dff7a' : '#ff3355');
     for (const e of G.enemies) {
       if (e.dead) continue;
       const f = enemyFace(e);

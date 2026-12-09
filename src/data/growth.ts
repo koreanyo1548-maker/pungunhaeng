@@ -2,8 +2,10 @@
 // run did, each in its own way (사용자: "엽전 이외에 점수나 다른 요소들이 각기의 성장축에 관여하며 확장해서 서로 다른
 // 동기부여가 메인 플레이에 들어가게"):
 //   - 레벨: the run's 점수 is the experience of the hero who fought it (골드 no longer buys levels);
-//   - 한계 돌파: only a boss gives 돌파석; each 돌파 raises the hero's level cap by BREAK_LEVELS past its 성급's;
-//   - 스테이지 별: three a stage (클리어, 보스전 무피격, 기준 점수); every few stars a hero piece, outside 뽑기.
+//   - 한계 돌파: 돌파석 and 골드; each 돌파 raises the hero's level cap by BREAK_LEVELS past its 성급's;
+//   - 스테이지 별: three a stage (클리어, 보스전 무피격, 기준 점수), a record of how well it was played.
+// (2026-12-09, 사용자: "스테이지 보상으로 돌파석이랑 영웅 조각 주는 건 빼자": a boss no longer gives 돌파석, and stars no
+//  longer give hero pieces or 조각권. No other source of 돌파석 is set yet.)
 // All numbers are first values, set by the user's play.
 
 /** experience from one level to the next */
@@ -28,10 +30,6 @@ export const BREAKS: { stone: StoneKind; stones: number; gold: number }[] = [
   { stone: 'high', stones: 5, gold: 3000 },
 ];
 export const BREAK_MAX = BREAKS.length;
-/** the stone a stage's boss gives: S1 to S3 하급, S4 to S6 상급 */
-export const stoneOf = (stage: number): StoneKind => (stage <= 3 ? 'low' : 'high');
-/** stones for beating a stage's boss: more the first time */
-export const STONE_DROP = { first: 3, again: 1 };
 
 // ---- 스테이지 별
 /** the three stars of a stage, in order (a bit each in the save) */
@@ -40,13 +38,3 @@ export const STAGE_STARS = [
   { id: 'flawless', label: '보스전 무피격' },
   { id: 'score', label: '기준 점수 달성' },
 ] as const;
-/** rewards for stars gathered over all stages: a random hero piece at each `piece`, piece tickets (a piece of the
- *  hero the player picks) at the last */
-export const STAR_REWARDS: { stars: number; pieces?: number; tickets?: number }[] = [
-  { stars: 3, pieces: 1 },
-  { stars: 6, pieces: 1 },
-  { stars: 9, pieces: 1 },
-  { stars: 12, pieces: 1 },
-  { stars: 15, pieces: 1 },
-  { stars: 18, tickets: 3 },
-];

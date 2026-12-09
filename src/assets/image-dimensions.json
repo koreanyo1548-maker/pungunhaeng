@@ -629,6 +629,336 @@
       1152
     ]
   },
+  "ui/button-danger.webp": {
+    "source": [
+      370,
+      95
+    ],
+    "runtime": [
+      370,
+      95
+    ]
+  },
+  "ui/button-primary.webp": {
+    "source": [
+      371,
+      95
+    ],
+    "runtime": [
+      371,
+      95
+    ]
+  },
+  "ui/button-secondary.webp": {
+    "source": [
+      368,
+      96
+    ],
+    "runtime": [
+      368,
+      96
+    ]
+  },
+  "ui/check.webp": {
+    "source": [
+      225,
+      187
+    ],
+    "runtime": [
+      112,
+      94
+    ]
+  },
+  "ui/chevron.webp": {
+    "source": [
+      127,
+      189
+    ],
+    "runtime": [
+      64,
+      94
+    ]
+  },
+  "ui/chip-counter.webp": {
+    "source": [
+      337,
+      98
+    ],
+    "runtime": [
+      337,
+      98
+    ]
+  },
+  "ui/close.webp": {
+    "source": [
+      190,
+      188
+    ],
+    "runtime": [
+      95,
+      94
+    ]
+  },
+  "ui/frame-portrait.webp": {
+    "source": [
+      266,
+      412
+    ],
+    "runtime": [
+      266,
+      412
+    ]
+  },
+  "ui/frame-slot.webp": {
+    "source": [
+      354,
+      342
+    ],
+    "runtime": [
+      177,
+      171
+    ]
+  },
+  "ui/heart.webp": {
+    "source": [
+      224,
+      192
+    ],
+    "runtime": [
+      112,
+      96
+    ]
+  },
+  "ui/meter-amber.webp": {
+    "source": [
+      353,
+      56
+    ],
+    "runtime": [
+      353,
+      56
+    ]
+  },
+  "ui/meter-cyan.webp": {
+    "source": [
+      352,
+      58
+    ],
+    "runtime": [
+      352,
+      58
+    ]
+  },
+  "ui/meter-red.webp": {
+    "source": [
+      352,
+      58
+    ],
+    "runtime": [
+      352,
+      58
+    ]
+  },
+  "ui/meter-track.webp": {
+    "source": [
+      352,
+      58
+    ],
+    "runtime": [
+      352,
+      58
+    ]
+  },
+  "ui/meter-violet.webp": {
+    "source": [
+      352,
+      56
+    ],
+    "runtime": [
+      352,
+      56
+    ]
+  },
+  "ui/mode-raid.webp": {
+    "source": [
+      309,
+      260
+    ],
+    "runtime": [
+      154,
+      130
+    ]
+  },
+  "ui/mode-stage.webp": {
+    "source": [
+      298,
+      228
+    ],
+    "runtime": [
+      149,
+      114
+    ]
+  },
+  "ui/mute.webp": {
+    "source": [
+      195,
+      193
+    ],
+    "runtime": [
+      98,
+      96
+    ]
+  },
+  "ui/panel.webp": {
+    "source": [
+      347,
+      168
+    ],
+    "runtime": [
+      347,
+      168
+    ]
+  },
+  "ui/pause.webp": {
+    "source": [
+      149,
+      188
+    ],
+    "runtime": [
+      74,
+      94
+    ]
+  },
+  "ui/play.webp": {
+    "source": [
+      166,
+      187
+    ],
+    "runtime": [
+      83,
+      94
+    ]
+  },
+  "ui/reset.webp": {
+    "source": [
+      198,
+      222
+    ],
+    "runtime": [
+      99,
+      111
+    ]
+  },
+  "ui/ring-action.webp": {
+    "source": [
+      342,
+      345
+    ],
+    "runtime": [
+      171,
+      172
+    ]
+  },
+  "ui/roster.webp": {
+    "source": [
+      252,
+      188
+    ],
+    "runtime": [
+      126,
+      94
+    ]
+  },
+  "ui/settings.webp": {
+    "source": [
+      215,
+      228
+    ],
+    "runtime": [
+      108,
+      114
+    ]
+  },
+  "ui/shop.webp": {
+    "source": [
+      215,
+      218
+    ],
+    "runtime": [
+      108,
+      109
+    ]
+  },
+  "ui/socket-round.webp": {
+    "source": [
+      227,
+      231
+    ],
+    "runtime": [
+      114,
+      116
+    ]
+  },
+  "ui/sound.webp": {
+    "source": [
+      209,
+      190
+    ],
+    "runtime": [
+      104,
+      95
+    ]
+  },
+  "ui/star.webp": {
+    "source": [
+      215,
+      206
+    ],
+    "runtime": [
+      108,
+      103
+    ]
+  },
+  "ui/stone-high.webp": {
+    "source": [
+      252,
+      261
+    ],
+    "runtime": [
+      126,
+      130
+    ]
+  },
+  "ui/stone-low.webp": {
+    "source": [
+      154,
+      158
+    ],
+    "runtime": [
+      77,
+      79
+    ]
+  },
+  "ui/tab-rest.webp": {
+    "source": [
+      373,
+      99
+    ],
+    "runtime": [
+      373,
+      99
+    ]
+  },
+  "ui/tab-selected.webp": {
+    "source": [
+      367,
+      101
+    ],
+    "runtime": [
+      367,
+      101
+    ]
+  },
   "utility.webp": {
     "source": [
       1774,

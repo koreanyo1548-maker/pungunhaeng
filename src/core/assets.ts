@@ -1,7 +1,7 @@
 import type { Pic } from './image';
 import { loadPickupArt, pickupPicture } from './pickup-art';
-import lobbyCharacter from '../assets/images/lobby/character.webp';
-import lobbySummon from '../assets/images/lobby/summon.webp';
+import rosterIcon from '../assets/images/ui/roster.webp';
+import shopIcon from '../assets/images/ui/shop.webp';
 import { loadBattleItemArt } from './battle-item-art';
 import { loadEliteEnemyArt } from './elite-enemy-art';
 import { loadSkyArt } from './sky-art';
@@ -213,8 +213,8 @@ export async function load() {
     showBank();
     showLobby();
     // Current lobby menu icons and the combat coin.
-    $('hubHeroIcon').src = lobbyCharacter;
-    $('hubShopIcon').src = lobbySummon;
+    $('hubHeroIcon').src = rosterIcon;
+    $('hubShopIcon').src = shopIcon;
     $('bankIcon').src = $('runCoinIcon').src = pickupPicture('coin');
   } catch (err) {
     $('start').textContent = '다시 불러오기';

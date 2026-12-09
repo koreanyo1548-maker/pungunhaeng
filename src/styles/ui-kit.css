@@ -1,0 +1,316 @@
+/* The common UI art kit (art/sources/ui-kit/README.md, Codex 2026-12-09), on every screen.
+   Skin only: every box keeps its size and place. The frames are border-images drawn over the boxes' own borders
+   (border-image-width is the drawn width, the border itself stays as it was), the icons are backgrounds. */
+
+/* ---------------------------------------------------------------- buttons */
+.game .primary,
+.game .secondary,
+.game #resetData {
+  border-style: solid;
+  border-color: transparent;
+  border-image-slice: 25 44 25 44 fill;
+  border-image-width: 10px 17px;
+  border-image-repeat: stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.game .primary {
+  border-image-source: url('../assets/images/ui/button-primary.webp');
+  color: #33213e;
+  text-shadow: 0 1px #fff7e2;
+}
+.game .secondary {
+  border-image-source: url('../assets/images/ui/button-secondary.webp');
+  color: #f3e7ce;
+}
+.game #resetData {
+  border-image-source: url('../assets/images/ui/button-danger.webp');
+  color: #ffe7e2;
+}
+.game :is(.primary, .secondary, #resetData):not(:disabled):active {
+  filter: brightness(0.88);
+}
+.game :is(.primary, .secondary):disabled,
+.game .shop-offer .shop-buy:disabled {
+  background: none;
+  filter: grayscale(0.85) brightness(0.7);
+  color: #4c4552;
+  text-shadow: none;
+}
+.game .secondary:disabled {
+  color: #b9b2c4;
+}
+
+/* ✕ on every screen: the round socket and the gold cross */
+.game .close-x {
+  border: 0;
+  border-radius: 50%;
+  background:
+    url('../assets/images/ui/close.webp') center / 24px no-repeat,
+    url('../assets/images/ui/socket-round.webp') center / contain no-repeat;
+  box-shadow: none;
+  color: transparent;
+  font-size: 0;
+  filter: drop-shadow(0 3px 6px #000a);
+}
+
+/* the sound toggles: the speaker, struck through when off (core/audio.ts sets .off) */
+#soundPause::before,
+#soundIntro::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  vertical-align: -4px;
+  background: url('../assets/images/ui/sound.webp') center / contain no-repeat;
+}
+#soundPause.off::before,
+#soundIntro.off::before {
+  background-image: url('../assets/images/ui/mute.webp');
+}
+/* the pause screen's 계속 and 다시 시작 */
+#resume::before,
+#restartPause::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  vertical-align: -3px;
+  background: url('../assets/images/ui/play.webp') center / contain no-repeat;
+}
+#restartPause::before {
+  background-image: url('../assets/images/ui/reset.webp');
+}
+
+/* ---------------------------------------------------------------- lobby (lobby-preview.webp) */
+#intro .title-bar .coin-chip,
+#intro .hero-pick-name {
+  border: 0 solid transparent;
+  border-image: url('../assets/images/ui/chip-counter.webp') 23 32 23 32 fill / 9px 13px stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+#intro .hero-pick-name {
+  border-image-width: 7px 11px;
+}
+.game .mode-tab {
+  border: 0 solid transparent;
+  border-image: url('../assets/images/ui/tab-rest.webp') 25 44 25 44 fill / 8px 14px stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #d8cde4;
+}
+.game .mode-tab.on,
+.game .mode-tab#modeRaid.on {
+  border-image-source: url('../assets/images/ui/tab-selected.webp');
+  background: none;
+  box-shadow: none;
+  color: #fff1c8;
+}
+.mode-tab::before {
+  content: '';
+  display: inline-block;
+  width: 17px;
+  height: 15px;
+  margin-right: 5px;
+  vertical-align: -3px;
+  background: url('../assets/images/ui/mode-stage.webp') center / contain no-repeat;
+}
+#modeRaid::before {
+  background-image: url('../assets/images/ui/mode-raid.webp');
+}
+/* the chevrons: the hero's and the stage's arrows, and the 영웅 화면's */
+.game #intro .hero-art .hero-pick,
+.game #intro .stage-arrow,
+.game .hero-arrow {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: transparent;
+  text-shadow: none;
+}
+:is(.hero-pick, .stage-arrow, .hero-arrow)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 22px;
+  height: 32px;
+  background: url('../assets/images/ui/chevron.webp') center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px #0d0820);
+}
+.stage-arrow {
+  position: relative;
+}
+.stage-arrow::before {
+  width: 16px;
+  height: 24px;
+}
+:is(.hero-pick, .stage-arrow, .hero-arrow).prev::before,
+#stagePrev::before {
+  transform: scaleX(-1);
+}
+.game .hero-arrow::before {
+  width: 26px;
+  height: 38px;
+}
+
+/* ---------------------------------------------------------------- combat HUD (sizes and places as they were) */
+.game #pause {
+  border: 0;
+  border-radius: 50%;
+  background:
+    url('../assets/images/ui/pause.webp') center / 14px 18px no-repeat,
+    url('../assets/images/ui/socket-round.webp') center / contain no-repeat;
+  color: transparent;
+  font-size: 0;
+  filter: drop-shadow(0 2px 4px #0009);
+}
+#hearts span {
+  color: transparent;
+  background: url('../assets/images/ui/heart.webp') center / contain no-repeat;
+}
+#hearts span.lost {
+  color: transparent;
+  filter: grayscale(1) brightness(0.45);
+  opacity: 0.55;
+}
+/* the boss's health: the track, and the red bar (cyan while exposed) */
+.bossbar i {
+  border: 0;
+  border-radius: 0;
+  background: url('../assets/images/ui/meter-track.webp') 0 0 / 100% 100% no-repeat;
+}
+.bossbar i > b {
+  background: url('../assets/images/ui/meter-red.webp') 0 0 / 100% 100% no-repeat;
+}
+.bossbar.exposed i > b {
+  background-image: url('../assets/images/ui/meter-cyan.webp');
+}
+/* the 권능 결정체 gauge on the quest strip */
+.quest-strip > i {
+  border-radius: 0;
+  background: url('../assets/images/ui/meter-track.webp') 0 0 / 100% 100% no-repeat;
+}
+.quest-strip > i b {
+  background: url('../assets/images/ui/meter-violet.webp') 0 0 / 100% 100% no-repeat;
+}
+/* 필살기 and 교체: the gold action ring over the cooldown ring */
+.active-btn::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  background: url('../assets/images/ui/ring-action.webp') center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- 상점 */
+.game .shop-offer {
+  border-image: url('../assets/images/ui/panel.webp') 44 45 44 45 / 13px stretch;
+}
+.game .shop-offer.sold::after {
+  content: '';
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  width: 46px;
+  height: 40px;
+  translate: -50% 0;
+  background: url('../assets/images/ui/check.webp') center / contain no-repeat;
+  filter: drop-shadow(0 2px 4px #000c);
+  z-index: 2;
+}
+/* 돌파석: the painted stones (they were drawn in CSS) */
+.stone-gem {
+  clip-path: none;
+  background: url('../assets/images/ui/stone-low.webp') center / contain no-repeat;
+  filter: drop-shadow(0 0 8px var(--gem-hi));
+}
+.stone-gem.high {
+  background-image: url('../assets/images/ui/stone-high.webp');
+}
+.stone-row .stone-gem,
+.raid-reward .stone-gem {
+  filter: none;
+}
+
+/* ---------------------------------------------------------------- 영웅 화면 */
+.game .hero-screen-menu button {
+  border: 1px solid transparent;
+  border-image: url('../assets/images/ui/tab-rest.webp') 25 44 25 44 fill / 10px 17px stretch;
+  border-radius: 0;
+  background: none;
+}
+.game .hero-screen-menu button[aria-pressed='true'] {
+  border-image-source: url('../assets/images/ui/tab-selected.webp');
+  background: none;
+}
+.hero-exp,
+.result-exp {
+  border: 0;
+  border-radius: 0;
+  background: url('../assets/images/ui/meter-track.webp') 0 0 / 100% 100% no-repeat;
+}
+.hero-exp i,
+.result-exp b,
+.result-level.max .result-exp b {
+  border-radius: 0;
+  background: url('../assets/images/ui/meter-amber.webp') 0 0 / 100% 100% no-repeat;
+}
+.result-exp b {
+  box-shadow: 0 0 10px #ffb84a88;
+}
+.game .hero-gear-slot {
+  border-color: transparent;
+  border-radius: 0;
+  background:
+    url('../assets/images/ui/frame-slot.webp') center / 100% 100% no-repeat,
+    #211e31;
+}
+.game .hero-gear-slot img {
+  padding: 4px;
+}
+
+/* ---------------------------------------------------------------- 권능 선택 */
+.game #choice.resonance-screen .card {
+  border-image: url('../assets/images/ui/frame-portrait.webp') 62 42 62 42 / 20px 13px stretch;
+}
+
+/* ---------------------------------------------------------------- 결과 */
+.result-stars i,
+.result-stars i.on {
+  color: transparent;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  background: url('../assets/images/ui/star.webp') center / contain no-repeat;
+  filter: grayscale(1) brightness(0.5);
+  opacity: 0.7;
+}
+.result-stars i.on {
+  filter: drop-shadow(0 0 10px #ffb84a);
+  opacity: 1;
+}
+#result .result-level {
+  border: 1px solid transparent;
+  border-image: url('../assets/images/ui/panel.webp') 44 45 44 45 fill / 13px stretch;
+  border-radius: 0;
+  background: none;
+}
+/* 갱신: the turning arrow; free, a green glow instead of the green paint */
+.game .shop-refresh .primary::before {
+  content: '';
+  width: 16px;
+  height: 18px;
+  flex: none;
+  background: url('../assets/images/ui/reset.webp') center / contain no-repeat;
+}
+.game .shop-refresh .primary.free {
+  background: none;
+  border-color: transparent;
+  filter: drop-shadow(0 0 6px #46d68acc);
+}

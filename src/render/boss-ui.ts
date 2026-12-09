@@ -19,7 +19,7 @@ interface BossWarning {
 }
 const BOSS_WARNINGS: Record<BossPattern, BossWarning> = {
   // 낙석: each stone's own road (the 운석's warning) shows where it lands from when the attack starts; the boss's
-  // warning is its pose and the 예고 line on the boss bar
+  // warning is its pose and its red glow (drawTelegraph)
   rockfall: { flat: () => {} },
   dive: {
     // a red road where it comes, with a centre line (the user, 2026-12-03)
@@ -126,10 +126,53 @@ export function drawBossRoads() {
   if (!e || !perspectiveOn()) return;
   if (warning(e)) BOSS_WARNINGS[e.pattern].road?.(e, 0.55 + Math.sin(G.time * 12) * 0.25);
 }
+/** when each boss's current action began (render time), for the telegraph's first-frame flash */
+const actionSince = new WeakMap<Boss, { action: string; at: number }>();
+/** 예고 on the field (2026-12-09 연출 점검: it was words on the boss bar): the boss flashes red-white the moment it
+ *  winds up, then a red glow breathes behind it until it strikes */
+function drawTelegraph(e: Boss) {
+  const seen = actionSince.get(e);
+  if (!seen || seen.action !== e.action) actionSince.set(e, { action: e.action, at: G.time });
+  if (e.action !== 'telegraph') return;
+  const age = G.time - (actionSince.get(e)?.at ?? G.time);
+  atWorld(
+    e.x,
+    e.y,
+    () => {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const first = Math.max(0, 1 - age / 0.14) ** 2,
+        breathe = 0.45 + Math.sin(G.time * 16) * 0.15,
+        r = 120 + 70 * first,
+        g = ctx.createRadialGradient(e.x, e.y, 10, e.x, e.y, r);
+      g.addColorStop(
+        0,
+        `rgba(255,${Math.round(90 + 150 * first)},${Math.round(70 + 170 * first)},${0.55 * breathe + 0.6 * first})`,
+      );
+      g.addColorStop(0.6, `rgba(255,40,40,${0.25 * breathe + 0.3 * first})`);
+      g.addColorStop(1, 'rgba(255,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, r, 0, Math.PI * 2);
+      ctx.fill();
+      // a ring snaps out on the first frames
+      if (age < 0.3) {
+        ctx.strokeStyle = `rgba(255,120,100,${1 - age / 0.3})`;
+        ctx.lineWidth = 5 * (1 - age / 0.3) + 1;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, 70 + 160 * (1 - (1 - age / 0.3) ** 3), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    },
+    BOSS_LOOK,
+  );
+}
 export function drawBossWarnings() {
   const e = G.enemies.find(liveBoss);
   if (!e) return;
   const color = region().color;
+  drawTelegraph(e);
   // (원근: the roads are drawn under everything, drawBossRoads)
   if (perspectiveOn() && warning(e)) return;
   if (warning(e)) {
@@ -161,38 +204,73 @@ export function drawBossWarnings() {
     ctx.restore();
   }
 }
+/** a stage banner (stage start, 정예, 운석 소나기, 장비 상자): a slanted strip that is fullest on its first frame and a
+ *  title that lands large, then settles (2026-12-09 연출 점검: one word or two, no hanja, no how-to line) */
 export function drawBanner() {
   if (!G.banner) return;
-  const age = G.banner.total - G.banner.life,
-    fade = Math.min(1, age * 5, G.banner.life * 3),
-    arrive = 1 - Math.pow(1 - clamp(age / 0.3, 0, 1), 3);
+  const b = G.banner,
+    age = b.total - b.life,
+    fade = Math.min(1, b.life * 3),
+    settle = clamp(age / 0.12, 0, 1),
+    pop = 1 + 0.7 * (1 - settle) ** 3,
+    y = 300;
   ctx.save();
   ctx.globalAlpha = fade;
-  ctx.translate((1 - arrive) * -60, 0);
-  const g = ctx.createLinearGradient(0, 0, W, 0);
-  g.addColorStop(0, '#051a2d00');
-  g.addColorStop(0.18, '#051a2ddd');
-  g.addColorStop(0.82, '#051a2ddd');
-  g.addColorStop(1, '#051a2d00');
+  // the strip: tall on its first frame, then it narrows to its place
+  const half = 46 * (1 + 0.6 * (1 - settle) ** 2),
+    g = ctx.createLinearGradient(0, 0, W, 0);
+  g.addColorStop(0, '#05080f00');
+  g.addColorStop(0.15, '#05080fd8');
+  g.addColorStop(0.85, '#05080fd8');
+  g.addColorStop(1, '#05080f00');
   ctx.fillStyle = g;
-  ctx.fillRect(0, 248, W, 130);
-  ctx.strokeStyle = G.banner.color;
-  ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(65, 248);
-  ctx.lineTo(415, 248);
-  ctx.moveTo(65, 378);
-  ctx.lineTo(415, 378);
+  ctx.moveTo(0, y - half + 12);
+  ctx.lineTo(W, y - half - 12);
+  ctx.lineTo(W, y + half - 12);
+  ctx.lineTo(0, y + half + 12);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = b.color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(40, y - half + 9);
+  ctx.lineTo(W - 40, y - half - 9);
+  ctx.moveTo(40, y + half + 9);
+  ctx.lineTo(W - 40, y + half - 9);
   ctx.stroke();
+  // the first frame's flash on the strip
+  if (age < 0.1) {
+    ctx.globalAlpha = fade * (1 - age / 0.1) * 0.55;
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+  }
+  ctx.globalAlpha = fade;
   ctx.textAlign = 'center';
-  ctx.fillStyle = G.banner.color;
-  ctx.font = 'bold 13px Arial';
-  ctx.fillText(G.banner.top, 240, 278);
-  ctx.font = '900 30px Arial';
-  ctx.fillStyle = '#fff6d8';
-  ctx.fillText(G.banner.title, 240, 321);
-  ctx.font = '12px Arial';
-  ctx.fillStyle = '#cbe4df';
-  ctx.fillText(G.banner.sub, 240, 351);
+  if (b.top) {
+    ctx.fillStyle = b.color;
+    ctx.font = "800 13px 'Noto Sans KR', Arial";
+    ctx.fillText(b.top, 240, y - 22);
+  }
+  ctx.save();
+  ctx.translate(240, y + (b.top ? 16 : 10));
+  ctx.rotate(-0.05);
+  ctx.scale(pop, pop);
+  ctx.font = "900 34px 'Noto Serif KR', 'Batang', serif";
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = '#05060c';
+  ctx.strokeText(b.title, 0, 0);
+  const tg = ctx.createLinearGradient(0, -30, 0, 4);
+  tg.addColorStop(0, '#fffaf0');
+  tg.addColorStop(1, b.color);
+  ctx.fillStyle = tg;
+  ctx.fillText(b.title, 0, 0);
+  ctx.restore();
+  if (b.sub) {
+    ctx.font = "600 12px 'Noto Sans KR', Arial";
+    ctx.fillStyle = '#d5e2df';
+    ctx.fillText(b.sub, 240, y + 40);
+  }
   ctx.restore();
 }

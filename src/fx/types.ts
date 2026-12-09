@@ -4,7 +4,7 @@
 import type { Foe } from '../core/state-types';
 
 /** the game moments an effect can be set to (src/fx/registry.ts) */
-export type FxMoment = 'kill';
+export type FxMoment = 'kill' | 'eliteKill';
 
 /** one tunable number of an effect (the studio shows it as a slider) */
 export interface FxParamSpec {

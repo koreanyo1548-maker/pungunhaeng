@@ -10,6 +10,7 @@ import { actionCallout, resetCallout, skillCallout } from './callout';
 import { contactFX } from './contact-fx';
 import { startCrystalFlight } from './crystal-art';
 import { enemyArt } from './enemy-art';
+import { bossIntroStarted, clearSpectacle, cutinSpectacle, hurtSpectacle } from './spectacle';
 import { burst, impact, label, paintFX, ring } from './fx';
 import { pfx, pfxOn } from './pfx';
 import type { PfxKind } from './pfx';
@@ -55,8 +56,14 @@ installPresentation({
     FX.strikes = FX.strikes.filter(s => s.life > 0);
   },
   bossTrail: t => FX.bossTrails.push({ ...t, total: t.life }),
-  bossIntro: i => (FX.bossIntro = { ...i, total: i.life }),
+  bossIntro(i) {
+    FX.bossIntro = { ...i, total: i.life };
+    bossIntroStarted();
+  },
   finisher: (x, y) => (FX.finisher = { x, y, life: 1.25, total: 1.25 }),
+  hurt: hurtSpectacle,
+  cutin: cutinSpectacle,
+  stageClear: clearSpectacle,
   moment: playMoment,
   contactFX,
   pfx: (kind, x, y, extra) => pfx(kind as PfxKind, x, y, extra),

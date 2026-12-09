@@ -24,7 +24,7 @@ export interface Presentation {
   /** a falling enemy left where it fell (`life` seconds) */
   wreck(e: Foe, life: number): void;
   /** a game moment with its own effect (src/fx: the registry picks the effect and its 안) */
-  moment(moment: 'kill', at: { x: number; y: number; size: number; color: string; foe?: Foe }): void;
+  moment(moment: 'kill' | 'eliteKill', at: { x: number; y: number; size: number; color: string; foe?: Foe }): void;
   /** one particle (dust under the hero's feet) */
   particle(p: {
     x: number;
@@ -50,6 +50,13 @@ export interface Presentation {
   bossIntro(i: { type: number; name: string; color: string; life: number }): void;
   /** the boss's finishing flash where it fell */
   finisher(x: number, y: number): void;
+  // ---- the big moments (render/spectacle.ts, 2026-12-09 연출 점검)
+  /** the hero was hit */
+  hurt(): void;
+  /** a 필살기 went off: the hero's cut-in with its name */
+  cutin(c: { hero: string; name: string; heroName: string; color: string }): void;
+  /** the boss fell: white-out, light, then 격파 (`next`: the stage it opens, or '') */
+  stageClear(c: { boss: string; stage: number; next: string; color: string; total: number }): void;
   /** a hit or a kill's chips on an enemy (render/contact-fx.ts) */
   contactFX(e: Foe, finishing?: boolean): void;
   /** a pixelfx effect; false when it is off or full (the caller shows a simpler effect) */
@@ -98,6 +105,9 @@ export const present: Presentation = {
   bossTrail: nothing,
   bossIntro: nothing,
   finisher: nothing,
+  hurt: nothing,
+  cutin: nothing,
+  stageClear: nothing,
   contactFX: nothing,
   pfx: () => false,
   pfxOn: () => false,

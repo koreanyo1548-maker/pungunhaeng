@@ -1,6 +1,8 @@
+import { heroPictures } from '../core/assets';
 import { clearEffects } from '../fx/runner';
 import { run } from '../core/run';
 import { resetFx } from '../render/fx-state';
+import { resetSpectacle } from '../render/spectacle';
 import { lobbyStage, lobbyStageOpen, showLobby } from '../ui/lobby';
 import { createRunState, createPlayer, createRunTransient } from '../core/run-state';
 import { clearSkillAnimations } from '../render/skill-animation';
@@ -12,7 +14,7 @@ import { G } from '../core/context';
 import { metaSnapshot, openNextStage, profile, saveProfile } from '../core/profile';
 import { chime, initAudio, tone } from '../core/audio';
 import { $, PLAYER_Y, W } from '../core/dom';
-import { clamp, fmt, josa } from '../core/math';
+import { clamp, fmt } from '../core/math';
 import { settle } from '../data/meta';
 import { STAGES, STAGE_COUNT } from '../data/stages';
 import { BASELINE, tierHealth } from '../data/baseline';
@@ -56,6 +58,7 @@ export function start() {
   G.keys.clear();
   Object.assign(G, createRunTransient());
   resetFx();
+  resetSpectacle();
   clearEffects();
   clearPfx();
   clearSkillAnimations();
@@ -126,11 +129,19 @@ export function end(victory = false) {
   const row = (label: string, value: string) => `<div class="result-row"><span>${label}</span><b>${value}</b></div>`;
   const left = run().coins,
     fromTier = kept - left;
+  // (2026-12-09 연출 점검) the hero's illustration, the title landing large, the stage's stars stamped one by one, the
+  // score counting up; the rows that only repeat the total are hidden (styles/spectacle.css)
+  $('result').classList.toggle('win', victory);
+  ($('resultHero') as HTMLImageElement).src = heroPictures[run().hero] ?? '';
   $('resultTitle').textContent = victory ? '승리' : '전투 종료';
+  $('resultStars').innerHTML = growth.stars
+    .map((on, i) => `<i class="${on ? 'on' : ''}${growth.fresh.includes(i) ? ' new' : ''}" style="--i:${i}">★</i>`)
+    .join('');
   $('newRecord').classList.toggle('hidden', !record);
   $('scoreRows').innerHTML =
     row('기본 점수', fmt(run().baseScore)) + (distanceBonus ? row('거리 점수 보너스', '+' + fmt(distanceBonus)) : '');
-  $('finalScore').textContent = fmt(run().score);
+  $('scoreRows').classList.toggle('quiet', !distanceBonus);
+  countUp($('finalScore'), run().score);
   $('coinRows').innerHTML =
     row('획득 골드', fmt(left)) +
     (b.tier ? row(`기준 점수 달성 +${pct(b.tier)}`, `+${fmt(fromTier)}`) : '') +
@@ -160,6 +171,19 @@ export function end(victory = false) {
   G.pointer = null;
   tone(190, 0.4, 'triangle', 0.3, 65);
 }
+/** the result's total counts up from 0 (fast, easing out), after the title has landed; the number is exact at the end */
+function countUp(el: HTMLElement, to: number) {
+  const start = performance.now() + 350,
+    dur = 900;
+  el.textContent = '0';
+  const tick = (now: number) => {
+    const t = Math.min(1, Math.max(0, (now - start) / dur));
+    el.textContent = fmt(Math.round(to * (1 - (1 - t) ** 3)));
+    if (t < 1 && G.mode === 'result') requestAnimationFrame(tick);
+    else el.textContent = fmt(to);
+  };
+  requestAnimationFrame(tick);
+}
 /** the 성장 rows of the result, short (2026-12-08 사용자: "UI들에 너무 텍스트가 많아"): experience with the levels gained,
  *  돌파석, the stage's stars (new ones lit), the star rewards */
 function growthRows(g: RunGrowth, row: (label: string, value: string) => string) {
@@ -167,7 +191,7 @@ function growthRows(g: RunGrowth, row: (label: string, value: string) => string)
   return (
     row('경험치', `+${fmt(g.exp)}${g.levels.to > g.levels.from ? ` · Lv ${g.levels.from}→${g.levels.to}` : ''}`) +
     (g.stones ? row(STONE_NAMES[g.stones.kind], '+' + g.stones.n) : '') +
-    row(`S${run().stage} 별`, `<span class="stars">${stars}</span>`) +
+    row(`S${run().stage} 별`, `<span class="stars">${stars}</span>`).replace('result-row', 'result-row stars-row') +
     g.pieces.map(id => row('별 보상', `${HEROES[id].name} 조각 +1`)).join('') +
     (g.tickets ? row('별 보상', `조각권 +${g.tickets}`) : '')
   );
@@ -187,7 +211,7 @@ export function beginStage() {
   const r = region();
   // the looping glows behind 죽창 and 운석 are rendered to frames once (render/glows.ts)
   prepareGlows();
-  announce('S' + run().stage + ' · ' + r.name, josa(r.boss, '을', '를') + ' 찾아서', r.hint, r.color, 2.4);
+  announce('STAGE ' + run().stage, r.name, '', r.color, 2);
   chime();
   syncHUD();
 }

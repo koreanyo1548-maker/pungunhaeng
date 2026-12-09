@@ -16,6 +16,7 @@ import { clearEffects, setOverride } from '../fx/runner';
 import type { FxParams } from '../fx/types';
 import { effects } from '../render/fx';
 import { resetFx } from '../render/fx-state';
+import { resetSpectacle } from '../render/spectacle';
 import { clearPfx } from '../render/pfx';
 import { project } from '../render/perspective';
 import { draw } from '../render/renderer';
@@ -69,6 +70,7 @@ function scene(name: SceneName, pick: { effect: string; params: FxParams } | nul
   // (each scene starts its 연속 처치 afresh, so no "10 연속!" from earlier scenes shows on a sheet)
   run().combo = 0;
   resetFx();
+  resetSpectacle();
   clearEffects();
   clearPfx();
   setOverride('kill', pick);

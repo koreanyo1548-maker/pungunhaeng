@@ -13,6 +13,7 @@ import './styles/encounter.css';
 import './styles/concept.css';
 import './styles/lobby-art.css';
 import './styles/hero-screen.css';
+import './styles/spectacle.css';
 import './ui/settings';
 import './ui/input';
 import './scenes/gacha';

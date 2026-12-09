@@ -8,6 +8,7 @@ import { hazardFace } from '../systems/plane';
 import { drawHitboxes } from './debug-hitbox';
 import { drawSkillAnimations } from '../render/skill-animation';
 import { drawCallouts } from './callout';
+import { drawBossIntro, drawSpectacle } from './spectacle';
 import { drawHeroEffect } from './hero-effects';
 import { G } from '../core/context';
 import { H, W, ctx, reduced } from '../core/dom';
@@ -16,7 +17,7 @@ import { drawEnemy, drawEnemyAura, drawMartialPlayer } from './actors';
 import { drawCrystalAura, drawCrystalFlights, drawCrystalMark } from './crystal-art';
 import { drawBoxFly, drawEliteAura, drawEliteBar } from './elite-art';
 import { drawBanner, drawBossRoads, drawBossWarnings } from './boss-ui';
-import { drawBossIntro, drawBossTrails, drawExtraFX, drawFinisher, drawPaintedFX, drawSkillFX } from './fx';
+import { drawBossTrails, drawExtraFX, drawFinisher, drawPaintedFX, drawSkillFX } from './fx';
 import { drawMartialHazard, drawMartialShots, drawPickup } from './projectiles';
 import { roundRect } from './util';
 import { background, drawFootprints } from './world';
@@ -141,15 +142,23 @@ export function draw() {
   for (const l of FX.labels) {
     if (l.delay > 0) continue;
     ctx.globalAlpha = Math.min(1, l.life * 3);
-    ctx.fillStyle = l.color;
+    // (a label stays readable: moved to its projected place, not shrunk) — largest on its first frame, then it
+    // settles in a tenth of a second (2026-12-09 연출 점검: impact first)
+    const at = project(l.x, l.y),
+      age = l.total - l.life,
+      pop = reduced ? 1 : 1 + 0.65 * (1 - clamp(age / 0.1, 0, 1)) ** 3;
+    ctx.save();
+    ctx.translate(at.x, at.y);
+    ctx.scale(pop, pop);
     ctx.textAlign = 'center';
-    ctx.font = `bold ${l.size}px Arial`;
-    ctx.shadowColor = '#002531';
-    ctx.shadowBlur = 6;
-    // (a label stays readable: moved to its projected place, not shrunk)
-    const at = project(l.x, l.y);
-    ctx.fillText(l.text, at.x, at.y);
-    ctx.shadowBlur = 0;
+    ctx.font = `900 ${l.size}px Arial`;
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#03141c';
+    ctx.strokeText(l.text, 0, 0);
+    ctx.fillStyle = l.color;
+    ctx.fillText(l.text, 0, 0);
+    ctx.restore();
   }
   ctx.globalAlpha = 1;
   // 필살기 타임 스톱: a cold tint over the field while everything stands still (fades out in its last half second)
@@ -160,6 +169,7 @@ export function draw() {
   drawHitboxes();
   drawCallouts();
   drawFinisher();
+  drawSpectacle();
   drawBossIntro();
   drawBanner();
   if (G.flash > 0) {

@@ -11,7 +11,7 @@ import { run, runHero } from '../core/run';
 import { present } from '../core/presentation';
 import { G } from '../core/context';
 import { chime } from '../core/audio';
-import { josa, rnd } from '../core/math';
+import { rnd } from '../core/math';
 import { bossSpawn, createBoss } from '../entities/boss';
 import { meteor, spawnRow, spear } from '../entities/enemies';
 import { rowGap } from './score';
@@ -115,14 +115,13 @@ function enterClear() {
   run().hyper = 0;
   runHero().inv = 4;
   const next = run().stage < STAGE_COUNT ? STAGES[run().stage] : null;
-  present.announce(
-    'S' + run().stage + ' 돌파',
-    region().boss + ' 처치',
-    next && run().stage >= profile.stages
-      ? `S${run().stage + 1} ${josa(next.name, '이', '가')} 열린다`
-      : '강호에 이름이 퍼진다',
-    region().color,
-    2.6,
-  );
+  // (render/spectacle.ts: a white-out at once, light, then 격파 stamped once the blast has been seen)
+  present.stageClear({
+    boss: region().boss,
+    stage: run().stage,
+    next: next && run().stage >= profile.stages ? `S${run().stage + 1} ${next.name} 열림` : '',
+    color: region().color,
+    total: run().phaseTimer,
+  });
   chime();
 }

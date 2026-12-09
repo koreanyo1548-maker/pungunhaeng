@@ -3,11 +3,15 @@
 // The hero arrows go through the heroes owned (2026-11-30: the hero is chosen here; the 영웅 고르기 screen after 출전
 // was removed), and the hero shown is kept as profile.formation. 출전 sets out with that hero to the stage on the card
 // (app/flow.ts start).
+// (2026-12-09) The tabs above the card pick the mode (data/modes.ts): 스테이지, or 요격전, the 돌파석 mode, open from
+// the start and played on stage 1's numbers; its card shows the 돌파석 its boss gives. The tab is kept as profile.mode.
 import { $ } from '../core/dom';
 import { heroPictures } from '../core/assets';
 import { fmt } from '../core/math';
 import { heroOwned, loadProfile, profile, saveProfile, stageStarsOf, totalStars } from '../core/profile';
-import { STAGE_STARS } from '../data/growth';
+import { STAGE_STARS, STONE_NAMES } from '../data/growth';
+import { MODE_IDS, RAID } from '../data/modes';
+import type { ModeId } from '../data/modes';
 import { HEROES } from '../data/heroes';
 import { PLAYABLE_HEROES } from '../data/meta';
 import type { HeroId } from '../data/meta';
@@ -18,12 +22,46 @@ let shown = 1;
 
 /** the stage on the lobby card (1 to 6) */
 export const lobbyStage = () => shown;
+/** the mode on the tabs */
+export const lobbyMode = (): ModeId => profile.mode;
 /** the stage on the card is open (강호에 나서기 can set out) */
 export const lobbyStageOpen = () => shown <= profile.stages;
 /** the last stage the arrows reach: the opened ones and the next locked one */
 const lastShown = () => Math.min(STAGE_COUNT, profile.stages + 1);
 
+/** the 요격전 card: stage 1's numbers, the 돌파석 its boss gives and the mode's best */
+function drawRaid() {
+  const st = STAGES[RAID.stage - 1];
+  $('stageCard').classList.remove('locked');
+  $('stageCard').classList.add('raid');
+  // (the 돌파석 on the top line, where a stage shows its stars: the card's lower line is hidden in the lobby's art)
+  $('stageCard').innerHTML =
+    `<span class="raid-reward" aria-label="보스 처치 보상">${RAID.stones
+      .map(
+        s =>
+          `<span class="raid-stone" title="${STONE_NAMES[s.stone]} ×${s.n}"><i class="stone-gem ${s.stone}"></i>×${s.n}</span>`,
+      )
+      .join('')}</span>` +
+    `<span class="stage-no">${RAID.name} · S${RAID.stage} 난이도</span><h3>편대 요격</h3>` +
+    `<p>보스 <b>${st.boss}</b> · 처치하면 ${RAID.stones.map(s => `${STONE_NAMES[s.stone]} ×${s.n}`).join(', ')}</p>`;
+  ($('stagePrev') as HTMLButtonElement).disabled = ($('stageNext') as HTMLButtonElement).disabled = true;
+  $('stageDots').innerHTML = '';
+  $('introBest').textContent = '최고 기록 ' + fmt(profile.raidBest);
+  const start = $('start') as HTMLButtonElement;
+  start.disabled = false;
+  start.classList.remove('off');
+}
+
 function draw() {
+  for (const id of MODE_IDS) {
+    const tab = $(id === 'stage' ? 'modeStage' : 'modeRaid');
+    tab.classList.toggle('on', id === profile.mode);
+    tab.setAttribute('aria-selected', String(id === profile.mode));
+  }
+  $('intro').classList.toggle('raid-mode', profile.mode === 'raid');
+  if (profile.mode === 'raid') return drawRaid();
+  $('stageCard').classList.remove('raid');
+  $('introBest').textContent = '최고 기록 ' + fmt(profile.best);
   const st = STAGES[shown - 1],
     locked = !lobbyStageOpen();
   $('stageCard').classList.toggle('locked', locked);
@@ -82,6 +120,14 @@ export function showLobby() {
   draw();
 }
 
+function pickMode(mode: ModeId) {
+  if (profile.mode === mode) return;
+  profile.mode = mode;
+  saveProfile();
+  draw();
+}
+$('modeStage').onclick = () => pickMode('stage');
+$('modeRaid').onclick = () => pickMode('raid');
 $('heroPrev').onclick = () => turnHero(-1);
 $('heroNext').onclick = () => turnHero(1);
 $('stagePrev').onclick = () => {

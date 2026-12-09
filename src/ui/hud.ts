@@ -29,8 +29,10 @@ export function notify(text: string, duration = 1.5, portrait?: string) {
   G.toastTimer = duration;
 }
 export function showBest() {
-  $('best').textContent = '최고 ' + fmt(profile.best);
-  $('introBest').textContent = '최고 기록 ' + fmt(profile.best);
+  // (요격전 keeps its own best, data/modes.ts)
+  const best = G.state?.mode === 'raid' && G.mode !== 'title' ? profile.raidBest : profile.best;
+  $('best').textContent = '최고 ' + fmt(best);
+  $('introBest').textContent = '최고 기록 ' + fmt(profile.mode === 'raid' ? profile.raidBest : profile.best);
 }
 /** The bank of 골드 on the title screen. */
 export function showBank() {

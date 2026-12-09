@@ -25,6 +25,8 @@ export function createRunState(meta: Meta): RunState {
     drops: { hyper: 0, magnet: 0, double: 0, dual: 0, chest: 0 },
     combo: 0,
     comboTimer: 0,
+    /** 스테이지 or 요격전 (data/modes.ts); app/flow.ts start sets it from the lobby */
+    mode: 'stage',
     stage: 1,
     stageTime: 0,
     phase: 'flight',

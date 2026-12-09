@@ -441,3 +441,69 @@
     display: none;
   }
 }
+/* the mode of the next run, above the stage card (ui/lobby.ts, data/modes.ts) */
+.mode-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.mode-tab {
+  min-width: 92px;
+  padding: 4px 14px;
+  border: 1px solid #caa56866;
+  border-radius: 14px;
+  background: #0c1a24b3;
+  color: #c9bfa6;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+.mode-tab.on {
+  border-color: #f3cf7a;
+  background: linear-gradient(#5a3d18, #2c1d0c);
+  color: #fff1c8;
+  box-shadow: 0 0 10px #f3cf7a55;
+}
+.mode-tab#modeRaid.on {
+  border-color: #8ef2ff;
+  background: linear-gradient(#1c4b66, #0c2134);
+  box-shadow: 0 0 10px #8ef2ff55;
+}
+.raid-mode .stage-dots {
+  min-height: 6px;
+}
+/* 요격전: no stages to turn (the arrows keep their room so the card does not jump) */
+.raid-mode .stage-arrow {
+  visibility: hidden;
+}
+.stage-card.raid .stage-no {
+  color: #8ef2ff;
+}
+/* the 돌파석 its boss gives, on the card's top line */
+.raid-reward {
+  float: right;
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.raid-stone {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  color: #fff1d7;
+}
+.raid-reward .stone-gem {
+  display: inline-block;
+  width: 14px;
+  height: 18px;
+  margin-right: 2px;
+}
+.stone-row .stone-gem {
+  display: inline-block;
+  width: 11px;
+  height: 14px;
+  margin-right: 2px;
+  vertical-align: -2px;
+}

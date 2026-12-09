@@ -6,11 +6,11 @@
     "method": 6,
     "exact": true
   },
-  "fileCount": 64,
-  "originalBytes": 89416462,
-  "webpBytes": 58932356,
-  "savedBytes": 30484106,
-  "reductionPercent": 34.09,
+  "fileCount": 65,
+  "originalBytes": 92142583,
+  "webpBytes": 60806320,
+  "savedBytes": 31336263,
+  "reductionPercent": 34.01,
   "files": [
     {
       "source": "art/originals/ambient/inn-collection.png",
@@ -61,6 +61,16 @@
       "webpBytes": 1819770,
       "sourceSha256": "04198cd70a0a6d847427fcc22c6d9fbd61c21ed387ad2fe0285e3c7ae18ebc63",
       "webpSha256": "aa2df30fc6cc40c1635dca78ee4301c1bbc16dab540bed0e56dd7aadc595c064"
+    },
+    {
+      "source": "art/originals/characters/bellana-portrait.png",
+      "runtime": "src/assets/images/characters/bellana-portrait.webp",
+      "width": 1098,
+      "height": 1460,
+      "originalBytes": 2726121,
+      "webpBytes": 1873964,
+      "sourceSha256": "64bc46437c58e75cac8af76cc95dabc779ef3d4d71ac53419b040320f10731d8",
+      "webpSha256": "20de239806f7e3618ccd20405d9ae2f1ff2116a32b27d37e47b3e354a2eb0b0a"
     },
     {
       "source": "art/originals/characters/pungun-portrait.png",

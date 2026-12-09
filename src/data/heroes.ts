@@ -120,7 +120,7 @@ export const HEROES: Record<HeroId, Hero> = {
     art: {
       frames: { sheet: 'hero-fly', row: 2 },
       frameScale: 1.32,
-      portrait: { sheet: 'portraits', col: 2, row: 1 },
+      portrait: { sheet: 'characters/bellana-portrait' },
       swapPose: 5,
     },
     name: '홍련',

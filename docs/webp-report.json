@@ -7,21 +7,21 @@
     "exact": true,
     "resampling": "LANCZOS; lossless encoding relative to the resized image"
   },
-  "fileCount": 64,
-  "originalBytes": 89114438,
-  "webpBytes": 32569136,
-  "savedBytes": 56545302,
-  "reductionPercent": 63.45,
+  "fileCount": 65,
+  "originalBytes": 91840559,
+  "webpBytes": 33087906,
+  "savedBytes": 58752653,
+  "reductionPercent": 63.97,
   "build": {
-    "fileCount": 47,
-    "resizedCount": 39,
-    "originalPngBytes": 60711952,
-    "fullsizeWebpBytes": 40280192,
-    "mobileWebpBytes": 21581536,
-    "savedBytes": 18698656,
-    "reductionPercent": 46.42,
-    "decodedPixelsBefore": 55601227,
-    "decodedPixelsAfter": 27969617
+    "fileCount": 48,
+    "resizedCount": 40,
+    "originalPngBytes": 63438073,
+    "fullsizeWebpBytes": 42154156,
+    "mobileWebpBytes": 22100306,
+    "savedBytes": 20053850,
+    "reductionPercent": 47.57,
+    "decodedPixelsBefore": 57204307,
+    "decodedPixelsAfter": 28370387
   },
   "files": [
     {
@@ -98,6 +98,21 @@
       "fullsizeWebpBytes": 1819770,
       "sourceSha256": "04198cd70a0a6d847427fcc22c6d9fbd61c21ed387ad2fe0285e3c7ae18ebc63",
       "webpSha256": "f7ea71b0864c42a43e65f9049bf050a3f295b9e38f55e0a8bc4efcb4bd218357"
+    },
+    {
+      "source": "art/originals/characters/bellana-portrait.png",
+      "runtime": "src/assets/images/characters/bellana-portrait.webp",
+      "sourceWidth": 1098,
+      "sourceHeight": 1460,
+      "width": 549,
+      "height": 730,
+      "includedInBuild": true,
+      "resized": true,
+      "originalBytes": 2726121,
+      "webpBytes": 518770,
+      "fullsizeWebpBytes": 1873964,
+      "sourceSha256": "64bc46437c58e75cac8af76cc95dabc779ef3d4d71ac53419b040320f10731d8",
+      "webpSha256": "4d17a098c205d8d8685dd0126845b465770eeedcb7d8f97ef093d2683e7e293f"
     },
     {
       "source": "art/originals/characters/pungun-portrait.png",

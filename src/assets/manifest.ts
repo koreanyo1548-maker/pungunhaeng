@@ -29,6 +29,7 @@ export const IMG: Record<string, string> = {
 
 // Explicit active roster assets: archived characters and cast sheets must not enter the build via eager glob.
 // Add a sheet here when making another hero playable.
+import bellanaPortrait from './images/characters/bellana-portrait.webp';
 import pungunPortrait from './images/characters/pungun-portrait.webp';
 import heroHover from './images/slime-battle/hero-hover.webp';
 import heroinePortraits from './images/heroines/portraits.webp';
@@ -40,6 +41,7 @@ import ayeongSkill from './images/heroines/skill-ayeong.webp';
 
 Object.assign(IMG, {
   'characters/pungun-portrait': pungunPortrait,
+  'characters/bellana-portrait': bellanaPortrait,
   'slime-battle/hero-hover': heroHover,
   'heroines/portraits': heroinePortraits,
   'heroines/run-a': heroineRunA,

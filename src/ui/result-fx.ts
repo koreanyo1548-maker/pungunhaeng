@@ -1,6 +1,7 @@
 // The result screen's moments (2026-12-09 연출 점검, docs/fx-guidelines.md 4장), in order on the frame clock:
 //   1. the total counts up fast, ticking, and pops when it lands;
 //   2. a new best: "NEW RECORD" is branded onto the score (largest and white on its first frame, the panel jolts);
+//      then the 골드 counts up beside its coin;
 //   3. the hero's experience bar fills; at each level it flashes, "LEVEL UP" pops and the level number is stamped anew.
 // Only what is shown: the numbers are already settled (app/flow.ts end). Movement reduced: everything at its end at once.
 import { G } from '../core/context';
@@ -11,6 +12,8 @@ import { expToNext } from '../data/growth';
 
 export interface ResultShow {
   score: number;
+  /** 골드 banked (the boss and 기준 점수 bonuses are in it) */
+  gold: number;
   record: boolean;
   hero: { name: string; gained: number; from: { level: number; exp: number }; to: { level: number; exp: number } };
   /** the hero's level cap now (a full bar at the cap) */
@@ -52,6 +55,7 @@ const once =
 
 export function playResult(r: ResultShow) {
   const score = $('finalScore'),
+    gold = $('bankedCoins'),
     stamp = $('newRecord'),
     card = $('resultLevel'),
     lv = $('resultLv'),
@@ -70,12 +74,14 @@ export function playResult(r: ResultShow) {
   };
   if (reduced) {
     score.textContent = fmt(r.score);
+    gold.textContent = fmt(r.gold);
     if (r.record) stamp.classList.add('stamped');
     showLevel(r.hero.to.level, frac(r.hero.to.level, r.hero.to.exp));
     if (r.hero.to.level > r.hero.from.level) up.classList.add('show');
     return;
   }
   score.textContent = '0';
+  gold.textContent = '0';
   showLevel(r.hero.from.level, frac(r.hero.from.level, r.hero.from.exp));
 
   const steps: Step[] = [wait(0.28)];
@@ -105,6 +111,16 @@ export function playResult(r: ResultShow) {
       }),
       wait(0.35),
     );
+  // the 골드 counts up as fast, its coin jumping as it lands
+  steps.push(t => {
+    const k = Math.min(1, t / 0.4);
+    gold.textContent = fmt(Math.round(r.gold * (1 - (1 - k) ** 2)));
+    if (k >= 1) {
+      replay(gold.closest('.result-gold') ?? gold, 'landed');
+      if (r.gold > 0) tone(1560, 0.1, 'triangle', 0.07, 2100);
+    }
+    return k >= 1;
+  });
   // 3. the experience bar, level by level
   let level = r.hero.from.level,
     from = frac(level, r.hero.from.exp);

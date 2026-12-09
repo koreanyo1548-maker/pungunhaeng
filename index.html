@@ -114,9 +114,8 @@
             <div class="result-hero" aria-hidden="true"><img id="resultHero" alt="" draggable="false" /></div>
             <h2 id="resultTitle">전투 종료</h2>
             <div class="result-stars" id="resultStars" aria-hidden="true"></div>
-            <div class="result-section">
+            <div class="result-section result-score">
               <h4>점수</h4>
-              <div id="scoreRows"></div>
               <div class="result-total"><span>최종 점수</span><strong id="finalScore">0</strong></div>
               <p class="record hidden" id="newRecord" aria-label="새로운 최고 기록">NEW RECORD</p>
             </div>
@@ -127,17 +126,16 @@
               <i class="result-exp"><b id="resultExpFill"></b></i>
               <span class="result-lvup" id="resultLvUp" aria-hidden="true">LEVEL UP!</span>
             </div>
-            <div class="result-section">
-              <h4>획득 골드</h4>
-              <div id="coinRows"></div>
-              <div class="result-total"><span>보관</span><strong class="coin" id="bankedCoins">0</strong></div>
+            <div class="result-section result-gold">
+              <img class="result-coin" id="resultCoinIcon" alt="" draggable="false" /><span>획득 골드</span
+              ><strong class="coin" id="bankedCoins">0</strong>
             </div>
             <div class="result-section" id="growthSection">
               <h4>성장</h4>
               <div id="growthRows"></div>
             </div>
             <div class="result-section hidden" id="gearSection">
-              <h4><img class="result-box-icon" id="gearBoxIcon" alt="" draggable="false" />장비 상자</h4>
+              <h4><img class="result-box-icon" id="gearBoxIcon" alt="" draggable="false" />획득 장비</h4>
               <div class="result-gear" id="gearRows"></div>
             </div>
             <div class="summary" id="resultSummary"></div>

@@ -636,10 +636,10 @@
   border-color: #caa56855;
   animation: rise 0.3s cubic-bezier(0.1, 0.9, 0.3, 1) both;
 }
-#result .result-section:has(#scoreRows) {
+#result .result-score {
   animation-delay: 0.25s;
 }
-#result .result-section:has(#coinRows) {
+#result .result-gold {
   animation-delay: 0.9s;
 }
 #result #growthSection {
@@ -659,13 +659,12 @@
   }
 }
 /* the total stands alone when nothing was added to it; the stars row is shown large above */
-#scoreRows.quiet,
 #result .result-row.stars-row,
 #result .result-row.exp-row,
 #result #resultSummary {
   display: none;
 }
-#result .result-section:has(#scoreRows.quiet) .result-total {
+#result .result-score .result-total {
   margin-top: 0;
   padding-top: 0;
   border-top: 0;
@@ -696,5 +695,126 @@
   }
   .result-lvup.show {
     opacity: 1;
+  }
+}
+
+/* 골드: its coin and one total (2026-12-09 사용자: the bonuses are in it, not listed) */
+#result .result-gold {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+}
+.result-coin {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 8px #ffcf6a88);
+}
+#result .result-gold span {
+  flex: 1;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: #d8b86a;
+}
+#result .result-gold strong {
+  font-family: 'Noto Serif KR', 'Batang', serif;
+  font-size: 30px;
+  color: #ffe08a;
+  font-variant-numeric: tabular-nums;
+}
+#result .result-gold.landed .result-coin {
+  animation: coin-hop 0.45s cubic-bezier(0.1, 0.9, 0.3, 1);
+}
+@keyframes coin-hop {
+  0% {
+    transform: scale(1.7) rotate(-20deg);
+    filter: brightness(2.2) drop-shadow(0 0 16px #ffe08a);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* 획득 장비: each piece in its grade's frame, its stars, its name and every factor; they land one after another */
+#result .result-gear {
+  display: grid;
+  gap: 8px;
+}
+#result .result-gear-item {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--grade) 60%, transparent);
+  border-radius: 10px;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--grade) 18%, #0c0b16), #0c0b16 70%);
+  animation: gear-in 0.36s cubic-bezier(0.1, 0.9, 0.3, 1) both;
+  animation-delay: calc(1.25s + var(--i) * 0.14s);
+}
+@keyframes gear-in {
+  0% {
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+    transform: scale(1.12);
+    filter: brightness(2.2);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+#result .gear-art {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  border: 2px solid var(--grade);
+  background: radial-gradient(circle, color-mix(in srgb, var(--grade) 40%, transparent), #07060e 75%);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--grade) 55%, transparent);
+}
+#result .gear-art img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+#result .result-gear-item > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+#result .gear-stars {
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--grade);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--grade) 70%, transparent);
+}
+#result .result-gear-item b {
+  font-size: 15px;
+  color: #fff3d6;
+}
+#result .result-gear-item ul {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#result .result-gear-item li {
+  padding: 1px 7px;
+  border-radius: 8px;
+  font-size: 11px;
+  color: #e6f2ea;
+  background: #ffffff12;
+}
+@media (prefers-reduced-motion: reduce) {
+  #result .result-gold.landed .result-coin,
+  #result .result-gear-item {
+    animation: none;
   }
 }

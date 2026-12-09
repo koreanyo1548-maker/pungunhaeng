@@ -24,9 +24,10 @@ import { runSummary } from '../scenes/result';
 import { VICTORY_SCORE, runBonus } from '../systems/score';
 import { factor } from '../systems/factors';
 import { openBox } from '../systems/gear';
-import { gearFactors, gearName } from '../data/gear';
+import { GEAR_ITEMS, gearFactors } from '../data/gear';
 import { factorText } from '../data/factors';
-import { gearBoxPicture, gearPicture } from '../render/gear-art';
+import { GRADE_COLORS, gearBoxPicture, gearPicture } from '../render/gear-art';
+import { pickupPicture } from '../core/pickup-art';
 import { announce, showBank, showBest, syncHUD } from '../ui/hud';
 import { clearPfx } from '../render/pfx';
 import { prepareGlows } from '../render/glows';
@@ -110,9 +111,7 @@ export function end(victory = false) {
   run().score = Math.round(run().score) + distanceBonus;
   const record = run().score > profile.best;
   if (record) profile.best = Math.floor(run().score);
-  const kept = settle(run().coins, false, b.coinBonus),
-    banked = settle(run().coins, victory, b.coinBonus),
-    pct = (v: number) => Math.round(v * 100) + '%';
+  const banked = settle(run().coins, victory, b.coinBonus);
   // 영웅 성장 (docs/hero-growth.md): experience from the score, 돌파석 from the boss, the stage's stars (before the next
   // stage opens, so a first clear is known)
   // (the hero's level and experience before the run's experience, for the result's bar, ui/result-fx.ts)
@@ -128,10 +127,8 @@ export function end(victory = false) {
   if (victory) openNextStage(run().stage);
   profile.coins += banked;
   saveProfile();
-  // the result (docs/meta-progression-plan.md): the title, the score and the 골드 banked, each with its bonuses
+  // the result (docs/meta-progression-plan.md): the title, the score and the 골드 banked (their bonuses are in them)
   const row = (label: string, value: string) => `<div class="result-row"><span>${label}</span><b>${value}</b></div>`;
-  const left = run().coins,
-    fromTier = kept - left;
   // (2026-12-09 연출 점검) the hero's illustration, the title landing large, the stage's stars stamped one by one, the
   // score counting up; the rows that only repeat the total are hidden (styles/spectacle.css)
   $('result').classList.toggle('win', victory);
@@ -141,11 +138,11 @@ export function end(victory = false) {
     .map((on, i) => `<i class="${on ? 'on' : ''}${growth.fresh.includes(i) ? ' new' : ''}" style="--i:${i}">★</i>`)
     .join('');
   $('newRecord').classList.toggle('hidden', !record);
-  $('scoreRows').innerHTML =
-    row('기본 점수', fmt(run().baseScore)) + (distanceBonus ? row('거리 점수 보너스', '+' + fmt(distanceBonus)) : '');
-  $('scoreRows').classList.toggle('quiet', !distanceBonus);
+  // (2026-12-09 사용자) one total each: the score's and the 골드's bonuses are already in them, not listed
+  ($('resultCoinIcon') as HTMLImageElement).src = pickupPicture('coin');
   playResult({
     score: run().score,
+    gold: banked,
     record,
     hero: {
       name: HEROES[run().hero].name,
@@ -155,24 +152,21 @@ export function end(victory = false) {
     },
     cap: heroLevelCap(run().hero),
   });
-  $('coinRows').innerHTML =
-    row('획득 골드', fmt(left)) +
-    (b.tier ? row(`기준 점수 달성 +${pct(b.tier)}`, `+${fmt(fromTier)}`) : '') +
-    (banked > kept ? row('보스 처치', `+${fmt(banked - kept)}`) : '');
-  $('bankedCoins').textContent = fmt(banked);
   $('growthRows').innerHTML = growthRows(growth, row);
   // the 장비 상자 won from the 정예 적 open now (kept even when the run is lost)
   const won = Array.from({ length: run().elite?.boxes ?? 0 }, () => openBox('elite'));
   $('gearSection').classList.toggle('hidden', !won.length);
   ($('gearBoxIcon') as HTMLImageElement).src = gearBoxPicture();
+  // each piece: its picture in its grade's frame, its stars, its name and every factor it gives (ui/result-fx.ts lands
+  // them one by one)
   $('gearRows').innerHTML = won
     .map(
-      g =>
-        `<div class="result-gear-item"><img alt="" src="${gearPicture(g.item, g.grade)}" draggable="false"><span><b>${gearName(g)}</b><em>${gearFactors(
+      (g, i) =>
+        `<div class="result-gear-item" style="--grade:${GRADE_COLORS[g.grade - 1]};--i:${i}"><span class="gear-art"><img alt="" src="${gearPicture(g.item, g.grade)}" draggable="false"></span><div><span class="gear-stars" aria-label="${g.grade}성">${'★'.repeat(g.grade)}</span><b>${GEAR_ITEMS[g.item].name}</b><ul>${gearFactors(
           g,
         )
-          .map(f => factorText(f.factor, f.value))
-          .join(' · ')}</em></span></div>`,
+          .map(f => `<li>${factorText(f.factor, f.value)}</li>`)
+          .join('')}</ul></div></div>`,
     )
     .join('');
   $('resultSummary').innerHTML = runSummary();

@@ -311,18 +311,20 @@ async function scenarioA(browser, stage, seed) {
     got.join() === wantScenes.join(),
     `scene sequence\n       want ${wantScenes.join(' → ')}\n       got  ${got.join(' → ')}`,
   );
-  // the result: the score, the 골드 with the boss bonus (no 정도 or 사도 bonus any more; 골드 is 골드 since #90)
+  // the result (2026-12-09): one score and one 골드 total, the boss bonus in it, no bonus rows; the totals count up,
+  // so read them once they have landed
+  await g.seconds(3);
   const result = await g.eval(() => ({
-    score: document.getElementById('scoreRows').textContent,
-    coins: document.getElementById('coinRows').textContent,
+    text: document.getElementById('result').textContent,
+    gold: Number(document.getElementById('bankedCoins').textContent.replace(/,/g, '')),
+    coin: document.getElementById('resultCoinIcon').src,
   }));
   check(
     f,
-    /기본 점수/.test(result.score) &&
-      !/정도|사도/.test(result.score + result.coins) &&
-      /획득 골드/.test(result.coins) &&
-      /보스 처치\+300/.test(result.coins),
-    `the result shows the score and 골드 with their bonuses (${JSON.stringify(result)})`,
+    result.gold >= 300 &&
+      /^data:|^blob:|\.(webp|png)/.test(result.coin) &&
+      !/정도|사도|기본 점수|보스 처치|기준 점수 달성/.test(result.text),
+    `the result shows one 골드 total with its coin, the boss bonus in it, no bonus rows (${JSON.stringify({ gold: result.gold })})`,
   );
   check(f, g.errors.length === 0, 'no page errors: ' + g.errors.join(' | '));
   log.push(`S${stage + 1}: ${title}, ${s.hero}, skills ${s.skills}`);
@@ -977,13 +979,12 @@ async function scenarioE(browser, seed) {
   await waitForDeath(g);
   const left = await g.state(() => window.__g.state.coins);
   p = await P();
-  const settleText = await g.eval(
-    () => document.getElementById('scoreRows').textContent + ' | ' + document.getElementById('coinRows').textContent,
-  );
+  await g.seconds(2);
+  const settleText = await g.eval(() => document.getElementById('bankedCoins').textContent);
   check(
     f,
-    p.coins === left && left >= 700 && !/정도|사도/.test(settleText),
-    `골드 left at the end is banked (${left} → bank ${p.coins}; ${settleText})`,
+    p.coins === left && left >= 700 && settleText === left.toLocaleString('ko-KR'),
+    `골드 left at the end is banked and shown (${left} → bank ${p.coins}; shown ${settleText})`,
   );
   // 뽑기 from the lobby: one draw, then ten
   await g.eval(() => document.getElementById('retry').click());

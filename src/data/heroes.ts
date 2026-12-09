@@ -117,7 +117,12 @@ export const HEROES: Record<HeroId, Hero> = {
     },
   },
   hongryeon: {
-    art: { frames: { sheet: 'hero-fly', row: 2 }, portrait: { sheet: 'portraits', col: 2, row: 1 }, swapPose: 5 },
+    art: {
+      frames: { sheet: 'hero-fly', row: 2 },
+      frameScale: 1.32,
+      portrait: { sheet: 'portraits', col: 2, row: 1 },
+      swapPose: 5,
+    },
     name: '홍련',
     terrain: 'sky',
     tint: 'rgba(210,50,105,.4)',

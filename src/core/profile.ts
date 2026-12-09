@@ -9,6 +9,8 @@ import { GEAR_ITEMS, GRADE_MAX, PLUS_MAX, SLOTS, enchantPool, enchantValue, gear
 import type { Gear, GearItemId, Slot } from '../data/gear';
 import type { FactorId } from '../data/factors';
 import { SHOP_SLOTS, readOffer } from '../data/shop';
+import { MODE_IDS } from '../data/modes';
+import type { ModeId } from '../data/modes';
 import type { ShopOffer } from '../data/shop';
 import type { HeroId, Meta, NpcId } from '../data/meta';
 
@@ -23,7 +25,11 @@ export type Profile = {
   v: 3;
   /** 골드 kept between runs, spent in the 상점, on 한계 돌파 and on gear */
   coins: number;
+  /** the best score of the stage mode, and of 요격전 (data/modes.ts) */
   best: number;
+  raidBest: number;
+  /** the mode the lobby shows (the last one picked) */
+  mode: ModeId;
   /** hero pieces: 1 unlocks the hero, more raise its 성급 */
   heroes: Record<HeroId, number>;
   /** each hero's level: 1 to its cap (10 × 성급 + 5 × 한계 돌파), raised by experience (gainExp) */
@@ -32,7 +38,7 @@ export type Profile = {
   exp: Record<HeroId, number>;
   /** each hero's 한계 돌파 done, 0 to BREAK_MAX (docs/hero-growth.md) */
   breaks: Record<HeroId, number>;
-  /** 돌파석 held (2026-12-09: bought in the 상점; bosses no longer give them) */
+  /** 돌파석 held (2026-12-09: from 요격전's boss and the 상점; the stages' bosses no longer give them) */
   stones: Record<StoneKind, number>;
   /** each stage's stars as bits (data/growth.ts STAGE_STARS: 1 클리어, 2 보스전 무피격, 4 기준 점수) */
   stageStars: number[];
@@ -62,6 +68,8 @@ const fresh = (): Profile => ({
   v: 3,
   coins: 0,
   best: 0,
+  raidBest: 0,
+  mode: 'stage',
   heroes: Object.fromEntries(HERO_IDS.map(id => [id, ROSTER || STARTERS.includes(id) ? 1 : 0])) as Profile['heroes'],
   levels: Object.fromEntries(HERO_IDS.map(id => [id, 1])) as Profile['levels'],
   exp: Object.fromEntries(HERO_IDS.map(id => [id, 0])) as Profile['exp'],
@@ -87,6 +95,8 @@ export function sanitize(raw: any): Profile {
   if (!raw || typeof raw !== 'object') return p;
   p.coins = whole(raw.coins);
   p.best = whole(raw.best);
+  p.raidBest = whole(raw.raidBest);
+  if (MODE_IDS.includes(raw.mode)) p.mode = raw.mode;
   // the starters (and, in debug, everyone) always keep at least their first piece
   for (const id of HERO_IDS) p.heroes[id] = Math.max(p.heroes[id], whole(raw.heroes?.[id], PIECES_MAX));
   // a level stays within what the hero's 성급 and 돌파 allow; 인연 card pieces of older saves are not carried over.

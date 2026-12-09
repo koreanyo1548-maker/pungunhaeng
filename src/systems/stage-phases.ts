@@ -21,6 +21,7 @@ import { profile } from '../core/profile';
 import { STAGES, STAGE_COUNT } from '../data/stages';
 import { sceneFlow } from '../core/scene-port';
 import { showerOn, updateShower } from './shower';
+import { raidOn, spawnWave } from './raid';
 
 export type Phase = 'flight' | 'warning' | 'boss' | 'clear';
 
@@ -85,7 +86,9 @@ function updateFlight(dt: number) {
     run().meteorTimer -= dt;
   }
   if (!shower && run().rowTimer <= 0) {
-    spawnRow();
+    // 요격전: the row comes as a formation (systems/raid.ts)
+    if (raidOn()) spawnWave();
+    else spawnRow();
     // BASELINE.rowGap: 1.7 s a row at the start, 1.45 s at the boss
     run().rowTimer = rowGap(run().distance, stageDistance());
   }
@@ -119,7 +122,8 @@ function enterClear() {
   present.stageClear({
     boss: region().boss,
     stage: run().stage,
-    next: next && run().stage >= profile.stages ? `S${run().stage + 1} ${next.name} 열림` : '',
+    // (요격전 opens no stage)
+    next: next && !raidOn() && run().stage >= profile.stages ? `S${run().stage + 1} ${next.name} 열림` : '',
     color: region().color,
     total: run().phaseTimer,
   });

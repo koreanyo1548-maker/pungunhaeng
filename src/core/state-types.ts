@@ -1,5 +1,6 @@
 import type { Meta, HeroId } from '../data/meta';
 import type { SkillId } from '../data/skills';
+import type { FormationKind, ModeId } from '../data/modes';
 /** a 권능 held in a run (data/skills.ts) */
 export interface SkillInstance {
   id: SkillId;
@@ -43,6 +44,8 @@ export interface RunState {
   drops: { hyper: number; magnet: number; double: number; dual: number; chest: number };
   combo: number;
   comboTimer: number;
+  /** the mode of the run (data/modes.ts); the stage mode when not given */
+  mode?: ModeId;
   stage: number;
   stageTime: number;
   phase: string;
@@ -163,6 +166,25 @@ export interface Enemy {
   elite?: boolean;
   /** it carries a 권능 결정체 (systems/crystal.ts): killing it gives the crystal */
   crystal?: boolean;
+  /** 요격전 (systems/raid.ts): the formation it flies in, and its shot */
+  fly?: Flight;
+  /** 요격전's 정예 적: seconds to its next fan of shots */
+  shotIn?: number;
+}
+/** an enemy's way through a 요격전 wave (systems/raid.ts) */
+export interface Flight {
+  kind: FormationKind;
+  /** seconds since the wave came */
+  t: number;
+  /** its place in the wave (0 to 4) and the side the wave leans to (−1 or 1) */
+  i: number;
+  dir: number;
+  /** where it started across */
+  x0: number;
+  /** a shooter: seconds left before it fires its one shot (counted while in range) */
+  gun?: number;
+  /** a 급강하 (dive) wave: the x it dives at, once it has started */
+  tx?: number;
 }
 /** what the boss is doing (entities/boss.ts) */
 export type BossAction = 'enter' | 'telegraph' | 'attack' | 'recover' | 'return';

@@ -14,6 +14,7 @@ import { grazeEnemy } from './combat';
 import { moveElite } from './elite';
 import { descentFactor } from './ladder';
 import { viewRules } from './view-rules';
+import { eliteGun, flyFormation, raidOn } from './raid';
 
 export function updateEnemies(dt: number): boolean {
   const descent = region().gentleRows ? BASELINE.s1Descent : BASELINE.descent,
@@ -33,11 +34,18 @@ export function updateEnemies(dt: number): boolean {
     // the 정예 적 keeps its own path (무아지경 does not cut it down)
     if (e.elite) {
       if (!moveElite(e, dt)) return false;
+      // 요격전: it fires fans of shots at the hero (systems/raid.ts)
+      if (raidOn()) eliteGun(e, dt);
       continue;
     }
     if (!frozen) {
-      e.y += dt * descent * descentFactor() * (run().hyper > 0 ? BASELINE.hyper.descent : 1);
-      if (region().rowSway) e.x = e.baseX + Math.sin(run().stageTime * 1.1 + e.row) * 10;
+      const speed = descent * descentFactor() * (run().hyper > 0 ? BASELINE.hyper.descent : 1);
+      // 요격전: along its formation at the rows' speed, and its shot (systems/raid.ts)
+      if (e.fly) flyFormation(e, dt, speed);
+      else {
+        e.y += dt * speed;
+        if (region().rowSway) e.x = e.baseX + Math.sin(run().stageTime * 1.1 + e.row) * 10;
+      }
     }
     if (run().hyper > 0 && e.y > runHero().y - 220) {
       kill(e, true);

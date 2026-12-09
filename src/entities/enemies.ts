@@ -1,5 +1,5 @@
 import { run, runHero } from '../core/run';
-import type { Foe } from '../core/state-types';
+import type { Flight, Foe } from '../core/state-types';
 import { present } from '../core/presentation';
 import { BAT_DRAW_SIZE } from '../core/slime-battle-art';
 import { setPhase } from '../systems/stage-phases';
@@ -24,7 +24,11 @@ import { coinsForKill, critical, onComboKill } from '../systems/hero-effects';
 import { catchElite } from '../systems/elite';
 
 const ENRAGE = ramp('#ffa475');
-export function spawnRow() {
+/** where a row's slot i starts, and the 요격전 formation it flies in (systems/raid.ts) */
+export type RowPlace = (i: number) => { x: number; y: number; fly?: Flight };
+/** A row of five: in the stage mode across the field's five lanes; in 요격전 placed by its formation (`place`). The
+ *  gameplay rolls are the same either way (a 보물상자's slot, the tiers, a rock per slot). Returns the row's id. */
+export function spawnRow(place?: RowPlace) {
   // the tier ladder (systems/ladder.ts): the step's tier, and in the second half of the step 1 to 5 slots one tier up;
   // now and then a slot holds a 보물상자 instead (as strong as the step's strong tier, it bursts into 골드)
   const id = ++G.rowId,
@@ -38,13 +42,15 @@ export function spawnRow() {
       rank = tier - 1,
       r = RANKS[rank],
       hp = enemyHealth(tier),
-      stagger = run().stage % 3 === 0 ? Math.abs(i - 2) * 22 : run().stage % 3 === 2 ? i * 16 : 0;
+      stagger = run().stage % 3 === 0 ? Math.abs(i - 2) * 22 : run().stage % 3 === 2 ? i * 16 : 0,
+      at = place?.(i) ?? { x: 48 + i * 96, y: -70 - stagger };
     if (i === chestSlot) {
       const ch = enemyHealth(strongTier());
       G.enemies.push({
-        x: 48 + i * 96,
-        baseX: 48 + i * 96,
-        y: -70 - stagger,
+        x: at.x,
+        baseX: at.x,
+        y: at.y,
+        fly: at.fly && { ...at.fly },
         hp: ch,
         maxHp: ch,
         type: 0,
@@ -68,9 +74,10 @@ export function spawnRow() {
     if (random() < rockChance) {
       const rh = enemyHealth(strongTier());
       G.enemies.push({
-        x: 48 + i * 96,
-        baseX: 48 + i * 96,
-        y: -70 - stagger,
+        x: at.x,
+        baseX: at.x,
+        y: at.y,
+        fly: at.fly && { ...at.fly },
         hp: rh,
         maxHp: rh,
         type: 0,
@@ -90,9 +97,10 @@ export function spawnRow() {
       continue;
     }
     G.enemies.push({
-      x: 48 + i * 96,
-      baseX: 48 + i * 96,
-      y: -70 - stagger,
+      x: at.x,
+      baseX: at.x,
+      y: at.y,
+      fly: at.fly && { ...at.fly },
       hp,
       maxHp: hp,
       type: r.type,
@@ -112,6 +120,7 @@ export function spawnRow() {
   }
   // the 권능 결정체 due (systems/crystal.ts): one slot of this row carries it
   placeCrystal(id);
+  return id;
 }
 /** The end of 무아지경: the whole screen bursts, and every enemy on it (not the boss) turns into 골드. */
 export function hyperFinish() {

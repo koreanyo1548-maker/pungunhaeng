@@ -74,6 +74,11 @@
             <span class="hero-pick-name" id="heroPickName" aria-live="polite"></span>
           </div>
           <div class="launch">
+            <!-- the mode of the next run (ui/lobby.ts, data/modes.ts): 스테이지 or 요격전 -->
+            <div class="mode-tabs" role="tablist" aria-label="모드">
+              <button class="mode-tab" id="modeStage" role="tab" data-mode="stage">스테이지</button
+              ><button class="mode-tab" id="modeRaid" role="tab" data-mode="raid">요격전</button>
+            </div>
             <div class="stage-pick">
               <button class="stage-arrow" id="stagePrev" aria-label="이전 스테이지">‹</button>
               <div class="stage-card" id="stageCard" aria-live="polite"></div>

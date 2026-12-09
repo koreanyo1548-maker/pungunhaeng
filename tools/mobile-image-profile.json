@@ -256,6 +256,14 @@
       ],
       "reason": "슬라임 전투 시안: 플레이어 114px, 적 96px, 탄 80px, 배경 480px 표시"
     },
+    "characters/bellana-portrait.webp": {
+      "scale": 0.5,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "홍련 슬롯의 벨라나 일러스트: 로비·영웅 상세·연출 공통"
+    },
     "characters/pungun-portrait.webp": {
       "scale": 0.5,
       "grid": [

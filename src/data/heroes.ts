@@ -118,7 +118,12 @@ export const HEROES: Record<HeroId, Hero> = {
     },
   },
   hongryeon: {
-    art: { frames: { sheet: 'hero-fly', row: 2 }, portrait: { sheet: 'portraits', col: 2, row: 1 }, swapPose: 5 },
+    art: {
+      frames: { sheet: 'hero-fly', row: 2 },
+      frameScale: 1.32,
+      portrait: { sheet: 'characters/bellana-portrait' },
+      swapPose: 5,
+    },
     // (2026-12-09 사용자: 홍련's slot is 벨라나, Codex's art; the id stays 'hongryeon' so saves keep her)
     name: '벨라나',
     terrain: 'sky',

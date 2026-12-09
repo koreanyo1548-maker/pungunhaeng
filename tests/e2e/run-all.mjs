@@ -150,7 +150,7 @@ async function scenarioA(browser, stage, seed) {
   }));
   check(
     f,
-    lobbyHero === '홍련' && setOut.mode === 'play' && setOut.hero === 'hongryeon' && !setOut.choice,
+    lobbyHero === '벨라나' && setOut.mode === 'play' && setOut.hero === 'hongryeon' && !setOut.choice,
     `the lobby's hero sets out at once (${lobbyHero} ${JSON.stringify(setOut)})`,
   );
   let s = await g.state(S);
@@ -962,7 +962,7 @@ async function scenarioE(browser, seed) {
       sum(p.levels) === 12 &&
       sum(p.bonds) === 0 &&
       !('cards' in p),
-    `a new save: one starter (풍운객) at level 1, no 호감도, no cards (${JSON.stringify(p)})`,
+    `a new save: one starter (루미나) at level 1, no 호감도, no cards (${JSON.stringify(p)})`,
   );
   check(f, !(await g.eval(() => document.getElementById('openTraining'))), '수련 is gone');
   // a run: base values, then die with 700 골드
@@ -1084,7 +1084,7 @@ async function scenarioE(browser, seed) {
   ]);
   check(
     f,
-    /\/ 4/.test(hub[0]) && hub[1] && hub[2] === '무료 새로고침' && !hub[3],
+    /\/ 2/.test(hub[0]) && hub[1] && hub[2] === '무료 새로고침' && !hub[3],
     `the title shows the counts, no 인연 tile, the free 새로고침 marked (${hub})`,
   );
   const heroShare = sum((await P()).heroes) - 1;
@@ -1171,12 +1171,12 @@ async function scenarioF(browser, seed) {
       name: document.getElementById('heroPickName').textContent,
       arrows: !document.getElementById('heroNext').hidden,
     }));
-  // the 캐릭터 menu opens the 영웅 화면 at once (no grid since 2026-11-30); the arrows go through the 4 heroes in play,
-  // joined first
+  // the 캐릭터 menu opens the 영웅 화면 at once (no grid since 2026-11-30); the arrows go through the 2 heroes in play
+  // (2026-12-09: 루미나 and 벨라나), joined first
   const walk = await g.eval(() => {
     document.getElementById('openRoster').click();
     const out = [];
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 3; k++) {
       const hs = document.getElementById('heroScreen');
       out.push({
         name: hs.querySelector('#heroScreenName').textContent,
@@ -1195,12 +1195,13 @@ async function scenarioF(browser, seed) {
     f,
     !walk.grid &&
       walk.mode === 'title' &&
-      walk.out.length === 5 &&
-      /풍운객/.test(walk.out[0].name) &&
+      walk.out.length === 3 &&
+      /루미나/.test(walk.out[0].name) &&
       !walk.out[0].locked &&
-      walk.out.slice(1, 4).every(h => h.locked) &&
-      walk.out[4].name === walk.out[0].name,
-    `캐릭터: the 영웅 화면 at once, 4 heroes by the arrows (1 joined, 3 locked), back to the first (${JSON.stringify(walk)})`,
+      walk.out[1].locked &&
+      /벨라나/.test(walk.out[1].name) &&
+      walk.out[2].name === walk.out[0].name,
+    `캐릭터: the 영웅 화면 at once, 2 heroes by the arrows (1 joined, 1 locked), back to the first (${JSON.stringify(walk)})`,
   );
   // the 영웅 화면 (2026-11-30): name · Lv · 성급 on top, the picture, arrows, and 레벨 · 장비 · 성급 sheets; a locked hero
   // has only 성급
@@ -1232,7 +1233,7 @@ async function scenarioF(browser, seed) {
       return out;
     }, i);
   const owned0 = await popup(0),
-    locked0 = await popup(2);
+    locked0 = await popup(1);
   check(
     f,
     /Lv 1/.test(owned0.head) &&
@@ -1254,19 +1255,19 @@ async function scenarioF(browser, seed) {
     `a locked hero's screen: only 성급, which says how to join (${JSON.stringify(locked0)})`,
   );
 
-  // the lobby: one hero owned, so no arrows (locked heroes are never shown there); 출전 sets out with 풍운객
+  // the lobby: one hero owned, so no arrows (locked heroes are never shown there); 출전 sets out with 루미나
   const lobby0 = await lobbyHero();
   check(
     f,
-    lobby0.name === '풍운객' && !lobby0.arrows,
-    `lobby: 풍운객, no arrows with one owned (${JSON.stringify(lobby0)})`,
+    lobby0.name === '루미나' && !lobby0.arrows,
+    `lobby: 루미나, no arrows with one owned (${JSON.stringify(lobby0)})`,
   );
   await g.setOut(0); // S1 산길
   await g.step(2);
   check(
     f,
     (await g.mode()) === 'play' && (await g.state(() => window.__g.state.hero)) === 'pungun',
-    '출전 starts at once with 풍운객',
+    '출전 starts at once with 루미나',
   );
   if ((await g.mode()) === 'choice') await g.act(0);
   await g.step(2);
@@ -1766,7 +1767,7 @@ async function scenarioJ(browser, seed) {
   await g.eval(() => {
     document.getElementById('openRoster').click();
     // to 풍운객 by the arrows
-    for (let k = 0; k < 4 && !/풍운객/.test(document.getElementById('heroScreenName').textContent); k++)
+    for (let k = 0; k < 4 && !/루미나/.test(document.getElementById('heroScreenName').textContent); k++)
       document.querySelector('#heroScreen [data-act="next"]').click();
     document.querySelector('#heroScreen [data-sheet="gear"]').click();
     document.querySelector('#heroScreen [data-slot="weapon"]').click();

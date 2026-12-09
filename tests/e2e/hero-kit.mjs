@@ -211,7 +211,7 @@ try {
     out.others = { graze: M.grazeReach(), crit: M.traitActive('hongryeon') };
     return out;
   });
-  assert.deepEqual(traits.pungun, { near: false }, '풍운객 has no trait');
+  assert.deepEqual(traits.pungun, { near: false }, '루미나 (pungun) has no trait');
   assert.deepEqual(traits.cheolhyeol, { hp: 2, max: 2 });
   assert.equal(traits.mukyoung, 1.4);
   assert.deepEqual(traits.bicheon, { off: 0, on: 1, power: 4 }, '비천: a sword on the 10th combo kill');

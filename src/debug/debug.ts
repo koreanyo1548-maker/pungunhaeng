@@ -19,9 +19,14 @@ import { coinsForKill } from '../systems/hero-effects';
 import { HERO_BODY, HERO_OUTLINE, hazardFace } from '../systems/plane';
 import { ORB_R } from '../entities/boss';
 import { ROCKFALL } from '../entities/boss-patterns/rockfall';
+import { HEROES } from '../data/heroes';
 
 if (location.hash.includes('debug'))
   window.__g = {
+    /** the heroes' data (tests try a 필살기 no hero in play has, e.g. 타임 스톱) */
+    get heroes() {
+      return HEROES;
+    },
     get state() {
       return G.state;
     },

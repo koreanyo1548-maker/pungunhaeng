@@ -44,7 +44,8 @@ export function blast() {
     hero: activeHeroId(),
     name: BLASTS[kind].name,
     heroName: HEROES[activeHeroId()].name,
-    color: BLAST_COLORS[kind],
+    // (유도 다발 takes the hero's colour, 2026-12-09: 벨라나's)
+    color: kind === 'volley' ? HEROES[activeHeroId()].color : BLAST_COLORS[kind],
   });
   if (kind === 'clear') clearBlast();
   else if (kind === 'timestop') {
@@ -59,7 +60,7 @@ export function blast() {
   } else {
     run().volley = VOLLEY.seconds;
     run().volleyTimer = 0;
-    present.ring(runHero().x, runHero().y, '#8ed6cc', 14, 260, 0.45);
+    present.ring(runHero().x, runHero().y, HEROES[activeHeroId()].color, 14, 260, 0.45);
     tone(660, 0.2, 'triangle', 0.1, 990);
   }
   if (kind !== 'clear') emit('blast', { killed: 0 });
@@ -92,7 +93,7 @@ function clearBlast() {
   G.flash = 0.2;
   boom(true);
 }
-/** 유도 다발: while it lasts, homing swords of one basic shot's power, VOLLEY.perSecond a second. */
+/** 유도 다발: while it lasts, homing swords of one basic shot's power, VOLLEY.perSecond a second, in the hero's colour. */
 export function updateVolley(dt: number) {
   if (!(run().volley > 0)) return;
   run().volley -= dt;
@@ -104,7 +105,7 @@ export function updateVolley(dt: number) {
       kind: 'sword',
       homing: true,
       vy: 760,
-      color: '#8ed6cc',
+      color: HEROES[activeHeroId()].color,
     });
   }
 }

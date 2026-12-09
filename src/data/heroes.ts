@@ -53,7 +53,8 @@ export const HEROES: Record<HeroId, Hero> = {
   pungun: {
     slime: true,
     art: { frames: { sheet: 'slime-battle/hero-hover' }, portrait: { sheet: 'characters/pungun-portrait' } },
-    name: '풍운객',
+    // (2026-12-09 사용자: a new name for the slime witch; the id stays 'pungun' so saves keep her)
+    name: '루미나',
     terrain: 'ground',
     tint: null,
     color: '#ff8f6e',
@@ -123,14 +124,16 @@ export const HEROES: Record<HeroId, Hero> = {
       portrait: { sheet: 'characters/bellana-portrait' },
       swapPose: 5,
     },
-    name: '홍련',
+    // (2026-12-09 사용자: 홍련's slot is 벨라나, Codex's art; the id stays 'hongryeon' so saves keep her)
+    name: '벨라나',
     terrain: 'sky',
     tint: 'rgba(210,50,105,.4)',
     color: '#ff8fb0',
     projectile: '비도',
-    blast: 'timestop',
+    // (2026-12-09 사용자: 타임 스톱 → 유도 다발, its swords in her colour; 흑익's crits land on them)
+    blast: 'volley',
     trait: {
-      name: '홍련',
+      name: '흑익',
       effect: 'factor',
       factor: 'critChance',
       value: L => 0.15 + 0.025 * L,

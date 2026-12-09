@@ -125,7 +125,8 @@ export const HEROES: Record<HeroId, Hero> = {
     tint: 'rgba(210,50,105,.4)',
     color: '#ff8fb0',
     projectile: '비도',
-    blast: 'timestop',
+    // (2026-12-09 사용자: 타임 스톱 → 유도 다발, its swords in her colour; 흑익's crits land on them)
+    blast: 'volley',
     trait: {
       name: '흑익',
       effect: 'factor',

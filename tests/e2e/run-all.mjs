@@ -567,13 +567,15 @@ async function scenarioB(browser, seed) {
     JSON.stringify(clone) === '[[1,3,1,1,3],[1,3,1,1,3]]',
     `그림자 분신: a 스침 calls clones for 3 s / 5 s, again after 8 s (${JSON.stringify(clone)})`,
   );
-  // each hero's 필살기 (data/blasts.ts): 광역 clears the screen with 1.5 s of invulnerability; 타임 스톱 holds every
-  // enemy still 5 s; 골드 비 drops 50 골드; 유도 다발 fires homing swords 3 s (no invulnerability but 광역)
+  // each hero's 필살기 (data/blasts.ts): 광역 clears the screen with 1.5 s of invulnerability; 벨라나's 유도 다발 (her
+  // colour; 타임 스톱 is no hero's since 2026-12-09); 골드 비 drops 50 골드; 유도 다발 fires homing swords 3 s (no invulnerability but 광역)
   const blasts = await g.eval(() => {
     const G = window.__g,
       st = G.state,
       out = {};
-    for (const hero of ['pungun', 'hongryeon', 'yeoncheong', 'ayeong']) {
+    // (타임 스톱 is kept for a later hero, 2026-12-09: tried on 철혈, a hidden hero with none of his own)
+    G.heroes.cheolhyeol.blast = 'timestop';
+    for (const hero of ['pungun', 'hongryeon', 'yeoncheong', 'ayeong', 'cheolhyeol']) {
       st.hero = hero;
       st.skills = [];
       st.timeStop = st.volley = 0;
@@ -612,10 +614,12 @@ async function scenarioB(browser, seed) {
       window.__step(60);
       now.still = e.y === y;
       now.swords = G.shots.filter(x => x.kind === 'sword').length > 0;
+      now.swordColor = G.shots.find(x => x.kind === 'sword')?.color;
       out[hero] = now;
     }
     st.hero = 'pungun';
     st.timeStop = st.volley = 0;
+    delete G.heroes.cheolhyeol.blast;
     return out;
   });
   check(
@@ -625,8 +629,16 @@ async function scenarioB(browser, seed) {
   );
   check(
     f,
-    blasts.hongryeon.stop === 5 && blasts.hongryeon.still && !blasts.hongryeon.dead && !blasts.hongryeon.inv,
-    `타임 스톱: 5 s, the enemy stands still (${JSON.stringify(blasts.hongryeon)})`,
+    blasts.hongryeon.swords &&
+      blasts.hongryeon.swordColor === '#ff8fb0' &&
+      !blasts.hongryeon.stop &&
+      !blasts.hongryeon.inv,
+    `벨라나's 유도 다발 (2026-12-09, was 타임 스톱): homing swords in her colour (${JSON.stringify(blasts.hongryeon)})`,
+  );
+  check(
+    f,
+    blasts.cheolhyeol.stop === 5 && blasts.cheolhyeol.still && !blasts.cheolhyeol.dead && !blasts.cheolhyeol.inv,
+    `타임 스톱 (kept for a later hero): 5 s, the enemy stands still (${JSON.stringify(blasts.cheolhyeol)})`,
   );
   check(
     f,

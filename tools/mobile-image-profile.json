@@ -513,6 +513,30 @@
         1
       ],
       "reason": "가장자리 저농도 패럴랙스 구름 2종, 256px 셀"
+    },
+    "spectacle/bellana-cutin.webp": {
+      "scale": 0.5,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "필살기 전용 컷인, 표시 높이 330px의 두 배 이상 확보, 연결 대기"
+    },
+    "spectacle/lumina-cutin.webp": {
+      "scale": 0.5,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "필살기 전용 컷인, 표시 높이 330px의 두 배 이상 확보, 연결 대기"
+    },
+    "spectacle/rockfall.webp": {
+      "scale": 0.5,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "보스 낙석 전용 정면 바위, 연결 대기"
     }
   }
 }

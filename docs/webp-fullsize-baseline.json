@@ -6,11 +6,11 @@
     "method": 6,
     "exact": true
   },
-  "fileCount": 65,
-  "originalBytes": 92142583,
-  "webpBytes": 60806320,
-  "savedBytes": 31336263,
-  "reductionPercent": 34.01,
+  "fileCount": 68,
+  "originalBytes": 97834984,
+  "webpBytes": 64663736,
+  "savedBytes": 33171248,
+  "reductionPercent": 33.91,
   "files": [
     {
       "source": "art/originals/ambient/inn-collection.png",
@@ -661,6 +661,36 @@
       "webpBytes": 636610,
       "sourceSha256": "491c7ac95b8d20edcbfb39fbff946a3379dcb6337929fd59fdf4121c13d57fb0",
       "webpSha256": "92beba0074cb98073fdf04a45341152a67e47f1f65594a84ec1146eb24ba718b"
+    },
+    {
+      "source": "art/originals/spectacle/bellana-cutin.png",
+      "runtime": "src/assets/images/spectacle/bellana-cutin.webp",
+      "width": 1122,
+      "height": 1402,
+      "originalBytes": 2903230,
+      "webpBytes": 1904058,
+      "sourceSha256": "5debb7a9d64f5e917865934d283ee9be3ad72edb4587db8c5e7f6ea9b8c81c8b",
+      "webpSha256": "6ca43b1a42b44edb22196cb42ceaf33d071e256227a85ded8e12943793f00aa7"
+    },
+    {
+      "source": "art/originals/spectacle/lumina-cutin.png",
+      "runtime": "src/assets/images/spectacle/lumina-cutin.webp",
+      "width": 1122,
+      "height": 1402,
+      "originalBytes": 2634245,
+      "webpBytes": 1856046,
+      "sourceSha256": "668ec0513001fb0d80b1cf20bdec22b925769b92dd235b8b2fe0b92b1a10fefc",
+      "webpSha256": "3f870112bbbeb5175b657a0b9d1a73fb42917e9f778cd682040be4251f40d059"
+    },
+    {
+      "source": "art/originals/spectacle/rockfall.png",
+      "runtime": "src/assets/images/spectacle/rockfall.webp",
+      "width": 444,
+      "height": 444,
+      "originalBytes": 154926,
+      "webpBytes": 97312,
+      "sourceSha256": "ad2b2161b06402c2f512d8a0514366316ea72cc74ac42975d92fdea916c8a272",
+      "webpSha256": "165993987b77439234fcc5dbb949bd3522e973166af2e3bcca019bb328600c96"
     }
   ]
 }

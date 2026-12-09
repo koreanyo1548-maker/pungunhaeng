@@ -187,8 +187,9 @@ async function scenarioA(browser, stage, seed) {
     G.state.distance = d;
     return out;
   });
-  // 2026-12-01: S1 enemies have half the health, S2 20% more than S1 (others as the ladder); the boss 90 s (7200)
-  const factor = { 1: 0.5, 2: 0.6 }[stage + 1] ?? 1,
+  // 2026-12-01: S1 enemies have half the health, S2 20% more than S1 (others as the ladder); the boss 90 s (7200);
+  // 2026-12-09: S1 ×0.75 (docs/balance-baseline.md 4-2)
+  const factor = { 1: 0.75, 2: 0.6 }[stage + 1] ?? 1,
     tiers = [1, 3, 4, 6, 8, 12].map(n => Math.max(1, Math.round(n * 10 * factor)));
   check(
     f,

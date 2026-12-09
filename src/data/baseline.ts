@@ -51,9 +51,9 @@ export const BASELINE = {
    *  s apart (the last `aimed` where the hero is); rows come back when the `resumeWith`-th starts to fall */
   shower: { fromStep: 3, count: 5, gap: 0.5, aimed: 2, resumeWith: 4 },
   /** 무아지경: `seconds` long at `speed` × the running speed, it cuts through everything; at its end the screen
-   *  bursts and the enemies left turn into 엽전 */
+   *  bursts and the enemies left turn into 골드 */
   hyper: { seconds: 2, speed: 6, descent: 2.5 },
-  /** 자석 (the item): 엽전 within `graze` × the 스침 거리 (TUNE.grazeRadius) are caught. A coin caught keeps `keep` of
+  /** 자석 (the item): 골드 within `graze` × the 스침 거리 (TUNE.grazeRadius) are caught. A coin caught keeps `keep` of
    *  its speed and hops `kick` px/s away from the hero, then is steered in by up to `accel` px/s² (half at the edge of
    *  the reach, all of it at the hero), so it curves in; its sideways speed fades at `side` a second and its speed is
    *  capped at `max`. About 0.4 s from catch to hero. Items are not pulled (a later item option may). (2026-11-30: it
@@ -62,16 +62,16 @@ export const BASELINE = {
   /** a kill drops an item with `chance`; which one is picked by `weights` (자석 4 : 점수 두 배 4 : 듀얼샷 4 : 무아지경 2);
    *  a 무아지경 kill drops none */
   itemDrop: { chance: 0.03, weights: { magnet: 4, double: 4, dual: 4, hyper: 2 } },
-  /** seconds an item (not 엽전) hangs at the top of its pop before it falls */
+  /** seconds an item (not 골드) hangs at the top of its pop before it falls */
   itemHang: 0.45,
   /** 권능 결정체 (systems/crystal.ts): `count` a run, one in the middle of each tier step (the stage's distance in
    *  `count` even parts); it replaced the 공명의 조짐 (2026-11-30) */
   crystal: { count: 6 },
   /** 보물상자: chance a row holds one (about 2 in the ~115 rows of a run); its health is the step's strong tier (k+1)
-   *  and it bursts into `coins` 엽전 */
+   *  and it bursts into `coins` 골드 */
   chest: { perRow: 0.018, coins: 20 },
   /** 기준 점수 of S1 to S6: the invincible bot's average score at the reference growth (6 runs each, before the 선
-   *  bonus), rounded; the 엽전 bonus tiers are 100/150/200% of it (systems/score.ts) */
+   *  bonus), rounded; the 골드 bonus tiers are 100/150/200% of it (systems/score.ts) */
   referenceScore: [136000, 73000, 143000, 122000, 77000, 153000],
 };
 

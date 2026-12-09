@@ -1,9 +1,9 @@
 // Score and the end-of-run bonuses (docs/combat-stats.md).
 // - 점수 두 배 (an in-play item): while it runs, every score gained counts twice (the clear bonus does not).
 // - 기준 점수: the average score of the reference growth (Lv1, no in-run skills) on a stage, measured with the
-//   invincible bot (BASELINE.referenceScore, before 공명). A run's share of it sets the 엽전 bonus.
-// - 정산: reaching 100/150/200% of the 기준 점수 adds 10/20/30% to the 엽전 banked (ACHIEVE_TIERS).
-//   (2026-11: the 정 score bonus and the 사 엽전 bonus were removed with 정·사.)
+//   invincible bot (BASELINE.referenceScore, before 공명). A run's share of it sets the 골드 bonus.
+// - 정산: reaching 100/150/200% of the 기준 점수 adds 10/20/30% to the 골드 banked (ACHIEVE_TIERS).
+//   (2026-11: the 정 score bonus and the 사 골드 bonus were removed with 정·사.)
 import { run } from '../core/run';
 import { G } from '../core/context';
 import { BASELINE, runSpeed, stageDifficulty } from '../data/baseline';
@@ -18,7 +18,7 @@ export const COIN_SCORE = 10;
 export const RUN_SCORE = 8;
 export const VICTORY_SCORE = 20000;
 export const bossScore = (stage: number) => 5000 + stage * 1000;
-/** 엽전 bonus for the share of the 기준 점수 reached: the highest tier met counts */
+/** 골드 bonus for the share of the 기준 점수 reached: the highest tier met counts */
 export const ACHIEVE_TIERS = [
   { share: 2, bonus: 0.3 },
   { share: 1.5, bonus: 0.2 },
@@ -48,9 +48,9 @@ export function runBonus(score: number, stage: number) {
   return {
     max,
     share,
-    /** 엽전 bonus for the share reached */
+    /** 골드 bonus for the share reached */
     tier,
-    /** final 엽전 bonus from the share reached */
+    /** final 골드 bonus from the share reached */
     coinBonus: tier,
   };
 }

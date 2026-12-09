@@ -138,7 +138,7 @@ export function atAir(h: { x: number; y: number; vx?: number; vy?: number }, dra
   ctx.restore();
 }
 
-/** 엽전 or an item (A, 2026-12-02): it lies on the floor where it fell and comes with the floor (app/loop.ts);
+/** 골드 or an item (A, 2026-12-02): it lies on the floor where it fell and comes with the floor (app/loop.ts);
  *  its pop out of the kill is a hop above that spot (`HOP` s, up to `HOP_UP` px), without a ground shadow. As large
  *  as the hero's things. */
 const HOP = 0.5,

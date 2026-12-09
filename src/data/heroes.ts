@@ -8,7 +8,7 @@ import type { BlastKind } from './blasts';
 // (2026-11: the entry skills — a timed effect when the second hero of the party entered — went with the party;
 // 비천's 어검진, 홍련's 홍련화, 묵영's 그림자 분신 and 목청완's 관창 became 권능, data/skills.ts. The two support
 // heroes' "party" traits now work for the hero alone. 2026-11-30: 필살기 by hero; 풍운객 has no trait, 황연청's
-// trait is 엽전 ×2 instead of a magnet.)
+// trait is 골드 ×2 instead of a magnet.)
 
 /** what a trait does, so the rules ask by effect, not by hero (2026-12-04, docs/refactor-audit.md 6단계):
  *  - health: start health 1 + value; startBombs: + value 필살기 at the start
@@ -143,7 +143,7 @@ export const HEROES: Record<HeroId, Hero> = {
     trait: {
       name: '복전',
       effect: 'coinBonus',
-      // 엽전 a kill drops, ×2 (2026-11-30: was a magnet; the 필살기 엽전 비 and this combine)
+      // 골드 a kill drops, ×2 (2026-11-30: was a magnet; the 필살기 골드 비 and this combine)
       value: () => 1,
       desc: () => '처치 시 골드 2배',
     },

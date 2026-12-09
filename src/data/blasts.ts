@@ -14,7 +14,7 @@ export const BLASTS: Record<BlastKind, { name: string; desc: string }> = {
 };
 /** seconds the enemies, 운석 and the boss stand still */
 export const TIME_STOP_SECONDS = 5;
-/** 엽전 that rain down */
+/** 골드 that rain down */
 export const GOLD_RAIN = 50;
 /** seconds of homing swords, and how many a second */
 export const VOLLEY = { seconds: 3, perSecond: 20 };

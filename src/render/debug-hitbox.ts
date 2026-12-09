@@ -2,10 +2,10 @@
 // from the same numbers the game checks, so what is drawn is what is hit. Display only.
 //   - the perspective view (systems/plane.ts): each face as a bar across it at its depth — red its body (touching
 //     hurts), dashed yellow out to its edge — the hero's body in green and its outline in yellow (a 스침 when the
-//     yellows meet; a 엽전 or item, ringed green or red, is taken when its centre is inside it), and the hero's face
+//     yellows meet; a 골드 or item, ringed green or red, is taken when its centre is inside it), and the hero's face
 //     slab (two lines): only while a thing is inside the slab does it touch, brush or get taken;
 //   - the top view: the old boxes around each thing (red touching, dashed yellow 스침), green the hero's point;
-//     how close the hero takes 엽전 (gold ring) and items (sky blue);
+//     how close the hero takes 골드 (gold ring) and items (sky blue);
 //   - both: the 자석's pull, dashed gold.
 import { runHero } from '../core/run';
 import { G } from '../core/context';
@@ -61,7 +61,7 @@ function bar(x: number, y: number, body: number, edge: number) {
   box(x, y, body, thick, '#ff3355');
 }
 
-/** the top view: how close the hero takes a pickup (systems/view-rules.ts, the distance from its point): 엽전 in gold,
+/** the top view: how close the hero takes a pickup (systems/view-rules.ts, the distance from its point): 골드 in gold,
  *  items in sky blue, and the 자석's pull (when it is on) dashed gold */
 function topPickupReach() {
   const { x, y } = runHero();
@@ -84,7 +84,7 @@ export function drawHitboxes() {
         true,
         false,
       );
-    // the hero's outline (yellow): a 스침 when a thing's dashed outline reaches it, a 엽전 or item taken when its centre
+    // the hero's outline (yellow): a 스침 when a thing's dashed outline reaches it, a 골드 or item taken when its centre
     // is inside it; dashed out to where a widened 스침 (묵영, 운무) reaches. Its body (green): touching it hurts.
     const { x, y } = runHero();
     box(x, y, HERO_OUTLINE, 8, '#ffe14d');
@@ -92,7 +92,7 @@ export function drawHitboxes() {
     box(x, y, HERO_BODY, 8, '#3dff7a');
     const m = magnetReach();
     if (m > 0) ring(x, y, m, '#ffc83d', true);
-    // each 엽전 and item: green when its centre is inside the outline across (taken as it crosses the slab), else red
+    // each 골드 and item: green when its centre is inside the outline across (taken as it crosses the slab), else red
     for (const p of G.pickups) ring(p.x, p.y, p.kind === 'coin' ? 13 : 22, takes(p.x) ? '#3dff7a' : '#ff3355');
     for (const e of G.enemies) {
       if (e.dead) continue;

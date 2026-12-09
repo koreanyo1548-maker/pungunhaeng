@@ -109,7 +109,7 @@ button:disabled {
   margin-top: 8px;
 }
 
-/* Result: the score and the 엽전 banked, each with the bonuses it got (app/flow.ts end). */
+/* Result: the score and the 골드 banked, each with the bonuses it got (app/flow.ts end). */
 .result-section {
   margin: 14px 0 0;
   padding: 12px 14px;
@@ -160,7 +160,7 @@ button:disabled {
   margin-top: 16px;
 }
 
-/* 뽑기 (scenes/gacha.ts, 2026-11-30 정리): ← 뽑기 and the 엽전 on one line, two sections (영웅 뽑기, 장비 상자) with
+/* 뽑기 (scenes/gacha.ts, 2026-11-30 정리): ← 뽑기 and the 골드 on one line, two sections (영웅 뽑기, 장비 상자) with
    a note and 1회 / 10회, and what came out over the screen. */
 .training-panel {
   padding: 22px 16px;
@@ -1233,4 +1233,17 @@ button:disabled {
   .encounter-tap {
     animation: none;
   }
+}
+/* the 성장 rows (docs/hero-growth.md): a stage's stars, the new ones lit */
+.result-row .stars {
+  color: #8d8573;
+  letter-spacing: 2px;
+}
+.result-row .stars i {
+  font-style: normal;
+  color: #e9c97a;
+}
+.result-row .stars i.new {
+  color: #fff3a0;
+  text-shadow: 0 0 6px #ffd76a;
 }

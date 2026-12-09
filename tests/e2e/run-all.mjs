@@ -6,11 +6,11 @@
 //   at its last level; distance → boss → victory; the scene sequence.
 // Scenario B: every 공명 기술 does what its level says (shots, blades, cooldowns, windows, reach), and the choice
 //   offers only what can still be given.
-// Scenario C: stages and saving: a new save opens S1 only, beating S1 opens S2 (once), death → result, 엽전 banked.
+// Scenario C: stages and saving: a new save opens S1 only, beating S1 opens S2 (once), death → result, 골드 banked.
 // Scenario D: 권능 결정체: six at the middle of each tier step, one slot of the row due (its own tier), killed → taken at
 //   once → the 권능 choice (also by 무아지경, and in the boss fight), one that gets away is lost; 필살기 count (no charge),
 //   스침 and 근접 처치 counts, the hero's level.
-// Scenario E: 엽전과 뽑기 (새 저장, 엽전 보관 → 1회·10회 뽑기는 영웅 조각만, 저장 코드, 손상된 저장 복구, 다 모으면 뽑기 불가).
+// Scenario E: 골드와 뽑기 (새 저장, 골드 보관 → 1회·10회 뽑기는 영웅 조각만, 저장 코드, 손상된 저장 복구, 다 모으면 뽑기 불가).
 // Scenario F: 영웅 (시작 영웅 2명, 잠긴 영웅은 미리보기만, 조각으로 합류·성급, 레벨업·최대 레벨, 다음 판 반영).
 // Scenario G: 인연 are disconnected (2026-11): no 인연 tile, a 권능 raises no 호감도, the save keeps 호감도.
 import { DEFAULT_BUILD, check, launch, openGame } from '../lib/harness.mjs';
@@ -311,7 +311,7 @@ async function scenarioA(browser, stage, seed) {
     got.join() === wantScenes.join(),
     `scene sequence\n       want ${wantScenes.join(' → ')}\n       got  ${got.join(' → ')}`,
   );
-  // the result: the score, the 골드 with the boss bonus (no 정도 or 사도 bonus any more; 엽전 is 골드 since #90)
+  // the result: the score, the 골드 with the boss bonus (no 정도 or 사도 bonus any more; 골드 is 골드 since #90)
   const result = await g.eval(() => ({
     score: document.getElementById('scoreRows').textContent,
     coins: document.getElementById('coinRows').textContent,
@@ -566,7 +566,7 @@ async function scenarioB(browser, seed) {
     `그림자 분신: a 스침 calls clones for 3 s / 5 s, again after 8 s (${JSON.stringify(clone)})`,
   );
   // each hero's 필살기 (data/blasts.ts): 광역 clears the screen with 1.5 s of invulnerability; 타임 스톱 holds every
-  // enemy still 5 s; 엽전 비 drops 50 엽전; 유도 다발 fires homing swords 3 s (no invulnerability but 광역)
+  // enemy still 5 s; 골드 비 drops 50 골드; 유도 다발 fires homing swords 3 s (no invulnerability but 광역)
   const blasts = await g.eval(() => {
     const G = window.__g,
       st = G.state,
@@ -629,10 +629,10 @@ async function scenarioB(browser, seed) {
   check(
     f,
     blasts.yeoncheong.coins === 50 && !blasts.yeoncheong.still && !blasts.yeoncheong.inv,
-    `엽전 비: 50 엽전, the field goes on (${JSON.stringify(blasts.yeoncheong)})`,
+    `골드 비: 50 골드, the field goes on (${JSON.stringify(blasts.yeoncheong)})`,
   );
   check(f, blasts.ayeong.swords && !blasts.ayeong.inv, `유도 다발: homing swords (${JSON.stringify(blasts.ayeong)})`);
-  // 황연청's trait: two 엽전 a kill; 풍운객 has no trait
+  // 황연청's trait: two 골드 a kill; 풍운객 has no trait
   const coins = await g.eval(() => {
     const G = window.__g,
       st = G.state;
@@ -642,7 +642,7 @@ async function scenarioB(browser, seed) {
     st.hero = 'pungun';
     return two;
   });
-  check(f, coins === 2, `황연청: 엽전 ×2 a kill (${coins})`);
+  check(f, coins === 2, `황연청: 골드 ×2 a kill (${coins})`);
   // the choice offers only what can still be given, never twice the same
   const rolls = await g.eval(() => {
     const G = window.__g,
@@ -702,7 +702,7 @@ async function scenarioC(browser, seed) {
   await reachBoss(g);
   await killBoss(g);
   check(f, (await P()).stages === 2, 'beating S1 again opens nothing more');
-  // death on S2: the result screen, 엽전 banked, no stage opened
+  // death on S2: the result screen, 골드 banked, no stage opened
   await g.eval(() => document.getElementById('retry').click());
   await g.step(2);
   await setupFrom(g, 1);
@@ -724,7 +724,7 @@ async function scenarioC(browser, seed) {
   check(
     f,
     p.coins === before + left && p.stages === 2,
-    `death banks the 엽전 and opens nothing (${before} + ${left} → ${p.coins})`,
+    `death banks the 골드 and opens nothing (${before} + ${left} → ${p.coins})`,
   );
   const got = await g.eval(() => window.__g.sceneLog);
   check(f, got.at(-2) === 'stage' && got.at(-1) === 'result', 'scene sequence ends stage → result');
@@ -963,12 +963,12 @@ async function scenarioE(browser, seed) {
     `a new save: one starter (풍운객) at level 1, no 호감도, no cards (${JSON.stringify(p)})`,
   );
   check(f, !(await g.eval(() => document.getElementById('openTraining'))), '수련 is gone');
-  // a run: base values, then die with 700 엽전
+  // a run: base values, then die with 700 골드
   await setup(g, 0);
   check(f, (await g.mode()) === 'play', 'the run starts in play');
   const base = await g.state(() => ({ hp: window.__g.player.hp, bombs: window.__g.state.bombs }));
   check(f, base.hp === 1 && base.bombs === 1, `a run starts with the base values (${JSON.stringify(base)})`);
-  // die with 700 엽전: they are banked as they are (a short run reaches no 기준 점수 tier; no 정·사 bonus any more)
+  // die with 700 골드: they are banked as they are (a short run reaches no 기준 점수 tier; no 정·사 bonus any more)
   await g.eval(() => {
     window.__g.state.coins = 700;
     window.__g.player.hp = 1;
@@ -983,7 +983,7 @@ async function scenarioE(browser, seed) {
   check(
     f,
     p.coins === left && left >= 700 && !/정도|사도/.test(settleText),
-    `엽전 left at the end is banked (${left} → bank ${p.coins}; ${settleText})`,
+    `골드 left at the end is banked (${left} → bank ${p.coins}; ${settleText})`,
   );
   // 뽑기 from the lobby: one draw, then ten
   await g.eval(() => document.getElementById('retry').click());
@@ -1185,10 +1185,11 @@ async function scenarioF(browser, seed) {
       !/특성/.test(owned0.level) &&
       owned0.shot &&
       /공격력 10/.test(owned0.level) &&
-      /레벨업/.test(owned0.action) &&
+      /한계 돌파 · Lv 15까지/.test(owned0.action) &&
+      /경험치 0 \/ 400/.test(owned0.level) &&
       /조각 1 \/ 3/.test(owned0.stars) &&
       owned0.track === 'current,next,next,next,next',
-    `a joined hero's screen: name · Lv · 성급, 레벨 sheet (shot, attack, 필살기, 레벨업), 성급 sheet (${JSON.stringify(owned0)})`,
+    `a joined hero's screen: name · Lv · 성급, 레벨 sheet (shot, attack, 필살기, 경험치, 한계 돌파), 성급 sheet (${JSON.stringify(owned0)})`,
   );
   check(
     f,
@@ -1221,48 +1222,64 @@ async function scenarioF(browser, seed) {
   });
   await waitForDeath(g);
 
-  // 레벨업 on the 영웅 screen: 엽전 for one level, capped by 성급 (풍운객 is ★3 now: up to Lv 30)
-  await g.eval(() => document.getElementById('retry').click());
-  await g.eval(() => window.__g.loadProfile({ ...window.__g.profile, coins: 1000 }));
+  // 한계 돌파 on the 영웅 screen (2026-12-08, docs/hero-growth.md): levels come from experience; at the cap (풍운객 is
+  // ★3 now: Lv 30) 돌파석 and 골드 raise it by 5, and experience kept at the cap is spent at once
   const button = () =>
     g.eval(() => {
       const b = document.querySelector('#heroScreen .hero-sheet .primary');
       return b ? { text: b.textContent, off: b.disabled } : null;
     });
-  await g.eval(() => {
-    document.getElementById('openRoster').click();
-    document.querySelector('#heroScreen [data-sheet="level"]').click();
-  });
-  const before = await button();
+  const openLevel = () =>
+    g.eval(() => {
+      document.querySelector('#heroScreen [data-act="close"]')?.click();
+      document.querySelector('#heroScreen [data-act="close"]')?.click();
+      document.getElementById('openRoster').click();
+      document.querySelector('#heroScreen [data-sheet="level"]').click();
+    });
+  await g.eval(() => document.getElementById('retry').click());
+  await g.eval(() =>
+    window.__g.loadProfile({
+      ...window.__g.profile,
+      coins: 1000,
+      levels: { ...window.__g.profile.levels, pungun: 29 },
+      stones: { low: 3, high: 0 },
+    }),
+  );
+  await openLevel();
+  const below = await button();
   check(
     f,
-    before && /레벨업 · 20$/.test(before.text) && !before.off,
-    `the 레벨업 button shows the price (${JSON.stringify(before)})`,
+    below && /한계 돌파 · Lv 35까지/.test(below.text) && below.off,
+    `below the cap the 돌파 waits (${JSON.stringify(below)})`,
   );
-  await g.eval(() => document.querySelector('#heroScreen [data-act="levelup"]').click());
-  const after = await g.state(() => ({
+  await g.eval(() =>
+    window.__g.loadProfile({
+      ...window.__g.profile,
+      levels: { ...window.__g.profile.levels, pungun: 30 },
+      exp: { ...window.__g.profile.exp, pungun: 3400 },
+    }),
+  );
+  await openLevel();
+  const ready = await button();
+  check(f, ready && !ready.off, `at Lv 30 with 돌파석 and 골드 it can (${JSON.stringify(ready)})`);
+  await g.eval(() => document.querySelector('#heroScreen [data-act="break"]').click());
+  const broke = await g.state(() => ({
     level: window.__g.profile.levels.pungun,
+    breaks: window.__g.profile.breaks.pungun,
+    exp: window.__g.profile.exp.pungun,
     coins: window.__g.profile.coins,
+    low: window.__g.profile.stones.low,
     detail: document.getElementById('heroScreen').textContent,
   }));
   check(
     f,
-    after.level === 2 && after.coins === 980 && /Lv 2 \/ 30/.test(after.detail) && /공격력 11/.test(after.detail),
-    `레벨업: Lv 2 for 20냥, the screen follows (${JSON.stringify({ ...after, detail: after.detail.slice(0, 60) })})`,
-  );
-  await g.eval(() =>
-    window.__g.loadProfile({ ...window.__g.profile, levels: { ...window.__g.profile.levels, pungun: 30 } }),
-  );
-  await g.eval(() => {
-    document.querySelector('#heroScreen [data-act="close"]').click();
-    document.getElementById('openRoster').click();
-    document.querySelector('#heroScreen [data-sheet="level"]').click();
-  });
-  const capped = await button();
-  check(
-    f,
-    capped && /최대 레벨/.test(capped.text) && capped.off,
-    `at Lv 30 (★3) the button stops (${JSON.stringify(capped)})`,
+    broke.breaks === 1 &&
+      broke.level === 31 &&
+      broke.exp === 100 &&
+      broke.coins === 500 &&
+      broke.low === 0 &&
+      /Lv 31 \/ 35/.test(broke.detail),
+    `한계 돌파: cap 35, the 3,400 kept spent on Lv 31 (3,300), 골드 and 돌파석 paid (${JSON.stringify({ ...broke, detail: broke.detail.slice(0, 60) })})`,
   );
   await g.eval(() =>
     window.__g.loadProfile({ ...window.__g.profile, levels: { ...window.__g.profile.levels, pungun: 2 } }),
@@ -1321,7 +1338,7 @@ async function scenarioG(browser, seed) {
 
 // Scenario H: the row gap (2 s → 0.8 s with
 // distance), pickups pop up and fall with no magnet, the 자석 and 점수 두 배 items (5 s, retaken = full time), one
-// 엽전 a kill, 무아지경 rows by distance (엽전 only), and the 기준 점수 of every stage.
+// 골드 a kill, 무아지경 rows by distance (골드 only), and the 기준 점수 of every stage.
 async function scenarioH(browser, seed) {
   const f = [];
   const g = await openGame(file, { browser, seed });
@@ -1379,7 +1396,7 @@ async function scenarioH(browser, seed) {
   check(
     f,
     q1 && Math.abs(q1.px + 110 - q1.x) < 60 && q1.y < q1.py - 100,
-    `무아지경 does not pull 엽전 in (${JSON.stringify([q0, q1])})`,
+    `무아지경 does not pull 골드 in (${JSON.stringify([q0, q1])})`,
   );
   // the 자석 item: 3 s, pickups within reach are pulled in
   await g.eval(() => {
@@ -1397,7 +1414,7 @@ async function scenarioH(browser, seed) {
   });
   await g.step(60);
   const coins = await g.state(() => window.__g.state.coins);
-  check(f, coins === s.coins + 1, `자석 pulls a 엽전 in (${s.coins} → ${coins})`);
+  check(f, coins === s.coins + 1, `자석 pulls a 골드 in (${s.coins} → ${coins})`);
   await g.step(300);
   await g.eval(() => {
     const pl = window.__g.player;
@@ -1406,7 +1423,7 @@ async function scenarioH(browser, seed) {
   await g.step(1);
   s = await g.state(() => ({ magnet: window.__g.state.magnet }));
   check(f, Math.abs(s.magnet - 5) < 0.05, `retaking 자석 sets it back to 5 s, no stacking (${s.magnet})`);
-  // 점수 두 배: a 엽전 is worth 20 while it runs
+  // 점수 두 배: a 골드 is worth 20 while it runs
   await g.eval(() => {
     const pl = window.__g.player;
     window.__g.addPickup('double', pl.x, pl.y);
@@ -1422,9 +1439,9 @@ async function scenarioH(browser, seed) {
   check(
     f,
     Math.abs(before.double - 5) < 0.05 && after - before.score > 20 && after - before.score < 21,
-    `점수 두 배: 5 s, a 엽전 scores 20 (+${after - before.score})`,
+    `점수 두 배: 5 s, a 골드 scores 20 (+${after - before.score})`,
   );
-  // one 엽전 a kill (an item drops with 3%, so a few kills are checked)
+  // one 골드 a kill (an item drops with 3%, so a few kills are checked)
   const drops = await g.eval(() => {
     const out = [];
     for (let i = 0; i < 5; i++) {
@@ -1454,9 +1471,9 @@ async function scenarioH(browser, seed) {
   check(
     f,
     drops.every(n => n === 1),
-    `a kill drops one 엽전 (${drops})`,
+    `a kill drops one 골드 (${drops})`,
   );
-  // 무아지경: rows come by distance (as much faster as it runs), it cuts through them: the kills drop 엽전 only (no
+  // 무아지경: rows come by distance (as much faster as it runs), it cuts through them: the kills drop 골드 only (no
   // items). (Its kills counted for no 조짐 before the 권능 결정체; that check went with them.)
   await g.eval(() => {
     const s = window.__g.state;
@@ -1508,7 +1525,7 @@ async function scenarioH(browser, seed) {
 
 // Scenario I: the Dragon Flight baseline (docs/balance-baseline.md) on S1: the tier ladder by the stage's progress
 // (weak slot = the step's tier), rows twice as fast at the boss, 무아지경 2 s ending in a screen burst that turns
-// the enemies into 엽전, a 보물상자 bursting into 20 엽전, items hanging at the top of their pop, and
+// the enemies into 골드, a 보물상자 bursting into 20 골드, items hanging at the top of their pop, and
 // the 운석 warned 2 s ahead.
 async function scenarioI(browser, seed) {
   const f = [];
@@ -1565,7 +1582,7 @@ async function scenarioI(browser, seed) {
     v1 = await fall(0.995);
   await g.eval(() => (window.__g.player.fire = 0));
   check(f, Math.abs(v0 - 300) < 10 && Math.abs(v1 - 800) < 10, `descent ${Math.round(v0)} → ${Math.round(v1)} px/s`);
-  // 무아지경: 2 s, then the screen bursts: every enemy on it turns into 엽전
+  // 무아지경: 2 s, then the screen bursts: every enemy on it turns into 골드
   await rows(0.5);
   await g.step(2);
   await g.eval(() => {
@@ -1589,9 +1606,9 @@ async function scenarioI(browser, seed) {
   check(
     f,
     Math.abs(hyper - 2) < 0.05 && before > 0 && after.alive === 0 && after.coins >= before,
-    `무아지경 2 s (${hyper}); its end bursts ${before} enemies into 엽전 (${JSON.stringify(after)})`,
+    `무아지경 2 s (${hyper}); its end bursts ${before} enemies into 골드 (${JSON.stringify(after)})`,
   );
-  // 보물상자: bursts into 20 엽전
+  // 보물상자: bursts into 20 골드
   await g.eval(() => {
     const G = window.__g;
     G.enemies.length = 0;
@@ -1616,7 +1633,7 @@ async function scenarioI(browser, seed) {
     G.kill(e);
   });
   const chestCoins = await g.state(() => window.__g.pickups.filter(p => p.kind === 'coin').length);
-  check(f, chestCoins === 20, `보물상자 → ${chestCoins} 엽전`);
+  check(f, chestCoins === 20, `보물상자 → ${chestCoins} 골드`);
   // an item drops with 3% a kill, picked 자석 4 : 점수 두 배 4 : 듀얼샷 4 : 무아지경 2
   const picks = await g.eval(() => {
     const out = { hyper: 0, magnet: 0, double: 0, dual: 0 };
@@ -1644,7 +1661,7 @@ async function scenarioI(browser, seed) {
     return { left: G.state.dual, shots: G.shots.filter(s => s.basic).length };
   });
   check(f, lines.left > 2.9 && lines.shots === 2, `듀얼샷: 3 s of two lines (${JSON.stringify(lines)}${dual ?? ''})`);
-  // items hang at the top of their pop before they fall; 엽전 do not
+  // items hang at the top of their pop before they fall; 골드 do not
   await g.eval(() => {
     window.__g.pickups.length = 0;
     window.__g.addPickup('double', 60, 400);

@@ -101,7 +101,7 @@ export function draw() {
     }
   }
 
-  // (엽전 and items: in the perspective view on the floor, hopping out of the kill, as large as the hero's things)
+  // (골드 and items: in the perspective view on the floor, hopping out of the kill, as large as the hero's things)
   for (const p of G.pickups) atPickup(p, () => drawPickup(p));
   drawBossWarnings();
   atHero(drawMartialPlayer);

@@ -21,7 +21,7 @@ export interface GameEvents {
   kill: { e: Foe };
   /** a full row cleared without any enemy slipping past */
   rowClear: undefined;
-  /** 엽전 taken */
+  /** 골드 taken */
   coin: { n: number };
   /** 필살기 (bomb) used */
   blast: { killed: number };

@@ -3,7 +3,7 @@
 //
 // One camera (2026-12-02, the user: "원근 기준이 각 개체마다 다르다"). In the perspective view every length is one of
 // two things, each with one scale at every depth:
-//   - the size of a thing (an enemy, the boss, the hero, a shot, a 운석, a boss orb, 엽전, and the effects on them):
+//   - the size of a thing (an enemy, the boss, the hero, a shot, a 운석, a boss orb, 골드, and the effects on them):
 //     WORLD times larger than its logical numbers, then shrunk with depth;
 //   - a distance across the field (where things are, how far an area or a column reaches, lane lines): as it is
 //     logically, shrunk with depth by the same factor.

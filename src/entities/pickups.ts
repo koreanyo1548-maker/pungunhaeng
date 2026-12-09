@@ -1,11 +1,11 @@
 import { run, runHero } from '../core/run';
 import { present } from '../core/presentation';
 import type { Pickup } from '../core/state-types';
-// Pickups: 엽전 and the in-play items (docs/combat-stats.md). They drop from kills: each pops up from where the enemy
+// Pickups: 골드 and the in-play items (docs/combat-stats.md). They drop from kills: each pops up from where the enemy
 // was, slows, then falls (PICKUP_FALL) and leaves the screen unless it is caught; only a magnet (황연청, the 자석
-// item) pulls them in (app/loop.ts). A kill drops one 엽전 and, with BASELINE.itemDrop.chance, one item picked by its
-// weights (a 무아지경 kill drops 엽전 only). An item hangs at the top of its pop (BASELINE.itemHang) before it falls. A 보물상자
-// bursts into BASELINE.chest.coins 엽전, thrown wider and higher than a kill's (docs/balance-baseline.md):
+// item) pulls them in (app/loop.ts). A kill drops one 골드 and, with BASELINE.itemDrop.chance, one item picked by its
+// weights (a 무아지경 kill drops 골드 only). An item hangs at the top of its pop (BASELINE.itemHang) before it falls. A 보물상자
+// bursts into BASELINE.chest.coins 골드, thrown wider and higher than a kill's (docs/balance-baseline.md):
 //   hyper  무아지경: BASELINE.hyper.seconds of invincibility at BASELINE.hyper.speed × the run, cutting through all;
 //          the end bursts the screen (entities/enemies.ts hyperFinish)
 //   magnet 자석: pickups are pulled in for ITEM_SECONDS
@@ -38,10 +38,10 @@ export const doubleSeconds = () => ITEM_SECONDS + factor('doubleSeconds');
 export { PICKUP_FALL, PICKUP_REACH } from '../data/pickups';
 import { PICKUP_FALL } from '../data/pickups';
 
-/** 엽전 are small; items are taken from farther */
+/** 골드 are small; items are taken from farther */
 export const isCoinLike = (kind: PickupKind) => kind === 'coin';
 
-/** A pickup at (x, y); `burst`: thrown wider and higher (a 보물상자's 엽전, to every side). */
+/** A pickup at (x, y); `burst`: thrown wider and higher (a 보물상자's 골드, to every side). */
 export function addPickup(kind: PickupKind, x: number, y: number, burst = false) {
   const wide = burst ? 2.2 : 1;
   G.pickups.push({
@@ -56,7 +56,7 @@ export function addPickup(kind: PickupKind, x: number, y: number, burst = false)
     hang: isCoinLike(kind) ? 0 : BASELINE.itemHang,
   });
 }
-/** 엽전 비 (a 필살기): `n` 엽전 fall from above the screen, spread across it and staggered in height. */
+/** 골드 비 (a 필살기): `n` 골드 fall from above the screen, spread across it and staggered in height. */
 export function rainCoins(n: number) {
   for (let i = 0; i < n; i++)
     G.pickups.push({
@@ -71,7 +71,7 @@ export function rainCoins(n: number) {
       hang: 0,
     });
 }
-/** What a kill (not the boss) drops at (x, y): `coins` 엽전 and, with `items`, maybe one item. */
+/** What a kill (not the boss) drops at (x, y): `coins` 골드 and, with `items`, maybe one item. */
 export function dropLoot(x: number, y: number, coins: number, items = true) {
   for (let i = 0; i < coins; i++) addPickup('coin', x + rnd(-15, 15), y + rnd(-10, 10));
   if (!items || random() >= BASELINE.itemDrop.chance * (1 + factor('dropPct'))) return;
@@ -87,7 +87,7 @@ export function pickItem(roll: number): (typeof ITEMS)[number] {
   for (const kind of ITEMS) if ((left -= w[kind]) < 0) return kind;
   return ITEMS[ITEMS.length - 1];
 }
-/** A 보물상자 bursts into BASELINE.chest.coins 엽전 at (x, y), thrown to every side. */
+/** A 보물상자 bursts into BASELINE.chest.coins 골드 at (x, y), thrown to every side. */
 export function dropChestCoins(x: number, y: number) {
   for (let i = 0; i < BASELINE.chest.coins; i++) addPickup('coin', x + rnd(-20, 20), y + rnd(-14, 14), true);
 }

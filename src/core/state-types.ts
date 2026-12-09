@@ -27,7 +27,7 @@ export interface RunState {
   kills: number;
   bombs: number;
   hyper: number;
-  /** seconds left of the 자석 item: 엽전 are pulled in (BASELINE.magnet) */
+  /** seconds left of the 자석 item: 골드 are pulled in (BASELINE.magnet) */
   magnet: number;
   /** seconds left of the 점수 두 배 item */
   double: number;
@@ -144,7 +144,7 @@ export interface Enemy {
   rank?: number;
   /** tier 1 to 6 on the ladder (rank = tier − 1; systems/ladder.ts) */
   tier?: number;
-  /** a 보물상자: bursts into 엽전 */
+  /** a 보물상자: bursts into 골드 */
   chest?: boolean;
   rock?: boolean;
   color?: string;

@@ -202,7 +202,7 @@ try {
     // 운학: one more 필살기 at the start
     party('unhak');
     out.unhak = G.state.bombs;
-    // 황연청: two 엽전 a kill while she fights (2026-11-30: no longer a magnet)
+    // 황연청: two 골드 a kill while she fights (2026-11-30: no longer a magnet)
     party('yeoncheong');
     out.yeoncheong = { coins: [M.coinsForKill(), M.coinsForKill()], magnet: M.magnetReach() };
     // another hero's trait stays off, on every road
@@ -222,7 +222,7 @@ try {
   assert.equal(traits.ayeong, 1.2, '아영: attack +20% while she fights');
   assert.equal(traits.yoran, true);
   assert.equal(traits.unhak, 2, 'one 필살기 + 1');
-  assert.deepEqual(traits.yeoncheong, { coins: [2, 2], magnet: 0 }, '황연청: 엽전 ×2, no magnet');
+  assert.deepEqual(traits.yeoncheong, { coins: [2, 2], magnet: 0 }, '황연청: 골드 ×2, no magnet');
   assert.deepEqual(traits.others, { graze: 1.4, crit: false });
   console.log('PASS 12 traits, on only for the hero who fights, no road affinity');
 

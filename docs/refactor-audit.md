@@ -128,7 +128,7 @@
   - `src/core/presentation.ts` `present`: 규칙이 화면에 보여 달라고 하는 통로(효과, 쓰러지는 적, 권능 연출·초식 이름, 결정체 비행, HUD 갱신·알림). 렌더러와 HUD가 시작할 때 채운다(`render/present-install.ts`, `main.ts`가 맨 먼저 불러옴). 동기 호출·같은 순서라 화면이 같다.
   - 규칙 모듈(`systems/` 전투·적·운석·탄·줍기·정예·결정체·권능·소나기·단계, `entities/` 전부, 보스 패턴)이 `render/`·`ui/`를 가져오지 않는다. 쓰러지는 적 그림 고르기는 렌더 쪽(`present.wreck`)으로, 색 띠(`ramp`)는 `core/color.ts`로.
   - 남은 위쪽 의존: 판 흐름(`app/flow.ts`, `scene-flow.ts`)과 프레임 루프(`loop.ts`)가 로비·결과·HUD·그리기를 부른다(앱을 이끄는 층). 다음에 정리.
-  - 실행 중 순환 47 → 40. `test:equiv` 9개 장면 SAME. `run-all.mjs`는 main과 같은 결과(엽전 → 골드 이름 변경 때문에 결과 화면 문구 검사 2개가 main에서도 실패).
+  - 실행 중 순환 47 → 40. `test:equiv` 9개 장면 SAME. `run-all.mjs`는 main과 같은 결과(골드 → 골드 이름 변경 때문에 결과 화면 문구 검사 2개가 main에서도 실패).
 - **5단계 ②** (2026-12-04): 판 흐름 나누기와 앱 층.
   - `src/systems/stage-info.ts`(새): 규칙이 묻는 스테이지 수치(지역, 난이도, 보스까지 거리, 적·보스 체력, 하늘 스테이지, 이동 단계)를 판 흐름에서 떼어 냄.
   - `src/core/scene-port.ts`(새): 규칙이 장면을 바꿔 달라고 하는 통로(권능 고르기, 결과, 단계 끝). 장면 순서를 정하는 `scene-flow`가 채운다.

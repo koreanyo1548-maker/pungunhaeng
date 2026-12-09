@@ -28,7 +28,7 @@
 | 플레이어 피격·위험물 피격 | `impacts/crit-hit` (아래쪽 조준) | 1 | 붉은색 | 화면 흔들림, `피격` 글자 |
 | 철갑공 방어 | `impacts/shield-block` (위로 회전) | 1 | `BR.art` | 일러스트, 글자 |
 | 회춘단 | `holy/feather-burst` | 1 | `BR.gi` 금색 | 일러스트, 글자 |
-| 엽전·무공 강화 획득 | `pickups/collect-burst` | 1 | 금색·청록 | 글자 |
+| 골드·무공 강화 획득 | `pickups/collect-burst` | 1 | 금색·청록 | 글자 |
 | 스침 | `impacts/hit-spark` | 1 | `BR.yu` | - |
 | 교대 | `pickups/collect-burst` | 1 | 영웅색 | 영웅 일러스트, 글자 |
 | 내공 해방 | `arcane/mana-burst` | 2 | 옥색 | 일러스트 2장, 큰 링 2개 |
@@ -136,7 +136,7 @@
 
 | 함수 | 호출 수 | 모양 | 주요 사용처 |
 |---|---|---|---|
-| `burst` | 17 | 원형 파티클 | 탄 명중, 피격, 처치, 탄 제거, 스침, 걸음 먼지, 엽전, 교대, 보스 잔해 |
+| `burst` | 17 | 원형 파티클 | 탄 명중, 피격, 처치, 탄 제거, 스침, 걸음 먼지, 골드, 교대, 보스 잔해 |
 | `ring` | 21 | 퍼지는 원 | 교대, 내공 해방, 완전 격파, 화두 성취, 스킬, 보스 등장·격노 |
 | `impact` | 6 | 별 모양 섬광 | 피격, 내공 해방, 보스 처치·잔해, 기운 획득 |
 | `contactFX` | 2 | 붓 획·불꽃·돌 파편 | 일반 타격, 처치 |
@@ -168,7 +168,7 @@
 | 플레이어 피격 | `player.ts` `damagePlayer` | impact+burst+ring | `impacts/blunt-hit` (1배) | 붉은색 |
 | 철갑공 방어 | 〃 | 일러스트+ring+burst | `impacts/shield-block` (1배) | `BR.art` |
 | 회춘단·회기 회복 | `player.ts`, `skills.ts` | 일러스트 | `nature/healing-bloom` (1배) | `BR.gi` |
-| 엽전 획득 | `pickups.ts` | burst 3개 | `pickups/collect-burst` (작게) | 금색 |
+| 골드 획득 | `pickups.ts` | burst 3개 | `pickups/collect-burst` (작게) | 금색 |
 | 기운(파워) 획득 | 〃 | ring+impact | `pickups/collect-burst` (1배) | 청록 |
 | 스침 | `combat.ts` `graze` | burst 5개 | `lightning/zap-hit` 또는 작은 `hit-spark` | `BR.yu` |
 | 탄 지우기 | `combat.ts` `clearBullets` | burst 4개 | `spawn/poof` (작게) | `BR.art` |
@@ -236,7 +236,7 @@ src/assets/pfx/
 |---|---|---|
 | **P0 기반** | 벤더 복사(커밋 고정, 라이선스·고지 포함), 굽기 도구, 재생기, 레지스트리, 플래그, 성능·등가 측정 스크립트. 화면 변화 없음 | 도구와 빈 레지스트리, 측정 기준값 |
 | **P1 타격·처치** | 일반·장갑·바위 타격, 일반 처치, 탄 명중 정리 | 전후 비교 GIF, 성능표 |
-| **P2 플레이어 반응** | 피격, 철갑공, 회복, 엽전·기운 획득, 스침, 탄 지우기 | 전후 비교 GIF, 성능표 |
+| **P2 플레이어 반응** | 피격, 철갑공, 회복, 골드·기운 획득, 스침, 탄 지우기 | 전후 비교 GIF, 성능표 |
 | **P3 대형 연출** | 내공 해방, 범위기, 완전 격파, 교대, 보스 격노·처치·잔해 | 전후 비교 GIF, 성능표 |
 | **P4 정리** | 플래그 제거, 교체된 옛 코드(`burst`/`impact`/`ring`/`contactFX` 그리기)와 안 쓰는 그림 정리, `visual-direction.md` 갱신 | 최종 검증 |
 | 보류 | 지역 분위기 날씨(낙엽·벚꽃·안개), 우리 캐릭터 실루엣을 마스크로 넘겨 상태이상 이펙트 쓰기 | 별도 제안 |
@@ -245,7 +245,7 @@ src/assets/pfx/
 
 - `npm run typecheck`, `npm run build`, `npm run build:single`, `npm test`(두 코스 완주·분기·사망 E2E), `npm run test:ui`.
 - 배치 불변: `tests/equivalence/combat-layout.mjs <이전.html> <이후.html>` 통과.
-- 시뮬레이션 불변: 같은 시드·같은 입력으로 플래그를 켠 것과 끈 것의 상태(HP, 엽전, 점수, 적 수와 위치, 단계)가 매 시점 같아야 한다. 시험판에서 이 방식으로 일치를 확인했다. 관련 스킬은 `EQUIP_SKILLS`로 장착해 함께 검사한다.
+- 시뮬레이션 불변: 같은 시드·같은 입력으로 플래그를 켠 것과 끈 것의 상태(HP, 골드, 점수, 적 수와 위치, 단계)가 매 시점 같아야 한다. 시험판에서 이 방식으로 일치를 확인했다. 관련 스킬은 `EQUIP_SKILLS`로 장착해 함께 검사한다.
 - 성능: CPU 4배 감속에서 현재 대비 p95 증가 1ms 이내, 최대 16.7ms 미만. 보스 처치·내공 해방처럼 이펙트가 몰리는 장면을 따로 측정한다.
 - 시각 확인: 단계마다 같은 시드로 전후 비교 GIF와 폰 해상도 확대 이미지를 만든다.
 - 굽기 결정론: 같은 레지스트리로 두 번 구운 PNG가 바이트 단위로 같아야 한다.

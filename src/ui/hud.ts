@@ -31,7 +31,7 @@ export function showBest() {
   $('best').textContent = '최고 ' + fmt(profile.best);
   $('introBest').textContent = '최고 기록 ' + fmt(profile.best);
 }
-/** The bank of 엽전 on the title screen. */
+/** The bank of 골드 on the title screen. */
 export function showBank() {
   $('bankCoins').textContent = fmt(profile.coins);
   // the ways in on the title: how far each one has come, and a mark on 뽑기 when a draw can be paid for

@@ -50,7 +50,7 @@ if (location.hash.includes('debug'))
     get hazards() {
       return G.hazards;
     },
-    /** how far the floor has moved (render/perspective.ts lays 엽전 on it in the perspective view) */
+    /** how far the floor has moved (render/perspective.ts lays 골드 on it in the perspective view) */
     /** 원근 face sizes (systems/plane.ts) for the boss orb check: an orb's face, a 낙석 stone's, the hero's body and
      *  outline */
     faces(r = ORB_R) {
@@ -78,7 +78,7 @@ if (location.hash.includes('debug'))
     kill,
     /** hit an enemy for this damage, as a shot would (critical hits apply) */
     hitEnemy,
-    /** 엽전 the next kill drops (traits and factors; it carries the fraction) */
+    /** 골드 the next kill drops (traits and factors; it carries the fraction) */
     coinsForKill,
     /** the row gap (seconds) at a distance into a stage of a length (systems/score.ts) */
     rowGap,
@@ -138,6 +138,12 @@ if (location.hash.includes('debug'))
         health.fallen = false;
         health.maxHp = health.hp = 99;
       }
+    },
+    /** one hit on the hero, as an enemy's touch (the 보스전 무피격 star counts it in the boss fight) */
+    hurt() {
+      if (!G.player) return;
+      G.player.inv = 0;
+      damagePlayer();
     },
     /** fell the hero, as a lethal hit would (the run ends) */
     fell() {

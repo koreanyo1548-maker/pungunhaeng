@@ -267,6 +267,18 @@
   letter-spacing: 2px;
   color: #d8b86a;
 }
+/* the stage's stars and every stage's stars, on the stage card's top line (2026-12-08, docs/hero-growth.md) */
+.stage-stars {
+  float: right;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #ffd76a;
+}
+.stage-stars small {
+  margin-left: 6px;
+  letter-spacing: 0;
+  color: #d8cfb8;
+}
 .stage-lock {
   float: right;
   padding: 0 6px;

@@ -38,7 +38,7 @@ export function update(dt: number) {
   G.scroll += G.scrollStep;
   const hyperBefore = run().hyper;
   run().hyper = Math.max(0, run().hyper - dt);
-  // 무아지경 ends with the whole screen bursting: the enemies left turn into 엽전
+  // 무아지경 ends with the whole screen bursting: the enemies left turn into 골드
   if (hyperBefore > 0 && run().hyper <= 0) hyperFinish();
   run().magnet = Math.max(0, run().magnet - dt);
   run().double = Math.max(0, run().double - dt);

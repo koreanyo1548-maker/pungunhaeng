@@ -6,7 +6,7 @@
 //   - 묵영 (스침 범위 +40% or more) widens that: 150 px is a 스침 in the perspective view, 175 px nothing;
 //   - a bat 35 px ahead of the hero touches in the top view but not in the perspective view (not at the hero's face);
 //   - a 운석 40 px across is a 스침 in the top view and a touch in the perspective view (its face is as drawn);
-//   - a 엽전 lies on the floor and comes with it in the perspective view; in the top view it pops up and falls;
+//   - a 골드 lies on the floor and comes with it in the perspective view; in the top view it pops up and falls;
 //   - the perspective view is reproducible (the same seed plays the same twice);
 //   - screenshots of both views (S1 mid-run, S2) go to SCREENSHOT_DIR. Run by hand (docs/workflow.md 3장).
 import assert from 'node:assert/strict';
@@ -83,7 +83,7 @@ try {
       results.mukyoung = { at150: await g.eval(beside, [150, -4]), at175: await g.eval(beside, [175, -4]) };
       await g.eval(h => (window.__g.state.hero = h), hero);
     }
-    // a 엽전 dropped mid-field: in the perspective view it lies on the floor and comes with it (A); in the top view it
+    // a 골드 dropped mid-field: in the perspective view it lies on the floor and comes with it (A); in the top view it
     // pops up and falls as before
     results[view].coin = await g.eval(() => {
       const G = window.__g;
@@ -133,7 +133,7 @@ try {
     `perspective, 묵영's 스침 범위: ${JSON.stringify(results.mukyoung)}`,
   );
   console.log(
-    `PASS faces at the hero's face slab, 엽전 on the floor: top ${JSON.stringify(results.top)}, perspective ${JSON.stringify(results.ref)}`,
+    `PASS faces at the hero's face slab, 골드 on the floor: top ${JSON.stringify(results.top)}, perspective ${JSON.stringify(results.ref)}`,
   );
 
   for (const stage of [0, 1]) {

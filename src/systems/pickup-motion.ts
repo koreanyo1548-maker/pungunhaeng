@@ -49,7 +49,7 @@ export function updatePickups(dt: number): void {
     p.life -= dt;
     const prevX = p.x,
       prevY = p.y;
-    // no magnet by default (not in 무아지경 either): only the 자석 item pulls 엽전 in, from BASELINE.magnet.graze × the
+    // no magnet by default (not in 무아지경 either): only the 자석 item pulls 골드 in, from BASELINE.magnet.graze × the
     // 스침 거리 (items are not pulled). Otherwise a pickup pops up from the kill and falls (entities/pickups.ts) and has
     // to be caught.
     const dx = runHero().x - p.x,

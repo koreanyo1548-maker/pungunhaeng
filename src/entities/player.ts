@@ -19,6 +19,11 @@ import { factor } from '../systems/factors';
 export function damagePlayer() {
   if (G.mode !== 'play' || runHero().hp <= 0 || runHero().inv > 0 || run().hyper > 0 || run().phase === 'clear') return;
   runHero().hp--;
+  // (보스전 무피격, a stage star: docs/hero-growth.md)
+  if (run().phase === 'boss') {
+    const stats = (run().stats ??= {});
+    stats.bossHits = (stats.bossHits ?? 0) + 1;
+  }
   run().combo = 0;
   run().lastHurt = G.time;
   runHero().inv = 1.9 + factor('hitInvuln');

@@ -1,5 +1,5 @@
 // 장비 (docs/equipment-plan.md, 3장): four slots. Gear gives only what belongs to the hero who wears it (attack,
-// health, 필살기 …: HERO_FACTORS), each item what fits its name; run-wide effects (items, 엽전, score) are not gear's
+// health, 필살기 …: HERO_FACTORS), each item what fits its name; run-wide effects (items, 골드, score) are not gear's
 // (2026-11: they would switch off when the other hero of the party takes over). A piece of gear is an item (its slot
 // and base factor), a 등급 (★1 to ★3), a 강화 (+0 to +5) and maybe one 인챈트 factor. Numbers are first
 // proposals; balance is set by play (docs/workflow.md 8장).
@@ -98,7 +98,7 @@ export const enchantPool = (_slot?: Slot): FactorId[] => [...HERO_FACTORS];
 export const enchantValue = (f: FactorId) => GRADE_VALUES[f].grades[0];
 
 // ---- prices and odds (first proposals)
-/** 엽전 for 강화 from +plus to +plus+1 */
+/** 골드 for 강화 from +plus to +plus+1 */
 export const plusCost = (grade: number, plus: number) => 50 * (plus + 1) * grade;
 export const ENCHANT_COST = 100;
 /** the 장비 상자 of the 뽑기 screen */

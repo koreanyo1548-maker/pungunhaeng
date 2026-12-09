@@ -117,6 +117,11 @@ Codex는 그림을 그리는 그래픽 디자이너다([작업 규칙](workflow.
 - 원본은 `art/originals/perspective/`에 PNG, 런타임 WebP는 `python tools/convert-webp.py`로 만들어 같이 커밋한다(기존 규칙). 셀 배치와 기준점(발 위치)은 그림 옆 README에 적는다.
 - 1순위 그림이 오면 Claude가 `#view=ref`에 연결하고 사용자가 플레이로 판단한다. 2·3순위는 그 판단 뒤에 진행해도 된다.
 
+## 11. 보스 낙석 돌 (2026-12-08, 선택, [보스 고유 기술](boss-signatures.md))
+
+- 녹림 채주가 부르는 돌 한 개. 지금은 운석 그림(`combatProjectileArt[4]`)을 그대로 쓴다. 운석과 구별되게 불 없는 무거운 바위 덩이, 원근 시점에서 위에서 떨어지는 모습 한 장(정사각, 투명 배경, 운석 그림과 같은 크기).
+- 연결은 Claude가 한다(`src/render/projectiles.ts` `HAZARD_ART.boulder`).
+
 ## 남는 것
 
 - 무아지경 폭발, 운석 경고, 조짐 알림, 2배 속도 배경 흐름 확인은 Claude가 한다. (만남 등장과 행인 초상화 표시는 공명으로 바뀌며 없어졌다.)

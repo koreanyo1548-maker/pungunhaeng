@@ -18,6 +18,7 @@ import { shotPower } from '../systems/combat';
 import { coinsForKill } from '../systems/hero-effects';
 import { HERO_BODY, HERO_OUTLINE, hazardFace } from '../systems/plane';
 import { ORB_R } from '../entities/boss';
+import { ROCKFALL } from '../entities/boss-patterns/rockfall';
 
 if (location.hash.includes('debug'))
   window.__g = {
@@ -50,9 +51,15 @@ if (location.hash.includes('debug'))
       return G.hazards;
     },
     /** how far the floor has moved (render/perspective.ts lays 골드 on it in the perspective view) */
-    /** 원근 face sizes (systems/plane.ts) for the boss orb check: an orb's face, the hero's body and outline */
+    /** 원근 face sizes (systems/plane.ts) for the boss orb check: an orb's face, a 낙석 stone's, the hero's body and
+     *  outline */
     faces(r = ORB_R) {
-      return { orb: hazardFace({ kind: 'orb', r }), heroBody: HERO_BODY, heroOutline: HERO_OUTLINE };
+      return {
+        orb: hazardFace({ kind: 'orb', r }),
+        boulder: hazardFace({ kind: 'boulder', r: ROCKFALL.r }),
+        heroBody: HERO_BODY,
+        heroOutline: HERO_OUTLINE,
+      };
     },
     get scroll() {
       return G.scroll;

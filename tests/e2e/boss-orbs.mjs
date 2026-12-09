@@ -1,4 +1,5 @@
-// 원근 보스 탄막 (entities/boss.ts, docs/perspective-world.md 5장): every orb pattern can be dodged.
+// 원근 보스 탄막 (entities/boss.ts, docs/perspective-world.md 5장): every orb pattern can be dodged, and 녹림 채주's
+// 낙석 (S1, docs/boss-signatures.md): its stones are in the path check below.
 // The boss fights on in god mode (S1 and S2, at full health and below 45% where the fan is denser) while every orb is
 // recorded when it is thrown; orbs fly straight, so where and when each crosses the hero's line is known. Then:
 //   - the picture fits: in every row (orbs crossing within 0.15 s of each other) there is a place in the hero's reach
@@ -30,10 +31,11 @@ const record = ([seconds, enraged]) => {
       if (boss.action === 'attack') patterns.add(boss.pattern);
     }
     for (const h of G.hazards)
-      if (h.kind === 'orb' && !seen.has(h)) {
+      if ((h.kind === 'orb' || h.kind === 'boulder') && !seen.has(h)) {
         seen.add(h);
-        const dt = (G.player.y - h.y) / h.vy;
-        out.push({ x: h.x + (h.vx || 0) * dt, t: i / 60 + dt });
+        // (a 낙석 stone waits out its warning, then falls straight)
+        const dt = h.warn + (G.player.y - h.y) / h.vy;
+        out.push({ x: h.x + (h.vx || 0) * dt, t: i / 60 + dt, kind: h.kind });
       }
     window.__step(1);
   }
@@ -76,15 +78,16 @@ try {
       const name = `S${stage + 1}${enraged ? ' (below 45%)' : ''}`;
       assert.ok(orbs.length > 30, `${name}: only ${orbs.length} orbs`);
       assert.ok(patterns.includes('fan') && patterns.includes('lanes'), `${name}: patterns ${patterns}`);
-      // the picture fits in every row
+      if (stage === 0) assert.ok(patterns.includes('rockfall'), `${name}: no 낙석 (${patterns})`);
+      // the picture fits in every row of orbs (a 낙석 line has no room by design: every place is hit once, in turn)
       const clear = f.orb.edge + f.heroOutline;
-      for (const row of rows(orbs)) {
+      for (const row of rows(orbs.filter(o => o.kind === 'orb'))) {
         let fits = false;
         for (let x = X0; x <= X1 && !fits; x += 1) fits = row.every(o => Math.abs(x - o.x) >= clear);
         assert.ok(fits, `${name}: no room for the hero at t ${row[0].t.toFixed(2)}: ${row.map(o => o.x.toFixed(0))}`);
       }
       // a path exists: the places the hero can be, step by step through every crossing
-      const touch = f.orb.body + f.heroBody,
+      const touch = o => (o.kind === 'boulder' ? f.boulder.body : f.orb.body) + f.heroBody,
         xs = [];
       for (let x = X0; x <= X1; x += 2) xs.push(x);
       let can = xs.map(x => x === 240),
@@ -94,7 +97,7 @@ try {
           const reach = SPEED * Math.max(0, o.t - t);
           t = o.t;
           const from = xs.filter((_, i) => can[i]);
-          can = xs.map(x => from.some(y => Math.abs(x - y) <= reach + 1e-6) && Math.abs(x - o.x) >= touch);
+          can = xs.map(x => from.some(y => Math.abs(x - y) <= reach + 1e-6) && Math.abs(x - o.x) >= touch(o));
           assert.ok(can.some(Boolean), `${name}: no way through at t ${o.t.toFixed(2)} (orb at ${o.x.toFixed(0)})`);
         }
       assert.deepEqual(g.errors, [], `${name}: page errors`);

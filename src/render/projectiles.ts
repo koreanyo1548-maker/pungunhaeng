@@ -123,6 +123,11 @@ const HAZARD_ART: Record<HazardKind, (h: Hazard, r: number, angle: number, headi
     drawGlow('meteor', h.x, h.y, 1.57, heading, h.x * 0.017);
     drawVfxSprite(combatProjectileArt[4], h.x, h.y, r * 2.7 * METEOR_ART, r * 2.7 * METEOR_ART, angle);
   },
+  // the boss's 낙석: a 운석's picture (its own stone art can come later, docs/codex-art-handoff.md)
+  boulder: (h, r, angle, heading) => {
+    drawGlow('meteor', h.x, h.y, 1.57, heading, h.x * 0.017);
+    drawVfxSprite(combatProjectileArt[4], h.x, h.y, r * 2.7 * METEOR_ART, r * 2.7 * METEOR_ART, angle);
+  },
   bullet: (h, r, angle) => {
     // a boss bullet (탑뷰). (2026-12-04: a `foe` branch that nothing ever set was removed)
     const index = { 3: 0, 6: 1, 7: 2, 8: 3 }[region().type] ?? 2;

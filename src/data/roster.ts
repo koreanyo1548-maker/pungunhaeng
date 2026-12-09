@@ -1,6 +1,6 @@
 // The one list of characters, in display order. Adding a hero or an 인연 starts here: add the id, then the type
 // checker asks for everything else the character needs (its entry in data/heroes.ts or data/npcs.ts). New
-// characters join the 뽑기 pool on their own. See docs/adding-characters.md.
+// characters join the 상점's hero offers on their own. See docs/adding-characters.md.
 // This file imports nothing, so any module can read the lists without import-order concerns.
 
 export const HERO_IDS = [
@@ -19,7 +19,7 @@ export const HERO_IDS = [
 ] as const;
 export type HeroId = (typeof HERO_IDS)[number];
 /** the heroes in play (docs/equipment-plan.md, 5장): the others keep their data and art but are hidden from the
- *  영웅 list, the 뽑기 and the hero screen (2026-11-30: 비천 was taken out; each of the four has their own 필살기) */
+ *  영웅 list, the 상점 and the hero screen (2026-11-30: 비천 was taken out; each of the four has their own 필살기) */
 export const PLAYABLE_HEROES = ['pungun', 'hongryeon', 'yeoncheong', 'ayeong'] as const satisfies readonly HeroId[];
 export const playable = (id: string): id is HeroId => (PLAYABLE_HEROES as readonly string[]).includes(id);
 

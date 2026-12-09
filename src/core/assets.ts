@@ -214,7 +214,7 @@ export async function load() {
     showLobby();
     // Current lobby menu icons and the combat coin.
     $('hubHeroIcon').src = lobbyCharacter;
-    $('hubDrawIcon').src = lobbySummon;
+    $('hubShopIcon').src = lobbySummon;
     $('bankIcon').src = $('runCoinIcon').src = pickupPicture('coin');
   } catch (err) {
     $('start').textContent = '다시 불러오기';

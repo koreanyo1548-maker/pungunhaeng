@@ -160,185 +160,273 @@ button:disabled {
   margin-top: 16px;
 }
 
-/* 뽑기 (scenes/gacha.ts, 2026-11-30 정리): ← 뽑기 and the 골드 on one line, two sections (영웅 뽑기, 장비 상자) with
-   a note and 1회 / 10회, and what came out over the screen. */
+/* 상점 (scenes/shop.ts, 2026-12-09, docs/shop.md): 상점 and the 골드 on one line, six offers three to a row (영웅 조각,
+   장비, 돌파석: a big picture, what it is, the price as the button), then 새로고침 with the free one's countdown. */
 .training-panel {
   padding: 22px 16px;
 }
-.gacha-panel {
+.shop-panel {
   position: relative;
 }
-.gacha-head {
+.shop-head {
   display: flex;
   align-items: center;
   gap: 4px;
   min-height: 40px;
-  margin: 0 0 14px;
+  margin: 0 0 12px;
 }
-.game #gacha .gacha-head h2 {
+.game #shop .shop-head h2 {
   flex: 1;
   margin: 0;
   line-height: 40px;
   text-align: left;
 }
-.game .gacha-bank {
+.game .shop-bank {
   flex: none;
   font-size: 15px;
 }
-.gacha-bank b {
+.shop-bank b {
   color: #ffd77a;
 }
-.gacha-kind {
-  margin: 0 0 12px;
-  padding: 12px;
-  text-align: left;
-  background: #211e31;
-  border: 1px solid #77648044;
-  border-radius: 10px;
-}
-.game .gacha-kind h3 {
-  margin: 0 0 4px;
-  font-size: 16px;
-  color: #f7ead0;
-}
-.gacha-kind p {
-  margin: 0 0 10px;
-  font-size: 12px;
-  line-height: 1.45;
-  color: #bdb3cc;
-}
-.gacha-buttons {
+.shop-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
-.gacha-buttons .primary {
+.shop-offer {
+  --c: #d2b477;
+  position: relative;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  padding: 6px 6px 8px;
+  text-align: center;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 22%, #211e31) 0%, #1b1829 62%);
+  border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 #ffffff14;
+  overflow: hidden;
+}
+.shop-kind {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--c) 70%, #fff);
+}
+.shop-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 72px;
+  margin: 2px 0 4px;
+  overflow: hidden;
+}
+.shop-art > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px #0009);
+}
+/* a hero: their portrait as a bust */
+.shop-art.hero > img {
+  object-fit: cover;
+  object-position: 50% 10%;
+}
+.shop-art .shop-count {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
   align-items: center;
   gap: 2px;
-  margin: 0;
-  padding: 10px 6px;
-  font-size: 16px;
+  padding: 1px 6px;
+  font-size: 13px;
+  font-weight: 800;
+  font-style: normal;
+  line-height: 1.3;
+  color: #fff;
+  background: #000b;
+  border-radius: 8px;
 }
-.gacha-price {
-  display: inline-flex;
+.shop-count .piece-icon {
+  width: 14px;
+  height: 14px;
+}
+.shop-offer > b {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #f7ead0;
+}
+.shop-offer > small {
+  min-height: 2.5em;
+  margin: 2px 0 5px;
+  font-size: 10px;
+  line-height: 1.25;
+  color: #bdb3cc;
+}
+.shop-offer .stars {
+  color: var(--c);
+  letter-spacing: -1px;
+}
+.game .shop-offer .shop-buy {
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: 3px;
-  font-size: 12px;
-  font-weight: normal;
+  min-height: 34px;
+  margin: auto 0 0;
+  padding: 4px;
+  font-size: 14px;
 }
-.gacha-price img {
+.shop-buy img,
+.shop-refresh img,
+.shop-bank img {
   width: 16px;
   height: 16px;
   object-fit: contain;
 }
-.gacha-buttons .primary:disabled {
+.game .shop-offer .shop-buy:disabled {
   background: #1b2f2a;
   border-color: #ffffff22;
   color: #8fa59a;
   box-shadow: none;
 }
-.gacha-buttons .primary:disabled .gacha-price img {
+.shop-offer .shop-buy:disabled img {
   filter: grayscale(1);
   opacity: 0.6;
 }
-/* what came out: over the whole screen, five to a row (one larger), 확인 and 한 번 더 at the bottom */
-.gacha-show {
+/* bought: dimmed, with 구매 완료 stamped across */
+.shop-offer.sold > :not(.shop-stamp) {
+  opacity: 0.35;
+  filter: grayscale(0.7);
+}
+.shop-stamp {
   position: absolute;
-  inset: 0;
-  z-index: 5;
+  top: 38px;
+  left: 50%;
+  padding: 3px 8px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #ffd77a;
+  white-space: nowrap;
+  border: 2px solid #ffd77a;
+  border-radius: 6px;
+  background: #1b1829cc;
+  transform: translateX(-50%) rotate(-12deg);
+}
+.shop-offer.just .shop-stamp {
+  animation: shop-stamp 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.shop-offer.just {
+  animation: shop-jolt 0.3s ease-out;
+}
+@keyframes shop-stamp {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) rotate(-12deg) scale(2.4);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes shop-jolt {
+  25% {
+    transform: translateY(3px) scale(0.97);
+  }
+}
+/* a new set of offers lands one after another */
+.shop-grid.rolled .shop-offer {
+  animation: shop-in 0.36s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.shop-grid.rolled .shop-offer:nth-child(2) {
+  animation-delay: 0.04s;
+}
+.shop-grid.rolled .shop-offer:nth-child(3) {
+  animation-delay: 0.08s;
+}
+.shop-grid.rolled .shop-offer:nth-child(4) {
+  animation-delay: 0.12s;
+}
+.shop-grid.rolled .shop-offer:nth-child(5) {
+  animation-delay: 0.16s;
+}
+.shop-grid.rolled .shop-offer:nth-child(6) {
+  animation-delay: 0.2s;
+}
+@keyframes shop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px) scale(1.15);
+    filter: brightness(2.5);
+  }
+}
+/* 돌파석 until Codex draws them (docs/codex-art-handoff.md 13): a cut gem in CSS */
+.stone-gem {
+  width: 46px;
+  height: 58px;
+  clip-path: polygon(50% 0, 100% 32%, 82% 100%, 18% 100%, 0 32%);
+  background:
+    linear-gradient(115deg, #ffffff99 0 18%, transparent 19% 48%, #ffffff33 49% 56%, transparent 57%),
+    linear-gradient(180deg, var(--gem-hi), var(--gem-lo));
+  filter: drop-shadow(0 0 10px var(--gem-hi));
+}
+.stone-gem.low {
+  --gem-hi: #8ef2ff;
+  --gem-lo: #1f6f9a;
+}
+.stone-gem.high {
+  --gem-hi: #ffb8f4;
+  --gem-lo: #6b2a9a;
+}
+.shop-refresh {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 14px;
-  padding: 20px 12px;
-  background: #171625f5;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 0;
 }
-.gacha-show.hidden {
-  display: none;
+.shop-refresh small {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #bdb3cc;
 }
-.game .gacha-show h3 {
-  margin: 0;
-  text-align: center;
-  font-size: 18px;
-  color: #f7ead0;
+.shop-refresh small b {
+  color: #9dffc0;
 }
-.game .gacha-show .gacha-results {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-  margin: 0;
-}
-.game .gacha-show .gacha-results.single {
-  grid-template-columns: minmax(0, 140px);
-  justify-content: center;
-}
-.gacha-show .tile-art {
-  height: 56px;
-}
-.gacha-show .single .tile-art {
-  height: 110px;
-}
-.gacha-show .tile > b {
-  font-size: 11px;
-  white-space: normal;
-  text-align: center;
-  line-height: 1.2;
-}
-.gacha-show .tile small {
-  white-space: normal;
-  text-align: center;
-  line-height: 1.25;
-}
-.gacha-show .piece-icon {
-  width: 14px;
-  height: 14px;
-}
-.gacha-show-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.game .gacha-show-actions button {
+.game .shop-refresh .primary {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 46px;
+  gap: 4px;
+  flex: none;
+  width: auto;
+  min-width: 140px;
+  min-height: 44px;
   margin: 0;
+  padding: 0 14px;
 }
-.game .gacha-show-actions .secondary {
-  background: #242137;
-  border: 1px solid #d2b47799;
-  border-radius: 8px;
-  color: #f3e7ce;
+.game .shop-refresh .primary.free {
+  background: linear-gradient(180deg, #46d68a, #1f8a55);
+  border-color: #b9ffd5;
 }
-.game .gacha-show-actions .secondary:disabled {
-  opacity: 0.45;
-}
-.draw-result {
-  animation: draw-in 0.35s ease-out both;
-}
-.draw-result:nth-child(n + 2) {
-  animation-delay: 0.04s;
-}
-.draw-result.up {
-  border-color: #ffd77a99;
-  box-shadow: 0 0 12px #ffd77a44;
-}
-.draw-result .draw-what {
-  color: #ffd77a;
+.shop-msg {
+  min-height: 1.4em;
+  margin: 8px 0 0;
+  font-size: 13px;
   font-weight: 700;
-}
-@keyframes draw-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.96);
-  }
+  color: #ffd77a;
 }
 @media (prefers-reduced-motion: reduce) {
-  .draw-result {
+  .shop-offer.just,
+  .shop-offer.just .shop-stamp,
+  .shop-grid.rolled .shop-offer {
     animation: none;
   }
 }

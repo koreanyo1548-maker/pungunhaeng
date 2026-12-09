@@ -1,5 +1,5 @@
 // 영웅: who has joined, each hero's 성급 and level. Opened from the title screen.
-// Heroes join and rise in 성급 through pieces from 뽑기 (systems/gacha.ts); each 성급 opens ten levels, raised here
+// Heroes join and rise in 성급 through pieces from the 상점 (systems/shop.ts); each 성급 opens ten levels, raised here
 // by experience from the runs' 점수, and 한계 돌파 raises the cap (docs/hero-growth.md). A level raises the attack.
 import { heroPictures } from '../core/assets';
 import { shotPicture } from '../render/projectiles';

@@ -62,9 +62,9 @@ const PERSPECTIVE: ViewRules = {
     p.vy = 0;
     p.y += G.scrollStep;
   },
-  // as it crosses the hero's face slab, its centre inside the hero's outline (one line with the 스침, 2026-12-07); one
-  // that has passed the hero is missed
-  pickupTaken: (p, _prevX, prevY) => atPlane(prevY, p.y) && takes(p.x),
+  // its centre inside the hero's whole picture, across and along the field (2026-12-09); one that has passed the
+  // picture's bottom is missed
+  pickupTaken: (p, _prevX, prevY) => takes(p.x, prevY, p.y),
   // far away, its head just below the boss bar (centre at about 29% of the screen; the user, 2026-12-03)
   bossRestY: 120,
   bossFarY: -260,

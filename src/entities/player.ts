@@ -31,6 +31,8 @@ export function damagePlayer() {
   run().comboTimer = 0;
   G.shake = 11;
   G.flash = 0.2;
+  // (the red edge, the white burst and the cracks: render/spectacle.ts; no '피격' label, the screen says it)
+  present.hurt();
   if (!present.pfx('hurt', runHero().x, runHero().y)) {
     present.impact(runHero().x, runHero().y, '#c3ffff', 85);
     present.burst(runHero().x, runHero().y, '#b4ffff', 25, 220);
@@ -43,7 +45,7 @@ export function damagePlayer() {
     run().heroHealth[fallen].fallen = true;
     present.label(HEROES[fallen].name + ' 전투불능', runHero().x, runHero().y - 65, '#ffac96', 20);
     sceneFlow.go('result', false);
-  } else present.label('피격', runHero().x, runHero().y - 55, '#ffac96', 21);
+  }
 }
 export function shoot() {
   runHero().muzzle = 0.09;

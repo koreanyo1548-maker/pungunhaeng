@@ -147,6 +147,8 @@ export function kill(e: Foe, byHyper = false) {
     // the 정예 적: no kill count, combo or loot, a 장비 상자 (systems/elite.ts)
     e.dead = true;
     present.wreck(e, 0.6);
+    // (the 정예 적's blast: the kill blast's 안 B, larger and wider than a common kill; docs/fx-guidelines.md)
+    present.moment('eliteKill', { x: e.x, y: e.y, size: e.face ?? e.size, color: e.color ?? '#ff8f6e', foe: e });
     G.shake = Math.max(G.shake, 8);
     boom(true);
     catchElite(e);

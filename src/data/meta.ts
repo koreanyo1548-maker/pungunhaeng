@@ -1,5 +1,6 @@
 // Meta progression numbers: what is kept between runs. See docs/meta-progression-plan.md.
-// 골드 left at the end of a run is banked and spent on 뽑기 (hero pieces) and hero 레벨업. One piece unlocks a
+// 골드 left at the end of a run is banked and spent in the 상점 (hero pieces, gear, 돌파석; it replaced 뽑기 on
+// 2026-12-09, docs/shop.md), on 한계 돌파 and on gear. One piece unlocks a
 // hero; more raise its 성급 (★1 to ★5), and each 성급 opens ten more levels. 인연 grew by 호감도 (every time an
 // 인연's 의뢰 was followed); 2026-11: disconnected while 인연 are not used (공명 replaced them in play)
 // (docs/combat-stats.md, docs/meta-progression-plan.md, docs/resonance-plan.md).
@@ -32,11 +33,6 @@ export function pieceLevel(pieces: number): number {
 export const starText = (stars: number) => '★'.repeat(stars) + '☆'.repeat(LEVEL_MAX - stars);
 /** ●●○○○ for an 인연's level (0 to 5) */
 export const pipText = (level: number) => '●'.repeat(level) + '○'.repeat(LEVEL_MAX - level);
-
-// ---- 뽑기
-/** Price of one draw and of ten, in banked 골드. */
-export const DRAW_COST = 100,
-  DRAW_TEN_COST = 1000;
 
 // ---- hero levels (provisional numbers; docs/hero-growth.md)
 /** each 성급 opens this many levels: ★1 up to 10, ★5 up to 50 */

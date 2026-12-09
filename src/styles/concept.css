@@ -78,7 +78,7 @@
   line-height: 1;
 }
 /* the screens with ✕ leave room for it at the bottom */
-.game #gacha > .panel,
+.game #shop > .panel,
 .game #settings > .panel {
   padding-top: 24px;
   padding-bottom: 76px;

@@ -84,5 +84,16 @@ export const touches = (x: number, f: Face) => Math.abs(x - runHero().x) < f.bod
 /** `reach`: the 스침 범위 multiplier (systems/hero-effects.ts grazeReach: 묵영's trait, 운무의 gear) widens the hero's
  *  outline for 스침 (2026-12-03 사용자: before, it did nothing in this view) */
 export const brushes = (x: number, f: Face, reach = 1) => Math.abs(x - runHero().x) < f.edge + HERO_OUTLINE * reach;
-/** a 골드 or item whose centre is inside the hero's outline across (the 스침 범위 multipliers do not widen it) */
-export const takes = (x: number) => Math.abs(x - runHero().x) < HERO_OUTLINE;
+/** how far the hero's picture reaches along the field from its line (logical px; 2026-12-09, 사용자: "골드, 아이템 획득
+ *  범위를 그냥 캐릭터 전체 윤곽에 맞는 범위로 확대해줘"). The picture is about 190 px tall on screen (the heroes fill
+ *  89-100% of their frame's height, 114 × sizeScale × WORLD, measured 2026-12-09); above the hero's line the field is
+ *  drawn a little longer than it is (render/perspective.ts), so its top is 86 logical px up and its bottom 94 down. */
+export const HERO_PICTURE = { up: 86, down: 94 };
+/** A 골드 or item whose centre comes inside the hero's whole picture: across its outline (130), along the field its
+ *  height (HERO_PICTURE), during this step (from `prevY` to `y`). The 스침 범위 multipliers do not widen it. Before
+ *  (2026-12-07 to 12-08) it had to cross the hero's thin face slab (±SLAB), so one that touched the picture's top or
+ *  bottom was missed. */
+export const takes = (x: number, prevY = PLAYER_Y, y = PLAYER_Y) =>
+  Math.abs(x - runHero().x) < HERO_OUTLINE &&
+  Math.max(prevY, y) >= PLAYER_Y - HERO_PICTURE.up &&
+  Math.min(prevY, y) <= PLAYER_Y + HERO_PICTURE.down;

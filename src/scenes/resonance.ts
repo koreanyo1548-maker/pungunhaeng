@@ -8,7 +8,6 @@ import { skillImage } from '../core/assets';
 import { BR } from '../data/branches';
 import { SKILLS, SKILL_LEVEL_MAX, SKILL_SLOTS, skillEffect } from '../data/skills';
 import { openChoice } from './choice';
-import { region } from '../systems/stage-info';
 import { learn } from '../systems/abilities';
 import { offerStep, rollChoices } from '../systems/resonance';
 import { done } from '../app/scene-flow';
@@ -18,9 +17,13 @@ export function openResonance() {
   if (!offers.length) return done('resonance');
   openChoice({
     resonance: true,
-    eyebrow: `S${run().stage} ${region().name} · 권능 ${run().resonances + 1}`,
+    // (2026-12-09 연출 점검) no eyebrow line; the slots as pips, filled for each 권능 held
+    eyebrow: '',
     title: '권능',
-    sub: `${run().skills.length} / ${SKILL_SLOTS}`,
+    sub: `<span class="slot-pips" aria-label="권능 칸 ${run().skills.length} / ${SKILL_SLOTS}">${Array.from(
+      { length: SKILL_SLOTS },
+      (_, i) => `<i class="${i < run().skills.length ? 'on' : ''}"></i>`,
+    ).join('')}</span>`,
     cards: offers.map(id => {
       const d = SKILLS[id],
         step = offerStep(id);
@@ -30,7 +33,7 @@ export function openResonance() {
         color: BR[d.br].color,
         tag: step.from ? `Lv ${step.from} → ${step.to}${step.to >= SKILL_LEVEL_MAX ? ' (최고)' : ''}` : '새 권능',
         title: d.name,
-        desc: `${skillEffect(id, step.to)}<br><small>${d.axis} 성장</small>`,
+        desc: skillEffect(id, step.to),
         onPick: () => {
           run().resonances++;
           learn(id);

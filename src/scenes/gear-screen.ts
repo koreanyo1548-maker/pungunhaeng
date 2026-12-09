@@ -60,7 +60,7 @@ export function gearTab(id: HeroId): DetailTab {
       Object.entries(sum)
         .map(([f, v]) => factorText(f as FactorId, v!))
         .join(' · ') || '착용한 장비가 없습니다'
-    }</p></details><div class="equipment-bank">보관함 <b>${profile.gear.length}</b><span>${fmt(profile.coins)}</span></div><div class="equipment-filters" aria-label="장비 부위">${(['all', ...SLOTS] as const).map(s => `<button data-filter="${s}" aria-pressed="${s === filter}">${s === 'all' ? '전체' : SLOT_INFO[s].name}</button>`).join('')}</div><div class="equipment-grid">${list.map(g => tile(g, `data-gear="${g.uid}"`)).join('')}</div>${!list.length ? '<p class="equipment-empty">장비가 없습니다.<br>정예 적 보상이나 뽑기의 장비 상자로 얻을 수 있어요.</p>' : ''}`,
+    }</p></details><div class="equipment-bank">보관함 <b>${profile.gear.length}</b><span>${fmt(profile.coins)}</span></div><div class="equipment-filters" aria-label="장비 부위">${(['all', ...SLOTS] as const).map(s => `<button data-filter="${s}" aria-pressed="${s === filter}">${s === 'all' ? '전체' : SLOT_INFO[s].name}</button>`).join('')}</div><div class="equipment-grid">${list.map(g => tile(g, `data-gear="${g.uid}"`)).join('')}</div>${!list.length ? '<p class="equipment-empty">장비가 없습니다.<br>정예 적 보상이나 상점에서 얻을 수 있어요.</p>' : ''}`,
     bind(root) {
       root.onclick = e => {
         const el = (e.target as HTMLElement).closest<HTMLElement>('[data-filter],[data-gear],[data-slot]');

@@ -101,7 +101,5 @@ export const enchantValue = (f: FactorId) => GRADE_VALUES[f].grades[0];
 /** 골드 for 강화 from +plus to +plus+1 */
 export const plusCost = (grade: number, plus: number) => 50 * (plus + 1) * grade;
 export const ENCHANT_COST = 100;
-/** the 장비 상자 of the 뽑기 screen */
-export const GEAR_BOX_COST = 200;
-/** 등급 odds (★1, ★2, ★3) of a box from the 뽑기 and from a 정예 적 */
+/** 등급 odds (★1, ★2, ★3): a piece of gear in the 상점 (data/shop.ts) and a box from a 정예 적 */
 export const BOX_ODDS = { shop: [0.7, 0.25, 0.05], elite: [0.5, 0.4, 0.1] } as const;

@@ -1,23 +1,15 @@
 // The player's profile: everything kept between runs, in one localStorage entry.
 // A run never reads this directly. It takes a snapshot (metaSnapshot) when it starts, so a run is reproducible
 // from its seed and its snapshot.
-import {
-  HERO_IDS,
-  NPC_IDS,
-  PIECES_MAX,
-  STARTERS,
-  emptyMeta,
-  PLAYABLE_HEROES,
-  levelCap,
-  pieceLevel,
-  playable,
-} from '../data/meta';
-import { BREAKS, BREAK_MAX, STAGE_STARS, STAR_REWARDS, expToNext } from '../data/growth';
+import { HERO_IDS, NPC_IDS, PIECES_MAX, STARTERS, emptyMeta, levelCap, pieceLevel, playable } from '../data/meta';
+import { BREAKS, BREAK_MAX, STAGE_STARS, expToNext } from '../data/growth';
 import type { StoneKind } from '../data/growth';
 import { STAGE_COUNT } from '../data/stages';
 import { GEAR_ITEMS, GRADE_MAX, PLUS_MAX, SLOTS, enchantPool, enchantValue, gearFactors } from '../data/gear';
 import type { Gear, GearItemId, Slot } from '../data/gear';
 import type { FactorId } from '../data/factors';
+import { SHOP_SLOTS, readOffer } from '../data/shop';
+import type { ShopOffer } from '../data/shop';
 import type { HeroId, Meta, NpcId } from '../data/meta';
 
 // Debug only (#debug&roster): every hero is unlocked (one piece each) and every stage is open, the way the game was
@@ -29,7 +21,7 @@ const KEY = 'pungun-profile-v3';
 
 export type Profile = {
   v: 3;
-  /** 골드 kept between runs, spent on 뽑기 */
+  /** 골드 kept between runs, spent in the 상점, on 한계 돌파 and on gear */
   coins: number;
   best: number;
   /** hero pieces: 1 unlocks the hero, more raise its 성급 */
@@ -40,13 +32,12 @@ export type Profile = {
   exp: Record<HeroId, number>;
   /** each hero's 한계 돌파 done, 0 to BREAK_MAX (docs/hero-growth.md) */
   breaks: Record<HeroId, number>;
-  /** 돌파석 held, from stage bosses */
+  /** 돌파석 held (2026-12-09: bought in the 상점; bosses no longer give them) */
   stones: Record<StoneKind, number>;
   /** each stage's stars as bits (data/growth.ts STAGE_STARS: 1 클리어, 2 보스전 무피격, 4 기준 점수) */
   stageStars: number[];
-  /** star rewards given so far (data/growth.ts STAR_REWARDS, in order) */
-  starRewards: number;
-  /** 선택 조각권: a piece of the hero the player picks (the hero screen's 성급 sheet) */
+  /** 선택 조각권: a piece of the hero the player picks (the hero screen's 성급 sheet). 2026-12-09: no longer given
+   *  (they came from star rewards); ones already held can still be used. */
   tickets: number;
   /** 호감도 of each 인연 (it set the 인연's level, 1·3·6·10·15). 2026-11: kept in the save but nothing raises or reads it
    *  while 인연 are not used (공명 replaced them in play; addBond and metaSnapshot's `cards` are disconnected). */
@@ -62,6 +53,9 @@ export type Profile = {
   equipped: Record<HeroId, Partial<Record<Slot, number>>>;
   /** the uid the next piece of gear gets */
   nextUid: number;
+  /** the 상점 (data/shop.ts, systems/shop.ts): its six offers (none before it is first opened) and when the next free
+   *  새로고침 comes (ms since 1970; 0 = now) */
+  shop: { offers: ShopOffer[]; freeAt: number };
 };
 
 const fresh = (): Profile => ({
@@ -74,7 +68,6 @@ const fresh = (): Profile => ({
   breaks: Object.fromEntries(HERO_IDS.map(id => [id, 0])) as Profile['breaks'],
   stones: { low: 0, high: 0 },
   stageStars: Array.from({ length: STAGE_COUNT }, () => 0),
-  starRewards: 0,
   tickets: 0,
   bonds: Object.fromEntries(NPC_IDS.map(id => [id, 0])) as Profile['bonds'],
   stages: ROSTER ? STAGE_COUNT : 1,
@@ -82,6 +75,7 @@ const fresh = (): Profile => ({
   gear: [],
   equipped: Object.fromEntries(HERO_IDS.map(id => [id, {}])) as Profile['equipped'],
   nextUid: 1,
+  shop: { offers: [], freeAt: 0 },
 });
 
 const whole = (n: unknown, max = Number.MAX_SAFE_INTEGER) =>
@@ -104,7 +98,6 @@ export function sanitize(raw: any): Profile {
   }
   p.stones = { low: whole(raw.stones?.low), high: whole(raw.stones?.high) };
   p.stageStars = p.stageStars.map((_, i) => whole(raw.stageStars?.[i], (1 << STAGE_STARS.length) - 1));
-  p.starRewards = whole(raw.starRewards, STAR_REWARDS.length);
   p.tickets = whole(raw.tickets);
   for (const id of NPC_IDS) p.bonds[id] = whole(raw.bonds?.[id]);
   p.stages = Math.max(p.stages, whole(raw.stages, STAGE_COUNT));
@@ -134,6 +127,10 @@ export function sanitize(raw: any): Profile {
       worn.add(uid);
       p.equipped[id][slot] = uid;
     }
+  // the 상점: six offers that fit their slots, or none (it rolls new ones when opened)
+  const offers: (ShopOffer | null)[] = Array.isArray(raw.shop?.offers) ? raw.shop.offers.map(readOffer) : [];
+  if (offers.length === SHOP_SLOTS.length && offers.every(o => o)) p.shop.offers = offers as ShopOffer[];
+  p.shop.freeAt = whole(raw.shop?.freeAt);
   return p;
 }
 
@@ -211,43 +208,18 @@ export function limitBreak(id: HeroId): boolean {
   saveProfile();
   return true;
 }
-/** Adds 돌파석. */
-export function addStones(kind: StoneKind, n: number) {
-  profile.stones[kind] += n;
-}
 /** a stage's three stars (true where earned) */
 export const stageStarsOf = (stage: number) => STAGE_STARS.map((_, i) => !!(profile.stageStars[stage - 1] & (1 << i)));
 /** stars earned over every stage */
 export const totalStars = () => profile.stageStars.reduce((n, bits) => n + popCount(bits), 0);
 const popCount = (bits: number) => STAGE_STARS.filter((_, i) => bits & (1 << i)).length;
-/** the next star reward, or null when all are given */
-export const nextStarReward = () => STAR_REWARDS[profile.starRewards] ?? null;
-/** Marks the stars a run earned on a stage; gives the star rewards now reached (a random hero piece each, or piece
- *  tickets). Returns the stars new this time (indexes) and what the rewards gave. */
+/** Marks the stars a run earned on a stage. Returns the stars new this time (indexes). (2026-12-09: stars no longer
+ *  give hero pieces or 조각권.) */
 export function earnStars(stage: number, earned: boolean[]) {
   const before = profile.stageStars[stage - 1],
     bits = earned.reduce((b, on, i) => (on ? b | (1 << i) : b), before);
   profile.stageStars[stage - 1] = bits;
-  const fresh = STAGE_STARS.map((_, i) => i).filter(i => bits & (1 << i) && !(before & (1 << i)));
-  const gave: { pieces: HeroId[]; tickets: number } = { pieces: [], tickets: 0 };
-  for (let r = nextStarReward(); r && totalStars() >= r.stars; r = nextStarReward()) {
-    for (let i = 0; i < (r.pieces ?? 0); i++) {
-      const id = randomPiece();
-      if (id) gave.pieces.push(id);
-    }
-    profile.tickets += r.tickets ?? 0;
-    gave.tickets += r.tickets ?? 0;
-    profile.starRewards++;
-  }
-  return { fresh, gave };
-}
-/** a piece of a random hero in play not at their last 성급 (as 뽑기 gives; Math.random, outside any run) */
-function randomPiece(): HeroId | null {
-  const open = PLAYABLE_HEROES.filter(id => profile.heroes[id] < PIECES_MAX);
-  if (!open.length) return null;
-  const id = open[Math.floor(Math.random() * open.length)];
-  profile.heroes[id]++;
-  return id;
+  return STAGE_STARS.map((_, i) => i).filter(i => bits & (1 << i) && !(before & (1 << i)));
 }
 /** Uses a 선택 조각권 on a hero: one piece. False when there is none or the hero is at its last 성급. */
 export function useTicket(id: HeroId): boolean {

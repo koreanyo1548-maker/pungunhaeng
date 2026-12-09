@@ -8,7 +8,7 @@ import { clamp } from '../core/math';
 import { BR } from '../data/branches';
 import { SKILLS } from '../data/skills';
 
-type Callout = { name: string; sub: string; color: string; seal: string; age: number; slot: number };
+type Callout = { name: string; sub: string; color: string; age: number; slot: number };
 
 const LIFE = 0.8,
   SLOTS = 2;
@@ -30,25 +30,25 @@ export function skillCallout(s: { id: string }) {
   const slot = freeSlot(false);
   if (slot < 0) return;
   const d = SKILLS[s.id as SkillId];
-  live.push({ name: d.name, sub: '', color: BR[d.br].color, seal: BR[d.br].hanja, age: 0, slot });
+  live.push({ name: d.name, sub: '', color: BR[d.br].color, age: 0, slot });
   lastAt.set(s, G.time);
 }
-/** The run's own moves and items: name, colour and seal character. */
+/** The run's own moves and items: name and colour (a 필살기 has its cut-in instead, render/spectacle.ts). */
 export const ACTION_CALLOUTS = {
-  blast: { name: '필살기', color: '#ffd77a', seal: '必' },
-  hyper: { name: '무아지경', color: '#c5ffff', seal: '無' },
-  magnet: { name: '자석', color: '#8fe3b0', seal: '磁' },
-  double: { name: '점수 두 배', color: '#ffd36e', seal: '倍' },
-  dual: { name: '듀얼샷', color: '#ff9a7a', seal: '雙' },
+  blast: { name: '필살기', color: '#ffd77a' },
+  hyper: { name: '무아지경', color: '#c5ffff' },
+  magnet: { name: '자석', color: '#8fe3b0' },
+  double: { name: '점수 두 배', color: '#ffd36e' },
+  dual: { name: '듀얼샷', color: '#ff9a7a' },
   // the heroes' own 필살기 (data/blasts.ts; 광역 is `blast`)
-  timestop: { name: '타임 스톱', color: '#c9d8ff', seal: '停' },
-  gold: { name: '골드 비', color: '#ffdf87', seal: '錢' },
-  volley: { name: '유도 다발', color: '#8ed6cc', seal: '連' },
+  timestop: { name: '타임 스톱', color: '#c9d8ff' },
+  gold: { name: '골드 비', color: '#ffdf87' },
+  volley: { name: '유도 다발', color: '#8ed6cc' },
 };
 /** 필살기, 무아지경, 자석 or 점수 두 배 went off: always shown (it takes the oldest line when both are busy). */
 export function actionCallout(kind: keyof typeof ACTION_CALLOUTS) {
   const a = ACTION_CALLOUTS[kind];
-  live.push({ name: a.name, sub: '', color: a.color, seal: a.seal, age: 0, slot: freeSlot(true) });
+  live.push({ name: a.name, sub: '', color: a.color, age: 0, slot: freeSlot(true) });
 }
 /** After a skill is enhanced it may announce itself again at once. */
 export function resetCallout(s: object) {
@@ -69,9 +69,9 @@ export function drawCallouts() {
   for (const c of live) {
     const x = clamp(runHero().x, 112, W - 112),
       y = runHero().y - 104 - c.slot * 50,
-      strike = reduced ? 1 : Math.min(1, c.age / 0.09), // slammed down like a seal, then held
-      scale = 1 + (1 - strike) ** 2 * 0.08,
-      alpha = Math.min(1, c.age / 0.05, (LIFE - c.age) / 0.25);
+      strike = reduced ? 1 : Math.min(1, c.age / 0.1), // largest on its first frame, then settled
+      scale = 1 + (1 - strike) ** 3 * 0.5,
+      alpha = Math.min(1, (LIFE - c.age) / 0.25);
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(0);

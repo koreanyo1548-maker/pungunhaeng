@@ -7,7 +7,8 @@ import { artImage, skillImage } from '../core/assets';
 import { $, H, W } from '../core/dom';
 import { fmt } from '../core/math';
 import { BR } from '../data/branches';
-import { DRAW_COST, PLAYABLE_HEROES } from '../data/meta';
+import { PLAYABLE_HEROES } from '../data/meta';
+import { freeIn } from '../systems/shop';
 import { SKILLS } from '../data/skills';
 import { region, stageDistance } from '../systems/stage-info';
 import { CRYSTAL_COLOR, crystalLeft, crystalProgress } from '../systems/crystal';
@@ -34,29 +35,51 @@ export function showBest() {
 /** The bank of 골드 on the title screen. */
 export function showBank() {
   $('bankCoins').textContent = fmt(profile.coins);
-  // the ways in on the title: how far each one has come, and a mark on 뽑기 when a draw can be paid for
+  // the ways in on the title: how far each one has come, and a mark on 상점 when its free 새로고침 is back
   // (2026-11: the 인연 tile is hidden while 인연 are not used; index.html, scenes/cards.ts)
   const heroes = PLAYABLE_HEROES.filter(id => profile.heroes[id] > 0).length,
-    canDraw = profile.coins >= DRAW_COST;
+    wait = freeIn(),
+    free = !wait;
   $('hubHeroes').textContent = `${heroes} / ${PLAYABLE_HEROES.length}`;
-  $('hubDraw').textContent = canDraw ? '뽑기 가능' : `1회 ${DRAW_COST} 골드`;
-  $('hubBadge').classList.toggle('hidden', !canDraw);
-  $('openGacha').classList.toggle('ready', canDraw);
+  $('hubShop').textContent = free ? '무료 새로고침' : `${Math.ceil(wait / 60000)}분 뒤 무료`;
+  $('hubBadge').classList.toggle('hidden', !free);
+  $('openShop').classList.toggle('ready', free);
 }
 export function announce(top: string, title: string, sub: string, color = '#ffe0a0', duration = 2) {
   G.banner = { top, title, sub, color, life: duration, total: duration };
 }
+/** restart a CSS animation class on an element (the HUD's first-frame pops, styles/spectacle.css) */
+function replay(el: HTMLElement, cls: string) {
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+let shownScore = 0,
+  shownHp = -1;
 export function syncHUD() {
+  // (a new run: its transient state starts with heartCache -1, core/run-state.ts)
+  if (G.heartCache === -1) {
+    shownHp = -1;
+    shownScore = run().score;
+  }
+  // a big jump of the score (the boss, a 필살기's kills) pops the number (2026-12-09 연출 점검)
+  if (run().score - shownScore >= 1000) replay($('score'), 'surge');
+  shownScore = run().score;
   $('score').textContent = fmt(run().score);
   $('runCoins').textContent = fmt(run().coins);
   syncItemTimers();
   $('distance').textContent = fmt(run().distance) + ' m';
   if (G.heartCache !== runHero().hp * 10 + runHero().maxHp) {
     G.heartCache = runHero().hp * 10 + runHero().maxHp;
+    // a heart just lost breaks (bursts large and red on its first frame, then greys), and the row shakes
+    const hp = runHero().hp,
+      broke = shownHp > hp && G.mode === 'play';
     $('hearts').innerHTML = Array.from(
       { length: runHero().maxHp },
-      (_, i) => `<span class="${i < runHero().hp ? '' : 'lost'}">♥</span>`,
+      (_, i) => `<span class="${i < hp ? '' : broke && i < shownHp ? 'lost break' : 'lost'}">♥</span>`,
     ).join('');
+    if (broke) replay($('hearts'), 'hit');
+    shownHp = hp;
     $('hearts').setAttribute('aria-label', `남은 체력 ${runHero().hp}`);
   }
   // the stage box: the stage, the way to the next 권능 결정체 (the bar), and the distance left to the boss
@@ -79,16 +102,9 @@ export function syncHUD() {
     $('bossfill').style.width = (100 * Math.max(0, boss.hp)) / boss.maxHp + '%';
     $('bosspercent').textContent = Math.ceil((Math.max(0, boss.hp) / boss.maxHp) * 100) + '%';
     $('bossbar').classList.toggle('exposed', boss.action === 'recover');
-    $('bossState').textContent =
-      boss.action === 'recover'
-        ? '빈틈 · 피해 ×1.6'
-        : boss.action === 'telegraph'
-          ? { fan: '암기 난사 예고', dive: '신법 돌진 예고', lanes: '검진 전개 예고', rockfall: '낙석 예고' }[
-              boss.pattern
-            ]
-          : boss.action === 'attack'
-            ? '공격 중'
-            : '접근 중';
+    // only the opening is written (it is the player's chance); what the boss is about to do is shown on the field,
+    // by its pose, its red glow and the roads (render/boss-ui.ts), not as words on the bar (2026-12-09 연출 점검)
+    $('bossState').textContent = boss.action === 'recover' ? '빈틈 · 피해 ×1.6' : '';
   }
 }
 export function syncQuestHUD() {

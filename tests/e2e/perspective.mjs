@@ -82,6 +82,39 @@ try {
       await g.eval(() => (window.__g.state.hero = 'mukyoung'));
       results.mukyoung = { at150: await g.eval(beside, [150, -4]), at175: await g.eval(beside, [175, -4]) };
       await g.eval(h => (window.__g.state.hero = h), hero);
+      // 골드 is taken anywhere inside the hero's whole picture (2026-12-09: 130 across, 86 up and 94 down the field
+      // from the hero's line), not only as it crosses the hero's line: [dx, dy] from the hero → taken this frame
+      results.reach = await g.eval(() => {
+        const G = window.__g,
+          out = {};
+        for (const [dx, dy] of [
+          [0, -80],
+          [0, 90],
+          [60, -40],
+          [0, -110],
+          [75, 0],
+        ]) {
+          G.enemies.length = 0;
+          G.pickups.length = 0;
+          G.player.target = G.player.x;
+          const coins = G.state.coins;
+          G.pickups.push({
+            kind: 'coin',
+            x: G.player.x + dx,
+            y: G.player.y + dy,
+            r: 12,
+            life: 10,
+            phase: 0,
+            vx: 0,
+            vy: 0,
+            hang: 0,
+          });
+          window.__step(1);
+          out[`${dx},${dy}`] = G.state.coins > coins;
+        }
+        G.pickups.length = 0;
+        return out;
+      });
     }
     // a 골드 dropped mid-field: in the perspective view it lies on the floor and comes with it (A); in the top view it
     // pops up and falls as before
@@ -126,6 +159,11 @@ try {
       coin: 'with the floor',
     },
     `perspective: ${JSON.stringify(results.ref)}`,
+  );
+  assert.deepEqual(
+    results.reach,
+    { '0,-80': true, '0,90': true, '60,-40': true, '0,-110': false, '75,0': false },
+    `perspective, 골드 taken inside the hero's whole picture: ${JSON.stringify(results.reach)}`,
   );
   assert.deepEqual(
     results.mukyoung,

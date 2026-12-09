@@ -10,7 +10,7 @@
 // Scenario D: 권능 결정체: six at the middle of each tier step, one slot of the row due (its own tier), killed → taken at
 //   once → the 권능 choice (also by 무아지경, and in the boss fight), one that gets away is lost; 필살기 count (no charge),
 //   스침 and 근접 처치 counts, the hero's level.
-// Scenario E: 골드와 뽑기 (새 저장, 골드 보관 → 1회·10회 뽑기는 영웅 조각만, 저장 코드, 손상된 저장 복구, 다 모으면 뽑기 불가).
+// Scenario E: 골드와 상점 (새 저장, 골드 보관 → 상점 6칸 구매, 무료·골드 새로고침, 저장 코드, 손상된 저장 복구, 다 모으면 영웅 칸 품절).
 // Scenario F: 영웅 (시작 영웅 2명, 잠긴 영웅은 미리보기만, 조각으로 합류·성급, 레벨업·최대 레벨, 다음 판 반영).
 // Scenario G: 인연 are disconnected (2026-11): no 인연 tile, a 권능 raises no 호감도, the save keeps 호감도.
 import { DEFAULT_BUILD, check, launch, openGame } from '../lib/harness.mjs';
@@ -311,18 +311,20 @@ async function scenarioA(browser, stage, seed) {
     got.join() === wantScenes.join(),
     `scene sequence\n       want ${wantScenes.join(' → ')}\n       got  ${got.join(' → ')}`,
   );
-  // the result: the score, the 골드 with the boss bonus (no 정도 or 사도 bonus any more; 골드 is 골드 since #90)
+  // the result (2026-12-09): one score and one 골드 total, the boss bonus in it, no bonus rows; the totals count up,
+  // so read them once they have landed
+  await g.seconds(3);
   const result = await g.eval(() => ({
-    score: document.getElementById('scoreRows').textContent,
-    coins: document.getElementById('coinRows').textContent,
+    text: document.getElementById('result').textContent,
+    gold: Number(document.getElementById('bankedCoins').textContent.replace(/,/g, '')),
+    coin: document.getElementById('resultCoinIcon').src,
   }));
   check(
     f,
-    /기본 점수/.test(result.score) &&
-      !/정도|사도/.test(result.score + result.coins) &&
-      /획득 골드/.test(result.coins) &&
-      /보스 처치\+300/.test(result.coins),
-    `the result shows the score and 골드 with their bonuses (${JSON.stringify(result)})`,
+    result.gold >= 300 &&
+      /^data:|^blob:|\.(webp|png)/.test(result.coin) &&
+      !/정도|사도|기본 점수|보스 처치|기준 점수 달성/.test(result.text),
+    `the result shows one 골드 total with its coin, the boss bonus in it, no bonus rows (${JSON.stringify({ gold: result.gold })})`,
   );
   check(f, g.errors.length === 0, 'no page errors: ' + g.errors.join(' | '));
   log.push(`S${stage + 1}: ${title}, ${s.hero}, skills ${s.skills}`);
@@ -977,74 +979,118 @@ async function scenarioE(browser, seed) {
   await waitForDeath(g);
   const left = await g.state(() => window.__g.state.coins);
   p = await P();
-  const settleText = await g.eval(
-    () => document.getElementById('scoreRows').textContent + ' | ' + document.getElementById('coinRows').textContent,
-  );
+  await g.seconds(2);
+  const settleText = await g.eval(() => document.getElementById('bankedCoins').textContent);
   check(
     f,
-    p.coins === left && left >= 700 && !/정도|사도/.test(settleText),
-    `골드 left at the end is banked (${left} → bank ${p.coins}; ${settleText})`,
+    p.coins === left && left >= 700 && settleText === left.toLocaleString('ko-KR'),
+    `골드 left at the end is banked and shown (${left} → bank ${p.coins}; shown ${settleText})`,
   );
-  // 뽑기 from the lobby: one draw, then ten
+  // 상점 from the lobby (2026-12-09, it replaced 뽑기): six offers, 영웅 조각 ×2 (two heroes), 장비 ×2, 돌파석 하급 · 상급
   await g.eval(() => document.getElementById('retry').click());
   await g.step(2);
-  await g.eval(() => document.getElementById('openGacha').click());
-  const tenOff = await g.eval(() => document.getElementById('drawTen').disabled);
-  check(f, tenOff === p.coins < 1000, `10회 is disabled below 1,000냥 (${p.coins})`);
-  await g.eval(() => document.getElementById('drawOne').click());
-  let q = await P();
-  let shown = await g.page.$$eval('#gachaResults .tile', els => els.map(e => e.textContent));
+  await g.eval(() => window.__g.loadProfile({ ...window.__g.profile, coins: 5000, shop: { offers: [], freeAt: 0 } }));
+  await g.eval(() => document.getElementById('openShop').click());
+  const shopView = () =>
+    g.eval(() => ({
+      tiles: [...document.querySelectorAll('#shopGrid .shop-offer')].length,
+      offers: window.__g.profile.shop.offers,
+      buttons: [...document.querySelectorAll('#shopGrid [data-buy]')].map(b => [b.disabled, b.textContent]),
+      stamps: document.querySelectorAll('#shopGrid .shop-stamp').length,
+      refresh: document.getElementById('shopRefresh').textContent,
+      refreshOff: document.getElementById('shopRefresh').disabled,
+      msg: document.getElementById('shopMsg').textContent,
+      freeAt: window.__g.profile.shop.freeAt,
+    }));
+  let shop = await shopView();
   check(
     f,
-    q.coins === p.coins - 100 && sum(q.heroes) === 2 && shown.length === 1,
-    `1회: 100냥 for one piece (${p.coins} → ${q.coins}, shown ${shown})`,
+    shop.tiles === 6 &&
+      shop.offers.map(o => o.kind).join() === 'hero,hero,gear,gear,stone,stone' &&
+      shop.offers[0].hero !== shop.offers[1].hero &&
+      shop.offers[4].stone === 'low' &&
+      shop.offers[5].stone === 'high' &&
+      shop.offers.every(o => !o.sold) &&
+      shop.refresh === '무료 새로고침',
+    `the 상점: six offers, the free 새로고침 ready (${JSON.stringify(shop)})`,
   );
-  await g.eval(() => window.__g.loadProfile({ ...window.__g.profile, coins: 1050 }));
-  // the screen reads the bank when it opens
-  await g.eval(() => document.getElementById('gachaClose').click());
-  await g.eval(() => document.getElementById('openGacha').click());
-  await g.eval(() => document.getElementById('drawTen').click());
+  // buying every offer: each costs its price once and gives what it shows
   p = await P();
-  shown = await g.page.$$eval('#gachaResults .tile', els => els.map(e => e.textContent));
+  const gearPrice = [200, 600, 1500],
+    cost = 150 * 2 + gearPrice[shop.offers[2].grade - 1] + gearPrice[shop.offers[3].grade - 1] + 300 + 800;
+  for (let i = 0; i < 6; i++) await g.eval(i => document.querySelector(`[data-buy="${i}"]`).click(), i);
+  let q = await P();
+  shop = await shopView();
   check(
     f,
-    p.coins === 50 && sum(p.heroes) === 12 && shown.length === 10,
-    `10회: 1,000냥 for ten hero pieces (bank ${p.coins}, pieces ${sum(p.heroes)}, shown ${shown.length})`,
+    q.coins === p.coins - cost &&
+      sum(q.heroes) === sum(p.heroes) + 2 &&
+      q.gear.length === p.gear.length + 2 &&
+      q.stones.low === p.stones.low + 3 &&
+      q.stones.high === p.stones.high + 2,
+    `buying all six: ${cost} 골드 for 2 pieces, 2 gear, 하급 3 · 상급 2 (${p.coins} → ${q.coins})`,
   );
   check(
     f,
-    // (2026-11-30: the piece count reads "조각 2/3" in the result layer)
-    shown.every(t => /새 영웅 합류|달성|조각 \+1/.test(t) && /조각 \d+/.test(t)),
-    `each result says what it did (${shown.join(' | ')})`,
+    shop.offers.every(o => o.sold) &&
+      shop.stamps === 6 &&
+      shop.buttons.every(([off, t]) => off && t === '구매 완료') &&
+      /상급 돌파석 \+2/.test(shop.msg),
+    `bought offers are stamped and off; the line says what came (${JSON.stringify(shop.buttons)}, ${shop.msg})`,
   );
-  const off = await g.eval(() => [
-    document.getElementById('drawOne').disabled,
-    document.getElementById('drawTen').disabled,
+  // 새로고침: free once, then 100 골드 until the hour is up
+  const now = await g.eval(() => Date.now());
+  await g.eval(() => document.getElementById('shopRefresh').click());
+  q = await P();
+  shop = await shopView();
+  check(
+    f,
+    q.coins === p.coins - cost &&
+      shop.offers.every(o => !o.sold) &&
+      shop.freeAt >= now + 3590000 &&
+      /100/.test(shop.refresh),
+    `the free 새로고침: new offers, the next free one in an hour (${shop.freeAt - now} ms, ${shop.refresh})`,
+  );
+  await g.eval(() => document.getElementById('shopRefresh').click());
+  check(f, (await P()).coins === q.coins - 100, `a second 새로고침 costs 100 골드 (${q.coins} → ${(await P()).coins})`);
+  await g.eval(() => document.getElementById('shopClose').click());
+  const hubWait = await g.eval(() => [
+    document.getElementById('hubShop').textContent,
+    document.getElementById('hubBadge').classList.contains('hidden'),
   ]);
-  check(f, off.join() === 'true,true', 'draws are disabled when the bank is short');
-  // what came out is shown over the screen, with 한 번 더 off when the bank is short; 확인 closes it
-  const layer = await g.eval(() => ({
-    open: !document.getElementById('gachaShow').classList.contains('hidden'),
-    title: document.getElementById('gachaShowTitle').textContent,
-    again: document.getElementById('gachaAgain').disabled,
-  }));
-  await g.eval(() => document.getElementById('gachaOk').click());
-  const closed = await g.eval(() => document.getElementById('gachaShow').classList.contains('hidden'));
+  check(f, /분 뒤 무료/.test(hubWait[0]) && hubWait[1], `the hub shows the wait, no mark (${hubWait})`);
+  // short of 골드: offers and 새로고침 are off; when the hour is up the free one is back
+  await g.eval(() => window.__g.loadProfile({ ...window.__g.profile, coins: 50 }));
+  await g.eval(() => document.getElementById('openShop').click());
+  shop = await shopView();
+  check(f, shop.refreshOff && shop.buttons.every(([off]) => off), 'short of 골드: offers and 새로고침 are off');
+  await g.eval(() => document.getElementById('shopClose').click());
+  await g.eval(() =>
+    window.__g.loadProfile({ ...window.__g.profile, shop: { ...window.__g.profile.shop, freeAt: Date.now() - 1 } }),
+  );
+  await g.eval(() => document.getElementById('openShop').click());
+  shop = await shopView();
   check(
     f,
-    layer.open && layer.title === '영웅 뽑기 10회' && layer.again && closed,
-    `results over the screen, 한 번 더 off, 확인 closes (${JSON.stringify(layer)}, closed ${closed})`,
+    !shop.refreshOff && shop.refresh === '무료 새로고침',
+    `an hour later the free 새로고침 is back (${shop.refresh})`,
   );
-  const heroShare = sum(p.heroes) - 1;
-  // the bank and the hub follow
-  await g.eval(() => document.getElementById('gachaClose').click());
+  await g.eval(() => document.getElementById('shopClose').click());
   const hub = await g.eval(() => [
     document.getElementById('hubHeroes').textContent,
     document.getElementById('openCards').classList.contains('hidden'),
+    document.getElementById('hubShop').textContent,
+    document.getElementById('hubBadge').classList.contains('hidden'),
   ]);
-  check(f, /\/ 4/.test(hub[0]) && hub[1], `the title shows the new counts, no 인연 tile (${hub})`);
-  // save code: export, wipe, import
-  await g.eval(() => document.getElementById('openGacha').click());
+  check(
+    f,
+    /\/ 4/.test(hub[0]) && hub[1] && hub[2] === '무료 새로고침' && !hub[3],
+    `the title shows the counts, no 인연 tile, the free 새로고침 marked (${hub})`,
+  );
+  const heroShare = sum((await P()).heroes) - 1;
+  // save code (설정): export, wipe, import
+  p = await P();
+  await g.eval(() => document.getElementById('openSettings').click());
   const code = await g.eval(() => document.getElementById('saveCode').value);
   check(f, code.startsWith('PUNGUN3:'), 'save code has the new prefix');
   await g.eval(() => window.__g.loadProfile({}));
@@ -1053,13 +1099,13 @@ async function scenarioE(browser, seed) {
     document.getElementById('saveCode').value = code;
     document.getElementById('saveLoad').click();
   }, code);
-  check(f, JSON.stringify(await P()) === JSON.stringify(p), 'save code restores the profile');
+  check(f, JSON.stringify(await P()) === JSON.stringify(p), 'save code restores the profile (with the 상점)');
   await g.eval(() => {
     document.getElementById('saveCode').value = 'not a save code';
     document.getElementById('saveLoad').click();
   });
   check(f, JSON.stringify(await P()) === JSON.stringify(p), 'a wrong code changes nothing');
-  await g.eval(() => document.getElementById('gachaClose').click());
+  await g.eval(() => document.getElementById('settingsBack').click());
   // repair: pieces capped at 15, the starters keep their first piece, junk becomes 0
   await g.eval(() =>
     window.__g.loadProfile({
@@ -1088,22 +1134,33 @@ async function scenarioE(browser, seed) {
   );
   await g.eval(() => window.__g.loadProfile({ stages: 40 }));
   check(f, (await P()).stages === 6, 'stages opened are capped at 6');
-  // when everything is at its last level nothing more can be drawn
+  // when every hero is at their last 성급 the hero slots are empty; a damaged 상점 rolls new offers
   await g.eval(() =>
     window.__g.loadProfile({
       coins: 5000,
       heroes: Object.fromEntries(Object.keys(window.__g.profile.heroes).map(id => [id, 15])),
+      shop: { offers: [{ kind: 'hero', hero: 'nobody' }], freeAt: 'x' },
     }),
   );
-  await g.eval(() => document.getElementById('openGacha').click());
-  check(f, await g.eval(() => document.getElementById('drawOne').disabled), 'a full collection cannot draw');
-  await g.eval(() => document.getElementById('gachaClose').click());
+  await g.eval(() => document.getElementById('openShop').click());
+  shop = await shopView();
+  check(
+    f,
+    shop.offers.length === 6 &&
+      shop.offers[0].kind === 'empty' &&
+      shop.offers[1].kind === 'empty' &&
+      shop.buttons[0][0] &&
+      !shop.buttons[2][0] &&
+      shop.freeAt === 0,
+    `a full collection: hero slots empty, the rest for sale (${JSON.stringify(shop.offers.map(o => o.kind))})`,
+  );
+  await g.eval(() => document.getElementById('shopClose').click());
   check(f, g.errors.length === 0, 'no page errors: ' + g.errors.join(' | '));
   await g.page.close();
-  return { name: `E seed ${seed}`, failures: f, log: [`bank ${left} → 1회 + 10회 → hero pieces ${heroShare} of 11`] };
+  return { name: `E seed ${seed}`, failures: f, log: [`bank ${left} → 상점 → hero pieces ${heroShare}`] };
 }
 
-// Scenario F: heroes. Two starters; the others are locked until 뽑기 gives a piece; more pieces raise 성급,
+// Scenario F: heroes. Two starters; the others are locked until a piece is bought in the 상점; more pieces raise 성급,
 // which the next run reads (trait text and snapshot).
 async function scenarioF(browser, seed) {
   const f = [];
@@ -1213,7 +1270,7 @@ async function scenarioF(browser, seed) {
   );
   if ((await g.mode()) === 'choice') await g.act(0);
   await g.step(2);
-  // a piece of 홍련 and pieces of 풍운객 arrive mid-run (as from 뽑기): this run keeps its snapshot
+  // a piece of 홍련 and pieces of 풍운객 arrive mid-run (as from the 상점): this run keeps its snapshot
   await g.eval(() => window.__g.loadProfile({ ...window.__g.profile, heroes: { pungun: 6, hongryeon: 1 } }));
   check(f, (await g.state(() => window.__g.state.meta.heroes.pungun)) === 0, 'the run keeps the 성급 it started with');
   await g.eval(() => {

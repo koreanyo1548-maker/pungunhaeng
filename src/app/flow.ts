@@ -1,6 +1,9 @@
+import { heroPictures } from '../core/assets';
+import { playResult } from '../ui/result-fx';
 import { clearEffects } from '../fx/runner';
 import { run } from '../core/run';
 import { resetFx } from '../render/fx-state';
+import { resetSpectacle } from '../render/spectacle';
 import { lobbyStage, lobbyStageOpen, showLobby } from '../ui/lobby';
 import { createRunState, createPlayer, createRunTransient } from '../core/run-state';
 import { clearSkillAnimations } from '../render/skill-animation';
@@ -9,10 +12,10 @@ import { clearCrystalFlights } from '../render/crystal-art';
 import { go } from './scene-flow';
 import { seedRun } from '../core/rng';
 import { G } from '../core/context';
-import { metaSnapshot, openNextStage, profile, saveProfile } from '../core/profile';
+import { heroLevelCap, heroOwned, metaSnapshot, openNextStage, profile, saveProfile } from '../core/profile';
 import { chime, initAudio, tone } from '../core/audio';
 import { $, PLAYER_Y, W } from '../core/dom';
-import { clamp, fmt, josa } from '../core/math';
+import { clamp, fmt } from '../core/math';
 import { settle } from '../data/meta';
 import { STAGES, STAGE_COUNT } from '../data/stages';
 import { BASELINE, tierHealth } from '../data/baseline';
@@ -21,9 +24,10 @@ import { runSummary } from '../scenes/result';
 import { VICTORY_SCORE, runBonus } from '../systems/score';
 import { factor } from '../systems/factors';
 import { openBox } from '../systems/gear';
-import { gearFactors, gearName } from '../data/gear';
+import { GEAR_ITEMS, gearFactors } from '../data/gear';
 import { factorText } from '../data/factors';
-import { gearBoxPicture, gearPicture } from '../render/gear-art';
+import { GRADE_COLORS, gearBoxPicture, gearPicture } from '../render/gear-art';
+import { pickupPicture } from '../core/pickup-art';
 import { announce, showBank, showBest, syncHUD } from '../ui/hud';
 import { clearPfx } from '../render/pfx';
 import { prepareGlows } from '../render/glows';
@@ -43,7 +47,6 @@ import { region } from '../systems/stage-info';
 import { HEROES } from '../data/heroes';
 import { settleGrowth } from '../systems/hero-growth';
 import type { RunGrowth } from '../systems/hero-growth';
-import { STONE_NAMES } from '../data/growth';
 
 export function start() {
   if (!G.loaded || !lobbyStageOpen()) return;
@@ -56,6 +59,7 @@ export function start() {
   G.keys.clear();
   Object.assign(G, createRunTransient());
   resetFx();
+  resetSpectacle();
   clearEffects();
   clearPfx();
   clearSkillAnimations();
@@ -106,11 +110,11 @@ export function end(victory = false) {
   run().score = Math.round(run().score) + distanceBonus;
   const record = run().score > profile.best;
   if (record) profile.best = Math.floor(run().score);
-  const kept = settle(run().coins, false, b.coinBonus),
-    banked = settle(run().coins, victory, b.coinBonus),
-    pct = (v: number) => Math.round(v * 100) + '%';
+  const banked = settle(run().coins, victory, b.coinBonus);
   // 영웅 성장 (docs/hero-growth.md): experience from the score, 돌파석 from the boss, the stage's stars (before the next
   // stage opens, so a first clear is known)
+  // (the hero's level and experience before the run's experience, for the result's bar, ui/result-fx.ts)
+  const before = { level: profile.levels[run().hero] ?? 1, exp: profile.exp[run().hero] ?? 0 };
   const growth = settleGrowth({
     hero: run().hero,
     stage: run().stage,
@@ -122,33 +126,46 @@ export function end(victory = false) {
   if (victory) openNextStage(run().stage);
   profile.coins += banked;
   saveProfile();
-  // the result (docs/meta-progression-plan.md): the title, the score and the 골드 banked, each with its bonuses
+  // the result (docs/meta-progression-plan.md): the title, the score and the 골드 banked (their bonuses are in them)
   const row = (label: string, value: string) => `<div class="result-row"><span>${label}</span><b>${value}</b></div>`;
-  const left = run().coins,
-    fromTier = kept - left;
+  // (2026-12-09 연출 점검) the hero's illustration, the title landing large, the stage's stars stamped one by one, the
+  // score counting up; the rows that only repeat the total are hidden (styles/spectacle.css)
+  $('result').classList.toggle('win', victory);
+  ($('resultHero') as HTMLImageElement).src = heroPictures[run().hero] ?? '';
   $('resultTitle').textContent = victory ? '승리' : '전투 종료';
+  $('resultStars').innerHTML = growth.stars
+    .map((on, i) => `<i class="${on ? 'on' : ''}${growth.fresh.includes(i) ? ' new' : ''}" style="--i:${i}">★</i>`)
+    .join('');
   $('newRecord').classList.toggle('hidden', !record);
-  $('scoreRows').innerHTML =
-    row('기본 점수', fmt(run().baseScore)) + (distanceBonus ? row('거리 점수 보너스', '+' + fmt(distanceBonus)) : '');
-  $('finalScore').textContent = fmt(run().score);
-  $('coinRows').innerHTML =
-    row('획득 골드', fmt(left)) +
-    (b.tier ? row(`기준 점수 달성 +${pct(b.tier)}`, `+${fmt(fromTier)}`) : '') +
-    (banked > kept ? row('보스 처치', `+${fmt(banked - kept)}`) : '');
-  $('bankedCoins').textContent = fmt(banked);
+  // (2026-12-09 사용자) one total each: the score's and the 골드's bonuses are already in them, not listed
+  ($('resultCoinIcon') as HTMLImageElement).src = pickupPicture('coin');
+  playResult({
+    score: run().score,
+    gold: banked,
+    record,
+    hero: {
+      name: HEROES[run().hero].name,
+      gained: heroOwned(run().hero) ? growth.exp : 0,
+      from: before,
+      to: { level: profile.levels[run().hero] ?? 1, exp: profile.exp[run().hero] ?? 0 },
+    },
+    cap: heroLevelCap(run().hero),
+  });
   $('growthRows').innerHTML = growthRows(growth, row);
   // the 장비 상자 won from the 정예 적 open now (kept even when the run is lost)
   const won = Array.from({ length: run().elite?.boxes ?? 0 }, () => openBox('elite'));
   $('gearSection').classList.toggle('hidden', !won.length);
   ($('gearBoxIcon') as HTMLImageElement).src = gearBoxPicture();
+  // each piece: its picture in its grade's frame, its stars, its name and every factor it gives (ui/result-fx.ts lands
+  // them one by one)
   $('gearRows').innerHTML = won
     .map(
-      g =>
-        `<div class="result-gear-item"><img alt="" src="${gearPicture(g.item, g.grade)}" draggable="false"><span><b>${gearName(g)}</b><em>${gearFactors(
+      (g, i) =>
+        `<div class="result-gear-item" style="--grade:${GRADE_COLORS[g.grade - 1]};--i:${i}"><span class="gear-art"><img alt="" src="${gearPicture(g.item, g.grade)}" draggable="false"></span><div><span class="gear-stars" aria-label="${g.grade}성">${'★'.repeat(g.grade)}</span><b>${GEAR_ITEMS[g.item].name}</b><ul>${gearFactors(
           g,
         )
-          .map(f => factorText(f.factor, f.value))
-          .join(' · ')}</em></span></div>`,
+          .map(f => `<li>${factorText(f.factor, f.value)}</li>`)
+          .join('')}</ul></div></div>`,
     )
     .join('');
   $('resultSummary').innerHTML = runSummary();
@@ -165,11 +182,11 @@ export function end(victory = false) {
 function growthRows(g: RunGrowth, row: (label: string, value: string) => string) {
   const stars = g.stars.map((on, i) => (on ? `<i class="${g.fresh.includes(i) ? 'new' : ''}">★</i>` : '☆')).join('');
   return (
-    row('경험치', `+${fmt(g.exp)}${g.levels.to > g.levels.from ? ` · Lv ${g.levels.from}→${g.levels.to}` : ''}`) +
-    (g.stones ? row(STONE_NAMES[g.stones.kind], '+' + g.stones.n) : '') +
-    row(`S${run().stage} 별`, `<span class="stars">${stars}</span>`) +
-    g.pieces.map(id => row('별 보상', `${HEROES[id].name} 조각 +1`)).join('') +
-    (g.tickets ? row('별 보상', `조각권 +${g.tickets}`) : '')
+    row(
+      '경험치',
+      `+${fmt(g.exp)}${g.levels.to > g.levels.from ? ` · Lv ${g.levels.from}→${g.levels.to}` : ''}`,
+    ).replace('result-row', 'result-row exp-row') +
+    row(`S${run().stage} 별`, `<span class="stars">${stars}</span>`).replace('result-row', 'result-row stars-row')
   );
 }
 export function home() {
@@ -187,7 +204,7 @@ export function beginStage() {
   const r = region();
   // the looping glows behind 죽창 and 운석 are rendered to frames once (render/glows.ts)
   prepareGlows();
-  announce('S' + run().stage + ' · ' + r.name, josa(r.boss, '을', '를') + ' 찾아서', r.hint, r.color, 2.4);
+  announce('STAGE ' + run().stage, r.name, '', r.color, 2);
   chime();
   syncHUD();
 }

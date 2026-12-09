@@ -13,9 +13,10 @@ import './styles/encounter.css';
 import './styles/concept.css';
 import './styles/lobby-art.css';
 import './styles/hero-screen.css';
+import './styles/spectacle.css';
 import './ui/settings';
 import './ui/input';
-import './scenes/gacha';
+import './scenes/shop';
 import './scenes/roster';
 // (scenes/cards.ts, the 인연 screen, is not loaded while 인연 are not used: 2026-11, 공명 replaced them)
 import './debug/debug';

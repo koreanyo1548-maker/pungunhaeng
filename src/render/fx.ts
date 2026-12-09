@@ -18,6 +18,7 @@ import { drawPfx, pfx, ramp, updatePfx } from './pfx';
 import { atReach, atWorld, perspectiveOn, worldVerticalBand, worldVerticalLine } from './perspective';
 import { BOSS_LOOK } from '../core/view';
 import { updateCallouts } from './callout';
+import { updateSpectacle } from './spectacle';
 
 export function burst(x: number, y: number, color: string, n = 12, force = 150) {
   for (let i = 0; i < n; i++) {
@@ -49,6 +50,7 @@ export function effects(dt: number) {
   updateSkillAnimations(dt);
   updateCrystalFlights(dt);
   updateCallouts(dt);
+  updateSpectacle(dt);
   updatePaintedFX(dt);
   updateContactFX(dt);
   updatePfx(dt);
@@ -227,52 +229,6 @@ export function drawBossSeal(e: Boss) {
     ctx.stroke();
     ctx.restore();
   }
-  ctx.restore();
-}
-export function drawBossIntro() {
-  if (!FX.bossIntro) return;
-  const b = FX.bossIntro,
-    age = b.total - b.life,
-    fade = Math.min(1, age * 5, b.life * 4),
-    arrive = 1 - (1 - clamp(age / 0.35, 0, 1)) ** 3;
-  ctx.save();
-  ctx.globalAlpha = fade;
-  ctx.fillStyle = '#051711b8';
-  ctx.fillRect(0, 0, W, H);
-  ctx.save();
-  ctx.translate((1 - arrive) * 120, 0);
-  ctx.fillStyle = '#102822ed';
-  ctx.beginPath();
-  ctx.moveTo(0, 235);
-  ctx.lineTo(W, 190);
-  ctx.lineTo(W, 440);
-  ctx.lineTo(0, 485);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = b.color;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(0, 235);
-  ctx.lineTo(W, 190);
-  ctx.moveTo(0, 485);
-  ctx.lineTo(W, 440);
-  ctx.stroke();
-  ctx.globalAlpha = fade * 0.9;
-  drawActor(b.type, 355, 332, 250, 1);
-  ctx.globalAlpha = fade;
-  ctx.fillStyle = '#071d17b5';
-  ctx.fillRect(15, 273, 240, 123);
-  ctx.textAlign = 'left';
-  ctx.fillStyle = b.color;
-  ctx.font = 'bold 12px Arial';
-  ctx.fillText('강적 출현', 30, 300);
-  ctx.font = '900 32px Batang,serif';
-  ctx.fillStyle = '#fff0c9';
-  ctx.fillText(b.name, 30, 346);
-  ctx.font = '12px Arial';
-  ctx.fillStyle = '#d4dbcb';
-  ctx.fillText('기세를 읽고, 빈틈을 베어라', 30, 378);
-  ctx.restore();
   ctx.restore();
 }
 export function drawFinisher() {

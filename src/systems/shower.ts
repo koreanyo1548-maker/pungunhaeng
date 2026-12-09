@@ -27,7 +27,7 @@ function start(step: number) {
   run().showerSteps.push(step);
   const c = BASELINE.shower;
   run().shower = { marked: 0, next: 0, left: (c.resumeWith - 1) * c.gap + BASELINE.meteor.warn };
-  present.announce('流星雨', '운석 소나기', '떨어질 자리를 보고 피하라', '#ff8a5c', 1.4);
+  present.announce('', '운석 소나기', '', '#ff8a5c', 1.3);
 }
 
 /** Whether the step `step` ending now brings a shower (and has not had one). */

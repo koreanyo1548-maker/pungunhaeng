@@ -27,12 +27,25 @@ const BLAST = ramp('#7fe6cf'),
 export function shotPower() {
   return heroAttack() * (1 + attackBonus());
 }
+/** each 필살기's colour on its cut-in */
+const BLAST_COLORS: Record<BlastKind, string> = {
+  clear: '#ffd77a',
+  timestop: '#c9d8ff',
+  gold: '#ffdf87',
+  volley: '#8ed6cc',
+};
 /** 필살기 (data/blasts.ts): the hero's own; one less to use. */
 export function blast() {
   if (G.mode !== 'play' || run().bombs <= 0 || ['clear', 'warning'].includes(run().phase)) return;
   run().bombs--;
   const kind: BlastKind = HEROES[activeHeroId()].blast ?? 'clear';
-  present.actionCallout(kind === 'clear' ? 'blast' : kind);
+  // the hero's cut-in carries the 필살기's name (render/spectacle.ts): no label over the hero, no toast
+  present.cutin({
+    hero: activeHeroId(),
+    name: BLASTS[kind].name,
+    heroName: HEROES[activeHeroId()].name,
+    color: BLAST_COLORS[kind],
+  });
   if (kind === 'clear') clearBlast();
   else if (kind === 'timestop') {
     run().timeStop = TIME_STOP_SECONDS;
@@ -50,7 +63,6 @@ export function blast() {
     tone(660, 0.2, 'triangle', 0.1, 990);
   }
   if (kind !== 'clear') emit('blast', { killed: 0 });
-  present.notify(BLASTS[kind].name, 0.8);
   present.syncHUD();
 }
 /** 광역: every enemy and 운석 on screen is gone, the boss takes a big hit, 1.5 s of invulnerability */
@@ -62,7 +74,8 @@ function clearBlast() {
   run().blasting = false;
   const killed = run().kills - before;
   if (killed > 0) {
-    present.label(killed + '명 처치 · ' + run().combo + '연속', 240, 280, BR.gi.color, 20, 0.75);
+    // (after the cut-in has gone, render/spectacle.ts)
+    present.label(killed + '명 처치', 240, 300, BR.gi.color, 24, 0.95);
   }
   emit('blast', { killed });
   present.skillBurst('blast', runHero().x, runHero().y - 40, 460, 0.85, '#7fe6cf');

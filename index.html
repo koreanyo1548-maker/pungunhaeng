@@ -92,8 +92,8 @@
               >
                 <span class="hub-icon"><img id="hubCardIcon" alt="" /></span><b>인연</b
                 ><small id="hubCards"></small></button
-              ><button class="hub-tile" id="openGacha">
-                <span class="hub-icon"><img id="hubDrawIcon" alt="" /></span><b>뽑기</b><small id="hubDraw"></small
+              ><button class="hub-tile" id="openShop">
+                <span class="hub-icon"><img id="hubShopIcon" alt="" /></span><b>상점</b><small id="hubShop"></small
                 ><i class="hub-badge hidden" id="hubBadge" aria-hidden="true"></i>
               </button>
             </div>
@@ -111,24 +111,31 @@
         </div>
         <div class="overlay modal hidden" id="result">
           <div class="panel">
+            <div class="result-hero" aria-hidden="true"><img id="resultHero" alt="" draggable="false" /></div>
             <h2 id="resultTitle">전투 종료</h2>
-            <p class="record hidden" id="newRecord">새로운 최고 기록!</p>
-            <div class="result-section">
+            <div class="result-stars" id="resultStars" aria-hidden="true"></div>
+            <div class="result-section result-score">
               <h4>점수</h4>
-              <div id="scoreRows"></div>
               <div class="result-total"><span>최종 점수</span><strong id="finalScore">0</strong></div>
+              <p class="record hidden" id="newRecord" aria-label="새로운 최고 기록">NEW RECORD</p>
             </div>
-            <div class="result-section">
-              <h4>획득 골드</h4>
-              <div id="coinRows"></div>
-              <div class="result-total"><span>보관</span><strong class="coin" id="bankedCoins">0</strong></div>
+            <div class="result-level" id="resultLevel">
+              <div class="result-level-head">
+                <b id="resultLv">Lv 1</b><span id="resultHeroName"></span><em id="resultExpGain"></em>
+              </div>
+              <i class="result-exp"><b id="resultExpFill"></b></i>
+              <span class="result-lvup" id="resultLvUp" aria-hidden="true">LEVEL UP!</span>
+            </div>
+            <div class="result-section result-gold">
+              <img class="result-coin" id="resultCoinIcon" alt="" draggable="false" /><span>획득 골드</span
+              ><strong class="coin" id="bankedCoins">0</strong>
             </div>
             <div class="result-section" id="growthSection">
               <h4>성장</h4>
               <div id="growthRows"></div>
             </div>
             <div class="result-section hidden" id="gearSection">
-              <h4><img class="result-box-icon" id="gearBoxIcon" alt="" draggable="false" />장비 상자</h4>
+              <h4><img class="result-box-icon" id="gearBoxIcon" alt="" draggable="false" />획득 장비</h4>
               <div class="result-gear" id="gearRows"></div>
             </div>
             <div class="summary" id="resultSummary"></div>
@@ -143,41 +150,19 @@
             <div class="cards" id="choiceCards"></div>
           </div>
         </div>
-        <div class="overlay modal hidden" id="gacha">
-          <div class="panel training-panel gacha-panel">
-            <header class="gacha-head">
-              <h2>뽑기</h2>
-              <span class="coin-chip gacha-bank" id="gachaBank"></span>
+        <div class="overlay modal hidden" id="shop">
+          <div class="panel training-panel shop-panel">
+            <header class="shop-head">
+              <h2>상점</h2>
+              <span class="coin-chip shop-bank" id="shopBank"></span>
             </header>
-            <section class="gacha-kind" aria-labelledby="gachaHeroTitle">
-              <h3 id="gachaHeroTitle">영웅 뽑기</h3>
-              <p id="gachaHeroNote"></p>
-              <div class="gacha-buttons">
-                <button class="primary" id="drawOne"></button><button class="primary" id="drawTen"></button>
-              </div>
-            </section>
-            <section class="gacha-kind" aria-labelledby="gachaGearTitle">
-              <h3 id="gachaGearTitle">장비 상자</h3>
-              <p id="gachaGearNote"></p>
-              <div class="gacha-buttons">
-                <button class="primary" id="boxOne"></button><button class="primary" id="boxTen"></button>
-              </div>
-            </section>
-            <div
-              class="gacha-show hidden"
-              id="gachaShow"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="gachaShowTitle"
-            >
-              <h3 id="gachaShowTitle"></h3>
-              <div class="collection-grid gacha-results" id="gachaResults" aria-live="polite"></div>
-              <div class="gacha-show-actions">
-                <button class="secondary" id="gachaAgain"></button><button class="primary" id="gachaOk">확인</button>
-              </div>
+            <div class="shop-grid" id="shopGrid"></div>
+            <div class="shop-refresh">
+              <small id="shopTimer"></small><button class="primary" id="shopRefresh"></button>
             </div>
+            <p class="shop-msg" id="shopMsg" role="status" aria-live="polite"></p>
           </div>
-          <button class="close-x" id="gachaClose" aria-label="닫기">✕</button>
+          <button class="close-x" id="shopClose" aria-label="닫기">✕</button>
         </div>
         <div class="overlay modal hidden" id="collection">
           <div class="panel collection-panel">

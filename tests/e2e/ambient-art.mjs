@@ -25,7 +25,7 @@ try {
             '/src/core/context.ts',
             '/src/core/profile.ts',
             '/src/core/ambient-art.ts',
-            '/src/scenes/gacha.ts',
+            '/src/scenes/shop.ts',
             '/src/render/renderer.ts',
           ].map(x => import(x)),
         )),
@@ -40,13 +40,12 @@ try {
     await p.evaluate(() => {
       document.getElementById('choice').classList.add('hidden');
       M.profile.coins = 1000;
-      M.openGacha();
-      Math.random = () => 0;
+      M.profile.shop = { offers: [], freeAt: 0 };
+      M.openShop();
     });
-    await p.locator('#drawOne').click();
     await p.waitForFunction(() => document.querySelector('.piece-icon')?.complete);
     assert.equal(
-      await p.locator('.piece-icon').getAttribute('src'),
+      await p.locator('.piece-icon').first().getAttribute('src'),
       await p.evaluate(() => M.ambientPictures['hero-piece']),
     );
     await p.screenshot({ path: `${out}/${width}-hero-piece.png` });

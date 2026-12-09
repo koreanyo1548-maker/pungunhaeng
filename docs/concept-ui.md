@@ -50,3 +50,19 @@
 
 - **결정체 띠**: 전투 중 오른쪽 위의 결정체 띠(게이지)를 숨긴다. 얻은 결정체 수는 일시정지·결과 요약에서 본다.
 - **권능 선택 화면**: 카드 셋을 가로로 나란히 놓는다. 카드 안은 아이콘, 태그(`새 권능` 또는 `Lv 1 → 2`), 이름, 효과 순서로 위에서 아래로 적는다.
+
+## 2026-12-09 공통 UI 원화 적용
+
+Codex의 UI 키트(`art/sources/ui-kit/`, README의 화면별 적용표와 `lobby-preview.webp`)를 전 화면에 연결했다. 스타일은 `src/styles/ui-kit.css` 한 파일에 모았고 마지막에 불러온다. 원본 PNG는 시트에서 atlas.json의 사각형 그대로 잘라 `art/originals/ui/`에 두고, 실제로 쓰는 33장만 `src/assets/images/ui/`로 변환한다(9분할 테두리·게이지는 원본 크기로 분할 좌표를 유지하고, 아이콘·틀은 0.5배).
+
+- **겉모양만 바꾼다**: 모든 상자의 크기와 위치는 그대로다. 틀은 원래 테두리 위에 `border-image`로 그리고(그리는 두께는 `border-image-width`, 상자 테두리 자체는 그대로), 아이콘은 배경 그림이다. 전투 HUD(일시정지, 체력, 필살기, 보스 체력, 골드, 점수, 캔버스)의 위치와 크기는 main과 같음을 실측으로 확인했다.
+- **버튼**: `.primary`는 아이보리 button-primary, `.secondary`는 자주색 button-secondary, 데이터 초기화는 button-danger. 비활성은 같은 그림을 흐리고 어둡게 한다. 메인의 출전·스테이지 카드·메뉴 칸은 이미 승인된 메인 전용 그림을 그대로 쓴다.
+- **✕**: 모든 화면의 닫기는 둥근 받침(socket-round)과 금빛 X.
+- **메인**: 골드와 영웅 이름은 chip-counter, 스테이지·요격전 탭은 tab-rest/tab-selected와 지도·운석 표식, 화살표는 chevron, 캐릭터·상점 메뉴의 그림은 마녀 모자(roster)와 주머니(shop), 설정은 톱니(settings). 이전 메인 아이콘(`lobby/character`, `summon`, `settings`)은 비활성 목록으로 옮겼다.
+- **전투**: 일시정지는 받침과 일시정지 그림, 체력은 하트 그림(잃은 칸은 회색), 필살기·교체 버튼에는 금빛 링(ring-action)을 겹친다. 쿨다운 링은 그 아래에 그대로 보인다. 보스 체력은 meter-track 위의 meter-red(노출 중에는 meter-cyan), 조짐의 결정체 게이지는 meter-violet.
+- **상점**: 상품 칸은 panel 틀, 판매 완료는 초록 체크, 돌파석은 stone-low/high 그림(전에는 CSS로 그린 보석). 갱신 버튼에는 갱신 화살표, 무료일 때는 초록 빛.
+- **영웅 화면**: 레벨·장비·성급 버튼은 탭 그림, 경험치는 meter-amber, 장비 네 칸은 frame-slot, 좌우 화살표는 chevron.
+- **권능 선택**: 카드에 frame-portrait 틀. 카드 색과 등장 연출은 그대로다.
+- **결과**: 별은 star 그림(못 얻은 별은 회색), 레벨 상자는 panel 틀, 경험치는 meter-amber.
+- **일시정지·설정**: 계속(play)·다시 시작(reset) 그림, 소리 버튼은 스피커(sound)와 꺼짐일 때 mute 그림. 소리 버튼 글자의 `♪`는 그림으로 바꿨다(`core/audio.ts`가 꺼짐일 때 `.off`를 붙인다).
+- 아직 쓰지 않은 그림: banner, warning, pointer-danger(보스 안내), crest, chest(결과), corner, rail, wing, diamond, glint, lock, shard-ticket, gear-*, plate-quest, cards. 쓸 때 같은 방법으로 원본을 잘라 넣는다.

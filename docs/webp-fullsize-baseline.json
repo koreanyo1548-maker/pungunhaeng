@@ -6,11 +6,11 @@
     "method": 6,
     "exact": true
   },
-  "fileCount": 65,
-  "originalBytes": 92142583,
-  "webpBytes": 60806320,
-  "savedBytes": 31336263,
-  "reductionPercent": 34.01,
+  "fileCount": 98,
+  "originalBytes": 94019643,
+  "webpBytes": 62140204,
+  "savedBytes": 31879439,
+  "reductionPercent": 33.91,
   "files": [
     {
       "source": "art/originals/ambient/inn-collection.png",
@@ -661,6 +661,336 @@
       "webpBytes": 636610,
       "sourceSha256": "491c7ac95b8d20edcbfb39fbff946a3379dcb6337929fd59fdf4121c13d57fb0",
       "webpSha256": "92beba0074cb98073fdf04a45341152a67e47f1f65594a84ec1146eb24ba718b"
+    },
+    {
+      "source": "art/originals/ui/button-danger.png",
+      "runtime": "src/assets/images/ui/button-danger.webp",
+      "width": 370,
+      "height": 95,
+      "originalBytes": 45004,
+      "webpBytes": 33826,
+      "sourceSha256": "d7d15612721d5fc688c0dc885a01a49736c7fac4c32dac4a718414b97a08efa7",
+      "webpSha256": "3b00097119b1f4a80a1e4499edb5a4d4ff22b9842b0f2a9c37298d6deb67b01c"
+    },
+    {
+      "source": "art/originals/ui/button-primary.png",
+      "runtime": "src/assets/images/ui/button-primary.webp",
+      "width": 371,
+      "height": 95,
+      "originalBytes": 45354,
+      "webpBytes": 33348,
+      "sourceSha256": "fe5fd1e29b2d5398c5f278d363e638704705fc34c865a6de69fb7a70179e928a",
+      "webpSha256": "1871eff511d7e7641a2bdaefb37fffabaa8136df1c47a8237ebb7a033326f461"
+    },
+    {
+      "source": "art/originals/ui/button-secondary.png",
+      "runtime": "src/assets/images/ui/button-secondary.webp",
+      "width": 368,
+      "height": 96,
+      "originalBytes": 45223,
+      "webpBytes": 33900,
+      "sourceSha256": "a9f52f7f7c68cdd27994f63e296bfad5986ccdbbf8045cc97e0c59e69415605a",
+      "webpSha256": "d6289e48c1a333796afc024bc13e9b3bb74e1a2b1face1735aebb400db457c79"
+    },
+    {
+      "source": "art/originals/ui/check.png",
+      "runtime": "src/assets/images/ui/check.webp",
+      "width": 225,
+      "height": 187,
+      "originalBytes": 51901,
+      "webpBytes": 31518,
+      "sourceSha256": "a34d15fae328068d9caa63c43db96709236b4cdfa8f7fb8517663875579bb47b",
+      "webpSha256": "e45e5b5f5e7d75e7d5ed2ecc9f037ab59727f9f36cb9fc3e6e685371a9142e99"
+    },
+    {
+      "source": "art/originals/ui/chevron.png",
+      "runtime": "src/assets/images/ui/chevron.webp",
+      "width": 127,
+      "height": 189,
+      "originalBytes": 33861,
+      "webpBytes": 21908,
+      "sourceSha256": "25f3398a21951eab0a55f8d2daa9c50d0b3e4fb6373143023aad7c5a4600954c",
+      "webpSha256": "b9791ce04b41d76e1f7cd359b54c991b11c1bfeaabb06cb6c6ac3b719a3af017"
+    },
+    {
+      "source": "art/originals/ui/chip-counter.png",
+      "runtime": "src/assets/images/ui/chip-counter.webp",
+      "width": 337,
+      "height": 98,
+      "originalBytes": 33397,
+      "webpBytes": 24614,
+      "sourceSha256": "34b8df21e97540d7920ac1b437e9afe6e5fc2d0a1ebfe3f4b6911fc286f57b13",
+      "webpSha256": "a47b21f780caf61ba85a3b12d7e521db448ec965aa4fe825fe265b7ddd6d0103"
+    },
+    {
+      "source": "art/originals/ui/close.png",
+      "runtime": "src/assets/images/ui/close.webp",
+      "width": 190,
+      "height": 188,
+      "originalBytes": 60804,
+      "webpBytes": 36566,
+      "sourceSha256": "29bdcf56a67728633943c4f4847d3d8e42960bde9beb818cf7f50588525675bf",
+      "webpSha256": "58847e72d376a4226aad4989bf8f2353937716ff6b1797f3f8fd30f8c06cf421"
+    },
+    {
+      "source": "art/originals/ui/frame-portrait.png",
+      "runtime": "src/assets/images/ui/frame-portrait.webp",
+      "width": 266,
+      "height": 412,
+      "originalBytes": 86787,
+      "webpBytes": 63524,
+      "sourceSha256": "edfc114349a9a27f393d3a4c353ee2ae155ee4dc2e8bc5763cba64b448b97fcb",
+      "webpSha256": "3ddde1b16e371d994ceeaecda498337fd2b27fcb18772b6a3f91c068cce36e7f"
+    },
+    {
+      "source": "art/originals/ui/frame-slot.png",
+      "runtime": "src/assets/images/ui/frame-slot.webp",
+      "width": 354,
+      "height": 342,
+      "originalBytes": 89360,
+      "webpBytes": 65262,
+      "sourceSha256": "256f190684c2a3e4662cb667c5df8af45ca32b3c18ddf2c3ea80d793657d06ad",
+      "webpSha256": "41c9347644f5786b65e74138c92be95da619ba67e361288101f9b4d20775c2d7"
+    },
+    {
+      "source": "art/originals/ui/heart.png",
+      "runtime": "src/assets/images/ui/heart.webp",
+      "width": 224,
+      "height": 192,
+      "originalBytes": 68684,
+      "webpBytes": 46836,
+      "sourceSha256": "eaefaec929c0f2fca4fc67272a4e9ba22dea2ab79a92229436d4417868e8fde7",
+      "webpSha256": "bdae42f601295d185ff228fa9092f1d611fb7f47c449872f7251243829f9d98a"
+    },
+    {
+      "source": "art/originals/ui/meter-amber.png",
+      "runtime": "src/assets/images/ui/meter-amber.webp",
+      "width": 353,
+      "height": 56,
+      "originalBytes": 23725,
+      "webpBytes": 18132,
+      "sourceSha256": "e5f14430f6031f1592d39ccf6ebaf788ef8e9cec0bd2e02da3cbf08ae556af06",
+      "webpSha256": "8263012446cf8630a69bb51cf0e8a15959a174050a0585a9e915406272b92268"
+    },
+    {
+      "source": "art/originals/ui/meter-cyan.png",
+      "runtime": "src/assets/images/ui/meter-cyan.webp",
+      "width": 352,
+      "height": 58,
+      "originalBytes": 26245,
+      "webpBytes": 20270,
+      "sourceSha256": "8a5d5e652c65a5a9cb060bc6098500b6f85ce751e9f94ecb37d86ba50dc7f5d5",
+      "webpSha256": "336f7569d276f953a170861749d80f17278aa8368bf7c691dac6b0a0b52b4388"
+    },
+    {
+      "source": "art/originals/ui/meter-red.png",
+      "runtime": "src/assets/images/ui/meter-red.webp",
+      "width": 352,
+      "height": 58,
+      "originalBytes": 24266,
+      "webpBytes": 18080,
+      "sourceSha256": "076f2be820309c574f7754f009da5b1949441313fb0495c2c516e99f33bdd4ef",
+      "webpSha256": "9b86a8093aca3668d337100bae31c47c9e8ecf955fd1d005fe969c2fff4bf7a3"
+    },
+    {
+      "source": "art/originals/ui/meter-track.png",
+      "runtime": "src/assets/images/ui/meter-track.webp",
+      "width": 352,
+      "height": 58,
+      "originalBytes": 21683,
+      "webpBytes": 16354,
+      "sourceSha256": "a102fad58fb5fa8930cdd0db42cb491183ec2fd858b2a0e303c893ebb2bc2cf0",
+      "webpSha256": "949e7325db410d4a1caa91e5e1243792964fdea8e4b910c31b56f95d12746d30"
+    },
+    {
+      "source": "art/originals/ui/meter-violet.png",
+      "runtime": "src/assets/images/ui/meter-violet.webp",
+      "width": 352,
+      "height": 56,
+      "originalBytes": 24144,
+      "webpBytes": 18352,
+      "sourceSha256": "a455ba779d450283aa2d827ee2a9c1484bb8b650bdaead1c6b5e7cb1bb71e95f",
+      "webpSha256": "da653ca5e81ef615a9857063936c5cf56ca9f35a28f022ae86726b309ad0bd1d"
+    },
+    {
+      "source": "art/originals/ui/mode-raid.png",
+      "runtime": "src/assets/images/ui/mode-raid.webp",
+      "width": 309,
+      "height": 260,
+      "originalBytes": 99016,
+      "webpBytes": 71708,
+      "sourceSha256": "a1e9b7ef1e41dd9161e98516a5393cdba975e82a11116df25638f00bcf220b99",
+      "webpSha256": "617846dc0177d256d4b1255c5699f39c110a745963be7a1f2c031b86cc756e1e"
+    },
+    {
+      "source": "art/originals/ui/mode-stage.png",
+      "runtime": "src/assets/images/ui/mode-stage.webp",
+      "width": 298,
+      "height": 228,
+      "originalBytes": 112987,
+      "webpBytes": 77868,
+      "sourceSha256": "903966474bb3b572d9462c074d102cd33d3d01e47105ddb1811eaacce01b8413",
+      "webpSha256": "a5f48bd68349ea3895dc35475ca8bf257611a14a5eb22f13bcf924e25537686a"
+    },
+    {
+      "source": "art/originals/ui/mute.png",
+      "runtime": "src/assets/images/ui/mute.webp",
+      "width": 195,
+      "height": 193,
+      "originalBytes": 55382,
+      "webpBytes": 36382,
+      "sourceSha256": "fbb867b6eba63e30e339e22b638ca843b00b439c69a313c568c3457e96011d33",
+      "webpSha256": "98470d456228673e2c1e766fd5517277e0b6e9b70821263499b4a440a3505d45"
+    },
+    {
+      "source": "art/originals/ui/panel.png",
+      "runtime": "src/assets/images/ui/panel.webp",
+      "width": 347,
+      "height": 168,
+      "originalBytes": 63134,
+      "webpBytes": 46224,
+      "sourceSha256": "49c632f48a25adf4bfc9b5299b9998d2de5de8d6c80447ad67af3c9b3190310d",
+      "webpSha256": "4f990002d7b7f906a21ead709bb1dead8fd6aaced9c99ef2d552cac99ff54db6"
+    },
+    {
+      "source": "art/originals/ui/pause.png",
+      "runtime": "src/assets/images/ui/pause.webp",
+      "width": 149,
+      "height": 188,
+      "originalBytes": 40343,
+      "webpBytes": 30184,
+      "sourceSha256": "39cd5072b5b371a46bb2966efd9e37a81ec80a993db81e1a7daf76227d13c3f9",
+      "webpSha256": "7ff73fbe511aee4fe1be79844d63bba76ffa7f599209840428c11c51ab3e4a82"
+    },
+    {
+      "source": "art/originals/ui/play.png",
+      "runtime": "src/assets/images/ui/play.webp",
+      "width": 166,
+      "height": 187,
+      "originalBytes": 41931,
+      "webpBytes": 28980,
+      "sourceSha256": "4ca1e157e85b6403233ee81c4a8ce54e883429de5483382acf1eff48b39570a2",
+      "webpSha256": "4601f6068a2bbcb86400d5abb778e04b860f2ada20673937abd226ef35c72a26"
+    },
+    {
+      "source": "art/originals/ui/reset.png",
+      "runtime": "src/assets/images/ui/reset.webp",
+      "width": 198,
+      "height": 222,
+      "originalBytes": 60108,
+      "webpBytes": 43536,
+      "sourceSha256": "e5409e475583080064891211472c3292ed2a771031d29a3dd4aea1e3c2bd7d8d",
+      "webpSha256": "04b09fadc71b56709b562fa17f62275f21bf955cd2e2da4c511be3dd05b94620"
+    },
+    {
+      "source": "art/originals/ui/ring-action.png",
+      "runtime": "src/assets/images/ui/ring-action.webp",
+      "width": 342,
+      "height": 345,
+      "originalBytes": 98011,
+      "webpBytes": 72264,
+      "sourceSha256": "51e9532ac0fa1ceac6a41f398f44beb4cd31d75f603286532dd5489ba18de91d",
+      "webpSha256": "ed2e88e9b0e7de8e5bbbb560dab65b3826dd8d882f2ecf6bf2b09355d890fa35"
+    },
+    {
+      "source": "art/originals/ui/roster.png",
+      "runtime": "src/assets/images/ui/roster.webp",
+      "width": 252,
+      "height": 188,
+      "originalBytes": 65176,
+      "webpBytes": 44868,
+      "sourceSha256": "38f7e7736dda2afab374a0b7395034d5e115855bd9ca2b4e94fb25a567b52939",
+      "webpSha256": "77fc4caadfb165133461c8ee0dd6c94eef954188f65b5f38da6211a4292077b4"
+    },
+    {
+      "source": "art/originals/ui/settings.png",
+      "runtime": "src/assets/images/ui/settings.webp",
+      "width": 215,
+      "height": 228,
+      "originalBytes": 72435,
+      "webpBytes": 50906,
+      "sourceSha256": "aaf919bdff66cd97361195fe57049953504063f53ab33a737e9cb5735df6470a",
+      "webpSha256": "cdcfecce508c5650a880e98153d8cc4e27be6fa0319f5c62ea98158174aed399"
+    },
+    {
+      "source": "art/originals/ui/shop.png",
+      "runtime": "src/assets/images/ui/shop.webp",
+      "width": 215,
+      "height": 218,
+      "originalBytes": 77564,
+      "webpBytes": 53128,
+      "sourceSha256": "3918e9f4966f610f7dde2e5c832deb12c615518e2552d722b6ec3789969ac705",
+      "webpSha256": "e6906eadbe2afceacb7bfcb9b9d87cf592a692dd656df2c41252ce1bd9e61c14"
+    },
+    {
+      "source": "art/originals/ui/socket-round.png",
+      "runtime": "src/assets/images/ui/socket-round.webp",
+      "width": 227,
+      "height": 231,
+      "originalBytes": 66443,
+      "webpBytes": 46358,
+      "sourceSha256": "e2d2e0327961bf580c2acf4f570eaec4eb03473ac0f9cc71312f5392e26e9b1d",
+      "webpSha256": "2b3706712e811ac82706de61c5a7004d87d9f4538385d07d8932fb0978c94583"
+    },
+    {
+      "source": "art/originals/ui/sound.png",
+      "runtime": "src/assets/images/ui/sound.webp",
+      "width": 209,
+      "height": 190,
+      "originalBytes": 58797,
+      "webpBytes": 41108,
+      "sourceSha256": "82a296cc0e43d9009f9f5cc6c721bcd3d2cf49b7710f72fa0da48cc6ff78615b",
+      "webpSha256": "a37e23e9c2ffdbaa892f971b27d38dade414781be7266cad65b2a96fa92aed4c"
+    },
+    {
+      "source": "art/originals/ui/star.png",
+      "runtime": "src/assets/images/ui/star.webp",
+      "width": 215,
+      "height": 206,
+      "originalBytes": 55668,
+      "webpBytes": 39330,
+      "sourceSha256": "24840868a74828866ede62e67879e5c95af1603611b66c89efd868168b61dcd1",
+      "webpSha256": "9e4348a1f0641ed2c1720e621d931970d2da2a70f8b95ccf074870b40d28126a"
+    },
+    {
+      "source": "art/originals/ui/stone-high.png",
+      "runtime": "src/assets/images/ui/stone-high.webp",
+      "width": 252,
+      "height": 261,
+      "originalBytes": 93759,
+      "webpBytes": 66990,
+      "sourceSha256": "258829a1f1df7c9ba6e16f796d230f222a01e92085958f97ed1e34528d0c1e0f",
+      "webpSha256": "ea8a6dc7e5ff9a2bc2c58bbd9a2dccd799dbc8b5ab43caf3e5edae2f8d17f6a2"
+    },
+    {
+      "source": "art/originals/ui/stone-low.png",
+      "runtime": "src/assets/images/ui/stone-low.webp",
+      "width": 154,
+      "height": 158,
+      "originalBytes": 42804,
+      "webpBytes": 32548,
+      "sourceSha256": "cf83ecbc473c36668db7189bc9d7000be02be4aa376e326766be13af81993a4c",
+      "webpSha256": "80c63902ddb841c2f1a40bc42be4552a8dd86645ca9089ab28ff4a494b2b845e"
+    },
+    {
+      "source": "art/originals/ui/tab-rest.png",
+      "runtime": "src/assets/images/ui/tab-rest.webp",
+      "width": 373,
+      "height": 99,
+      "originalBytes": 43275,
+      "webpBytes": 32400,
+      "sourceSha256": "70327e5141a50c7b5296b9849592871909bb2b16c700f10fcbd363b8c2da6ea6",
+      "webpSha256": "6190f1d8f17448548d3d9c3bd4bb9755e5270fa30946d95a6a6a354cbf84bcc3"
+    },
+    {
+      "source": "art/originals/ui/tab-selected.png",
+      "runtime": "src/assets/images/ui/tab-selected.webp",
+      "width": 367,
+      "height": 101,
+      "originalBytes": 49789,
+      "webpBytes": 36612,
+      "sourceSha256": "cf1b87a259b51299e8a15e49f37f5d3bf17509466d4b97ec2dcd17d04e4713c7",
+      "webpSha256": "578c266bd404f5ef392f4ddb1d9483a421e55b0873e5b2554e407b8aef40a864"
     }
   ]
 }

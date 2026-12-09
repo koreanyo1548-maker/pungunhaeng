@@ -54,5 +54,8 @@ export function chime() {
 export function soundToggle() {
   G.muted = !G.muted;
   if (!G.muted) initAudio();
-  for (const id of ['soundIntro', 'soundPause']) $(id).textContent = G.muted ? '♪ 소리 꺼짐' : '♪ 소리 켜짐';
+  for (const id of ['soundIntro', 'soundPause']) {
+    $(id).textContent = G.muted ? '소리 꺼짐' : '소리 켜짐';
+    $(id).classList.toggle('off', G.muted);
+  }
 }

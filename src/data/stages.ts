@@ -20,7 +20,7 @@ export interface Stage {
   /** metres to run before the boss comes (data/baseline.ts `stageLength`: about 3 minutes with 무아지경) */
   distance: number;
   /** enemy health × this (the tier ladder's health; not the boss, not the 정예 적's hits). 2026-12-01: S1 half,
-   *  S2 20% above S1 */
+   *  S2 20% above S1; 2026-12-09: S1 0.75 (now above S2's 0.6, whose rows come faster) */
   health?: number;
   /** 죽창 (bamboo terrain): seconds between two, at random in this range (default 0.5 to 0.85). 2026-12-01: S2 five
    *  times as far apart (80% fewer) */
@@ -51,7 +51,9 @@ export const STAGES: Stage[] = [
     // 녹림 채주's own 낙석 between the shared attacks (docs/boss-signatures.md)
     patterns: ['fan', 'rockfall', 'dive', 'lanes'],
     distance: stageLength(1),
-    health: 0.5,
+    // (2026-12-09 사용자: "아차의 실수의 느낌" only; ×0.5 → ×0.75 so that a hero short of growth fails late rows too,
+    // docs/balance-baseline.md 4-2)
+    health: 0.75,
     gentleRows: true,
     noRocks: true,
     singleMeteor: true,

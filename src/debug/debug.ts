@@ -16,9 +16,14 @@ import { go } from '../app/scene-flow';
 import { bossHealth, enemyHealth, region, stageDistance } from '../systems/stage-info';
 import { shotPower } from '../systems/combat';
 import { coinsForKill } from '../systems/hero-effects';
-import { HERO_BODY, HERO_OUTLINE, hazardFace } from '../systems/plane';
+import { HERO_BODY, HERO_OUTLINE, enemyFace, hazardFace } from '../systems/plane';
+import type { Foe, Hazard } from '../core/state-types';
 import { ORB_R } from '../entities/boss';
 import { ROCKFALL } from '../entities/boss-patterns/rockfall';
+import { HAZARD_KINDS } from '../data/hazard-kinds';
+import { STAGES } from '../data/stages';
+import { BASELINE } from '../data/baseline';
+import { descentFactor } from '../systems/ladder';
 import { HEROES } from '../data/heroes';
 
 if (location.hash.includes('debug'))
@@ -65,6 +70,19 @@ if (location.hash.includes('debug'))
         heroBody: HERO_BODY,
         heroOutline: HERO_OUTLINE,
       };
+    },
+    /** half widths at which an enemy's or a hazard's body touches the hero's body (systems/plane.ts), for the balance
+     *  bot (tests/sim/balance.mjs) */
+    touchWidth(thing: Foe | Hazard, hazard = false) {
+      return (hazard ? hazardFace(thing as Hazard) : enemyFace(thing as Foe)).body + HERO_BODY;
+    },
+    /** how fast a hazard falls now (px/s): 운석 with the rows (systems/hazard-contacts.ts) */
+    fallSpeed(h: Hazard) {
+      return h.vy * (HAZARD_KINDS[h.kind].withDescent ? descentFactor() : 1);
+    },
+    /** the stage and baseline numbers, live, for the balance bot to try other values (tests/sim/balance.mjs --set) */
+    get data() {
+      return { STAGES, BASELINE };
     },
     get scroll() {
       return G.scroll;

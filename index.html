@@ -114,11 +114,18 @@
             <div class="result-hero" aria-hidden="true"><img id="resultHero" alt="" draggable="false" /></div>
             <h2 id="resultTitle">전투 종료</h2>
             <div class="result-stars" id="resultStars" aria-hidden="true"></div>
-            <p class="record hidden" id="newRecord">최고 기록</p>
             <div class="result-section">
               <h4>점수</h4>
               <div id="scoreRows"></div>
               <div class="result-total"><span>최종 점수</span><strong id="finalScore">0</strong></div>
+              <p class="record hidden" id="newRecord" aria-label="새로운 최고 기록">NEW RECORD</p>
+            </div>
+            <div class="result-level" id="resultLevel">
+              <div class="result-level-head">
+                <b id="resultLv">Lv 1</b><span id="resultHeroName"></span><em id="resultExpGain"></em>
+              </div>
+              <i class="result-exp"><b id="resultExpFill"></b></i>
+              <span class="result-lvup" id="resultLvUp" aria-hidden="true">LEVEL UP!</span>
             </div>
             <div class="result-section">
               <h4>획득 골드</h4>

@@ -409,20 +409,227 @@
       0 0 28px #ffd77a;
   }
 }
+/* NEW RECORD: branded onto the score box once the total has landed (ui/result-fx.ts adds .stamped). A seal with a
+   double ring, tilted; white-hot and three times its size on its first frame, then pressed in, its heat fading. */
 #result #newRecord {
-  display: inline-block;
-  margin: 8px 0 0;
-  padding: 3px 12px;
-  border-radius: 12px;
-  font-size: 12px;
+  position: absolute;
+  right: 10px;
+  top: -14px;
+  z-index: 2;
+  margin: 0;
+  padding: 7px 12px 6px;
+  border: 3px double #ff5a3c;
+  border-radius: 8px;
+  outline: 2px solid #ff5a3c88;
+  outline-offset: 2px;
+  font-family: 'Noto Serif KR', 'Batang', serif;
+  font-size: 17px;
   font-weight: 900;
   letter-spacing: 2px;
-  color: #1a1206;
-  background: linear-gradient(#ffe6a0, #ffb84a);
-  animation: stamp 0.3s cubic-bezier(0.1, 0.9, 0.3, 1) 1.05s both;
+  line-height: 1;
+  color: #ff5a3c;
+  background: #1c0806e6;
+  text-shadow: 0 0 8px #ff3a1a88;
+  rotate: -12deg;
+  opacity: 0;
+  pointer-events: none;
+}
+#result #newRecord.stamped {
+  opacity: 1;
+  animation:
+    brand 0.42s cubic-bezier(0.1, 0.9, 0.3, 1),
+    brand-heat 1.6s ease-out;
+}
+@keyframes brand {
+  0% {
+    transform: scale(3.2);
+    color: #fff;
+    border-color: #fff;
+    filter: brightness(2.4);
+    box-shadow: 0 0 40px #ffb84a;
+  }
+  45% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes brand-heat {
+  0% {
+    text-shadow:
+      0 0 6px #fff,
+      0 0 24px #ff8a3a,
+      0 0 40px #ff3a1a;
+    box-shadow:
+      0 0 26px #ff7a3a,
+      inset 0 0 18px #ff7a3a;
+  }
 }
 #result #newRecord.hidden {
   display: none;
+}
+#result .panel.jolt {
+  animation: jolt 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes jolt {
+  0% {
+    transform: translate(5px, 6px);
+  }
+  30% {
+    transform: translate(-4px, -3px);
+  }
+  60% {
+    transform: translate(2px, 1px);
+  }
+  100% {
+    transform: none;
+  }
+}
+#finalScore.landed {
+  animation: score-land 0.35s cubic-bezier(0.1, 0.9, 0.3, 1);
+}
+@keyframes score-land {
+  0% {
+    transform: scale(1.35);
+    color: #fff;
+    text-shadow: 0 0 26px #ffd77a;
+  }
+  100% {
+    transform: none;
+  }
+}
+#result .result-total strong {
+  transform-origin: right center;
+}
+
+/* the hero's level: the bar fills, each level flashes the card, LEVEL UP pops and the number is stamped anew */
+.result-level {
+  position: relative;
+  margin: 14px 0 0;
+  padding: 12px 14px 14px;
+  text-align: left;
+  border: 1px solid #8fd9ff55;
+  border-radius: 8px;
+  background: linear-gradient(120deg, #0d1826e6, #0c0b16e6);
+  animation: rise 0.3s cubic-bezier(0.1, 0.9, 0.3, 1) 0.6s both;
+}
+.result-level-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.result-level-head b {
+  display: inline-block;
+  min-width: 64px;
+  font-family: 'Noto Serif KR', 'Batang', serif;
+  font-size: 24px;
+  font-weight: 900;
+  color: #fff3d6;
+  font-variant-numeric: tabular-nums;
+  transform-origin: left center;
+}
+.result-level-head span {
+  flex: 1;
+  font-size: 13px;
+  color: #cfe3ee;
+}
+.result-level-head em {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
+  color: #8fe3ff;
+}
+.result-exp {
+  display: block;
+  position: relative;
+  height: 12px;
+  margin-top: 9px;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid #8fd9ff66;
+  background: #050a12;
+}
+.result-exp b {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #3a9bff, #8fe3ff 70%, #ffffff);
+  box-shadow: 0 0 10px #6cc8ff;
+}
+.result-level.max .result-exp b {
+  background: linear-gradient(90deg, #e5933a, #ffd77a 70%, #fff);
+  box-shadow: 0 0 10px #ffb84a;
+}
+.result-level.max .result-level-head b::after {
+  content: ' MAX';
+  font-size: 12px;
+  color: #ffd77a;
+}
+.result-level-head b.stamp {
+  animation: lv-stamp 0.4s cubic-bezier(0.1, 0.9, 0.3, 1);
+}
+@keyframes lv-stamp {
+  0% {
+    transform: scale(2);
+    color: #fff;
+    text-shadow:
+      0 0 14px #8fe3ff,
+      0 0 30px #3a9bff;
+  }
+  100% {
+    transform: none;
+  }
+}
+.result-level.flash {
+  animation: level-flash 0.45s ease-out;
+}
+@keyframes level-flash {
+  0% {
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 30px #8fe3ff;
+    background: #3a6b9a;
+  }
+}
+.result-lvup {
+  position: absolute;
+  right: 14px;
+  top: -13px;
+  font-size: 18px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 1px;
+  color: #ffe88a;
+  text-shadow:
+    0 2px 0 #6a3a08,
+    0 0 14px #ffb84a;
+  opacity: 0;
+  pointer-events: none;
+}
+.result-lvup.show {
+  animation: lvup 1s cubic-bezier(0.1, 0.9, 0.3, 1) forwards;
+}
+@keyframes lvup {
+  0% {
+    opacity: 1;
+    transform: scale(2.2) translateY(4px);
+    filter: brightness(2.5);
+  }
+  18% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+  100% {
+    opacity: 0.85;
+    transform: translateY(-4px);
+  }
 }
 #result .result-section {
   background: #0c0b16cc;
@@ -454,6 +661,7 @@
 /* the total stands alone when nothing was added to it; the stars row is shown large above */
 #scoreRows.quiet,
 #result .result-row.stars-row,
+#result .result-row.exp-row,
 #result #resultSummary {
   display: none;
 }
@@ -480,8 +688,13 @@
   .game #result:not(.win),
   #result #resultTitle,
   .result-stars i,
-  #result #newRecord,
+  #result #newRecord.stamped,
+  .result-level,
+  .result-lvup.show,
   #result .result-section {
     animation: none;
+  }
+  .result-lvup.show {
+    opacity: 1;
   }
 }

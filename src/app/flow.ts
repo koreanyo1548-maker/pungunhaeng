@@ -1,4 +1,5 @@
 import { heroPictures } from '../core/assets';
+import { playResult } from '../ui/result-fx';
 import { clearEffects } from '../fx/runner';
 import { run } from '../core/run';
 import { resetFx } from '../render/fx-state';
@@ -11,7 +12,7 @@ import { clearCrystalFlights } from '../render/crystal-art';
 import { go } from './scene-flow';
 import { seedRun } from '../core/rng';
 import { G } from '../core/context';
-import { metaSnapshot, openNextStage, profile, saveProfile } from '../core/profile';
+import { heroLevelCap, heroOwned, metaSnapshot, openNextStage, profile, saveProfile } from '../core/profile';
 import { chime, initAudio, tone } from '../core/audio';
 import { $, PLAYER_Y, W } from '../core/dom';
 import { clamp, fmt } from '../core/math';
@@ -114,6 +115,8 @@ export function end(victory = false) {
     pct = (v: number) => Math.round(v * 100) + '%';
   // 영웅 성장 (docs/hero-growth.md): experience from the score, 돌파석 from the boss, the stage's stars (before the next
   // stage opens, so a first clear is known)
+  // (the hero's level and experience before the run's experience, for the result's bar, ui/result-fx.ts)
+  const before = { level: profile.levels[run().hero] ?? 1, exp: profile.exp[run().hero] ?? 0 };
   const growth = settleGrowth({
     hero: run().hero,
     stage: run().stage,
@@ -141,7 +144,17 @@ export function end(victory = false) {
   $('scoreRows').innerHTML =
     row('기본 점수', fmt(run().baseScore)) + (distanceBonus ? row('거리 점수 보너스', '+' + fmt(distanceBonus)) : '');
   $('scoreRows').classList.toggle('quiet', !distanceBonus);
-  countUp($('finalScore'), run().score);
+  playResult({
+    score: run().score,
+    record,
+    hero: {
+      name: HEROES[run().hero].name,
+      gained: heroOwned(run().hero) ? growth.exp : 0,
+      from: before,
+      to: { level: profile.levels[run().hero] ?? 1, exp: profile.exp[run().hero] ?? 0 },
+    },
+    cap: heroLevelCap(run().hero),
+  });
   $('coinRows').innerHTML =
     row('획득 골드', fmt(left)) +
     (b.tier ? row(`기준 점수 달성 +${pct(b.tier)}`, `+${fmt(fromTier)}`) : '') +
@@ -171,25 +184,15 @@ export function end(victory = false) {
   G.pointer = null;
   tone(190, 0.4, 'triangle', 0.3, 65);
 }
-/** the result's total counts up from 0 (fast, easing out), after the title has landed; the number is exact at the end */
-function countUp(el: HTMLElement, to: number) {
-  const start = performance.now() + 350,
-    dur = 900;
-  el.textContent = '0';
-  const tick = (now: number) => {
-    const t = Math.min(1, Math.max(0, (now - start) / dur));
-    el.textContent = fmt(Math.round(to * (1 - (1 - t) ** 3)));
-    if (t < 1 && G.mode === 'result') requestAnimationFrame(tick);
-    else el.textContent = fmt(to);
-  };
-  requestAnimationFrame(tick);
-}
 /** the 성장 rows of the result, short (2026-12-08 사용자: "UI들에 너무 텍스트가 많아"): experience with the levels gained,
  *  돌파석, the stage's stars (new ones lit), the star rewards */
 function growthRows(g: RunGrowth, row: (label: string, value: string) => string) {
   const stars = g.stars.map((on, i) => (on ? `<i class="${g.fresh.includes(i) ? 'new' : ''}">★</i>` : '☆')).join('');
   return (
-    row('경험치', `+${fmt(g.exp)}${g.levels.to > g.levels.from ? ` · Lv ${g.levels.from}→${g.levels.to}` : ''}`) +
+    row(
+      '경험치',
+      `+${fmt(g.exp)}${g.levels.to > g.levels.from ? ` · Lv ${g.levels.from}→${g.levels.to}` : ''}`,
+    ).replace('result-row', 'result-row exp-row') +
     (g.stones ? row(STONE_NAMES[g.stones.kind], '+' + g.stones.n) : '') +
     row(`S${run().stage} 별`, `<span class="stars">${stars}</span>`).replace('result-row', 'result-row stars-row') +
     g.pieces.map(id => row('별 보상', `${HEROES[id].name} 조각 +1`)).join('') +

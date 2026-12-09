@@ -8,18 +8,18 @@
     "resampling": "LANCZOS; lossless encoding relative to the resized image"
   },
   "fileCount": 64,
-  "originalBytes": 89117242,
-  "webpBytes": 32564516,
-  "savedBytes": 56552726,
+  "originalBytes": 89132569,
+  "webpBytes": 32572040,
+  "savedBytes": 56560529,
   "reductionPercent": 63.46,
   "build": {
     "fileCount": 47,
     "resizedCount": 39,
-    "originalPngBytes": 60714756,
+    "originalPngBytes": 60730083,
     "fullsizeWebpBytes": 40280192,
-    "mobileWebpBytes": 21576916,
-    "savedBytes": 18703276,
-    "reductionPercent": 46.43,
+    "mobileWebpBytes": 21584440,
+    "savedBytes": 18695752,
+    "reductionPercent": 46.41,
     "decodedPixelsBefore": 55601227,
     "decodedPixelsAfter": 27969617
   },
@@ -183,11 +183,11 @@
       "height": 816,
       "includedInBuild": true,
       "resized": true,
-      "originalBytes": 1295660,
-      "webpBytes": 555230,
+      "originalBytes": 1310987,
+      "webpBytes": 562754,
       "fullsizeWebpBytes": 978554,
-      "sourceSha256": "5b31d897e6a3bc33ca7931e4f92b320bf37d09761f5072ce17baf10aceba3021",
-      "webpSha256": "7bb61ae595fd083a076384794aeb70a578b66325374df8a9b2c6382f26ebc807"
+      "sourceSha256": "48bec8a927582a70cb1ad16a233e419a4697ef9a9c2b9f814b18f26f4792df41",
+      "webpSha256": "c3cad0f7e5c3ad59b0f56b985336365d28701e3269c3f0c285013dc7e2cddebe"
     },
     {
       "source": "art/originals/hero-run.png",

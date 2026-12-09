@@ -7,10 +7,10 @@
     "exact": true
   },
   "fileCount": 68,
-  "originalBytes": 97834984,
-  "webpBytes": 64663736,
-  "savedBytes": 33171248,
-  "reductionPercent": 33.91,
+  "originalBytes": 97138717,
+  "webpBytes": 64130040,
+  "savedBytes": 33008677,
+  "reductionPercent": 33.98,
   "files": [
     {
       "source": "art/originals/ambient/inn-collection.png",
@@ -667,30 +667,30 @@
       "runtime": "src/assets/images/spectacle/bellana-cutin.webp",
       "width": 1122,
       "height": 1402,
-      "originalBytes": 2903230,
-      "webpBytes": 1904058,
-      "sourceSha256": "5debb7a9d64f5e917865934d283ee9be3ad72edb4587db8c5e7f6ea9b8c81c8b",
-      "webpSha256": "6ca43b1a42b44edb22196cb42ceaf33d071e256227a85ded8e12943793f00aa7"
+      "originalBytes": 2497152,
+      "webpBytes": 1621462,
+      "sourceSha256": "4df17d73af57045b994576f9d312ef5bee789ae91c07b9a419c300af61e025eb",
+      "webpSha256": "3b5eafdd4f696b340ba00adaa1ed2a233563e32419a220ff0e487ebbd40e07f9"
     },
     {
       "source": "art/originals/spectacle/lumina-cutin.png",
       "runtime": "src/assets/images/spectacle/lumina-cutin.webp",
       "width": 1122,
       "height": 1402,
-      "originalBytes": 2634245,
-      "webpBytes": 1856046,
-      "sourceSha256": "668ec0513001fb0d80b1cf20bdec22b925769b92dd235b8b2fe0b92b1a10fefc",
-      "webpSha256": "3f870112bbbeb5175b657a0b9d1a73fb42917e9f778cd682040be4251f40d059"
+      "originalBytes": 2383953,
+      "webpBytes": 1630588,
+      "sourceSha256": "0fb4b129ffc5d94d7d8b1f77b2ea8d52cc2a836cb356f65887a68baa78c57eb1",
+      "webpSha256": "5069cbc4979071e8a70a2583b3ae783fd8bb76bdb42200371d40d9d815ae26c0"
     },
     {
       "source": "art/originals/spectacle/rockfall.png",
       "runtime": "src/assets/images/spectacle/rockfall.webp",
       "width": 444,
       "height": 444,
-      "originalBytes": 154926,
-      "webpBytes": 97312,
-      "sourceSha256": "ad2b2161b06402c2f512d8a0514366316ea72cc74ac42975d92fdea916c8a272",
-      "webpSha256": "165993987b77439234fcc5dbb949bd3522e973166af2e3bcca019bb328600c96"
+      "originalBytes": 115029,
+      "webpBytes": 71670,
+      "sourceSha256": "546e35c246612317035c133c0abd47f6cedbf2c204574327c7f204f31a869828",
+      "webpSha256": "a9ca83507dcb80bb21eb8e180b14c4617cd3a647d3bda24563c6db0b426fcd92"
     }
   ]
 }

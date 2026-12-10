@@ -66,3 +66,4 @@ Codex의 UI 키트(`art/sources/ui-kit/`, README의 화면별 적용표와 `lobb
 - **결과**: 별은 star 그림(못 얻은 별은 회색), 레벨 상자는 panel 틀, 경험치는 meter-amber.
 - **일시정지·설정**: 계속(play)·다시 시작(reset) 그림, 소리 버튼은 스피커(sound)와 꺼짐일 때 mute 그림. 소리 버튼 글자의 `♪`는 그림으로 바꿨다(`core/audio.ts`가 꺼짐일 때 `.off`를 붙인다).
 - 아직 쓰지 않은 그림: banner, warning, pointer-danger(보스 안내), crest, chest(결과), corner, rail, wing, diamond, glint, lock, shard-ticket, gear-*, plate-quest, cards. 쓸 때 같은 방법으로 원본을 잘라 넣는다.
+- 2026-12-10: 권능 선택의 세 카드는 가장 긴 카드에 맞춰 같은 높이로 나란히 선다(전에는 설명 길이만큼 제각각). 카드 안 글자는 틀의 금선과 보석 안쪽에 두고, 권능 이름은 단어 사이에서만 줄을 바꾼다.

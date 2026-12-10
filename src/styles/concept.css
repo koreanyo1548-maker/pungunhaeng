@@ -718,7 +718,9 @@
   min-height: 0;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: none;
-  align-items: center;
+  /* (2026-12-10 사용자: "카드 크기들이 제각각") every card as tall as the tallest, the row in the middle */
+  align-items: stretch;
+  align-content: center;
   gap: 8px;
 }
 .game #choice.resonance-screen .card {

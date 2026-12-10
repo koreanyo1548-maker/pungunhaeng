@@ -279,6 +279,8 @@
 /* ---------------------------------------------------------------- 권능 선택 */
 .game #choice.resonance-screen .card {
   border-image: url('../assets/images/ui/frame-portrait.webp') 62 42 62 42 / 20px 13px stretch;
+  /* the writing stays inside the frame's gold line and diamonds */
+  padding: 22px 13px 24px;
 }
 
 /* ---------------------------------------------------------------- 결과 */
@@ -313,4 +315,9 @@
   background: none;
   border-color: transparent;
   filter: drop-shadow(0 0 6px #46d68acc);
+}
+/* a 권능's name breaks between words only (천마군림, not 천마군/림), a little smaller on the narrowest phones */
+.game #choice.resonance-screen .card h3 {
+  word-break: keep-all;
+  font-size: clamp(16px, 5.2vw, 21px);
 }

@@ -12,7 +12,7 @@ export const MORNA_POSE = { idle: 0, strike: 1, toll: 2, dive: 3 } as const;
 export interface Stage {
   name: string;
   boss: string;
-  /** boss art and pattern set: 3 약탈왕 고르막, 6 강철 고행자 발도르, 7 진홍 여제 베스페린, 8 심마, 9 모르나 */
+  /** boss art and pattern set: 6 강철 고행자 발도르, 7 진홍 여제 베스페린, 8 심마, 9 안식의 모르나 */
   type: number;
   color: string;
   terrain: 'rock' | 'bamboo' | 'cloud' | 'gate';
@@ -45,7 +45,7 @@ export interface Stage {
 export const STAGES: Stage[] = [
   {
     name: '베일우드 숲',
-    boss: '조종지기 모르나',
+    boss: '안식의 모르나',
     type: MORNA_TYPE,
     color: '#ffc179',
     terrain: 'rock',
@@ -88,8 +88,8 @@ export const STAGES: Stage[] = [
   },
   {
     name: '에테르 군도',
-    boss: '약탈왕 고르막',
-    type: 3,
+    boss: '안식의 모르나',
+    type: MORNA_TYPE,
     color: '#ffc179',
     terrain: 'rock',
     world: 2,

@@ -35,7 +35,7 @@ import type { Gear, Slot } from '../data/gear';
 import { HEROES } from '../data/heroes';
 import { LEVEL_MAX, LEVELS_PER_STAR, PIECE_STEPS, PLAYABLE_HEROES, starText } from '../data/meta';
 import type { HeroId } from '../data/meta';
-import { TUNE } from '../data/tune';
+import { attackAt } from '../data/tune';
 import { GRADE_COLORS, gearPicture, slotPicture } from '../render/gear-art';
 import { shotPicture } from '../render/projectiles';
 import { refreshCollection } from '../ui/collection';
@@ -57,7 +57,6 @@ let hero: HeroId = 'pungun',
   /** the sheet rises (animates) only when it opens, not on every redraw */
   rising = false;
 
-const attackAt = (level: number) => TUNE.attack + level - 1;
 /** the heroes the arrows go through: joined first, then the rest (the 영웅 grid's order) */
 const order = (): HeroId[] => [...PLAYABLE_HEROES].sort((a, b) => Number(heroOwned(b)) - Number(heroOwned(a)));
 /** ★★☆ for a piece of gear: its 등급 of GRADE_MAX */

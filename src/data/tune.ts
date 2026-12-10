@@ -21,3 +21,5 @@ export const TUNE = {
   blastBoss: 21,
   rockChance: 0.3,
 };
+/** a hero's basic attack at a level (the level is the only thing a level raises) */
+export const attackAt = (level: number) => TUNE.attack + level - 1;

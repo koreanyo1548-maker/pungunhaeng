@@ -38,7 +38,7 @@ export type FormationKind = (typeof RAID.formations)[number]['kind'];
 // "보스도 그만큼 세고", 보상은 클리어하면 영웅 조각 1개. Every number is a first value, set by the user's play.
 /** what a buff carrier gives when it is killed, for the rest of the run: 공격력 added, 공격력 multiplied, 공격 속도
  *  added (in shares of the base: 0.15 is +15%) */
-export type RiftBuffKind = 'atkAdd' | 'atkMul' | 'rateAdd';
+export type RiftBuffKind = 'atkAdd' | 'atkMul' | 'rateAdd' | 'lines' | 'pierce' | 'size';
 export interface RiftBuff {
   kind: RiftBuffKind;
   value: number;
@@ -65,19 +65,44 @@ export const RIFT = {
   tough: { share: 0.25, mult: 2.5 },
   /** 정예 waves: one 정예 at the back of the formation, `health` times a common enemy's; killing it gives `buff` */
   champion: { waves: [3, 6, 9], health: 14, look: 1.2, buff: { kind: 'atkMul', value: 1.5 } as RiftBuff },
-  /** buff carriers in wave w (2 → 5) */
+  /** buff carriers in wave w (2 → 5); they stand where it is dangerous to reach (the back of the formation and its
+   *  ends), and each flees off the top `flee.after` s into the wave (plus up to `flee.spread` s), unless killed first */
   carriers: (w: number) => 2 + Math.floor(w / 3),
-  /** the buffs a carrier may hold: weight, the first wave it comes on, its value on wave w */
-  // (multiplied buffs are few: a run that takes every buff grows about 80 → 20,000 전투력)
+  flee: { after: 6, spread: 3, speed: 240 },
+  /** the buffs a carrier may hold: weight, the first wave it comes on, its value on wave w. 갈래, 관통 and 탄 크기 change
+   *  the shot itself, so growing shows (2026-12-10 사용자: "적용해보자", 성장이 숫자로만 보인다) */
+  // (multiplied buffs are few: a run that takes every buff grows about 80 → 20,000 전투력 before 갈래)
   buffs: [
-    { kind: 'atkAdd', weight: 6, from: 1, value: (w: number) => 2 + w },
+    { kind: 'atkAdd', weight: 5, from: 1, value: (w: number) => 2 + w },
     { kind: 'rateAdd', weight: 3, from: 1, value: () => 0.15 },
+    { kind: 'size', weight: 2, from: 1, value: () => 0.25 },
+    { kind: 'lines', weight: 2, from: 2, value: () => 1 },
+    { kind: 'pierce', weight: 2, from: 2, value: () => 1 },
     { kind: 'atkMul', weight: 1, from: 3, value: () => 1.2 },
     { kind: 'rateAdd', weight: 1, from: 5, value: () => 0.5 },
   ] as { kind: RiftBuffKind; weight: number; from: number; value: (w: number) => number }[],
-  /** while it hovers, one of the wave fires an aimed shot every `every(w)` s (1.75 → 0.45); the 정예 a fan of `fan`
-   *  every `championEvery` s; shots come `speed` px/s */
-  gun: { every: (w: number) => Math.max(0.45, 1.9 - 0.15 * w), speed: 300, championEvery: 2.2, fan: 3, spread: 70 },
+  /** the hero's shot in 균열: up to `maxLines` 갈래 fanned `step` rad apart (each a whole basic shot), through up to
+   *  `maxPierce` enemies, up to `maxSize` times as wide (drawn larger by `art` of what it gains, so 갈래 stay apart) */
+  shot: { maxLines: 7, step: 0.15, maxPierce: 4, maxSize: 2, art: 0.6 },
+  /** while it hovers, one of the wave fires an aimed shot every `every(w)` s (1.75 → 0.45), a fan of `fan` from wave
+   *  `fanFrom`; the 정예 a fan every `championEvery` s; shots come `speed` px/s */
+  gun: {
+    every: (w: number) => Math.max(0.45, 1.9 - 0.15 * w),
+    speed: 300,
+    fanFrom: 4,
+    championEvery: 2.2,
+    fan: 3,
+    spread: 70,
+  },
+  /** from wave `from`, one of the wave (two from wave `twoFrom`) breaks off every `every(w)` s (3.25 → 1.5): it shakes
+   *  for `windup` s, then dives at where the hero is at `speed(w)` px/s and is gone past the bottom */
+  dive: {
+    from: 2,
+    twoFrom: 7,
+    every: (w: number) => Math.max(1.5, 3.75 - 0.25 * w),
+    windup: 0.45,
+    speed: (w: number) => 320 + 15 * w,
+  },
   /** the charge: the formation comes down at `speed(w)` px/s (250 → 430), bending toward where the hero was */
   charge: { speed: (w: number) => 230 + 20 * w },
   /** attack speed counts up to this many times the base; past it, the rest adds to the damage */

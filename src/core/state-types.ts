@@ -125,6 +125,8 @@ export interface Shot {
   w?: number;
   vy?: number;
   homing?: boolean;
+  /** a basic shot drawn this many times larger (균열's 탄 크기) */
+  size?: number;
   /** enemies a basic shot still passes through (목청완) */
   pierceLeft?: number;
   /** the shot erases the first hazard it touches (은침 ★5) */
@@ -178,6 +180,11 @@ export interface Enemy {
   buff?: RiftBuff;
   look?: number;
   champion?: boolean;
+  /** 균열 buff carrier: seconds before it flees, then fleeing off the top */
+  flee?: number;
+  fleeing?: boolean;
+  /** 균열: broken off its formation to dive at the hero (`t`: the shake before it goes; `tx`: where it bends to) */
+  dive?: { t: number; tx?: number };
 }
 /** 균열's run (systems/rift.ts) */
 export interface RiftState {
@@ -193,8 +200,13 @@ export interface RiftState {
   add: number;
   mul: number;
   rate: number;
-  /** seconds to the wave's next shot */
+  /** the buffs that change the shot: 갈래 (1 to start), enemies it passes through, its size (1 to start) */
+  lines: number;
+  pierce: number;
+  size: number;
+  /** seconds to the wave's next shot, and to its next dive */
   shotIn: number;
+  diveIn: number;
   /** the formation's centre and clock, how far its places reach to a side (px), and where it bends to in the charge */
   form: { kind: SwarmKind; t: number; cx: number; cy: number; dir: number; half: number; tx?: number };
 }

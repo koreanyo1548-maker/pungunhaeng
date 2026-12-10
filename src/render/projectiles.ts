@@ -39,7 +39,8 @@ export function drawMartialShots() {
 function drawShot(s: Shot) {
   {
     if (s.basic && s.art === 'slime') {
-      drawVfxSprite(slimeShot, s.x, s.y, SLIME_SHOT_SIZE, SLIME_SHOT_SIZE, Math.atan2(s.vx, s.vy ?? 900));
+      const k = s.size ?? 1;
+      drawVfxSprite(slimeShot, s.x, s.y, SLIME_SHOT_SIZE * k, SLIME_SHOT_SIZE * k, Math.atan2(s.vx, s.vy ?? 900));
       return;
     }
     if (drawSkillShot(s)) return;
@@ -47,7 +48,7 @@ function drawShot(s: Shot) {
     const rot = Math.atan2(s.vx, s.vy ?? 900),
       idx = ({ qi: 0, sword: 1, knife: 2, gang: 3, orb: 4 } as Record<string, number>)[s.kind] ?? 1;
     const size =
-      (s.basic ? BASIC_SHOT_ART : 1) *
+      (s.basic ? BASIC_SHOT_ART * (s.size ?? 1) : 1) *
       (s.kind === 'gang'
         ? Math.max(70, (s.w || 8) * 5)
         : s.kind === 'sword'

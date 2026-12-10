@@ -818,3 +818,95 @@
     animation: none;
   }
 }
+
+/* the level-up toast (2026-12-10 사용자): after the experience bar, the levels and the 공격력 before → after; it drops
+   in over the result, holds and fades (ui/result-fx.ts) */
+.levelup-toast {
+  position: absolute;
+  left: 50%;
+  top: 16%;
+  z-index: 8;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 230px;
+  padding: 12px 22px 13px;
+  border: 1px solid #ffd77a;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #2a1d3ef2, #120d1ef2);
+  box-shadow:
+    0 0 0 1px #6a4a1a,
+    0 10px 30px #000a,
+    0 0 26px #ffb84a44;
+  color: #f6e7c4;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -12px);
+}
+.levelup-toast em {
+  font-style: italic;
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: #ffe88a;
+  text-shadow: 0 0 10px #ffb84a;
+}
+.levelup-toast b {
+  font-family: 'Noto Serif KR', 'Batang', serif;
+  font-size: 19px;
+  font-weight: 900;
+  color: #fff3d6;
+}
+.levelup-toast .stat {
+  font-size: 14px;
+  font-weight: 700;
+  color: #cfe3ee;
+}
+.levelup-toast s {
+  color: #9aa7b8;
+  text-decoration: none;
+}
+.levelup-toast strong {
+  font-size: 17px;
+  color: #8fffb0;
+}
+.levelup-toast small {
+  font-weight: 900;
+  color: #8fffb0;
+}
+.levelup-toast.show {
+  animation: levelup-toast 2.8s cubic-bezier(0.1, 0.9, 0.3, 1) forwards;
+}
+@keyframes levelup-toast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -12px) scale(1.15);
+  }
+  10%,
+  82% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .levelup-toast.show {
+    animation: levelup-toast-fade 2.8s linear forwards;
+  }
+  @keyframes levelup-toast-fade {
+    0%,
+    85% {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, 0);
+    }
+  }
+}

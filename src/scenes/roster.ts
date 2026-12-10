@@ -11,14 +11,12 @@ import { showBank } from '../ui/hud';
 import { HEROES } from '../data/heroes';
 import { BLASTS } from '../data/blasts';
 import { PLAYABLE_HEROES, LEVEL_MAX, LEVELS_PER_STAR, PIECE_STEPS, starText } from '../data/meta';
-import { TUNE } from '../data/tune';
+import { attackAt } from '../data/tune';
 import type { HeroId } from '../data/meta';
 import { openCollection, refreshCollection } from '../ui/collection';
 import { gearTab } from './gear-screen';
 import { openHeroScreen } from './hero-screen';
 import type { Collection, Detail, Tile } from '../ui/collection';
-
-const attackAt = (level: number) => TUNE.attack + level - 1;
 
 /** [pieces held, pieces the next 성급 needs] (the last 성급 counts as full) */
 function toNext(id: HeroId): [number, number] {

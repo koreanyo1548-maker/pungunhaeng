@@ -2,13 +2,16 @@
 //   1. the total counts up fast, ticking, and pops when it lands;
 //   2. a new best: "NEW RECORD" is branded onto the score (largest and white on its first frame, the panel jolts);
 //      then the 골드 counts up beside its coin;
-//   3. the hero's experience bar fills; at each level it flashes, "LEVEL UP" pops and the level number is stamped anew.
+//   3. the hero's experience bar fills; at each level it flashes, "LEVEL UP" pops and the level number is stamped anew;
+//   4. when the hero went up a level, a toast shows how far: the levels and the 공격력 before and after (2026-12-10
+//      사용자: "레벨업 되면 별도 토스트 뜨면서 영웅 능력치가 얼마나 상승되었나 보여주면 좋겠어").
 // Only what is shown: the numbers are already settled (app/flow.ts end). Movement reduced: everything at its end at once.
 import { G } from '../core/context';
 import { $, reduced } from '../core/dom';
 import { fmt } from '../core/math';
 import { boom, chime, tone } from '../core/audio';
 import { expToNext } from '../data/growth';
+import { attackAt } from '../data/tune';
 
 export interface ResultShow {
   score: number;
@@ -53,6 +56,18 @@ const once =
     return true;
   };
 
+/** the level-up toast: the hero, the levels and every stat a level raises (now only 공격력), before → after */
+function levelToast(r: ResultShow, show: boolean) {
+  const el = $('levelToast'),
+    { from, to } = r.hero;
+  el.classList.remove('show');
+  if (!show || to.level <= from.level) return;
+  const a = attackAt(from.level),
+    b = attackAt(to.level);
+  el.innerHTML = `<em>LEVEL UP</em><b>${r.hero.name} Lv ${from.level} → ${to.level}</b><span class="stat">공격력 <s>${a}</s> → <strong>${b}</strong> <small>+${b - a}</small></span>`;
+  replay(el, 'show');
+}
+
 export function playResult(r: ResultShow) {
   const score = $('finalScore'),
     gold = $('bankedCoins'),
@@ -65,6 +80,7 @@ export function playResult(r: ResultShow) {
   $('resultExpGain').textContent = r.hero.gained > 0 ? `+${fmt(r.hero.gained)} EXP` : '';
   stamp.classList.remove('stamped');
   up.classList.remove('show');
+  levelToast(r, false);
   card.classList.remove('max');
   const frac = (level: number, exp: number) => (level >= r.cap ? 1 : Math.min(1, exp / expToNext(level)));
   const showLevel = (level: number, f: number) => {
@@ -78,6 +94,7 @@ export function playResult(r: ResultShow) {
     if (r.record) stamp.classList.add('stamped');
     showLevel(r.hero.to.level, frac(r.hero.to.level, r.hero.to.exp));
     if (r.hero.to.level > r.hero.from.level) up.classList.add('show');
+    levelToast(r, r.hero.gained > 0);
     return;
   }
   score.textContent = '0';
@@ -156,6 +173,7 @@ export function playResult(r: ResultShow) {
     level = r.hero.from.level;
     const last = frac(r.hero.to.level, r.hero.to.exp);
     if (r.hero.to.level < r.cap) steps.push(segment(last, false));
+    steps.push(once(() => levelToast(r, true)));
   }
   run(steps);
 }

@@ -19,7 +19,7 @@ export const skillArtIds = groups.flat();
 const rows: Record<string, [number, number]> = {};
 groups.forEach((group, sheet) => group.forEach((id, row) => (rows[id] = [sheet, row])));
 const aliases = {
-  // 권능 that were entry skills show their old art (eogeom: 어검진, grimja: 그림자 분신)
+  // 권능 that were entry skills show their old art (eogeom: 칼날 원무, grimja: 그림자 분신)
   eogeom: 'geomu',
   grimja: 'muyoung',
   pungun: 'yeonhwan',
@@ -32,7 +32,7 @@ const aliases = {
 };
 for (const [id, source] of Object.entries(aliases)) rows[id] = rows[source];
 for (const [id, sheet] of Object.entries(heroineSkillSheets)) rows[id] = [sheet, 0];
-/** 권능 drawn from a heroine's own sheet (gwanchang: 관창, 목청완's) */
+/** 권능 drawn from a heroine's own sheet (gwanchang: 꿰뚫는 창, 목청완's) */
 const heroineArt: Record<string, string> = { gwanchang: 'cheongwan' };
 for (const [id, hero] of Object.entries(heroineArt)) rows[id] = rows[hero];
 const flightRows: Record<string, number> = {

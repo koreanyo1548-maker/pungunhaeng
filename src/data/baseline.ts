@@ -3,11 +3,11 @@
 
 /** stage difficulty: 0 on S1 (the running speed follows it) */
 export const stageDifficulty = (stage: number) => Math.log2(stage + 1) - 1;
-/** metres a second at the start of a stage (not in 무아지경); the run speeds up from here (BASELINE.speedUp) */
+/** metres a second at the start of a stage (not in 각성); the run speeds up from here (BASELINE.speedUp) */
 export const runSpeed = (stage: number) => 85 + Math.min(stageDifficulty(stage) * 12, 65);
 
 export const BASELINE = {
-  /** seconds to the boss without 무아지경 (each 무아지경 shortens it; about 3 minutes on average) */
+  /** seconds to the boss without 각성 (each 각성 shortens it; about 3 minutes on average) */
   stageSeconds: 185,
   /** tier steps in a stage: the tier ladder goes up one step every sixth of the stage */
   steps: 6,
@@ -50,7 +50,7 @@ export const BASELINE = {
   /** 운석 소나기 (systems/shower.ts): at the end of each step from `fromStep` on, no rows and `count` 운석 marked `gap`
    *  s apart (the last `aimed` where the hero is); rows come back when the `resumeWith`-th starts to fall */
   shower: { fromStep: 3, count: 5, gap: 0.5, aimed: 2, resumeWith: 4 },
-  /** 무아지경: `seconds` long at `speed` × the running speed, it cuts through everything; at its end the screen
+  /** 각성: `seconds` long at `speed` × the running speed, it cuts through everything; at its end the screen
    *  bursts and the enemies left turn into 골드 */
   hyper: { seconds: 2, speed: 6, descent: 2.5 },
   /** 자석 (the item): 골드 within `graze` × the 스침 거리 (TUNE.grazeRadius) are caught. A coin caught keeps `keep` of
@@ -59,8 +59,8 @@ export const BASELINE = {
    *  capped at `max`. About 0.4 s from catch to hero. Items are not pulled (a later item option may). (2026-11-30: it
    *  used to stop the coin dead and draw it straight in from rest at 3000 px/s².) */
   magnet: { graze: 6, accel: 4000, keep: 0.4, kick: 260, side: 8, max: 1600 },
-  /** a kill drops an item with `chance`; which one is picked by `weights` (자석 4 : 점수 두 배 4 : 듀얼샷 4 : 무아지경 2);
-   *  a 무아지경 kill drops none */
+  /** a kill drops an item with `chance`; which one is picked by `weights` (자석 4 : 점수 두 배 4 : 듀얼샷 4 : 각성 2);
+   *  a 각성 kill drops none */
   itemDrop: { chance: 0.03, weights: { magnet: 4, double: 4, dual: 4, hyper: 2 } },
   /** seconds an item (not 골드) hangs at the top of its pop before it falls */
   itemHang: 0.45,

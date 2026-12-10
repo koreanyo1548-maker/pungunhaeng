@@ -126,14 +126,14 @@ try {
       M.updateSkillAnimations(0); // the learning cue
       M.clearSkillAnimations();
       G.enemies = [];
-      // (천마군림 goes off on the 10th kill of a 연속 처치 since 2026-12-01)
+      // (마왕 강림 goes off on the 10th kill of a 연속 처치 since 2026-12-01)
       M.trig('combo', { combo: 10 });
       M.updateSkillAnimations(0);
       const noTarget = M.skillAnimationSnapshot().cues.length + FX.strikes.length;
       M.clearSkillAnimations();
       return { noTarget, reset: M.skillAnimationSnapshot() };
     });
-    assert.equal(lifecycle.noTarget, 0, '천마군림 shows nothing with no target');
+    assert.equal(lifecycle.noTarget, 0, '마왕 강림 shows nothing with no target');
     assert.equal(lifecycle.reset.cues.length, 0);
     // An area blast keeps its area visual even when the per-target cues fill the per-skill limit
     // or sit right on its centre.
@@ -174,7 +174,7 @@ try {
       return { first, raised: fire(5) - first };
     });
     assert.deepEqual(names, { first: 1, raised: 1 }, 'a 권능 is named once per level learned');
-    // every hero in play with the 권능 that stay on the hero (어검진's swords, 그림자 분신's clones)
+    // every hero in play with the 권능 that stay on the hero (칼날 원무's swords, 그림자 분신's clones)
     for (const hero of await page.evaluate(() => Object.keys(M.HEROES))) {
       await page.evaluate(hero => {
         resetArtCase();

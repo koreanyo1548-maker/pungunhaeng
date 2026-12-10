@@ -13,27 +13,27 @@ export const SLOT_INFO: Record<Slot, { name: string; kind: FactorKind; kindName:
   weapon: { name: '무기', kind: 'combat', kindName: '전투' },
   robe: { name: '의복', kind: 'survival', kindName: '생존' },
   charm: { name: '장신구', kind: 'collect', kindName: '수집' },
-  manual: { name: '비급', kind: 'score', kindName: '점수' },
+  manual: { name: '마도서', kind: 'score', kindName: '점수' },
 };
 
 export type GearItem = { name: string; slot: Slot; factor: FactorId; color: string };
 export const GEAR_ITEMS = {
-  cheonggang: { name: '청강검', slot: 'weapon', factor: 'attackPct', color: '#9fd7ff' },
-  ssangbisu: { name: '쌍비수', slot: 'weapon', factor: 'critChance', color: '#ff9a7a' },
-  gwanil: { name: '관일창', slot: 'weapon', factor: 'pierce', color: '#c9b6ff' },
-  yeonno: { name: '연노', slot: 'weapon', factor: 'fireRatePct', color: '#ffd27a' },
-  cheolpo: { name: '철포', slot: 'robe', factor: 'maxHp', color: '#b8c4cc' },
-  unmu: { name: '운무의', slot: 'robe', factor: 'grazePct', color: '#bfe9ff' },
-  hosin: { name: '호신갑', slot: 'robe', factor: 'hitInvuln', color: '#d9c08a' },
-  // (ids stay as saved; 혈옥환·호골낭·속사결·금강결 were 자석환·금전낭·천리보·정도결)
-  jaseok: { name: '혈옥환', slot: 'charm', factor: 'critDamage', color: '#ff7a7a' },
-  geumjeon: { name: '호골낭', slot: 'charm', factor: 'attackPct', color: '#ffdf87' },
-  yeongmul: { name: '영물패', slot: 'charm', factor: 'bombs', color: '#c5f9ff' },
-  pyoguk: { name: '표국 영패', slot: 'charm', factor: 'maxHp', color: '#ff8f6e' },
-  ssanghui: { name: '쌍희보', slot: 'manual', factor: 'critChance', color: '#ffd36e' },
-  cheolli: { name: '속사결', slot: 'manual', factor: 'fireRatePct', color: '#a8e6cf' },
-  jeongdo: { name: '금강결', slot: 'manual', factor: 'attackPct', color: '#9fd7ff' },
-  mua: { name: '무아심법', slot: 'manual', factor: 'hitInvuln', color: '#c5ffff' },
+  cheonggang: { name: '강철검', slot: 'weapon', factor: 'attackPct', color: '#9fd7ff' },
+  ssangbisu: { name: '쌍단검', slot: 'weapon', factor: 'critChance', color: '#ff9a7a' },
+  gwanil: { name: '기사 장창', slot: 'weapon', factor: 'pierce', color: '#c9b6ff' },
+  yeonno: { name: '연발 석궁', slot: 'weapon', factor: 'fireRatePct', color: '#ffd27a' },
+  cheolpo: { name: '흑단 로브', slot: 'robe', factor: 'maxHp', color: '#b8c4cc' },
+  unmu: { name: '안개 로브', slot: 'robe', factor: 'grazePct', color: '#bfe9ff' },
+  hosin: { name: '수호 갑옷', slot: 'robe', factor: 'hitInvuln', color: '#d9c08a' },
+  // (ids stay as saved; 비취 부적·황금 주머니·질풍의 서·태양의 서 were 자석환·금전낭·천리보·정도결)
+  jaseok: { name: '비취 부적', slot: 'charm', factor: 'critDamage', color: '#ff7a7a' },
+  geumjeon: { name: '황금 주머니', slot: 'charm', factor: 'attackPct', color: '#ffdf87' },
+  yeongmul: { name: '흰 깃 표식', slot: 'charm', factor: 'bombs', color: '#c5f9ff' },
+  pyoguk: { name: '사자 인장', slot: 'charm', factor: 'maxHp', color: '#ff8f6e' },
+  ssanghui: { name: '행운의 서', slot: 'manual', factor: 'critChance', color: '#ffd36e' },
+  cheolli: { name: '질풍의 서', slot: 'manual', factor: 'fireRatePct', color: '#a8e6cf' },
+  jeongdo: { name: '태양의 서', slot: 'manual', factor: 'attackPct', color: '#9fd7ff' },
+  mua: { name: '소용돌이의 서', slot: 'manual', factor: 'hitInvuln', color: '#c5ffff' },
 } as const satisfies Record<string, GearItem>;
 export type GearItemId = keyof typeof GEAR_ITEMS;
 export const GEAR_ITEM_IDS = Object.keys(GEAR_ITEMS) as GearItemId[];
@@ -89,7 +89,7 @@ export function gearFactors(g: Gear): FactorEntry[] {
   if (g.enchant) out.push(g.enchant);
   return out;
 }
-/** "청강검 ★2 +3" */
+/** "강철검 ★2 +3" */
 export const gearName = (g: Gear) => `${GEAR_ITEMS[g.item].name} ${'★'.repeat(g.grade)}${g.plus ? ' +' + g.plus : ''}`;
 
 /** the factors an 인챈트 can roll: any that belongs to a hero, whatever the slot */

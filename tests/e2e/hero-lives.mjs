@@ -90,7 +90,7 @@ try {
     }, defense);
     assert.deepEqual(state, { hp: 1, mode: 'play' });
   }
-  console.log('PASS invulnerability and 무아지경 keep the hero');
+  console.log('PASS invulnerability and 각성 keep the hero');
   // simultaneous overlapping hazards take one health in one simulation step
   const collision = await p.evaluate(() => {
     begin();

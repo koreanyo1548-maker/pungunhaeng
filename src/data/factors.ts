@@ -59,8 +59,8 @@ export const FACTORS: Record<FactorId, FactorInfo> = {
   eliteChance: { name: '정예 적 등장', kind: 'collect', unit: '%p', party: true },
   doubleSeconds: { name: '점수 두 배 시간', kind: 'score', unit: '초', party: true },
   distanceScorePct: { name: '거리 점수 보너스', kind: 'score', unit: '%', party: true },
-  virtueScorePct: { name: '정도 점수 보너스', kind: 'score', unit: '%', party: true },
-  hyperSeconds: { name: '무아지경 시간', kind: 'score', unit: '초', party: true },
+  virtueScorePct: { name: '추가 점수 보너스', kind: 'score', unit: '%', party: true },
+  hyperSeconds: { name: '각성 시간', kind: 'score', unit: '초', party: true },
 };
 
 /** "공격력 +15%", "듀얼샷 시간 +1초", "관통 +1마리" */

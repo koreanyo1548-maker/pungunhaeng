@@ -128,7 +128,7 @@ export function syncQuestHUD() {
       sk = run().skills.find(x => x.id === id);
     el.classList.toggle(
       'lit',
-      // (a 권능 that stays on, 어검진 and 그림자 분신, stays lit while it is out: data/skills.ts isOn)
+      // (a 권능 that stays on, 칼날 원무 and 그림자 분신, stays lit while it is out: data/skills.ts isOn)
       !!sk && (G.time - (sk.flash ?? -9) < 0.3 || !!SKILLS[sk.id].isOn?.(sk)),
     );
   }

@@ -68,7 +68,7 @@ export function spawnRow(place?: RowPlace) {
       });
       continue;
     }
-    // 바위 (산길 terrain, not on S1) and 관문 stones: as strong as the step's strong tier
+    // 바위 (변경 숲길 terrain, not on S1) and 관문 stones: as strong as the step's strong tier
     const terrain = region().terrain,
       rockChance = region().noRocks ? 0 : terrain === 'rock' ? TUNE.rockChance : terrain === 'gate' ? 0.15 : 0;
     if (random() < rockChance) {
@@ -122,7 +122,7 @@ export function spawnRow(place?: RowPlace) {
   placeCrystal(id);
   return id;
 }
-/** The end of 무아지경: the whole screen bursts, and every enemy on it (not the boss) turns into 골드. */
+/** The end of 각성: the whole screen bursts, and every enemy on it (not the boss) turns into 골드. */
 export function hyperFinish() {
   if (G.mode !== 'play') return;
   for (const e of G.enemies) if (!e.dead && !e.boss && !e.elite && e.y > -40) kill(e, true);
@@ -164,13 +164,13 @@ export function kill(e: Foe, byHyper = false) {
     return;
   }
   e.dead = true;
-  // a 권능 결정체 is taken at once, however the enemy fell (shots, 필살기, 무아지경)
+  // a 권능 결정체 is taken at once, however the enemy fell (shots, 필살기, 각성)
   if (e.crystal) gainCrystal(e);
   run().kills++;
   run().combo++;
   run().comboTimer = 2;
   const dy = runHero().y - e.y,
-    // 근접 × is for the player's own close kills: not the boss, not what 무아지경 cuts down by itself
+    // 근접 × is for the player's own close kills: not the boss, not what 각성 cuts down by itself
     near = e.boss || byHyper ? 1 : dy < TUNE.nearDy ? 3 : dy < 304 ? 2 : 1,
     mult = comboMult(run().combo);
   addScore((e.boss ? bossScore(run().stage) : killScore(e.rank)) * near * mult);
@@ -211,7 +211,7 @@ export function kill(e: Foe, byHyper = false) {
     setPhase('clear');
   } else {
     onComboKill();
-    // 무아지경 kills drop 골드 only: an item from them could chain 무아지경 without end
+    // 각성 kills drop 골드 only: an item from them could chain 각성 without end
     if (e.chest) dropChestCoins(e.x, e.y);
     else dropLoot(e.x, e.y, coinsForKill(), !byHyper);
     if (near > 1 && !run().blasting) present.label('근접 ×' + near, e.x, e.y, '#ffe0a0', 15);
@@ -219,7 +219,7 @@ export function kill(e: Foe, byHyper = false) {
     if (run().combo % 10 === 0) {
       if (!run().blasting) present.label(run().combo + ' 연속!', 240, 205, '#fff3b8', 22);
       tone(720, 0.15, 'triangle', 0.13, 1100);
-      // every 10th kill of a 연속 처치 (천마군림); not from the 필살기, which clears the screen at once
+      // every 10th kill of a 연속 처치 (마왕 강림); not from the 필살기, which clears the screen at once
       if (!run().blasting) emit('combo', { combo: run().combo });
     }
     if (!byHyper && !run().blasting) {
@@ -228,7 +228,7 @@ export function kill(e: Foe, byHyper = false) {
       }
       emit('kill', { e });
     }
-    // the kill count of the stats takes every kill but 무아지경's
+    // the kill count of the stats takes every kill but 각성's
     if (!byHyper) recordStat('kills');
   }
 }
@@ -259,7 +259,7 @@ export function hitEnemy(e: Foe, damage: number, skill?: string) {
     e.enraged = true;
     present.paintFX(3, e.x, e.y, 230, 0.65);
     if (!present.pfx('mana', e.x, e.y + 60, { palette: ENRAGE })) present.ring(e.x, e.y, '#ffa475', 20, 150, 0.5);
-    present.label('기세 폭발', 240, 190, '#ffc591', 24);
+    present.label('분노 폭발', 240, 190, '#ffc591', 24);
     tone(100, 0.3, 'triangle', 0.2, 50);
   }
   if (e.hp <= 0) kill(e);

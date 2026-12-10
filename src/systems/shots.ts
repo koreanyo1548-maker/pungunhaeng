@@ -30,7 +30,7 @@ export function updateShots(dt: number): void {
         deep = viewRules.shotDepth(r);
       if (Math.abs(s.x - e.x) < r && s.prevY >= e.y - deep && s.y <= e.y + deep) {
         hitEnemy(e, s.damage, s.skill);
-        // a basic shot landing inside the 근접 ×3 line (붕산권)
+        // a basic shot landing inside the 근접 ×3 line (분쇄 일격)
         if (s.basic && runHero().y - e.y < TUNE.nearDy) emit('nearHit', { e });
         if (s.pierce) {
           (s.hits ??= new Set()).add(e);

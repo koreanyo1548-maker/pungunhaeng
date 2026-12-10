@@ -38,7 +38,7 @@ export interface Presentation {
   }): void;
   /** the hero's afterimage as it steps or runs fast (at most 8 kept) */
   afterimage(a: { x: number; y: number; pose: number; angle: number; life: number }): void;
-  /** a footprint on the ground (tier 0: running, 1: a 경공 landing) */
+  /** a footprint on the ground (tier 0: running, 1: a 도약 landing) */
   footprint(f: { x: number; y: number; life: number; tier: number }): void;
   /** a column strike's picture (its damage is already done) */
   strike(s: { x: number; y: number; skill?: string; w: number; color: string; art?: string; life: number }): void;

@@ -24,7 +24,7 @@ function bindAction(id: string, action: () => void) {
 }
 bindAction('blast', blast);
 $('start').addEventListener('click', start);
-// 다시 강호로: back to the lobby, to pick the stage and set out again
+// 메인으로: back to the lobby, to pick the stage and set out again
 $('retry').onclick = home;
 $('restartPause').onclick = start;
 $('pause').onclick = pause;

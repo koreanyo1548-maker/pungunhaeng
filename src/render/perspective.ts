@@ -19,7 +19,7 @@
 // (atWorld). One camera (core/view.ts): every thing and the effects on it at WORLD (1.45) × the depth's factor, the
 // boss by its own size on top (BOSS_LOOK); a distance across the field (an area, a column, a ring, a guide) at the
 // depth's factor only (atReach). Nothing is squashed flat: rings and bursts face the camera. Shots turn to the
-// way they move on screen. Columns (천마군림 and the like) become beams narrowing into the distance; 무아지경
+// way they move on screen. Columns (마왕 강림 and the like) become beams narrowing into the distance; 각성
 // streaks out from the vanishing point; a 필살기 rolls a wave forward along the floor. Screen-wide things (banners,
 // flashes, the boss's intro, the time-stop tint, shaking) stay as they are.
 //
@@ -240,9 +240,9 @@ export function projectBackground() {
   drawBlastWave(logicalY(HORIZON + 2));
 }
 
-// ---- 무아지경 and the 필살기 on the floor
+// ---- 각성 and the 필살기 on the floor
 /** streaks out from the vanishing point of the floor's lines (screen (240, −404)): a few faint ones while running,
- *  many bright fast ones in 무아지경 */
+ *  many bright fast ones in 각성 */
 function drawSpeedLines(horizon: number) {
   const hyper = G.mode === 'play' && run().hyper > 0,
     n = hyper ? 40 : 12,

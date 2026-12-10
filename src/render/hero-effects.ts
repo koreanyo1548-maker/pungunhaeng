@@ -1,4 +1,4 @@
-// What the 권능 that stay on the hero look like (systems/abilities.ts): the swords of 어검진 circling the hero, and
+// What the 권능 that stay on the hero look like (systems/abilities.ts): the swords of 칼날 원무 circling the hero, and
 // the clones of 그림자 분신 while it is on. Display only: nothing here changes the game. In the perspective view each
 // is drawn at its own projected place (render/perspective.ts), so it stands where it shoots or cuts.
 // (2026-11: the entry skills drawn here before — their timer ring, 학의 장막, 정심반사 — went with the party.)

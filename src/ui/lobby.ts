@@ -24,7 +24,7 @@ let shown = 1;
 export const lobbyStage = () => shown;
 /** the mode on the tabs */
 export const lobbyMode = (): ModeId => profile.mode;
-/** the stage on the card is open (강호에 나서기 can set out) */
+/** the stage on the card is open (출전 can set out) */
 export const lobbyStageOpen = () => shown <= profile.stages;
 /** the last stage the arrows reach: the opened ones and the next locked one */
 const lastShown = () => Math.min(STAGE_COUNT, profile.stages + 1);

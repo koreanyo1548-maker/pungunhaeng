@@ -4,9 +4,9 @@ import type { Pickup } from '../core/state-types';
 // Pickups: 골드 and the in-play items (docs/combat-stats.md). They drop from kills: each pops up from where the enemy
 // was, slows, then falls (PICKUP_FALL) and leaves the screen unless it is caught; only a magnet (황연청, the 자석
 // item) pulls them in (app/loop.ts). A kill drops one 골드 and, with BASELINE.itemDrop.chance, one item picked by its
-// weights (a 무아지경 kill drops 골드 only). An item hangs at the top of its pop (BASELINE.itemHang) before it falls. A 보물상자
+// weights (a 각성 kill drops 골드 only). An item hangs at the top of its pop (BASELINE.itemHang) before it falls. A 보물상자
 // bursts into BASELINE.chest.coins 골드, thrown wider and higher than a kill's (docs/balance-baseline.md):
-//   hyper  무아지경: BASELINE.hyper.seconds of invincibility at BASELINE.hyper.speed × the run, cutting through all;
+//   hyper  각성: BASELINE.hyper.seconds of invincibility at BASELINE.hyper.speed × the run, cutting through all;
 //          the end bursts the screen (entities/enemies.ts hyperFinish)
 //   magnet 자석: pickups are pulled in for ITEM_SECONDS
 //   double 점수 두 배: score counts twice for ITEM_SECONDS (systems/score.ts addScore)

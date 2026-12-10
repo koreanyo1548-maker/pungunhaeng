@@ -11,7 +11,7 @@ import type { SkillInstance } from '../core/state-types';
 
 // 권능 at work (definitions in data/skills.ts). Event skills fire from combat events (a step, a 스침, a hit inside
 // the 근접 ×3 line, every 10th kill of a 연속 처치), tick skills on their period while the stage fights, and aura
-// skills (어검진) every frame while it fights; 어검진's clock (systems/skill-state.ts) runs only then.
+// skills (춤추는 칼날) every frame while it fights; 춤추는 칼날's clock (systems/skill-state.ts) runs only then.
 export { hasSkill } from './skill-state';
 const fighting = () => ['flight', 'boss'].includes(run().phase);
 

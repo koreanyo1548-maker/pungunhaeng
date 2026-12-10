@@ -1,7 +1,7 @@
 // 권능 결정체 (2026-11-30, docs/resonance-plan.md 8장): replaced the 공명의 조짐. Six times a run, at even distances
 // (the middle of each tier step, BASELINE.crystal), one enemy of the next row carries a crystal: a random slot, its
 // tier, size, health and speed those of the slot (not a 보물상자 or a 바위). Killing it gives the crystal at once (also
-// to 무아지경 and the 필살기); it flies to the hero (CRYSTAL_FLIGHT s, the fight goes on), then the fight stops and
+// to 각성 and the 필살기); it flies to the hero (CRYSTAL_FLIGHT s, the fight goes on), then the fight stops and
 // three 권능 are offered (scenes/resonance.ts).
 // An enemy that gets away takes its crystal with it: that chance is lost. Every run has the same six chances.
 // The world: the 권능 condensed in a 마물 is taken in by the protagonist, reshaped, and passed on to the daughter.

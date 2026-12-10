@@ -1,7 +1,7 @@
 import type { BossPattern } from '../core/state-types';
 // Stages: one boss per stage, opened in order (docs/ability-redesign-plan.md, 4.1). A run is one stage: the
 // party runs `distance` metres through the stage's background, then its boss comes.
-// `world` picks the background and how the hero is drawn (0 산길, 1 대숲, 2 운해). Movement is left-right on
+// `world` picks the background and how the hero is drawn (0 베일우드 숲, 1 대숲, 2 운해). Movement is left-right on
 // every stage; the free up-down flight of 운해 is kept in the code but off (TUNE.freeFlight).
 // `terrain` keeps each place's own rule: rock (바위, not on S1), bamboo (죽창), cloud (느린 줄).
 import { stageLength } from './baseline';
@@ -9,7 +9,7 @@ import { stageLength } from './baseline';
 export interface Stage {
   name: string;
   boss: string;
-  /** boss art and pattern set: 3 녹림 채주, 6 철갑 권승, 7 천마 교주, 8 심마 */
+  /** boss art and pattern set: 3 약탈왕 고르막, 6 강철 고행자 발도르, 7 진홍 여제 베스페린, 8 심마 */
   type: number;
   color: string;
   terrain: 'rock' | 'bamboo' | 'cloud' | 'gate';
@@ -17,7 +17,7 @@ export interface Stage {
   skin?: string;
   hint: string;
   patterns: BossPattern[];
-  /** metres to run before the boss comes (data/baseline.ts `stageLength`: about 3 minutes with 무아지경) */
+  /** metres to run before the boss comes (data/baseline.ts `stageLength`: about 3 minutes with 각성) */
   distance: number;
   /** enemy health × this (the tier ladder's health; not the boss, not the 정예 적's hits). 2026-12-01: S1 half,
    *  S2 20% above S1; 2026-12-09: S1 0.75 (now above S2's 0.6, whose rows come faster) */
@@ -41,14 +41,14 @@ export interface Stage {
 
 export const STAGES: Stage[] = [
   {
-    name: '산길',
-    boss: '녹림 채주',
+    name: '베일우드 숲',
+    boss: '약탈왕 고르막',
     type: 3,
     color: '#ffc179',
     terrain: 'rock',
     world: 0,
     hint: '',
-    // 녹림 채주's own 낙석 between the shared attacks (docs/boss-signatures.md)
+    // 약탈왕 고르막's own 낙석 between the shared attacks (docs/boss-signatures.md)
     patterns: ['fan', 'rockfall', 'dive', 'lanes'],
     distance: stageLength(1),
     // (2026-12-09 사용자: "아차의 실수의 느낌" only; ×0.5 → ×0.75 so that a hero short of growth fails late rows too,
@@ -59,8 +59,8 @@ export const STAGES: Stage[] = [
     singleMeteor: true,
   },
   {
-    name: '청죽림',
-    boss: '철갑 권승',
+    name: '브라이어 협곡',
+    boss: '강철 고행자 발도르',
     type: 6,
     color: '#9fe5dd',
     terrain: 'bamboo',
@@ -72,8 +72,8 @@ export const STAGES: Stage[] = [
     spearGap: [2.5, 4.25],
   },
   {
-    name: '폐사',
-    boss: '천마 교주',
+    name: '몰락한 성소',
+    boss: '진홍 여제 베스페린',
     type: 7,
     color: '#f6bc83',
     terrain: 'cloud',
@@ -84,8 +84,8 @@ export const STAGES: Stage[] = [
     rowSway: true,
   },
   {
-    name: '부유암',
-    boss: '녹림 채주',
+    name: '에테르 군도',
+    boss: '약탈왕 고르막',
     type: 3,
     color: '#ffc179',
     terrain: 'rock',
@@ -96,8 +96,8 @@ export const STAGES: Stage[] = [
     rowSway: true,
   },
   {
-    name: '유운봉',
-    boss: '철갑 권승',
+    name: '폭풍 첨탑',
+    boss: '강철 고행자 발도르',
     type: 6,
     color: '#9fe5dd',
     terrain: 'bamboo',
@@ -109,8 +109,8 @@ export const STAGES: Stage[] = [
     rowSway: true,
   },
   {
-    name: '천마성',
-    boss: '천마 교주',
+    name: '녹턴 성',
+    boss: '진홍 여제 베스페린',
     type: 7,
     color: '#f6bc83',
     terrain: 'cloud',

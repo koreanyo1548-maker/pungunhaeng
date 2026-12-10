@@ -190,7 +190,7 @@ try {
     // 매설영: +50% coins on one a kill, carried between kills (1 and 2)
     party('seolyeong');
     out.seolyeong = [M.coinsForKill(), M.coinsForKill(), M.coinsForKill(), M.coinsForKill()];
-    // 한소운: the 무아지경 item lasts 50% longer
+    // 한소운: the 각성 item lasts 50% longer
     party('soun');
     out.soun = M.hyperItemScale();
     // 아영: attack +20% while she fights

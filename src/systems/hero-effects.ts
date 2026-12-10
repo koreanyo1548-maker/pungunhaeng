@@ -1,6 +1,6 @@
 // Hero traits (docs/ability-redesign-plan.md, 3장): on while their hero fights (the run has one hero). Numbers come
 // from data/heroes.ts. Also the parts of the basic shot and of hits that 권능 change (홍련화, 그림자 분신).
-// (2026-11: the entry skills went with the party of two; 어검진, 홍련화, 그림자 분신 and 관창 became 권능.)
+// (2026-11: the entry skills went with the party of two; 춤추는 칼날, 홍련화, 그림자 분신 and 빛의 창 became 권능.)
 // Gameplay rolls (critical hits) use the gameplay stream (rnd); looks use the effect stream.
 import { run, runHero } from '../core/run';
 import type { Foe } from '../core/state-types';
@@ -44,9 +44,9 @@ export const grazeReach = () => (traitEffect('grazeReach') ?? 1) * (1 + factor('
  *  the 자석 범위 factor. (2026-11-30: 황연청's trait is no longer a magnet.) */
 export const magnetReach = () =>
   run().magnet > 0 ? TUNE.grazeRadius * BASELINE.magnet.graze * (1 + factor('magnetPct')) : 0;
-/** 한소운: 무아지경 item duration multiplier. */
+/** 한소운: 각성 item duration multiplier. */
 export const hyperItemScale = () => 1 + (traitEffect('hyperItem') ?? 0);
-/** seconds of a 무아지경 item: the base × 한소운, + the 무아지경 시간 factor (gear) */
+/** seconds of a 각성 item: the base × 한소운, + the 각성 시간 factor (gear) */
 export const hyperSeconds = (base: number) => base * hyperItemScale() + factor('hyperSeconds');
 /** The fighting hero's level, as the run started with it (core/profile.ts levels). */
 export const fighterLevel = () => G.state?.meta?.levels?.[activeHeroId()] ?? 1;

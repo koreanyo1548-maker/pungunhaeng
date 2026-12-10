@@ -61,7 +61,7 @@ async function run(viewport) {
   const snap = async label => Object.assign(all, await dump(page, label));
   await step(30);
   await snap('title');
-  // newer builds: the stage on the lobby card (S1), then 강호에 나서기 opens the 편대; older ones: a stage list first
+  // newer builds: the stage on the lobby card (S1), then 출전 opens the 편대; older ones: a stage list first
   const lobby = await page.evaluate(() => {
     if (!document.getElementById('stagePrev')) return false;
     while (!document.getElementById('stagePrev').disabled) document.getElementById('stagePrev').click();

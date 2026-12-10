@@ -31,7 +31,7 @@ export function updateEnemies(dt: number): boolean {
       if (G.mode !== 'play') return false;
       continue;
     }
-    // the 정예 적 keeps its own path (무아지경 does not cut it down)
+    // the 정예 적 keeps its own path (각성 does not cut it down)
     if (e.elite) {
       if (!moveElite(e, dt)) return false;
       // 요격전: it fires fans of shots at the hero (systems/raid.ts)

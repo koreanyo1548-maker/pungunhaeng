@@ -1,14 +1,14 @@
 // End-to-end flow tests on the built single file (run `npm run build:single` first).
 // usage: node tests/e2e/run-all.mjs [build.html]
 // The run flow (docs/resonance-plan.md): stage select → hero (one a run) → flight ↔ 권능 choice → boss → result.
-// Scenario A (S1 산길 and S4 부유암): play starts at once, left-right movement only, Q does nothing, a 권능 결정체 opens
+// Scenario A (S1 베일우드 숲 and S4 에테르 군도): play starts at once, left-right movement only, Q does nothing, a 권능 결정체 opens
 //   the 권능 choice (three 권능, new or the next level), levels up to 3, three slots, nothing offered once everything is
 //   at its last level; distance → boss → victory; the scene sequence.
 // Scenario B: every 공명 기술 does what its level says (shots, blades, cooldowns, windows, reach), and the choice
 //   offers only what can still be given.
 // Scenario C: stages and saving: a new save opens S1 only, beating S1 opens S2 (once), death → result, 골드 banked.
 // Scenario D: 권능 결정체: six at the middle of each tier step, one slot of the row due (its own tier), killed → taken at
-//   once → the 권능 choice (also by 무아지경, and in the boss fight), one that gets away is lost; 필살기 count (no charge),
+//   once → the 권능 choice (also by 각성, and in the boss fight), one that gets away is lost; 필살기 count (no charge),
 //   스침 and 근접 처치 counts, the hero's level.
 // Scenario E: 골드와 상점 (새 저장, 골드 보관 → 상점 6칸 구매, 무료·골드 새로고침, 저장 코드, 손상된 저장 복구, 다 모으면 영웅 칸 품절).
 // Scenario F: 영웅 (시작 영웅 2명, 잠긴 영웅은 미리보기만, 조각으로 합류·성급, 레벨업·최대 레벨, 다음 판 반영).
@@ -35,16 +35,16 @@ const S = () => {
   };
 };
 const SKILL_NAMES = [
-  '기탄',
-  '태극운검',
-  '녹림도법',
-  '잔영검',
-  '붕산권',
-  '천마군림',
-  '어검진',
+  '비전 화살',
+  '추적 혜성',
+  '칼날 폭풍',
+  '환영검',
+  '대지 분쇄',
+  '마왕의 진노',
+  '춤추는 칼날',
   '홍련화',
   '그림자 분신',
-  '관창',
+  '빛의 창',
 ];
 
 /** lobby: the hero and the stage card (index, 0 = S1) → 출전: play starts */
@@ -135,7 +135,7 @@ async function scenarioA(browser, stage, seed) {
   const lobby = await g.lobby();
   check(
     f,
-    lobby.dots === 6 && lobby.on === 6 && /S6/.test(lobby.text) && /천마성/.test(lobby.text) && lobby.start,
+    lobby.dots === 6 && lobby.on === 6 && /S6/.test(lobby.text) && /녹턴 성/.test(lobby.text) && lobby.start,
     `lobby: six stages, S6 shown first (${JSON.stringify(lobby)})`,
   );
   // the hero is chosen in the lobby (2026-11-30): the arrows turn it, and 출전 starts with it, no screen between
@@ -398,48 +398,48 @@ async function scenarioB(browser, seed) {
     );
   const count = (r, kind) => r.shots.filter(x => x.kind === kind).length;
   // (2026-12-01: what sets each 권능 off was reorganised, docs/resonance-plan.md 3장; 홍련화 was removed)
-  // 잔영검: every 1 s, two 검기 of 200% → 400% (Lv 3)
+  // 환영검: every 1 s, two 검기 of 200% → 400% (Lv 3)
   const jan1 = await run('janyoung', 1, 1.5),
     jan3 = await run('janyoung', 3, 1.5);
   check(
     f,
     count(jan1, 'qi') === 4 && jan1.shots.every(x => x.damage === 2) && jan3.shots.every(x => x.damage === 4),
-    `잔영검: 2 검기 a second, 200% → 400% (${count(jan1, 'qi')}, ${jan1.shots[0]?.damage} → ${jan3.shots[0]?.damage})`,
+    `환영검: 2 검기 a second, 200% → 400% (${count(jan1, 'qi')}, ${jan1.shots[0]?.damage} → ${jan3.shots[0]?.damage})`,
   );
-  // 태극운검: every 1.5 s, one homing orb of 400% → 800%
+  // 추적 혜성: every 1.5 s, one homing orb of 400% → 800%
   const tae1 = await run('taeguk', 1, 1.6),
     tae3 = await run('taeguk', 3, 1.6);
   check(
     f,
     count(tae1, 'orb') === 2 && tae1.shots.every(x => x.damage === 4) && tae3.shots.every(x => x.damage === 8),
-    `태극운검: an orb every 1.5 s, 400% → 800% (${count(tae1, 'orb')}, ${tae3.shots[0]?.damage})`,
+    `추적 혜성: an orb every 1.5 s, 400% → 800% (${count(tae1, 'orb')}, ${tae3.shots[0]?.damage})`,
   );
-  // 녹림도법: every 1.2 s, 5 / 9 blades of 170%
+  // 칼날 폭풍: every 1.2 s, 5 / 9 blades of 170%
   const dobeop1 = await run('art_dobeop', 1, 1),
     dobeop3 = await run('art_dobeop', 3, 1);
   check(
     f,
     count(dobeop1, 'knife') === 5 && count(dobeop3, 'knife') === 9 && Math.abs(dobeop1.shots[0].damage - 1.7) < 1e-9,
-    `녹림도법: 5 → 9 blades, 170% (${count(dobeop1, 'knife')}, ${count(dobeop3, 'knife')})`,
+    `칼날 폭풍: 5 → 9 blades, 170% (${count(dobeop1, 'knife')}, ${count(dobeop3, 'knife')})`,
   );
-  // 관창: a piercing lance of 480%, every 1.2 s → 0.6 s
+  // 빛의 창: a piercing lance of 480%, every 1.2 s → 0.6 s
   const lance1 = await run('gwanchang', 1, 2.45),
     lance3 = await run('gwanchang', 3, 2.45);
   check(
     f,
     count(lance1, 'gang') === 3 && count(lance3, 'gang') === 5 && Math.abs(lance1.shots[0].damage - 4.8) < 1e-9,
-    `관창: lances in 2.45 s at Lv 1 / Lv 3 (${count(lance1, 'gang')}, ${count(lance3, 'gang')})`,
+    `빛의 창: lances in 2.45 s at Lv 1 / Lv 3 (${count(lance1, 'gang')}, ${count(lance3, 'gang')})`,
   );
-  // 어검진: for 2 of every 4 s the swords circle the hero and cut an enemy beside him; off, they cut nothing
+  // 춤추는 칼날: for 2 of every 4 s the swords circle the hero and cut an enemy beside him; off, they cut nothing
   const beside = 'ctx.dummy(ctx.G.player.x + 62, ctx.G.player.y - 10);';
   const eogeomOn = await run('eogeom', 1, 1, beside),
     eogeomOff = await run('eogeom', 1, 1, 'ctx.G.state.skills[0].clock = 2.5; ' + beside);
   check(
     f,
     eogeomOn.enemies[0] > 0 && eogeomOff.enemies[0] === 0,
-    `어검진: cuts while out, nothing while away (${eogeomOn.enemies}, ${eogeomOff.enemies})`,
+    `춤추는 칼날: cuts while out, nothing while away (${eogeomOn.enemies}, ${eogeomOff.enemies})`,
   );
-  // 붕산권: a basic shot landing inside the 근접 ×3 line bursts (500%, once a second); one further up does not.
+  // 대지 분쇄: a basic shot landing inside the 근접 ×3 line bursts (500%, once a second); one further up does not.
   // The second dummy stands behind the first, where only the burst reaches it.
   const burstNear = await run(
       'bungsan',
@@ -456,9 +456,9 @@ async function scenarioB(browser, seed) {
   check(
     f,
     burstNear.enemies[1] === 5 && burstFar.enemies[1] === 0,
-    `붕산권: one burst of 500% from a hit inside the 근접 ×3 line only (${burstNear.enemies}, ${burstFar.enemies})`,
+    `대지 분쇄: one burst of 500% from a hit inside the 근접 ×3 line only (${burstNear.enemies}, ${burstFar.enemies})`,
   );
-  // event skills: 기탄 (a step, once a 0.6 s), 붕산권's reach (80 → 120), 천마군림 (every 10th kill of a 연속 처치)
+  // event skills: 비전 화살 (a step, once a 0.6 s), 대지 분쇄's reach (80 → 120), 마왕의 진노 (every 10th kill of a 연속 처치)
   const ev = await g.eval(() => {
     const G = window.__g,
       st = G.state,
@@ -491,7 +491,7 @@ async function scenarioB(browser, seed) {
       G.enemies.push(e);
       return e;
     };
-    // 붕산권: a burst at (240, 500); an enemy 90 px away is reached at Lv 3 (radius 120), not at Lv 1 (80)
+    // 대지 분쇄: a burst at (240, 500); an enemy 90 px away is reached at Lv 3 (radius 120), not at Lv 1 (80)
     const reach = level => {
       G.enemies.length = 0;
       const e = dummy(330, 500);
@@ -500,7 +500,7 @@ async function scenarioB(browser, seed) {
       return +((e.maxHp - e.hp) / D).toFixed(2);
     };
     out.bungsan = [reach(1), reach(3)];
-    // 천마군림: the 10th kill of a 연속 처치 strikes the strongest enemy's column (900% → 1800%); the 9th does not
+    // 마왕의 진노: the 10th kill of a 연속 처치 strikes the strongest enemy's column (900% → 1800%); the 9th does not
     const cheonma = level => {
       G.enemies.length = 0;
       G.shots.length = 0;
@@ -521,13 +521,13 @@ async function scenarioB(browser, seed) {
   check(
     f,
     ev.gitan[0].length === 2 && ev.gitan[1].length === 4 && ev.gitan[0].every(d => d === 2),
-    `기탄: 2 → 4 orbs a step, 200% (${JSON.stringify(ev.gitan)})`,
+    `비전 화살: 2 → 4 orbs a step, 200% (${JSON.stringify(ev.gitan)})`,
   );
-  check(f, ev.bungsan.join() === '0,5', `붕산권: radius 80 → 120, 500% (${ev.bungsan})`);
+  check(f, ev.bungsan.join() === '0,5', `대지 분쇄: radius 80 → 120, 500% (${ev.bungsan})`);
   check(
     f,
     JSON.stringify(ev.cheonma) === '[[0,9,10],[0,18,10]]',
-    `천마군림: the 10th kill of a 연속 처치, the strongest only, 900% → 1800% (${JSON.stringify(ev.cheonma)})`,
+    `마왕의 진노: the 10th kill of a 연속 처치, the strongest only, 900% → 1800% (${JSON.stringify(ev.cheonma)})`,
   );
   // 그림자 분신: a 스침 calls two clones for 3 s (Lv 3: 5 s); a 스침 while on or within 8 s of the call does nothing
   const clone = await g.eval(() => {
@@ -568,8 +568,8 @@ async function scenarioB(browser, seed) {
     JSON.stringify(clone) === '[[1,3,1,1,3],[1,3,1,1,3]]',
     `그림자 분신: a 스침 calls clones for 3 s / 5 s, again after 8 s (${JSON.stringify(clone)})`,
   );
-  // each hero's 필살기 (data/blasts.ts): 광역 clears the screen with 1.5 s of invulnerability; 벨라나's 유도 다발 (her
-  // colour; 타임 스톱 is no hero's since 2026-12-09); 골드 비 drops 50 골드; 유도 다발 fires homing swords 3 s (no invulnerability but 광역)
+  // each hero's 필살기 (data/blasts.ts): 멸절 clears the screen with 1.5 s of invulnerability; 벨라나's 유도 다발 (her
+  // colour; 타임 스톱 is no hero's since 2026-12-09); 골드 비 drops 50 골드; 유도 다발 fires homing swords 3 s (no invulnerability but 멸절)
   const blasts = await g.eval(() => {
     const G = window.__g,
       st = G.state,
@@ -626,7 +626,7 @@ async function scenarioB(browser, seed) {
   check(
     f,
     blasts.pungun.dead && blasts.pungun.inv && blasts.pungun.bombs === 0,
-    `광역: the enemy is gone, 1.5 s invulnerable (${JSON.stringify(blasts.pungun)})`,
+    `멸절: the enemy is gone, 1.5 s invulnerable (${JSON.stringify(blasts.pungun)})`,
   );
   check(
     f,
@@ -687,7 +687,7 @@ async function scenarioC(browser, seed) {
   const P = () => g.state(() => JSON.parse(JSON.stringify(window.__g.profile)));
   check(f, (await P()).stages === 1, 'a new save opens S1');
   await g.eval(() => window.__g.traceScenes());
-  // the lobby: S1, and S2 locked behind the arrow (강호에 나서기 off there)
+  // the lobby: S1, and S2 locked behind the arrow (출전 off there)
   let lobby = await g.lobby();
   await g.eval(() => document.getElementById('stageNext').click());
   const next = await g.lobby();
@@ -703,7 +703,7 @@ async function scenarioC(browser, seed) {
   const won = await P();
   check(f, won.stages === 2, `beating S1 opens S2 (${won.stages})`);
   check(f, won.coins >= 300, `a victory banks the clear bonus (${won.coins})`);
-  // S1 again: nothing more opens. 다시 강호로 goes back to the lobby, which shows S2 (the highest open) first
+  // S1 again: nothing more opens. 메인으로 goes back to the lobby, which shows S2 (the highest open) first
   await g.eval(() => document.getElementById('retry').click());
   await g.step(2);
   lobby = await g.lobby();
@@ -811,7 +811,7 @@ async function scenarioD(browser, seed) {
   );
   await g.pick(0);
   await g.step(2);
-  // one that gets away is lost; one that 무아지경 cuts down is taken
+  // one that gets away is lost; one that 각성 cuts down is taken
   const lost = await g.eval(() => {
     const G = window.__g,
       st = G.state,
@@ -838,7 +838,7 @@ async function scenarioD(browser, seed) {
   check(
     f,
     lost.away.got === 1 && lost.away.placed === 2 && lost.hyper.got === 2 && lost.hyper.pending === 1,
-    `a 결정체 that gets away is lost; one cut down by 무아지경 is taken (${JSON.stringify(lost)})`,
+    `a 결정체 that gets away is lost; one cut down by 각성 is taken (${JSON.stringify(lost)})`,
   );
   await g.seconds(1.1); // the 1 s flight, then the choice
   if ((await g.mode()) === 'choice') await g.pick(0);
@@ -1252,7 +1252,7 @@ async function scenarioF(browser, seed) {
     /Lv 1/.test(owned0.head) &&
       /★☆☆☆☆/.test(owned0.head) &&
       owned0.menu === '레벨,장비,성급' &&
-      /필살기 「광역」/.test(owned0.level) &&
+      /필살기 「멸절」/.test(owned0.level) &&
       !/특성/.test(owned0.level) &&
       owned0.shot &&
       /공격력 10/.test(owned0.level) &&
@@ -1275,7 +1275,7 @@ async function scenarioF(browser, seed) {
     lobby0.name === '루미나' && !lobby0.arrows,
     `lobby: 루미나, no arrows with one owned (${JSON.stringify(lobby0)})`,
   );
-  await g.setOut(0); // S1 산길
+  await g.setOut(0); // S1 베일우드 숲
   await g.step(2);
   check(
     f,
@@ -1409,7 +1409,7 @@ async function scenarioG(browser, seed) {
 
 // Scenario H: the row gap (2 s → 0.8 s with
 // distance), pickups pop up and fall with no magnet, the 자석 and 점수 두 배 items (5 s, retaken = full time), one
-// 골드 a kill, 무아지경 rows by distance (골드 only), and the 기준 점수 of every stage.
+// 골드 a kill, 각성 rows by distance (골드 only), and the 기준 점수 of every stage.
 async function scenarioH(browser, seed) {
   const f = [];
   const g = await openGame(file, { browser, seed });
@@ -1452,7 +1452,7 @@ async function scenarioH(browser, seed) {
     p0.vy < 0 && p0.y - p1.y > 60 && p2.vy > 0 && p2.y > p1.y && Math.abs(p2.x - p0.x) < 160,
     `a pickup pops up, then falls, not pulled in (${JSON.stringify([p0, p1, p2])})`,
   );
-  // no magnet in 무아지경 either
+  // no magnet in 각성 either
   await g.eval(() => {
     window.__g.pickups.length = 0;
     window.__g.state.rowTimer = 99;
@@ -1467,7 +1467,7 @@ async function scenarioH(browser, seed) {
   check(
     f,
     q1 && Math.abs(q1.px + 110 - q1.x) < 60 && q1.y < q1.py - 100,
-    `무아지경 does not pull 골드 in (${JSON.stringify([q0, q1])})`,
+    `각성 does not pull 골드 in (${JSON.stringify([q0, q1])})`,
   );
   // the 자석 item: 3 s, pickups within reach are pulled in
   await g.eval(() => {
@@ -1544,7 +1544,7 @@ async function scenarioH(browser, seed) {
     drops.every(n => n === 1),
     `a kill drops one 골드 (${drops})`,
   );
-  // 무아지경: rows come by distance (as much faster as it runs), it cuts through them: the kills drop 골드 only (no
+  // 각성: rows come by distance (as much faster as it runs), it cuts through them: the kills drop 골드 only (no
   // items). (Its kills counted for no 조짐 before the 권능 결정체; that check went with them.)
   await g.eval(() => {
     const s = window.__g.state;
@@ -1555,11 +1555,11 @@ async function scenarioH(browser, seed) {
     s.crystals.placed = 6;
     s.stats = {};
     s.hyper = 2;
-    // no basic shots: only what 무아지경 cuts down is counted (shots kill weak rows far up, with 근접 ×2)
+    // no basic shots: only what 각성 cuts down is counted (shots kill weak rows far up, with 근접 ×2)
     window.__g.player.fire = 1e6;
   });
   const k0 = await g.state(() => window.__g.state.kills);
-  // no 근접 × for what 무아지경 cuts down: no 근접 label while it runs
+  // no 근접 × for what 각성 cuts down: no 근접 label while it runs
   const items = [],
     nearLabels = [],
     progs = [];
@@ -1579,7 +1579,7 @@ async function scenarioH(browser, seed) {
   check(
     f,
     hyperKills >= 15 && items.length === 0 && nearLabels.length === 0,
-    `2 s of 무아지경: rows by distance, no items, no 근접 × (${nearLabels} ${progs} ` +
+    `2 s of 각성: rows by distance, no items, no 근접 × (${nearLabels} ${progs} ` +
       `${hyperKills} kills, ${JSON.stringify(h1)}, items ${items})`,
   );
   // 기준 점수 of each stage: whole thousands
@@ -1595,7 +1595,7 @@ async function scenarioH(browser, seed) {
 }
 
 // Scenario I: the Dragon Flight baseline (docs/balance-baseline.md) on S1: the tier ladder by the stage's progress
-// (weak slot = the step's tier), rows twice as fast at the boss, 무아지경 2 s ending in a screen burst that turns
+// (weak slot = the step's tier), rows twice as fast at the boss, 각성 2 s ending in a screen burst that turns
 // the enemies into 골드, a 보물상자 bursting into 20 골드, items hanging at the top of their pop, and
 // the 운석 warned 2 s ahead.
 async function scenarioI(browser, seed) {
@@ -1653,7 +1653,7 @@ async function scenarioI(browser, seed) {
     v1 = await fall(0.995);
   await g.eval(() => (window.__g.player.fire = 0));
   check(f, Math.abs(v0 - 300) < 10 && Math.abs(v1 - 800) < 10, `descent ${Math.round(v0)} → ${Math.round(v1)} px/s`);
-  // 무아지경: 2 s, then the screen bursts: every enemy on it turns into 골드
+  // 각성: 2 s, then the screen bursts: every enemy on it turns into 골드
   await rows(0.5);
   await g.step(2);
   await g.eval(() => {
@@ -1664,7 +1664,7 @@ async function scenarioI(browser, seed) {
   const hyper = await g.state(() => window.__g.state.hyper);
   await g.eval(() => (window.__g.state.rowTimer = 99));
   await g.eval(() => {
-    // a row just entering the screen when 무아지경 ends
+    // a row just entering the screen when 각성 ends
     window.__g.state.hyper = 0.02;
     for (const e of window.__g.enemies) e.y = 120;
   });
@@ -1677,7 +1677,7 @@ async function scenarioI(browser, seed) {
   check(
     f,
     Math.abs(hyper - 2) < 0.05 && before > 0 && after.alive === 0 && after.coins >= before,
-    `무아지경 2 s (${hyper}); its end bursts ${before} enemies into 골드 (${JSON.stringify(after)})`,
+    `각성 2 s (${hyper}); its end bursts ${before} enemies into 골드 (${JSON.stringify(after)})`,
   );
   // 보물상자: bursts into 20 골드
   await g.eval(() => {
@@ -1705,7 +1705,7 @@ async function scenarioI(browser, seed) {
   });
   const chestCoins = await g.state(() => window.__g.pickups.filter(p => p.kind === 'coin').length);
   check(f, chestCoins === 20, `보물상자 → ${chestCoins} 골드`);
-  // an item drops with 3% a kill, picked 자석 4 : 점수 두 배 4 : 듀얼샷 4 : 무아지경 2
+  // an item drops with 3% a kill, picked 자석 4 : 점수 두 배 4 : 듀얼샷 4 : 각성 2
   const picks = await g.eval(() => {
     const out = { hyper: 0, magnet: 0, double: 0, dual: 0 };
     for (let i = 0; i < 1400; i++) out[window.__g.pickItem((i + 0.5) / 1400)]++;
@@ -1714,7 +1714,7 @@ async function scenarioI(browser, seed) {
   check(
     f,
     picks.magnet === 400 && picks.double === 400 && picks.dual === 400 && picks.hyper === 200,
-    `items picked 자석 4 : 점수 두 배 4 : 듀얼샷 4 : 무아지경 2 (${JSON.stringify(picks)})`,
+    `items picked 자석 4 : 점수 두 배 4 : 듀얼샷 4 : 각성 2 (${JSON.stringify(picks)})`,
   );
   // 듀얼샷: two lines of basic shots for 3 s
   const dual = await g.eval(() => {
@@ -1776,7 +1776,7 @@ async function scenarioJ(browser, seed) {
       nextUid: 4,
     }),
   );
-  // the 장비 sheet of the 영웅 화면: put 청강검 ★3 +5 on 풍운객 (강화 is off: it is at +5)
+  // the 장비 sheet of the 영웅 화면: put 은월의 검 ★3 +5 on 풍운객 (강화 is off: it is at +5)
   await g.eval(() => {
     document.getElementById('openRoster').click();
     // to 풍운객 by the arrows

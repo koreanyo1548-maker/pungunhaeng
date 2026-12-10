@@ -7,7 +7,7 @@ import { runHero } from '../../core/run';
 import { region } from '../../systems/stage-info';
 import type { BossPatternDef } from './types';
 
-// 낙석 (녹림 채주's own attack, 2026-12-08, docs/boss-signatures.md): the boss calls stones down one after another
+// 낙석 (약탈왕 고르막's own attack, 2026-12-08, docs/boss-signatures.md): the boss calls stones down one after another
 // in a line across the whole field, from the side away from the hero toward it and past it. Every place on the hero's
 // line is hit once, so standing still is no answer, nor is running to an edge: the hero steps back into a place a
 // stone has just hit, before the next one lands beside it. Below 45% health a second line sweeps back the other way

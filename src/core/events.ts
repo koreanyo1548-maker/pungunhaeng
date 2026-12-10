@@ -17,7 +17,7 @@ export interface GameEvents {
   nearHit: { e: Foe };
   /** the 연속 처치 reached a multiple of 10 */
   combo: { combo: number };
-  /** any non-boss kill that is not from a blast or 무아지경 */
+  /** any non-boss kill that is not from a blast or 각성 */
   kill: { e: Foe };
   /** a full row cleared without any enemy slipping past */
   rowClear: undefined;

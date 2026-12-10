@@ -6,13 +6,13 @@ import type { BlastKind } from './blasts';
 // 4 (★5). The numbers the game uses live here (`value`) so the text and the effect cannot drift apart;
 // systems/hero-effects.ts applies them. See docs/ability-redesign-plan.md (3장).
 // (2026-11: the entry skills — a timed effect when the second hero of the party entered — went with the party;
-// 비천's 어검진, 홍련's 홍련화, 묵영's 그림자 분신 and 목청완's 관창 became 권능, data/skills.ts. The two support
+// 비천's 춤추는 칼날, 홍련's 홍련화, 묵영's 그림자 분신 and 목청완's 빛의 창 became 권능, data/skills.ts. The two support
 // heroes' "party" traits now work for the hero alone. 2026-11-30: 필살기 by hero; 풍운객 has no trait, 황연청's
 // trait is 골드 ×2 instead of a magnet.)
 
 /** what a trait does, so the rules ask by effect, not by hero (2026-12-04, docs/refactor-audit.md 6단계):
  *  - health: start health 1 + value; startBombs: + value 필살기 at the start
- *  - grazeReach: 스침 범위 × value; hyperItem: 무아지경 item time × (1 + value); coinBonus: + value share of a coin a kill
+ *  - grazeReach: 스침 범위 × value; hyperItem: 각성 item time × (1 + value); coinBonus: + value share of a coin a kill
  *  - comboSword: every value-th kill of a combo a flying sword; pierce: basic shots go through value enemies
  *  - factor: adds value to a root factor (systems/factors.ts) — `factor` names which
  *  - none: no effect now */
@@ -42,7 +42,7 @@ export interface Hero {
   trait?: HeroTrait;
   /** 풍운객 rides a slime: drawn with it, slime shots, no sword swing (render/actors.ts, entities/player.ts) */
   slime?: true;
-  /** the hero's 필살기 (data/blasts.ts); 광역 when not given */
+  /** the hero's 필살기 (data/blasts.ts); 멸절 when not given */
   blast?: BlastKind;
 }
 
@@ -58,7 +58,7 @@ export const HEROES: Record<HeroId, Hero> = {
     terrain: 'ground',
     tint: null,
     color: '#ff8f6e',
-    projectile: '검기',
+    projectile: '마력탄',
     blast: 'clear',
   },
   cheolhyeol: {
@@ -100,7 +100,7 @@ export const HEROES: Record<HeroId, Hero> = {
       name: '비천',
       effect: 'comboSword',
       value: L => 10 - L,
-      desc: L => `연속 처치 ${10 - L}마다 비검이 날아가 가까운 적을 벤다 (기본 공격 4발 위력)`,
+      desc: L => `연속 처치 ${10 - L}마다 마검이 날아가 가까운 적을 벤다 (기본 공격 4발 위력)`,
     },
   },
   unhak: {
@@ -129,7 +129,7 @@ export const HEROES: Record<HeroId, Hero> = {
     terrain: 'sky',
     tint: 'rgba(210,50,105,.4)',
     color: '#ff8fb0',
-    projectile: '비도',
+    projectile: '깃털 칼날',
     // (2026-12-09 사용자: 타임 스톱 → 유도 다발, its swords in her colour; 흑익's crits land on them)
     blast: 'volley',
     trait: {
@@ -195,7 +195,7 @@ export const HEROES: Record<HeroId, Hero> = {
       name: '쾌검',
       effect: 'hyperItem',
       value: L => 0.5 + 0.1 * L,
-      desc: L => `무아지경 시간 +${pct(0.5 + 0.1 * L)}`,
+      desc: L => `각성 시간 +${pct(0.5 + 0.1 * L)}`,
     },
   },
   yoran: {

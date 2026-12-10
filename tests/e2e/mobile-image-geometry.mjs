@@ -39,7 +39,7 @@ async function layout(file, viewport) {
       );
     });
   snapshots.push(await snap());
-  // the stage: on the lobby card (newer builds) or from a list after 강호에 나서기 (older ones)
+  // the stage: on the lobby card (newer builds) or from a list after 출전 (older ones)
   if (await g.page.$('#stagePrev')) await g.setOut(0);
   else {
     await g.page.locator('#start').click();

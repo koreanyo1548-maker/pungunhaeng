@@ -36,16 +36,16 @@ export function skillCallout(s: { id: string }) {
 /** The run's own moves and items: name and colour (a 필살기 has its cut-in instead, render/spectacle.ts). */
 export const ACTION_CALLOUTS = {
   blast: { name: '필살기', color: '#ffd77a' },
-  hyper: { name: '무아지경', color: '#c5ffff' },
+  hyper: { name: '각성', color: '#c5ffff' },
   magnet: { name: '자석', color: '#8fe3b0' },
   double: { name: '점수 두 배', color: '#ffd36e' },
   dual: { name: '듀얼샷', color: '#ff9a7a' },
-  // the heroes' own 필살기 (data/blasts.ts; 광역 is `blast`)
+  // the heroes' own 필살기 (data/blasts.ts; 멸절 is `blast`)
   timestop: { name: '타임 스톱', color: '#c9d8ff' },
   gold: { name: '골드 비', color: '#ffdf87' },
   volley: { name: '유도 다발', color: '#8ed6cc' },
 };
-/** 필살기, 무아지경, 자석 or 점수 두 배 went off: always shown (it takes the oldest line when both are busy). */
+/** 필살기, 각성, 자석 or 점수 두 배 went off: always shown (it takes the oldest line when both are busy). */
 export function actionCallout(kind: keyof typeof ACTION_CALLOUTS) {
   const a = ACTION_CALLOUTS[kind];
   live.push({ name: a.name, sub: '', color: a.color, age: 0, slot: freeSlot(true) });

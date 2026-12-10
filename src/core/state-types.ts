@@ -8,11 +8,11 @@ export interface SkillInstance {
   level: number;
   ready?: number;
   flash?: number;
-  /** 어검진: seconds fought since it was learned (systems/skill-state.ts EOGEOM_CYCLE) */
+  /** 춤추는 칼날: seconds fought since it was learned (systems/skill-state.ts EOGEOM_CYCLE) */
   clock?: number;
   /** 그림자 분신: the game time its clones go away */
   until?: number;
-  /** 어검진: the swords' angle */
+  /** 춤추는 칼날: the swords' angle */
   angle?: number;
 }
 export interface HeroHealth {
@@ -240,7 +240,7 @@ interface HazardBase {
 export interface Meteor extends HazardBase {
   kind: 'meteor';
 }
-/** a stone the boss calls down (녹림 채주's 낙석, entities/boss-patterns/rockfall.ts): falls as a 운석 does, at its
+/** a stone the boss calls down (약탈왕 고르막's 낙석, entities/boss-patterns/rockfall.ts): falls as a 운석 does, at its
  *  own pace (not with the rows) */
 export interface Boulder extends HazardBase {
   kind: 'boulder';

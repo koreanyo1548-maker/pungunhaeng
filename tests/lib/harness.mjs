@@ -81,7 +81,7 @@ export async function openGame(
         on: [...document.querySelectorAll('#stageDots i')].findIndex(i => i.classList.contains('on')) + 1,
         start: !document.getElementById('start').disabled,
       })),
-    /** turn the lobby's stage card to stage index i (0 = S1) and press 강호에 나서기 */
+    /** turn the lobby's stage card to stage index i (0 = S1) and press 출전 */
     setOut: i =>
       page.evaluate(i => {
         while (!document.getElementById('stagePrev').disabled) document.getElementById('stagePrev').click();
@@ -94,7 +94,7 @@ export async function openGame(
         window.__g.profile.formation = [];
         for (let k = 0; k < a; k++) document.getElementById('heroNext').click();
       }, a),
-    /** Older builds only: the hero screen after 강호에 나서기 (pick the hero at grid index a, then 출발), or the 편대
+    /** Older builds only: the hero screen after 출전 (pick the hero at grid index a, then 출발), or the 편대
      *  screen with two slots (clear the party, pick a and b, then 출발). Newer builds have no such screen: nothing. */
     party: (a = 0, b = 1) =>
       page.evaluate(

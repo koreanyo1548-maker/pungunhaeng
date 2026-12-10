@@ -66,7 +66,7 @@ export function blast() {
   if (kind !== 'clear') emit('blast', { killed: 0 });
   present.syncHUD();
 }
-/** 광역: every enemy and 운석 on screen is gone, the boss takes a big hit, 1.5 s of invulnerability */
+/** 멸절: every enemy and 운석 on screen is gone, the boss takes a big hit, 1.5 s of invulnerability */
 function clearBlast() {
   G.hazards = [];
   const before = run().kills;

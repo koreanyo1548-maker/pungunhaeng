@@ -17,7 +17,7 @@ try {
     const shot = async name => {
       if (output) await g.page.screenshot({ path: `${output}/${name}-${viewport.width}.png` });
     };
-    // the lobby: the stage card opens on the highest open stage (S6 in the debug roster); turn it to S4 부유암 (운해:
+    // the lobby: the stage card opens on the highest open stage (S6 in the debug roster); turn it to S4 에테르 군도 (운해:
     // left-right only) with the arrows
     assert.ok(await g.page.locator('#stageNext').isDisabled(), 'S6 first, nothing after it');
     await shot('lobby');

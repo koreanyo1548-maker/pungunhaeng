@@ -11,7 +11,7 @@ export function movementTier() {
   return G.state && G.mode !== 'title' ? region().world : 0;
 }
 export function movementName() {
-  return ['질주', '경공', '어검'][movementTier()];
+  return ['질주', '도약', '비행'][movementTier()];
 }
 /** the current stage's data (stage 1 before one is picked) */
 export function region() {

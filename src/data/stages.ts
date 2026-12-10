@@ -6,10 +6,13 @@ import type { BossPattern } from '../core/state-types';
 // `terrain` keeps each place's own rule: rock (바위, not on S1), bamboo (죽창), cloud (느린 줄).
 import { stageLength } from './baseline';
 
+export const MORNA_TYPE = 9;
+export const MORNA_POSE = { idle: 0, strike: 1, toll: 2, dive: 3 } as const;
+
 export interface Stage {
   name: string;
   boss: string;
-  /** boss art and pattern set: 3 약탈왕 고르막, 6 강철 고행자 발도르, 7 진홍 여제 베스페린, 8 심마 */
+  /** boss art and pattern set: 6 강철 고행자 발도르, 7 진홍 여제 베스페린, 8 심마, 9 안식의 모르나 */
   type: number;
   color: string;
   terrain: 'rock' | 'bamboo' | 'cloud' | 'gate';
@@ -42,13 +45,13 @@ export interface Stage {
 export const STAGES: Stage[] = [
   {
     name: '베일우드 숲',
-    boss: '약탈왕 고르막',
-    type: 3,
+    boss: '안식의 모르나',
+    type: MORNA_TYPE,
     color: '#ffc179',
     terrain: 'rock',
     world: 0,
     hint: '',
-    // 약탈왕 고르막's own 낙석 between the shared attacks (docs/boss-signatures.md)
+    // The bell's great toll calls the existing line of falling stones.
     patterns: ['fan', 'rockfall', 'dive', 'lanes'],
     distance: stageLength(1),
     // (2026-12-09 사용자: "아차의 실수의 느낌" only; ×0.5 → ×0.75 so that a hero short of growth fails late rows too,
@@ -85,8 +88,8 @@ export const STAGES: Stage[] = [
   },
   {
     name: '에테르 군도',
-    boss: '약탈왕 고르막',
-    type: 3,
+    boss: '안식의 모르나',
+    type: MORNA_TYPE,
     color: '#ffc179',
     terrain: 'rock',
     world: 2,

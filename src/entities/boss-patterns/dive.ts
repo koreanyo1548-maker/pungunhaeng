@@ -1,3 +1,4 @@
+import { MORNA_POSE, MORNA_TYPE } from '../../data/stages';
 import { present } from '../../core/presentation';
 import type { Boss } from '../../core/state-types';
 import { G } from '../../core/context';
@@ -26,7 +27,14 @@ export const DIVE: BossPatternDef = {
   attacking: (e, dt) => {
     if (e.trailClock <= 0 && !reduced) {
       e.trailClock = 0.07;
-      present.bossTrail({ type: e.type, x: e.x, y: e.y, size: e.size, pose: 2, life: 0.28 });
+      present.bossTrail({
+        type: e.type,
+        x: e.x,
+        y: e.y,
+        size: e.size,
+        pose: e.type === MORNA_TYPE ? MORNA_POSE.dive : 2,
+        life: 0.28,
+      });
     }
     const prevY = e.y;
     e.y += dt * 920;

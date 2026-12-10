@@ -15,6 +15,8 @@ export { atlasCell, makeWhite, loadImage, cropProp, cropArt } from './image';
 import { loadAmbientArt } from './ambient-art';
 import { loadSkillArt } from '../assets/skill-art';
 import { IMG } from '../assets/manifest';
+import { MORNA_TYPE } from '../data/stages';
+import mornaUrl from '../assets/images/bosses/morna.webp';
 import { G } from './context';
 import { $ } from './dom';
 import { RANKS } from '../data/enemies';
@@ -151,8 +153,8 @@ export async function loadNewArt() {
   $('blast').querySelector('.blast-icon').innerHTML = artImage(skillPictures[9]);
 }
 async function loadEnemyArt() {
-  const [mobs, bosses, skyMotion, simma] = await Promise.all(
-    ['mobs', 'bosses', 'sky-enemies-motion', 'simma'].map(key => loadImage(IMG[key])),
+  const [mobs, bosses, skyMotion, simma, morna] = await Promise.all(
+    [IMG.mobs, IMG.bosses, IMG['sky-enemies-motion'], IMG.simma, mornaUrl].map(loadImage),
   );
   G.skyEnemyFrames = [0, 1, 2].map(row =>
     [0, 1, 2, 3].map(col => atlasCell(skyMotion, 4, 3, col, row, imageDimensions['sky-enemies-motion.webp'].source)),
@@ -171,19 +173,11 @@ async function loadEnemyArt() {
     );
   // Dedicated Simma poses: ready, telegraph, attack. Shared by intro, trails and defeat art.
   G.enemyFrames[8] = [0, 1, 2].map(pose => atlasCell(simma, 3, 1, pose, 0, imageDimensions['simma.webp'].source));
+  G.enemyFrames[MORNA_TYPE] = [0, 1, 2, 3].map(i => cropArt(morna, 2, 2, i % 2, Math.floor(i / 2)));
   G.sprite = G.enemyFrames.map(frames => frames?.[0]);
   G.enemyWhites = G.enemyFrames.map(frames => frames.map(makeWhite));
 
-  G.whiteSprite = G.sprite.map(im => {
-    const c = document.createElement('canvas');
-    c.width = c.height = 256;
-    const cc = c.getContext('2d');
-    cc.drawImage(im, 0, 0);
-    cc.globalCompositeOperation = 'source-in';
-    cc.fillStyle = '#fff';
-    cc.fillRect(0, 0, 256, 256);
-    return c;
-  });
+  G.whiteSprite = G.enemyWhites.map(frames => frames[0]);
 }
 
 export async function load() {

@@ -1,6 +1,7 @@
 // 큰 순간의 연출 (2026-12-09 연출 점검, docs/fx-guidelines.md 4장): 피격, 필살기 컷인, 보스 등장, 보스 격파.
 // 원칙: 첫 프레임이 가장 세다(섬광·가장 큰 크기·흰 실루엣이 먼저, 그다음 줄어든다). 큰 순간은 일러스트가 말한다.
 // 글자는 이름 한 단어만. 그림만 그린다: 게임 상태와 게임 RNG를 건드리지 않는다(흔들림 G.shake는 그리기만 쓴다).
+import { MORNA_POSE, MORNA_TYPE } from '../data/stages';
 import { G } from '../core/context';
 import { runHero } from '../core/run';
 import { H, W, ctx, reduced } from '../core/dom';
@@ -309,8 +310,9 @@ export function drawBossIntro() {
   ctx.globalAlpha = 1;
   if (!reduced) rays(240, cy, b.color, 0.42 * fade * (0.6 + 0.4 * punch(a, 0.25, 2)), a * 0.35);
   // the boss lands: largest and white on the first frame
-  const im = G.enemyFrames[b.type]?.[2] || G.enemyFrames[b.type]?.[0],
-    white = G.enemyWhites[b.type]?.[2] || G.enemyWhites[b.type]?.[0],
+  const pose = b.type === MORNA_TYPE ? MORNA_POSE.idle : 2,
+    im = G.enemyFrames[b.type]?.[pose] || G.enemyFrames[b.type]?.[0],
+    white = G.enemyWhites[b.type]?.[pose] || G.enemyWhites[b.type]?.[0],
     size = 440 * punch(a, 0.16, 1.35) * (1 + a * 0.03);
   if (im) {
     ctx.globalAlpha = fade;

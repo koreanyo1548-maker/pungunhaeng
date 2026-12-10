@@ -1,3 +1,4 @@
+import { MORNA_TYPE } from '../data/stages';
 import type { Shot } from '../core/state-types';
 import { HEROES } from '../data/heroes';
 import type { HeroId } from '../data/roster';
@@ -130,7 +131,7 @@ const HAZARD_ART: Record<HazardKind, (h: Hazard, r: number, angle: number, headi
   },
   bullet: (h, r, angle) => {
     // a boss bullet (탑뷰). (2026-12-04: a `foe` branch that nothing ever set was removed)
-    const index = { 3: 0, 6: 1, 7: 2, 8: 3 }[region().type] ?? 2;
+    const index = { 3: 0, 6: 1, 7: 2, 8: 3, [MORNA_TYPE]: 0 }[region().type] ?? 2;
     drawVfxSprite(combatProjectileArt[index], h.x, h.y, r * 2.8, r * 2.8, angle + Math.PI);
   },
 };

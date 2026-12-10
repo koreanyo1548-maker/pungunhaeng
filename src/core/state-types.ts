@@ -240,7 +240,7 @@ interface HazardBase {
 export interface Meteor extends HazardBase {
   kind: 'meteor';
 }
-/** a stone the boss calls down (약탈왕 고르막's 낙석, entities/boss-patterns/rockfall.ts): falls as a 운석 does, at its
+/** a stone the boss calls down (안식의 모르나's 낙석, entities/boss-patterns/rockfall.ts): falls as a 운석 does, at its
  *  own pace (not with the rows) */
 export interface Boulder extends HazardBase {
   kind: 'boulder';

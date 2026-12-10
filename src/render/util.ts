@@ -2,7 +2,17 @@ import type { Foe } from '../core/state-types';
 import { G } from '../core/context';
 import { ctx } from '../core/dom';
 
+import { MORNA_POSE, MORNA_TYPE } from '../data/stages';
+
 export function enemyFrameIndex(e: Foe) {
+  if (e.boss && e.type === MORNA_TYPE) {
+    if (e.action === 'attack') {
+      if (e.pattern === 'dive') return MORNA_POSE.dive;
+      return e.pattern === 'rockfall' ? MORNA_POSE.toll : MORNA_POSE.strike;
+    }
+    if (e.action === 'telegraph' && e.pattern !== 'rockfall') return MORNA_POSE.toll;
+    return MORNA_POSE.idle;
+  }
   return e.boss
     ? e.action === 'telegraph'
       ? 1

@@ -1,4 +1,4 @@
-// 원근 보스 탄막 (entities/boss.ts, docs/perspective-world.md 5장): every orb pattern can be dodged, and 약탈 군주's
+// 원근 보스 탄막 (entities/boss.ts, docs/perspective-world.md 5장): every orb pattern can be dodged, and 약탈왕 고르막's
 // 낙석 (S1, docs/boss-signatures.md): its stones are in the path check below.
 // The boss fights on in god mode (S1 and S2, at full health and below 45% where the fan is denser) while every orb is
 // recorded when it is thrown; orbs fly straight, so where and when each crosses the hero's line is known. Then:

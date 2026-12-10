@@ -40,7 +40,7 @@ export const ACTION_CALLOUTS = {
   magnet: { name: '자석', color: '#8fe3b0' },
   double: { name: '점수 두 배', color: '#ffd36e' },
   dual: { name: '듀얼샷', color: '#ff9a7a' },
-  // the heroes' own 필살기 (data/blasts.ts; 광역 is `blast`)
+  // the heroes' own 필살기 (data/blasts.ts; 멸절 is `blast`)
   timestop: { name: '타임 스톱', color: '#c9d8ff' },
   gold: { name: '골드 비', color: '#ffdf87' },
   volley: { name: '유도 다발', color: '#8ed6cc' },

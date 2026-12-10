@@ -7,7 +7,7 @@ export type BlastKind = 'clear' | 'timestop' | 'gold' | 'volley';
 
 export const BLASTS: Record<BlastKind, { name: string; desc: string }> = {
   /** the first 필살기: every enemy and 운석 on screen is gone, the boss takes a big hit, 1.5 s of invulnerability */
-  clear: { name: '광역', desc: '화면의 적과 운석을 모두 없앤다 · 보스에게 큰 피해 · 1.5초 무적' },
+  clear: { name: '멸절', desc: '화면의 적과 운석을 모두 없앤다 · 보스에게 큰 피해 · 1.5초 무적' },
   timestop: { name: '타임 스톱', desc: '5초 동안 적·운석·보스가 멈춘다' },
   gold: { name: '골드 비', desc: '하늘에서 골드 50개가 쏟아진다' },
   volley: { name: '유도 다발', desc: '3초 동안 유도 마검을 1초에 20발 쏜다 (기본 공격 위력)' },

@@ -19,7 +19,7 @@
 // (atWorld). One camera (core/view.ts): every thing and the effects on it at WORLD (1.45) × the depth's factor, the
 // boss by its own size on top (BOSS_LOOK); a distance across the field (an area, a column, a ring, a guide) at the
 // depth's factor only (atReach). Nothing is squashed flat: rings and bursts face the camera. Shots turn to the
-// way they move on screen. Columns (마왕 강림 and the like) become beams narrowing into the distance; 각성
+// way they move on screen. Columns (마왕의 진노 and the like) become beams narrowing into the distance; 각성
 // streaks out from the vanishing point; a 필살기 rolls a wave forward along the floor. Screen-wide things (banners,
 // flashes, the boss's intro, the time-stop tint, shaking) stay as they are.
 //

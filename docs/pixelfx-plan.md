@@ -142,7 +142,7 @@
 | `contactFX` | 2 | 붓 획·불꽃·돌 파편 | 일반 타격, 처치 |
 | `paintFX` | 14 | 일러스트 시트 4프레임 | 공격 휘두름, 내공 해방, 교대, 범위기, 보스 공격·격노, 철갑공·회춘단 |
 | `label` | 22 | 한글 텍스트 | 근접 ×N, 연속, 교대, 피격 등 → **유지** |
-| 기타 | - | - | `drawSkillFX`(검우·마왕 강림 공격선, 회선 검, 방패), `drawFinisher`, `drawBossIntro`, `drawBossSeal`, 잔상·잔해·발자국, 화면 흔들림 |
+| 기타 | - | - | `drawSkillFX`(검우·마왕의 진노 공격선, 회선 검, 방패), `drawFinisher`, `drawBossIntro`, `drawBossSeal`, 잔상·잔해·발자국, 화면 흔들림 |
 
 그리는 순서(`render/renderer.ts`): 배경 → 발자국·보스 잔상 → 적 → `drawExtraFX`(잔해, 접촉, impact) → `drawPaintedFX` → 아군 탄 → `drawSkillFX` → 위험물 → … 새 이펙트 층도 이 순서 안에 "적 뒤(back)"와 "적 앞(front)" 두 자리로 넣는다.
 

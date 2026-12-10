@@ -141,7 +141,7 @@
   - `G`에는 게임 상태만 남는다(시간, 흔들림·섬광·히트스톱, 적·탄·운석·줍는 것, 줄, HUD 시계). 전면 분리는 하지 않음(50개 파일, 이득 작음).
   - `test:equiv` 9개 장면 SAME, `run-all.mjs` main과 같은 결과, `skill-art.mjs`·`hero-kit.mjs` 통과(테스트가 `FX`를 보도록 고침).
 - **6단계** (2026-12-04): 권능·영웅 특성·스테이지의 id·번호 특수 처리를 데이터로.
-  - 권능(`data/skills.ts`): `isOn`(켜져 있는 동안 칩이 켜짐: 칼날 원무·그림자 분신), `ownCue`(자기 연출: 분쇄 일격·마왕 강림), `needsTarget`(적이 없으면 아무 일 없음: 마왕 강림). `abilities.ts`·`hud.ts`의 이름 분기 대신.
+  - 권능(`data/skills.ts`): `isOn`(켜져 있는 동안 칩이 켜짐: 춤추는 칼날·그림자 분신), `ownCue`(자기 연출: 대지 분쇄·마왕의 진노), `needsTarget`(적이 없으면 아무 일 없음: 마왕의 진노). `abilities.ts`·`hud.ts`의 이름 분기 대신.
   - 영웅 특성(`data/heroes.ts`): `effect`(health·startBombs·grazeReach·hyperItem·coinBonus·comboSword·pierce·factor·none)와 `factor`. 규칙은 `traitEffect(효과)`로 묻는다(`traitValue('mukyoung')` 같은 영웅 이름 대신). 팩터 특성(홍련·아영)도 표 대신 데이터에서. 풍운객의 슬라임은 `slime` 표시.
   - 스테이지(`data/stages.ts`): `gentleRows`·`noRocks`·`singleMeteor`(S1), `rowSway`(S3~S6). `stage === 1`·`stage >= 3` 분기 대신.
   - 새 영웅·권능·스테이지 = 데이터 한 항목(효과가 이미 있는 종류면 코드 변경 없음).

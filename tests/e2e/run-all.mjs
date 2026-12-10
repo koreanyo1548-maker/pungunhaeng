@@ -1,7 +1,7 @@
 // End-to-end flow tests on the built single file (run `npm run build:single` first).
 // usage: node tests/e2e/run-all.mjs [build.html]
 // The run flow (docs/resonance-plan.md): stage select → hero (one a run) → flight ↔ 권능 choice → boss → result.
-// Scenario A (S1 변경 숲길 and S4 부유섬): play starts at once, left-right movement only, Q does nothing, a 권능 결정체 opens
+// Scenario A (S1 베일우드 숲 and S4 에테르 군도): play starts at once, left-right movement only, Q does nothing, a 권능 결정체 opens
 //   the 권능 choice (three 권능, new or the next level), levels up to 3, three slots, nothing offered once everything is
 //   at its last level; distance → boss → victory; the scene sequence.
 // Scenario B: every 공명 기술 does what its level says (shots, blades, cooldowns, windows, reach), and the choice
@@ -35,16 +35,16 @@ const S = () => {
   };
 };
 const SKILL_NAMES = [
-  '마탄',
-  '혜성탄',
-  '부채 참격',
-  '잔상검',
-  '분쇄 일격',
-  '마왕 강림',
-  '칼날 원무',
+  '비전 화살',
+  '추적 혜성',
+  '칼날 폭풍',
+  '환영검',
+  '대지 분쇄',
+  '마왕의 진노',
+  '춤추는 칼날',
   '홍련화',
   '그림자 분신',
-  '꿰뚫는 창',
+  '빛의 창',
 ];
 
 /** lobby: the hero and the stage card (index, 0 = S1) → 출전: play starts */
@@ -135,7 +135,7 @@ async function scenarioA(browser, stage, seed) {
   const lobby = await g.lobby();
   check(
     f,
-    lobby.dots === 6 && lobby.on === 6 && /S6/.test(lobby.text) && /마왕성/.test(lobby.text) && lobby.start,
+    lobby.dots === 6 && lobby.on === 6 && /S6/.test(lobby.text) && /녹턴 성/.test(lobby.text) && lobby.start,
     `lobby: six stages, S6 shown first (${JSON.stringify(lobby)})`,
   );
   // the hero is chosen in the lobby (2026-11-30): the arrows turn it, and 출전 starts with it, no screen between
@@ -398,48 +398,48 @@ async function scenarioB(browser, seed) {
     );
   const count = (r, kind) => r.shots.filter(x => x.kind === kind).length;
   // (2026-12-01: what sets each 권능 off was reorganised, docs/resonance-plan.md 3장; 홍련화 was removed)
-  // 잔상검: every 1 s, two 검기 of 200% → 400% (Lv 3)
+  // 환영검: every 1 s, two 검기 of 200% → 400% (Lv 3)
   const jan1 = await run('janyoung', 1, 1.5),
     jan3 = await run('janyoung', 3, 1.5);
   check(
     f,
     count(jan1, 'qi') === 4 && jan1.shots.every(x => x.damage === 2) && jan3.shots.every(x => x.damage === 4),
-    `잔상검: 2 검기 a second, 200% → 400% (${count(jan1, 'qi')}, ${jan1.shots[0]?.damage} → ${jan3.shots[0]?.damage})`,
+    `환영검: 2 검기 a second, 200% → 400% (${count(jan1, 'qi')}, ${jan1.shots[0]?.damage} → ${jan3.shots[0]?.damage})`,
   );
-  // 혜성탄: every 1.5 s, one homing orb of 400% → 800%
+  // 추적 혜성: every 1.5 s, one homing orb of 400% → 800%
   const tae1 = await run('taeguk', 1, 1.6),
     tae3 = await run('taeguk', 3, 1.6);
   check(
     f,
     count(tae1, 'orb') === 2 && tae1.shots.every(x => x.damage === 4) && tae3.shots.every(x => x.damage === 8),
-    `혜성탄: an orb every 1.5 s, 400% → 800% (${count(tae1, 'orb')}, ${tae3.shots[0]?.damage})`,
+    `추적 혜성: an orb every 1.5 s, 400% → 800% (${count(tae1, 'orb')}, ${tae3.shots[0]?.damage})`,
   );
-  // 부채 참격: every 1.2 s, 5 / 9 blades of 170%
+  // 칼날 폭풍: every 1.2 s, 5 / 9 blades of 170%
   const dobeop1 = await run('art_dobeop', 1, 1),
     dobeop3 = await run('art_dobeop', 3, 1);
   check(
     f,
     count(dobeop1, 'knife') === 5 && count(dobeop3, 'knife') === 9 && Math.abs(dobeop1.shots[0].damage - 1.7) < 1e-9,
-    `부채 참격: 5 → 9 blades, 170% (${count(dobeop1, 'knife')}, ${count(dobeop3, 'knife')})`,
+    `칼날 폭풍: 5 → 9 blades, 170% (${count(dobeop1, 'knife')}, ${count(dobeop3, 'knife')})`,
   );
-  // 꿰뚫는 창: a piercing lance of 480%, every 1.2 s → 0.6 s
+  // 빛의 창: a piercing lance of 480%, every 1.2 s → 0.6 s
   const lance1 = await run('gwanchang', 1, 2.45),
     lance3 = await run('gwanchang', 3, 2.45);
   check(
     f,
     count(lance1, 'gang') === 3 && count(lance3, 'gang') === 5 && Math.abs(lance1.shots[0].damage - 4.8) < 1e-9,
-    `꿰뚫는 창: lances in 2.45 s at Lv 1 / Lv 3 (${count(lance1, 'gang')}, ${count(lance3, 'gang')})`,
+    `빛의 창: lances in 2.45 s at Lv 1 / Lv 3 (${count(lance1, 'gang')}, ${count(lance3, 'gang')})`,
   );
-  // 칼날 원무: for 2 of every 4 s the swords circle the hero and cut an enemy beside him; off, they cut nothing
+  // 춤추는 칼날: for 2 of every 4 s the swords circle the hero and cut an enemy beside him; off, they cut nothing
   const beside = 'ctx.dummy(ctx.G.player.x + 62, ctx.G.player.y - 10);';
   const eogeomOn = await run('eogeom', 1, 1, beside),
     eogeomOff = await run('eogeom', 1, 1, 'ctx.G.state.skills[0].clock = 2.5; ' + beside);
   check(
     f,
     eogeomOn.enemies[0] > 0 && eogeomOff.enemies[0] === 0,
-    `칼날 원무: cuts while out, nothing while away (${eogeomOn.enemies}, ${eogeomOff.enemies})`,
+    `춤추는 칼날: cuts while out, nothing while away (${eogeomOn.enemies}, ${eogeomOff.enemies})`,
   );
-  // 분쇄 일격: a basic shot landing inside the 근접 ×3 line bursts (500%, once a second); one further up does not.
+  // 대지 분쇄: a basic shot landing inside the 근접 ×3 line bursts (500%, once a second); one further up does not.
   // The second dummy stands behind the first, where only the burst reaches it.
   const burstNear = await run(
       'bungsan',
@@ -456,9 +456,9 @@ async function scenarioB(browser, seed) {
   check(
     f,
     burstNear.enemies[1] === 5 && burstFar.enemies[1] === 0,
-    `분쇄 일격: one burst of 500% from a hit inside the 근접 ×3 line only (${burstNear.enemies}, ${burstFar.enemies})`,
+    `대지 분쇄: one burst of 500% from a hit inside the 근접 ×3 line only (${burstNear.enemies}, ${burstFar.enemies})`,
   );
-  // event skills: 마탄 (a step, once a 0.6 s), 분쇄 일격's reach (80 → 120), 마왕 강림 (every 10th kill of a 연속 처치)
+  // event skills: 비전 화살 (a step, once a 0.6 s), 대지 분쇄's reach (80 → 120), 마왕의 진노 (every 10th kill of a 연속 처치)
   const ev = await g.eval(() => {
     const G = window.__g,
       st = G.state,
@@ -491,7 +491,7 @@ async function scenarioB(browser, seed) {
       G.enemies.push(e);
       return e;
     };
-    // 분쇄 일격: a burst at (240, 500); an enemy 90 px away is reached at Lv 3 (radius 120), not at Lv 1 (80)
+    // 대지 분쇄: a burst at (240, 500); an enemy 90 px away is reached at Lv 3 (radius 120), not at Lv 1 (80)
     const reach = level => {
       G.enemies.length = 0;
       const e = dummy(330, 500);
@@ -500,7 +500,7 @@ async function scenarioB(browser, seed) {
       return +((e.maxHp - e.hp) / D).toFixed(2);
     };
     out.bungsan = [reach(1), reach(3)];
-    // 마왕 강림: the 10th kill of a 연속 처치 strikes the strongest enemy's column (900% → 1800%); the 9th does not
+    // 마왕의 진노: the 10th kill of a 연속 처치 strikes the strongest enemy's column (900% → 1800%); the 9th does not
     const cheonma = level => {
       G.enemies.length = 0;
       G.shots.length = 0;
@@ -521,13 +521,13 @@ async function scenarioB(browser, seed) {
   check(
     f,
     ev.gitan[0].length === 2 && ev.gitan[1].length === 4 && ev.gitan[0].every(d => d === 2),
-    `마탄: 2 → 4 orbs a step, 200% (${JSON.stringify(ev.gitan)})`,
+    `비전 화살: 2 → 4 orbs a step, 200% (${JSON.stringify(ev.gitan)})`,
   );
-  check(f, ev.bungsan.join() === '0,5', `분쇄 일격: radius 80 → 120, 500% (${ev.bungsan})`);
+  check(f, ev.bungsan.join() === '0,5', `대지 분쇄: radius 80 → 120, 500% (${ev.bungsan})`);
   check(
     f,
     JSON.stringify(ev.cheonma) === '[[0,9,10],[0,18,10]]',
-    `마왕 강림: the 10th kill of a 연속 처치, the strongest only, 900% → 1800% (${JSON.stringify(ev.cheonma)})`,
+    `마왕의 진노: the 10th kill of a 연속 처치, the strongest only, 900% → 1800% (${JSON.stringify(ev.cheonma)})`,
   );
   // 그림자 분신: a 스침 calls two clones for 3 s (Lv 3: 5 s); a 스침 while on or within 8 s of the call does nothing
   const clone = await g.eval(() => {
@@ -568,8 +568,8 @@ async function scenarioB(browser, seed) {
     JSON.stringify(clone) === '[[1,3,1,1,3],[1,3,1,1,3]]',
     `그림자 분신: a 스침 calls clones for 3 s / 5 s, again after 8 s (${JSON.stringify(clone)})`,
   );
-  // each hero's 필살기 (data/blasts.ts): 광역 clears the screen with 1.5 s of invulnerability; 벨라나's 유도 다발 (her
-  // colour; 타임 스톱 is no hero's since 2026-12-09); 골드 비 drops 50 골드; 유도 다발 fires homing swords 3 s (no invulnerability but 광역)
+  // each hero's 필살기 (data/blasts.ts): 멸절 clears the screen with 1.5 s of invulnerability; 벨라나's 유도 다발 (her
+  // colour; 타임 스톱 is no hero's since 2026-12-09); 골드 비 drops 50 골드; 유도 다발 fires homing swords 3 s (no invulnerability but 멸절)
   const blasts = await g.eval(() => {
     const G = window.__g,
       st = G.state,
@@ -626,7 +626,7 @@ async function scenarioB(browser, seed) {
   check(
     f,
     blasts.pungun.dead && blasts.pungun.inv && blasts.pungun.bombs === 0,
-    `광역: the enemy is gone, 1.5 s invulnerable (${JSON.stringify(blasts.pungun)})`,
+    `멸절: the enemy is gone, 1.5 s invulnerable (${JSON.stringify(blasts.pungun)})`,
   );
   check(
     f,
@@ -1252,7 +1252,7 @@ async function scenarioF(browser, seed) {
     /Lv 1/.test(owned0.head) &&
       /★☆☆☆☆/.test(owned0.head) &&
       owned0.menu === '레벨,장비,성급' &&
-      /필살기 「광역」/.test(owned0.level) &&
+      /필살기 「멸절」/.test(owned0.level) &&
       !/특성/.test(owned0.level) &&
       owned0.shot &&
       /공격력 10/.test(owned0.level) &&
@@ -1275,7 +1275,7 @@ async function scenarioF(browser, seed) {
     lobby0.name === '루미나' && !lobby0.arrows,
     `lobby: 루미나, no arrows with one owned (${JSON.stringify(lobby0)})`,
   );
-  await g.setOut(0); // S1 변경 숲길
+  await g.setOut(0); // S1 베일우드 숲
   await g.step(2);
   check(
     f,
@@ -1776,7 +1776,7 @@ async function scenarioJ(browser, seed) {
       nextUid: 4,
     }),
   );
-  // the 장비 sheet of the 영웅 화면: put 강철검 ★3 +5 on 풍운객 (강화 is off: it is at +5)
+  // the 장비 sheet of the 영웅 화면: put 은월의 검 ★3 +5 on 풍운객 (강화 is off: it is at +5)
   await g.eval(() => {
     document.getElementById('openRoster').click();
     // to 풍운객 by the arrows

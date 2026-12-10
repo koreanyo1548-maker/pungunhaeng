@@ -1,6 +1,6 @@
 // Hero traits (docs/ability-redesign-plan.md, 3장): on while their hero fights (the run has one hero). Numbers come
 // from data/heroes.ts. Also the parts of the basic shot and of hits that 권능 change (홍련화, 그림자 분신).
-// (2026-11: the entry skills went with the party of two; 칼날 원무, 홍련화, 그림자 분신 and 꿰뚫는 창 became 권능.)
+// (2026-11: the entry skills went with the party of two; 춤추는 칼날, 홍련화, 그림자 분신 and 빛의 창 became 권능.)
 // Gameplay rolls (critical hits) use the gameplay stream (rnd); looks use the effect stream.
 import { run, runHero } from '../core/run';
 import type { Foe } from '../core/state-types';

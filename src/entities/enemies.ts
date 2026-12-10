@@ -68,7 +68,7 @@ export function spawnRow(place?: RowPlace) {
       });
       continue;
     }
-    // 바위 (변경 숲길 terrain, not on S1) and 관문 stones: as strong as the step's strong tier
+    // 바위 (베일우드 숲 terrain, not on S1) and 관문 stones: as strong as the step's strong tier
     const terrain = region().terrain,
       rockChance = region().noRocks ? 0 : terrain === 'rock' ? TUNE.rockChance : terrain === 'gate' ? 0.15 : 0;
     if (random() < rockChance) {
@@ -219,7 +219,7 @@ export function kill(e: Foe, byHyper = false) {
     if (run().combo % 10 === 0) {
       if (!run().blasting) present.label(run().combo + ' 연속!', 240, 205, '#fff3b8', 22);
       tone(720, 0.15, 'triangle', 0.13, 1100);
-      // every 10th kill of a 연속 처치 (마왕 강림); not from the 필살기, which clears the screen at once
+      // every 10th kill of a 연속 처치 (마왕의 진노); not from the 필살기, which clears the screen at once
       if (!run().blasting) emit('combo', { combo: run().combo });
     }
     if (!byHyper && !run().blasting) {
@@ -259,7 +259,7 @@ export function hitEnemy(e: Foe, damage: number, skill?: string) {
     e.enraged = true;
     present.paintFX(3, e.x, e.y, 230, 0.65);
     if (!present.pfx('mana', e.x, e.y + 60, { palette: ENRAGE })) present.ring(e.x, e.y, '#ffa475', 20, 150, 0.5);
-    present.label('분노 폭발', 240, 190, '#ffc591', 24);
+    present.label('광폭화', 240, 190, '#ffc591', 24);
     tone(100, 0.3, 'triangle', 0.2, 50);
   }
   if (e.hp <= 0) kill(e);

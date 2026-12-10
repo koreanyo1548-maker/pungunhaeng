@@ -11,11 +11,11 @@ import { visualSkill } from '../core/skill-context';
 // 권능 (2026-11, docs/resonance-plan.md; called 공명 기술 until 2026-11-30): what the protagonist passes on to the
 // daughter in a run. A 권능 결정체 (systems/crystal.ts) offers three of these (a new one, or the next level of one held); a run holds SKILL_SLOTS of them, each up to
 // SKILL_LEVEL_MAX. Each grows along one way (`axis`): projectiles, power, reach, cooldown or time on.
-// They came from the 인연 skills (마탄, 혜성탄, 부채 참격, 잔상검, 분쇄 일격, 마왕 강림) and the old entry skills of 비천,
-// 묵영 and 목청완 (칼날 원무, 그림자 분신, 꿰뚫는 창), which went with the party (편대). 홍련화 was removed 2026-12-01.
-// What sets each off (2026-12-01, the user's list): most fire on their own every few seconds (잔상검, 혜성탄,
-// 부채 참격, 꿰뚫는 창, 칼날 원무's cycle); 마탄 on a sideways step, 그림자 분신 on a 스침, 분쇄 일격 when a basic shot hits inside
-// the 근접 ×3 line, 마왕 강림 on every 10th kill of a 연속 처치.
+// They came from the 인연 skills (비전 화살, 추적 혜성, 칼날 폭풍, 환영검, 대지 분쇄, 마왕의 진노) and the old entry skills of 비천,
+// 묵영 and 목청완 (춤추는 칼날, 그림자 분신, 빛의 창), which went with the party (편대). 홍련화 was removed 2026-12-01.
+// What sets each off (2026-12-01, the user's list): most fire on their own every few seconds (환영검, 추적 혜성,
+// 칼날 폭풍, 빛의 창, 춤추는 칼날's cycle); 비전 화살 on a sideways step, 그림자 분신 on a 스침, 대지 분쇄 when a basic shot hits inside
+// the 근접 ×3 line, 마왕의 진노 on every 10th kill of a 연속 처치.
 // All numbers are provisional (docs/workflow.md 8장: balance is set by play). D() is one basic shot's damage.
 // (The 인연 skills not kept — 회춘단, 유수파, 철갑공, 만천화우, 의협난도, 검우 — were removed with the 인연 levels.)
 
@@ -71,7 +71,7 @@ const CHEONMA = { kills: 10, power: [9, 13, 18] };
 const EOGEOM = { swords: [3, 4, 5], power: 1.4, radius: 62, again: 0.22 };
 const GWANCHANG = { every: [1.2, 0.8, 0.6], power: 4.8 };
 
-/** 칼날 원무: where the swords circling the hero are now (`angle` turns with time) */
+/** 춤추는 칼날: where the swords circling the hero are now (`angle` turns with time) */
 export function swordPositions(L: number, angle: number) {
   const n = at(EOGEOM.swords, L);
   return Array.from({ length: n }, (_, i) => {
@@ -86,13 +86,13 @@ export function swordPositions(L: number, angle: number) {
 
 export const SKILLS: Record<SkillId, SkillDef> = {
   gitan: {
-    name: '마탄',
+    name: '비전 화살',
     br: 'gi',
     axis: '발사체',
     trig: 'step',
     cd: () => GITAN.gap,
     effect: L =>
-      `좌우로 움직일 때 추적 마탄 ${at(GITAN.shots, L)}발 · 위력 ${pct(GITAN.power)} (${GITAN.gap}초에 한 번)`,
+      `좌우로 움직일 때 추적 비전 화살 ${at(GITAN.shots, L)}발 · 위력 ${pct(GITAN.power)} (${GITAN.gap}초에 한 번)`,
     fx: (_, L) => {
       const n = at(GITAN.shots, L);
       for (let i = 0; i < n; i++)
@@ -105,7 +105,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     },
   },
   taeguk: {
-    name: '혜성탄',
+    name: '추적 혜성',
     br: 'yu',
     axis: '공격력',
     trig: 'tick',
@@ -120,21 +120,21 @@ export const SKILLS: Record<SkillId, SkillDef> = {
       }),
   },
   art_dobeop: {
-    name: '부채 참격',
+    name: '칼날 폭풍',
     br: 'art',
     axis: '발사체',
     trig: 'tick',
     cd: () => DOBEOP.every,
-    effect: L => `${DOBEOP.every}초마다 ${at(DOBEOP.blades, L)}방향 참격파 · 위력 ${pct(DOBEOP.power)}`,
+    effect: L => `${DOBEOP.every}초마다 ${at(DOBEOP.blades, L)}방향 칼날 파동 · 위력 ${pct(DOBEOP.power)}`,
     fx: (_, L) => fan(at(DOBEOP.blades, L), DOBEOP.spread, D() * DOBEOP.power, '#ffc179', 'knife', 'dobeop'),
   },
   janyoung: {
-    name: '잔상검',
+    name: '환영검',
     br: 'yu',
     axis: '공격력',
     trig: 'tick',
     cd: () => JANYOUNG.every,
-    effect: L => `${JANYOUNG.every}초마다 정면 참격 ${JANYOUNG.shots}발 · 위력 ${pct(at(JANYOUNG.power, L))}`,
+    effect: L => `${JANYOUNG.every}초마다 정면 환영 칼날 ${JANYOUNG.shots}발 · 위력 ${pct(at(JANYOUNG.power, L))}`,
     fx: (_, L) => {
       const n = JANYOUNG.shots;
       for (let i = 0; i < n; i++)
@@ -146,7 +146,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
   },
   bungsan: {
     ownCue: true,
-    name: '분쇄 일격',
+    name: '대지 분쇄',
     br: 'gang',
     axis: '범위',
     trig: 'nearHit',
@@ -158,12 +158,12 @@ export const SKILLS: Record<SkillId, SkillDef> = {
   art_cheonma: {
     ownCue: true,
     needsTarget: true,
-    name: '마왕 강림',
+    name: '마왕의 진노',
     br: 'art',
     axis: '공격력',
     trig: 'combo',
     effect: L =>
-      `연속 처치 ${CHEONMA.kills}회마다 가장 강한 적의 세로줄에 마력 기둥 · 위력 ${pct(at(CHEONMA.power, L))}`,
+      `연속 처치 ${CHEONMA.kills}회마다 가장 강한 적의 세로줄에 흑염 기둥 · 위력 ${pct(at(CHEONMA.power, L))}`,
     fx: (_, L) => {
       const e = strongestEnemy();
       if (e) column(e.x, D() * at(CHEONMA.power, L), '#f6bc83', 36, 'cheonma');
@@ -171,7 +171,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
   },
   eogeom: {
     isOn: eogeomOut,
-    name: '칼날 원무',
+    name: '춤추는 칼날',
     br: 'yu',
     axis: '발사체',
     trig: 'aura',
@@ -203,12 +203,12 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     },
   },
   gwanchang: {
-    name: '꿰뚫는 창',
+    name: '빛의 창',
     br: 'gang',
     axis: '쿨타임',
     trig: 'tick',
     cd: L => at(GWANCHANG.every, L),
-    effect: L => `${at(GWANCHANG.every, L)}초마다 정면으로 관통 창 · 위력 ${pct(GWANCHANG.power)}`,
+    effect: L => `${at(GWANCHANG.every, L)}초마다 정면으로 빛의 창 · 위력 ${pct(GWANCHANG.power)}`,
     fx: () =>
       fireShot(runHero().x, runHero().y - 42, 0, D() * GWANCHANG.power, {
         kind: 'gang',

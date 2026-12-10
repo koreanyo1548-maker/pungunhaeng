@@ -34,7 +34,7 @@ try {
         id => heroAnimations[id]?.length === 4 && heroPictures[id]?.startsWith('data:image/png'),
       ),
       powers: [...SKILL_IDS, 'blast'].map(id => [id, drawSkillFrame(id, 2, 240, 400, 100)]),
-      bosses: [3, 6, 7, 8].every(id => G.enemyFrames[id]?.length === 3),
+      bosses: [6, 7, 8].every(id => G.enemyFrames[id]?.length === 3) && G.enemyFrames[9]?.length === 4,
       groundElites: [1, 2, 4, 5].every(id => G.enemyFrames[id]?.length === 2),
       skyElites: G.skyEnemyFrames.length === 3 && G.skyEnemyFrames.every(f => f.length === 4),
     };

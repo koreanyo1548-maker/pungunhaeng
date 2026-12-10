@@ -167,9 +167,13 @@ async function loadEnemyArt() {
       atlasCell(mobs, 4, 2, rank, 1, imageDimensions['mobs.webp'].source),
     ];
   }
-  for (let i = 0; i < 3; i++)
-    G.enemyFrames[[3, 6, 7][i]] = [0, 1, 2].map(pose =>
-      atlasCell(bosses, 3, 3, pose, i, imageDimensions['bosses.webp'].source),
+  // Boss sheet rows: 0 = the old 고르막 (archived 2026-12-10, replaced by 안식의 모르나; not cut), 1 = 발도르, 2 = 베스페린.
+  for (const [row, type] of [
+    [1, 6],
+    [2, 7],
+  ])
+    G.enemyFrames[type] = [0, 1, 2].map(pose =>
+      atlasCell(bosses, 3, 3, pose, row, imageDimensions['bosses.webp'].source),
     );
   // Dedicated Simma poses: ready, telegraph, attack. Shared by intro, trails and defeat art.
   G.enemyFrames[8] = [0, 1, 2].map(pose => atlasCell(simma, 3, 1, pose, 0, imageDimensions['simma.webp'].source));

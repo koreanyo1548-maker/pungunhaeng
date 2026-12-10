@@ -14,6 +14,7 @@ import { region, stageDistance } from '../systems/stage-info';
 import { CRYSTAL_COLOR, crystalLeft, crystalProgress } from '../systems/crystal';
 import { crystalIconUrl } from '../core/crystal-art';
 import { BASELINE } from '../data/baseline';
+import { RIFT } from '../data/modes';
 
 export function notify(text: string, duration = 1.5, portrait?: string) {
   $('toast').textContent = text;
@@ -28,11 +29,16 @@ export function notify(text: string, duration = 1.5, portrait?: string) {
   $('toast').classList.add('show');
   G.toastTimer = duration;
 }
+/** 균열's best in words: the waves got through, or 균열 돌파 once its boss is beaten */
+export const riftBestText = (n = profile.riftBest) => (n > RIFT.waves ? '균열 돌파' : `웨이브 ${n}`);
 export function showBest() {
-  // (요격전 keeps its own best, data/modes.ts)
-  const best = G.state?.mode === 'raid' && G.mode !== 'title' ? profile.raidBest : profile.best;
-  $('best').textContent = '최고 ' + fmt(best);
-  $('introBest').textContent = '최고 기록 ' + fmt(profile.mode === 'raid' ? profile.raidBest : profile.best);
+  // (요격전 keeps its own best, data/modes.ts; 균열's is how far it got)
+  const inRun = G.mode !== 'title' ? G.state?.mode : undefined;
+  $('best').textContent =
+    inRun === 'rift' ? '최고 ' + riftBestText() : '최고 ' + fmt(inRun === 'raid' ? profile.raidBest : profile.best);
+  $('introBest').textContent =
+    '최고 기록 ' +
+    (profile.mode === 'rift' ? riftBestText() : fmt(profile.mode === 'raid' ? profile.raidBest : profile.best));
 }
 /** The bank of 골드 on the title screen. */
 export function showBank() {
@@ -88,11 +94,31 @@ export function syncHUD() {
   const left = Math.max(0, stageDistance() - run().distance),
     gauge = crystalProgress(),
     next = crystalLeft();
-  $('stage').textContent = `S${run().stage} ${region().name} · ${next === null ? '결정체 끝' : `결정체 ${fmt(next)}m`}`;
+  const rift = run().mode === 'rift' ? run().rift : undefined;
+  // (균열: the wave and the time to its charge, systems/rift.ts)
+  $('stage').textContent = rift
+    ? `${RIFT.name} · 웨이브 ${Math.max(1, rift.wave)} / ${RIFT.waves}`
+    : `S${run().stage} ${region().name} · ${next === null ? '결정체 끝' : `결정체 ${fmt(next)}m`}`;
   syncQuestHUD();
-  $('stageName').textContent =
-    run().phase === 'flight' ? `권능 ${run().resonances}번 · 보스까지 ${fmt(left)}m` : `${region().boss} 출현`;
-  $('stagefill').style.width = (run().phase === 'flight' ? Math.min(100, gauge * 100) : 0) + '%';
+  $('stageName').textContent = rift
+    ? rift.state === 'fight'
+      ? `돌격까지 ${Math.ceil(rift.timer)}초`
+      : rift.state === 'charge'
+        ? '돌격!'
+        : run().phase === 'flight'
+          ? '다음 웨이브'
+          : `${region().boss} 출현`
+    : run().phase === 'flight'
+      ? `권능 ${run().resonances}번 · 보스까지 ${fmt(left)}m`
+      : `${region().boss} 출현`;
+  $('stagefill').style.width =
+    (rift
+      ? rift.state === 'fight'
+        ? (rift.timer / RIFT.waveTime) * 100
+        : 0
+      : run().phase === 'flight'
+        ? Math.min(100, gauge * 100)
+        : 0) + '%';
   $('bombcount').textContent = run().bombs;
   $('blast').disabled = !run().bombs || G.mode !== 'play' || ['clear', 'warning'].includes(run().phase);
   const boss = G.enemies.find(liveBoss);

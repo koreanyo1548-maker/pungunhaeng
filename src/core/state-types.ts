@@ -1,6 +1,6 @@
 import type { Meta, HeroId } from '../data/meta';
 import type { SkillId } from '../data/skills';
-import type { FormationKind, ModeId } from '../data/modes';
+import type { FormationKind, ModeId, RiftBuff, SwarmKind } from '../data/modes';
 /** a 권능 held in a run (data/skills.ts) */
 export interface SkillInstance {
   id: SkillId;
@@ -86,6 +86,8 @@ export interface RunState {
   /** 권능 chosen so far this run */
   resonances: number;
   stats?: Record<string, number>;
+  /** 균열 (systems/rift.ts) */
+  rift?: RiftState;
   lastStepDir?: number;
   lastStepTime?: number;
   lastGraze?: number;
@@ -170,6 +172,31 @@ export interface Enemy {
   fly?: Flight;
   /** 요격전's 정예 적: seconds to its next fan of shots */
   shotIn?: number;
+  /** 균열 (systems/rift.ts): its place in the wave's formation, the buff it gives when killed, how large it is drawn
+   *  and touched against a stage's bat, and whether it is the wave's 정예 */
+  swarm?: { ox: number; oy: number; a?: number; rad?: number };
+  buff?: RiftBuff;
+  look?: number;
+  champion?: boolean;
+}
+/** 균열's run (systems/rift.ts) */
+export interface RiftState {
+  /** the wave on now (0 before the first) */
+  wave: number;
+  /** gap: between waves; fight: the wave hovers; charge: it comes down; boss: the waves are over */
+  state: 'gap' | 'fight' | 'charge' | 'boss';
+  /** gap: seconds to the next wave; fight: seconds left before the charge */
+  timer: number;
+  /** waves got through */
+  cleared: number;
+  /** the buffs taken: attack added, attack times, attack speed times */
+  add: number;
+  mul: number;
+  rate: number;
+  /** seconds to the wave's next shot */
+  shotIn: number;
+  /** the formation's centre and clock, how far its places reach to a side (px), and where it bends to in the charge */
+  form: { kind: SwarmKind; t: number; cx: number; cy: number; dir: number; half: number; tx?: number };
 }
 /** an enemy's way through a 요격전 wave (systems/raid.ts) */
 export interface Flight {

@@ -1,6 +1,7 @@
 import { run } from '../core/run';
 import { applyStartTraits } from '../systems/hero-effects';
 import { rollElite } from '../systems/elite';
+import { prepareRift, riftOn } from '../systems/rift';
 // Run flow as a scene state machine. Every screen of a run is a scene. A scene only reports that it finished
 // (done), and this file alone decides what comes next, so changing the order of a run means editing the
 // transitions below, not the scenes.
@@ -57,6 +58,7 @@ export function done(scene: Scene, outcome?: any): void {
     case 'hero': // the hero is set (run().hero)
       applyStartTraits();
       rollElite();
+      if (riftOn()) prepareRift();
       return go('stage');
     case 'resonance': // an interrupt: the stage keeps running where it paused
       enter('stage');

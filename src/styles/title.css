@@ -479,6 +479,22 @@
 .stage-card.raid .stage-no {
   color: #8ef2ff;
 }
+/* 균열 (2026-12-10, data/modes.ts RIFT): violet, its reward a hero piece */
+.mode-tab#modeRift.on {
+  border-color: #c9a6ff;
+  background: linear-gradient(#45286a, #1d1030);
+  box-shadow: 0 0 10px #c9a6ff55;
+}
+.stage-card.rift .stage-no {
+  color: #c9a6ff;
+}
+.rift-piece {
+  padding: 1px 8px;
+  border: 1px solid #c9a6ff88;
+  border-radius: 9px;
+  background: #2a1a40cc;
+  font-size: 12px;
+}
 /* the 돌파석 its boss gives, on the card's top line */
 .raid-reward {
   float: right;

@@ -6,6 +6,7 @@ import { clamp } from '../core/math';
 import { BASELINE, tierHealth } from '../data/baseline';
 import { STAGES, STAGE_COUNT } from '../data/stages';
 import { TUNE } from '../data/tune';
+import { RIFT } from '../data/modes';
 
 export function movementTier() {
   return G.state && G.mode !== 'title' ? region().world : 0;
@@ -32,7 +33,8 @@ export function stageDistance() {
 /** a tier's health on this stage (the stage's `health` factor, data/stages.ts) */
 export const enemyHealth = (tier: number) =>
   Math.max(1, Math.round(tierHealth(tier, TUNE.attack) * (region().health ?? 1)));
-/** the boss's health: BASELINE.bossSeconds of the reference basic attack (one shot a volley) */
+/** the boss's health: BASELINE.bossSeconds of the reference basic attack (one shot a volley); 균열's own */
 export function bossHealth() {
+  if (G.state?.mode === 'rift') return RIFT.bossHealth;
   return Math.round((BASELINE.bossSeconds * TUNE.attack) / BASELINE.fireInterval);
 }

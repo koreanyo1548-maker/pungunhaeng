@@ -12,9 +12,11 @@ import { eliteFrames, eliteWhites, ELITE_WING_FPS } from '../core/elite-enemy-ar
 
 /** Share the exact art between alive, hit and defeated enemies. */
 export function enemyArt(e: Foe) {
-  if (e.elite && eliteFrames.length) {
+  // (균열's 정예 wears the 정예 적's art; 균열's enemies are drawn `look` times a stage's, systems/rift.ts)
+  const look = e.boss ? 1 : (e.look ?? 1);
+  if ((e.elite || (!e.boss && e.champion)) && eliteFrames.length) {
     const pose = reduced ? 0 : Math.floor(G.time * ELITE_WING_FPS + (e.phase || 0)) % eliteFrames.length;
-    return { image: eliteFrames[pose], white: eliteWhites[pose], size: BAT_DRAW_SIZE };
+    return { image: eliteFrames[pose], white: eliteWhites[pose], size: BAT_DRAW_SIZE * look };
   }
   if (e.chest) return { ...battleChestArt(), size: e.size };
   if (e.rock) {
@@ -23,7 +25,7 @@ export function enemyArt(e: Foe) {
   }
   if (!e.boss && !e.elite && batFrames[e.rank]) {
     const pose = reduced ? 0 : Math.floor(G.time * BAT_WING_FPS + (e.phase || 0)) % 4;
-    return { image: batFrames[e.rank][pose], white: batWhites[e.rank][pose], size: BAT_DRAW_SIZE };
+    return { image: batFrames[e.rank][pose], white: batWhites[e.rank][pose], size: BAT_DRAW_SIZE * look };
   }
   if (skyStage() && !e.boss) {
     const rank = Math.min(2, e.rank);

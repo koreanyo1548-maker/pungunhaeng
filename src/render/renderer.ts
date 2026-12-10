@@ -1,3 +1,4 @@
+import { drawRiftUI } from './rift-ui';
 import { drawEffects } from '../fx/runner';
 import { run, runHero } from '../core/run';
 import type { Foe } from '../core/state-types';
@@ -139,6 +140,8 @@ export function draw() {
   for (const h of farFirst(G.hazards))
     if (h.warn <= 0)
       HAZARD_KINDS[h.kind].inAir ? atAir(h, () => drawMartialHazard(h)) : atWorld(h.x, h.y, () => drawMartialHazard(h));
+  // 균열: health over its enemies, 전투력 over the hero, the wave under the score (render/rift-ui.ts)
+  drawRiftUI();
   for (const l of FX.labels) {
     if (l.delay > 0) continue;
     ctx.globalAlpha = Math.min(1, l.life * 3);
@@ -193,7 +196,8 @@ function drawEnemyEntry(e: Foe) {
   if (e.crystal) drawCrystalAura(e);
   drawEnemy(e);
   if (e.crystal) drawCrystalMark(e);
-  if (!e.boss && e.hp < e.maxHp) {
+  // (균열 shows its enemies' health as numbers instead, render/rift-ui.ts)
+  if (!e.boss && !e.swarm && e.hp < e.maxHp) {
     ctx.fillStyle = '#061727aa';
     roundRect(e.x - 21, e.y + 34, 42, 4, 2);
     ctx.fill();

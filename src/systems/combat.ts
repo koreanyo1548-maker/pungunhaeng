@@ -13,6 +13,7 @@ import { hitEnemy } from '../entities/enemies';
 import { ramp } from '../core/color';
 import { hasSkill } from './skill-state';
 import { attackBonus, heroAttack } from './hero-effects';
+import { riftDamage } from './rift';
 import { activeHeroId } from './formation';
 import { HEROES } from '../data/heroes';
 import { BLASTS, GOLD_RAIN, TIME_STOP_SECONDS, VOLLEY } from '../data/blasts';
@@ -23,9 +24,10 @@ const BLAST = ramp('#7fe6cf'),
   GRAZE = ramp(BR.yu.color);
 
 /** damage scale of one basic shot: the stage, and 녹림 의적 1단계 */
-/** one basic shot's damage: the fighting hero's attack (a whole number), times %-bonuses (녹림 의적 1단계, 아영) */
+/** one basic shot's damage: the fighting hero's attack (a whole number), times %-bonuses (녹림 의적 1단계, 아영); in
+ *  균열 with the buffs taken (systems/rift.ts) */
 export function shotPower() {
-  return heroAttack() * (1 + attackBonus());
+  return riftDamage(heroAttack()) * (1 + attackBonus());
 }
 /** each 필살기's colour on its cut-in */
 const BLAST_COLORS: Record<BlastKind, string> = {

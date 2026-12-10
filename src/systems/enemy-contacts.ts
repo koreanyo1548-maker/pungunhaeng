@@ -15,6 +15,7 @@ import { moveElite } from './elite';
 import { descentFactor } from './ladder';
 import { viewRules } from './view-rules';
 import { eliteGun, flyFormation, raidOn } from './raid';
+import { moveSwarm } from './rift';
 
 export function updateEnemies(dt: number): boolean {
   const descent = region().gentleRows ? BASELINE.s1Descent : BASELINE.descent,
@@ -41,7 +42,9 @@ export function updateEnemies(dt: number): boolean {
     if (!frozen) {
       const speed = descent * descentFactor() * (run().hyper > 0 ? BASELINE.hyper.descent : 1);
       // 요격전: along its formation at the rows' speed, and its shot (systems/raid.ts)
-      if (e.fly) flyFormation(e, dt, speed);
+      if (e.swarm) moveSwarm(e, dt);
+      // 균열: in its wave's formation (systems/rift.ts)
+      else if (e.fly) flyFormation(e, dt, speed);
       else {
         e.y += dt * speed;
         if (region().rowSway) e.x = e.baseX + Math.sin(run().stageTime * 1.1 + e.row) * 10;

@@ -4,18 +4,19 @@
 // was removed), and the hero shown is kept as profile.formation. 출전 sets out with that hero to the stage on the card
 // (app/flow.ts start).
 // (2026-12-09) The tabs above the card pick the mode (data/modes.ts): 스테이지, or 요격전, the 돌파석 mode, open from
-// the start and played on stage 1's numbers; its card shows the 돌파석 its boss gives. The tab is kept as profile.mode.
+// the start and played on stage 1's numbers; its card shows the 돌파석 its boss gives. (2026-12-10) 균열, the
+// roguelike mode (data/modes.ts RIFT, docs/rift-mode.md). The tab is kept as profile.mode.
 import { $ } from '../core/dom';
 import { heroPictures } from '../core/assets';
 import { fmt } from '../core/math';
 import { heroOwned, loadProfile, profile, saveProfile, stageStarsOf, totalStars } from '../core/profile';
 import { STAGE_STARS, STONE_NAMES } from '../data/growth';
-import { MODE_IDS, RAID } from '../data/modes';
+import { MODE_IDS, RAID, RIFT } from '../data/modes';
 import type { ModeId } from '../data/modes';
 import { HEROES } from '../data/heroes';
 import { PLAYABLE_HEROES } from '../data/meta';
 import type { HeroId } from '../data/meta';
-import { showBank, showBest } from './hud';
+import { riftBestText, showBank, showBest } from './hud';
 import { STAGES, STAGE_COUNT } from '../data/stages';
 
 let shown = 1;
@@ -52,14 +53,36 @@ function drawRaid() {
   start.classList.remove('off');
 }
 
+/** the 균열 card (2026-12-10, data/modes.ts RIFT): ten waves and the boss, no level or gear, a hero piece for beating
+ *  it, and how far it has come */
+function drawRift() {
+  const st = STAGES[RIFT.stage - 1];
+  $('stageCard').classList.remove('locked', 'raid');
+  $('stageCard').classList.add('rift');
+  $('stageCard').innerHTML =
+    `<span class="raid-reward" aria-label="돌파 보상"><span class="raid-stone rift-piece">영웅 조각 ×1</span></span>` +
+    `<span class="stage-no">${RIFT.name} · 웨이브 ${RIFT.waves}</span><h3>균열 돌파</h3>` +
+    `<p>레벨·장비 없이 · 보스 <b>${st.boss}</b></p>`;
+  ($('stagePrev') as HTMLButtonElement).disabled = ($('stageNext') as HTMLButtonElement).disabled = true;
+  $('stageDots').innerHTML = '';
+  $('introBest').textContent = '최고 기록 ' + riftBestText();
+  const start = $('start') as HTMLButtonElement;
+  start.disabled = false;
+  start.classList.remove('off');
+}
+
+const TAB: Record<ModeId, string> = { stage: 'modeStage', raid: 'modeRaid', rift: 'modeRift' };
 function draw() {
   for (const id of MODE_IDS) {
-    const tab = $(id === 'stage' ? 'modeStage' : 'modeRaid');
+    const tab = $(TAB[id]);
     tab.classList.toggle('on', id === profile.mode);
     tab.setAttribute('aria-selected', String(id === profile.mode));
   }
-  $('intro').classList.toggle('raid-mode', profile.mode === 'raid');
+  // (요격전 and 균열 have no stages to turn)
+  $('intro').classList.toggle('raid-mode', profile.mode !== 'stage');
+  $('stageCard').classList.remove('rift');
   if (profile.mode === 'raid') return drawRaid();
+  if (profile.mode === 'rift') return drawRift();
   $('stageCard').classList.remove('raid');
   $('introBest').textContent = '최고 기록 ' + fmt(profile.best);
   const st = STAGES[shown - 1],
@@ -128,6 +151,7 @@ function pickMode(mode: ModeId) {
 }
 $('modeStage').onclick = () => pickMode('stage');
 $('modeRaid').onclick = () => pickMode('raid');
+$('modeRift').onclick = () => pickMode('rift');
 $('heroPrev').onclick = () => turnHero(-1);
 $('heroNext').onclick = () => turnHero(1);
 $('stagePrev').onclick = () => {

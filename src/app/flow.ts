@@ -5,7 +5,8 @@ import { run } from '../core/run';
 import { resetFx } from '../render/fx-state';
 import { resetSpectacle } from '../render/spectacle';
 import { lobbyMode, lobbyStage, lobbyStageOpen, showLobby } from '../ui/lobby';
-import { RAID } from '../data/modes';
+import { RAID, RIFT } from '../data/modes';
+import { createRift } from '../systems/rift';
 import { STONE_NAMES } from '../data/growth';
 import { createRunState, createPlayer, createRunTransient } from '../core/run-state';
 import { clearSkillAnimations } from '../render/skill-animation';
@@ -72,12 +73,19 @@ export function start() {
   clearCrystalFlights();
   // Everything a run takes from the profile, fixed for the whole run (see core/profile.ts).
   const meta = metaSnapshot();
+  // 균열: no hero level or gear counts (2026-12-10 사용자: "영웅 레벨과 장비는 반영하지 않고")
+  if (mode === 'rift')
+    for (const id of Object.keys(meta.levels) as (keyof typeof meta.levels)[]) {
+      meta.levels[id] = 1;
+      meta.gear[id] = [];
+    }
   G.state = createRunState(meta);
   G.player = createPlayer(W, PLAYER_Y, () => run().heroHealth[run().hero]);
   $('toast').classList.remove('show');
   // the mode and stage on the lobby card (요격전 plays stage 1's numbers), then the hero of the run
   run().mode = mode;
-  run().stage = mode === 'raid' ? RAID.stage : lobbyStage();
+  run().stage = mode === 'raid' ? RAID.stage : mode === 'rift' ? RIFT.stage : lobbyStage();
+  if (mode === 'rift') run().rift = createRift();
   showBest();
   syncHUD();
   tone(440, 0.2, 'triangle', 0.2, 880);
@@ -114,12 +122,16 @@ export function end(victory = false) {
   // 거리 점수 보너스 (a factor): a share of the distance run, in metres
   const distanceBonus = Math.floor(run().distance * factor('distanceScorePct'));
   run().score = Math.round(run().score) + distanceBonus;
-  const raid = run().mode === 'raid';
-  // (요격전 keeps its own best)
-  const record = run().score > (raid ? profile.raidBest : profile.best);
-  if (record && raid) profile.raidBest = Math.floor(run().score);
+  const raid = run().mode === 'raid',
+    rift = run().mode === 'rift';
+  // (요격전 keeps its own best; 균열's is how far it got: the waves got through, one more for its boss)
+  const reached = victory ? RIFT.waves + 1 : (run().rift?.cleared ?? 0),
+    record = rift ? reached > profile.riftBest : run().score > (raid ? profile.raidBest : profile.best);
+  if (record && rift) profile.riftBest = reached;
+  else if (record && raid) profile.raidBest = Math.floor(run().score);
   else if (record) profile.best = Math.floor(run().score);
-  const banked = settle(run().coins, victory, b.coinBonus);
+  // (균열 gives no 골드: its reward is a hero piece, below)
+  const banked = rift ? 0 : settle(run().coins, victory, b.coinBonus);
   // 영웅 성장 (docs/hero-growth.md): experience from the score, 돌파석 from the boss, the stage's stars (before the next
   // stage opens, so a first clear is known)
   // (the hero's level and experience before the run's experience, for the result's bar, ui/result-fx.ts)
@@ -133,7 +145,7 @@ export function end(victory = false) {
     mode: run().mode,
   });
   // beating the boss opens the next stage (the lobby shows it); 요격전 opens none
-  if (victory && !raid) openNextStage(run().stage);
+  if (victory && !raid && !rift) openNextStage(run().stage);
   profile.coins += banked;
   saveProfile();
   // the result (docs/meta-progression-plan.md): the title, the score and the 골드 banked (their bonuses are in them)
@@ -141,8 +153,11 @@ export function end(victory = false) {
   // (2026-12-09 연출 점검) the hero's illustration, the title landing large, the stage's stars stamped one by one, the
   // score counting up; the rows that only repeat the total are hidden (styles/spectacle.css)
   $('result').classList.toggle('win', victory);
+  // (균열 gives no experience or 골드: its level and 골드 rows are hidden)
+  $('resultLevel').classList.toggle('hidden', rift);
+  $('result').querySelector('.result-gold')?.classList.toggle('hidden', rift);
   ($('resultHero') as HTMLImageElement).src = heroPictures[run().hero] ?? '';
-  $('resultTitle').textContent = victory ? (raid ? '요격 성공' : '승리') : '전투 종료';
+  $('resultTitle').textContent = victory ? (raid ? '요격 성공' : rift ? '균열 돌파' : '승리') : '전투 종료';
   $('resultStars').innerHTML = growth.stars
     .map((on, i) => `<i class="${on ? 'on' : ''}${growth.fresh.includes(i) ? ' new' : ''}" style="--i:${i}">★</i>`)
     .join('');
@@ -190,6 +205,11 @@ export function end(victory = false) {
 /** the 성장 rows of the result, short (2026-12-08 사용자: "UI들에 너무 텍스트가 많아"): experience with the levels gained,
  *  then the stage's stars (new ones lit), or in 요격전 the 돌파석 won */
 function growthRows(g: RunGrowth, row: (label: string, value: string) => string) {
+  // 균열: no experience; a hero piece for beating its boss
+  if (run().mode === 'rift')
+    return g.piece
+      ? row('영웅 조각', `${HEROES[g.piece.hero].name} +1${g.piece.joined ? ' · 합류' : ''}`)
+      : row('영웅 조각', g.piece === null ? '모든 영웅이 최고 성급' : '보스를 잡으면');
   const exp = row(
     '경험치',
     `+${fmt(g.exp)}${g.levels.to > g.levels.from ? ` · Lv ${g.levels.from}→${g.levels.to}` : ''}`,
@@ -229,6 +249,7 @@ export function beginStage() {
   // the looping glows behind 죽창 and 운석 are rendered to frames once (render/glows.ts)
   prepareGlows();
   if (run().mode === 'raid') announce(RAID.name, '편대를 요격하라', '', r.color, 2);
+  else if (run().mode === 'rift') announce(RIFT.name, `${RIFT.waves}개의 웨이브를 버텨라`, '', r.color, 2);
   else announce('STAGE ' + run().stage, r.name, '', r.color, 2);
   chime();
   syncHUD();

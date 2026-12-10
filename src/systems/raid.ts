@@ -136,10 +136,10 @@ function gun(e: Enemy, f: Flight, dt: number, speed: number) {
   f.gun -= dt;
   if (f.gun > 0) return;
   f.gun = undefined;
-  fire(e.x, e.y, hero.x, speed + g.speed, e.color ?? '#ff8f6e');
+  fireAt(e.x, e.y, hero.x, speed + g.speed, e.color ?? '#ff8f6e');
 }
-/** a shot from (x, y) to arrive at the hero's line at `toX` */
-function fire(x: number, y: number, toX: number, vy: number, color: string) {
+/** a shot from (x, y) to arrive at the hero's line at `toX` (also 균열's, systems/rift.ts) */
+export function fireAt(x: number, y: number, toX: number, vy: number, color: string) {
   const g = RAID.gun,
     time = Math.max(0.2, (runHero().y - y) / vy),
     vx = clamp((toX - x) / time, -g.maxVx, g.maxVx);
@@ -156,5 +156,5 @@ export function eliteGun(e: Enemy, dt: number) {
   e.shotIn = (e.shotIn ?? g.first) - dt;
   if (e.shotIn > 0) return;
   e.shotIn = g.every;
-  for (let k = 0; k < g.n; k++) fire(e.x, e.y, hero.x + (k - (g.n - 1) / 2) * g.spread, 320, e.color ?? '#ffcf6a');
+  for (let k = 0; k < g.n; k++) fireAt(e.x, e.y, hero.x + (k - (g.n - 1) / 2) * g.spread, 320, e.color ?? '#ffcf6a');
 }

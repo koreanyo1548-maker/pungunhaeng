@@ -4,8 +4,8 @@
 // stage gives. Its numbers are first values, set by the user's play.
 import type { StoneKind } from './growth';
 
-export type ModeId = 'stage' | 'raid';
-export const MODE_IDS: readonly ModeId[] = ['stage', 'raid'];
+export type ModeId = 'stage' | 'raid' | 'rift';
+export const MODE_IDS: readonly ModeId[] = ['stage', 'raid', 'rift'];
 
 export const RAID = {
   name: '요격전',
@@ -31,3 +31,57 @@ export const RAID = {
   eliteGun: { every: 2.4, n: 3, spread: 70, first: 1.2 },
 };
 export type FormationKind = (typeof RAID.formations)[number]['kind'];
+
+// 균열 (2026-12-10, docs/rift-mode.md): the roguelike mode. 사용자: "찐 로그라이크로 정예적이랑 일반적, 요격전을 활용",
+// "영웅 레벨과 장비는 반영하지 않고", 체력은 1, "웨이브는 시간 제한 ... 시간 제한이 끝나면 화면 위쪽에서 움직이다가 편대
+// 움직임으로 영웅쪽으로 내려오고 지나가는 거지", "버프 적 능력은 그냥 판내 영구성장", "적도 점점 많아지고 탄막도 더 자주",
+// "보스도 그만큼 세고", 보상은 클리어하면 영웅 조각 1개. Every number is a first value, set by the user's play.
+/** what a buff carrier gives when it is killed, for the rest of the run: 공격력 added, 공격력 multiplied, 공격 속도
+ *  added (in shares of the base: 0.15 is +15%) */
+export type RiftBuffKind = 'atkAdd' | 'atkMul' | 'rateAdd';
+export interface RiftBuff {
+  kind: RiftBuffKind;
+  value: number;
+}
+/** a wave's formation: a block sliding side to side, a V swaying, a ring turning */
+export type SwarmKind = 'block' | 'v' | 'ring';
+export const RIFT = {
+  name: '균열',
+  /** the stage whose sky, boss (안식의 모르나) and boss patterns it uses */
+  stage: 1,
+  waves: 10,
+  /** seconds a wave hovers before it charges */
+  waveTime: 20,
+  /** seconds before the first wave (the banner), and between waves (the 권능 choice opens in it) */
+  firstGap: 2.2,
+  gap: 1.4,
+  /** how large its enemies are drawn and touched, against a stage's bat */
+  look: 0.6,
+  /** enemies in wave w (10 → 28) */
+  count: (w: number) => Math.min(28, 8 + 2 * w),
+  /** a common enemy's health on wave w (12, 21, 37, 64, 112, 197, 345, 603, 1,055, 1,847); a `tough` share of them
+   *  has `mult` times as much */
+  health: (w: number) => Math.round(12 * 1.75 ** (w - 1)),
+  tough: { share: 0.25, mult: 2.5 },
+  /** 정예 waves: one 정예 at the back of the formation, `health` times a common enemy's; killing it gives `buff` */
+  champion: { waves: [3, 6, 9], health: 14, look: 1.2, buff: { kind: 'atkMul', value: 1.5 } as RiftBuff },
+  /** buff carriers in wave w (2 → 5) */
+  carriers: (w: number) => 2 + Math.floor(w / 3),
+  /** the buffs a carrier may hold: weight, the first wave it comes on, its value on wave w */
+  // (multiplied buffs are few: a run that takes every buff grows about 80 → 20,000 전투력)
+  buffs: [
+    { kind: 'atkAdd', weight: 6, from: 1, value: (w: number) => 2 + w },
+    { kind: 'rateAdd', weight: 3, from: 1, value: () => 0.15 },
+    { kind: 'atkMul', weight: 1, from: 3, value: () => 1.2 },
+    { kind: 'rateAdd', weight: 1, from: 5, value: () => 0.5 },
+  ] as { kind: RiftBuffKind; weight: number; from: number; value: (w: number) => number }[],
+  /** while it hovers, one of the wave fires an aimed shot every `every(w)` s (1.75 → 0.45); the 정예 a fan of `fan`
+   *  every `championEvery` s; shots come `speed` px/s */
+  gun: { every: (w: number) => Math.max(0.45, 1.9 - 0.15 * w), speed: 300, championEvery: 2.2, fan: 3, spread: 70 },
+  /** the charge: the formation comes down at `speed(w)` px/s (250 → 430), bending toward where the hero was */
+  charge: { speed: (w: number) => 230 + 20 * w },
+  /** attack speed counts up to this many times the base; past it, the rest adds to the damage */
+  rateCap: 3,
+  /** the boss's health (the S1 boss is 2,400) */
+  bossHealth: 250000,
+};

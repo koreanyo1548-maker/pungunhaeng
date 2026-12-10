@@ -22,6 +22,7 @@ import { STAGES, STAGE_COUNT } from '../data/stages';
 import { sceneFlow } from '../core/scene-port';
 import { showerOn, updateShower } from './shower';
 import { raidOn, spawnWave } from './raid';
+import { riftOn, updateRift } from './rift';
 
 export type Phase = 'flight' | 'warning' | 'boss' | 'clear';
 
@@ -36,6 +37,12 @@ const PHASES: Record<Phase, PhaseDef> = {
     update: dt => {
       // 필살기 타임 스톱: no new rows, 운석 or 소나기 while everything stands still
       if (run().timeStop > 0) return;
+      // 균열: its waves, in place of the rows, 운석 and 소나기 (systems/rift.ts); its last wave brings the boss
+      if (riftOn()) {
+        run().stageTime += dt;
+        updateRift(dt);
+        return;
+      }
       // a 운석 소나기 at the end of a step (the last one holds the boss warning until rows would come back)
       const atBoss = run().distance >= stageDistance(),
         clear = updateShower(dt, atBoss);
@@ -122,8 +129,9 @@ function enterClear() {
   present.stageClear({
     boss: region().boss,
     stage: run().stage,
-    // (요격전 opens no stage)
-    next: next && !raidOn() && run().stage >= profile.stages ? `S${run().stage + 1} ${next.name} 열림` : '',
+    // (요격전 and 균열 open no stage)
+    next:
+      next && !raidOn() && !riftOn() && run().stage >= profile.stages ? `S${run().stage + 1} ${next.name} 열림` : '',
     color: region().color,
     total: run().phaseTimer,
   });

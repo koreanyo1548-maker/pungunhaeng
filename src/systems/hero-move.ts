@@ -9,6 +9,7 @@ import { TUNE } from '../data/tune';
 import { shoot, updateMartialMotion } from '../entities/player';
 import { factor } from './factors';
 import { skyStage } from './stage-info';
+import { riftRate } from './rift';
 
 export function updatePlayer(dt: number): number {
   if (G.keys.has('ArrowLeft') || G.keys.has('a')) runHero().target -= dt * 510;
@@ -26,7 +27,8 @@ export function updatePlayer(dt: number): number {
   runHero().fire -= dt;
   if (runHero().fire <= 0 && ['flight', 'boss'].includes(run().phase)) {
     shoot();
-    runHero().fire += BASELINE.fireInterval * (1 - factor('fireRatePct'));
+    // (균열: its attack speed buffs, systems/rift.ts)
+    runHero().fire += (BASELINE.fireInterval * (1 - factor('fireRatePct'))) / riftRate();
   } else if (runHero().fire < 0) runHero().fire = 0;
   updateMartialMotion(dt, old);
 

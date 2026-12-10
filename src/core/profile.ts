@@ -28,6 +28,8 @@ export type Profile = {
   /** the best score of the stage mode, and of 요격전 (data/modes.ts) */
   best: number;
   raidBest: number;
+  /** 균열's best: the waves got through, RIFT.waves + 1 once its boss is beaten */
+  riftBest: number;
   /** the mode the lobby shows (the last one picked) */
   mode: ModeId;
   /** hero pieces: 1 unlocks the hero, more raise its 성급 */
@@ -69,6 +71,7 @@ const fresh = (): Profile => ({
   coins: 0,
   best: 0,
   raidBest: 0,
+  riftBest: 0,
   mode: 'stage',
   heroes: Object.fromEntries(HERO_IDS.map(id => [id, ROSTER || STARTERS.includes(id) ? 1 : 0])) as Profile['heroes'],
   levels: Object.fromEntries(HERO_IDS.map(id => [id, 1])) as Profile['levels'],
@@ -96,6 +99,7 @@ export function sanitize(raw: any): Profile {
   p.coins = whole(raw.coins);
   p.best = whole(raw.best);
   p.raidBest = whole(raw.raidBest);
+  p.riftBest = whole(raw.riftBest);
   if (MODE_IDS.includes(raw.mode)) p.mode = raw.mode;
   // the starters (and, in debug, everyone) always keep at least their first piece
   for (const id of HERO_IDS) p.heroes[id] = Math.max(p.heroes[id], whole(raw.heroes?.[id], PIECES_MAX));

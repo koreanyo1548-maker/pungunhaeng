@@ -22,6 +22,7 @@ import { rowTiers, stepTier, strongTier } from '../systems/ladder';
 import { BASELINE } from '../data/baseline';
 import { coinsForKill, critical, onComboKill } from '../systems/hero-effects';
 import { catchElite } from '../systems/elite';
+import { riftOn, takeBuff } from '../systems/rift';
 
 const ENRAGE = ramp('#ffa475');
 /** where a row's slot i starts, and the 요격전 formation it flies in (systems/raid.ts) */
@@ -211,8 +212,10 @@ export function kill(e: Foe, byHyper = false) {
     setPhase('clear');
   } else {
     onComboKill();
+    // 균열: nothing drops; a buff carrier gives its buff (systems/rift.ts)
+    if (riftOn()) takeBuff(e);
     // 각성 kills drop 골드 only: an item from them could chain 각성 without end
-    if (e.chest) dropChestCoins(e.x, e.y);
+    else if (e.chest) dropChestCoins(e.x, e.y);
     else dropLoot(e.x, e.y, coinsForKill(), !byHyper);
     if (near > 1 && !run().blasting) present.label('근접 ×' + near, e.x, e.y, '#ffe0a0', 15);
     resolveRow(e);

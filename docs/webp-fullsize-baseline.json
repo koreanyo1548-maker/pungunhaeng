@@ -6,11 +6,11 @@
     "method": 6,
     "exact": true
   },
-  "fileCount": 98,
-  "originalBytes": 94019643,
-  "webpBytes": 62140204,
-  "savedBytes": 31879439,
-  "reductionPercent": 33.91,
+  "fileCount": 99,
+  "originalBytes": 95429155,
+  "webpBytes": 63113038,
+  "savedBytes": 32316117,
+  "reductionPercent": 33.86,
   "files": [
     {
       "source": "art/originals/ambient/inn-collection.png",
@@ -991,6 +991,16 @@
       "webpBytes": 36612,
       "sourceSha256": "cf1b87a259b51299e8a15e49f37f5d3bf17509466d4b97ec2dcd17d04e4713c7",
       "webpSha256": "578c266bd404f5ef392f4ddb1d9483a421e55b0873e5b2554e407b8aef40a864"
+    },
+    {
+      "source": "art/originals/bosses/morna.png",
+      "runtime": "src/assets/images/bosses/morna.webp",
+      "width": 1280,
+      "height": 1280,
+      "originalBytes": 1409512,
+      "webpBytes": 972834,
+      "sourceSha256": "4aecc90b27f96d8968f94f626192c72b6b39881054b638d6b7ab54154cbefb31",
+      "webpSha256": "8893d94b532406e506c411fcdc4140a89fbcc4d3cfab3cdef7c951cd6c2073dd"
     }
   ]
 }

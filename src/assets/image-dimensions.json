@@ -39,6 +39,16 @@
       444
     ]
   },
+  "bosses/morna.webp": {
+    "source": [
+      1280,
+      1280
+    ],
+    "runtime": [
+      960,
+      960
+    ]
+  },
   "bosses.webp": {
     "source": [
       1246,

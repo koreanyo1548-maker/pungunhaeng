@@ -7,21 +7,21 @@
     "exact": true,
     "resampling": "LANCZOS; lossless encoding relative to the resized image"
   },
-  "fileCount": 98,
-  "originalBytes": 93717619,
-  "webpBytes": 33772442,
-  "savedBytes": 59945177,
-  "reductionPercent": 63.96,
+  "fileCount": 99,
+  "originalBytes": 95127131,
+  "webpBytes": 34374494,
+  "savedBytes": 60752637,
+  "reductionPercent": 63.86,
   "build": {
-    "fileCount": 78,
-    "resizedCount": 57,
-    "originalPngBytes": 64935789,
-    "fullsizeWebpBytes": 43235566,
-    "mobileWebpBytes": 22717612,
-    "savedBytes": 20517954,
-    "reductionPercent": 47.46,
-    "decodedPixelsBefore": 58471580,
-    "decodedPixelsAfter": 29048332
+    "fileCount": 79,
+    "resizedCount": 58,
+    "originalPngBytes": 66345301,
+    "fullsizeWebpBytes": 44208400,
+    "mobileWebpBytes": 23319664,
+    "savedBytes": 20888736,
+    "reductionPercent": 47.25,
+    "decodedPixelsBefore": 60109980,
+    "decodedPixelsAfter": 29969932
   },
   "files": [
     {
@@ -83,6 +83,21 @@
       "fullsizeWebpBytes": 1026378,
       "sourceSha256": "63b6310446d3c9ba9d3b86c07aee715f01d7989704615b01f9b4fe0cec562ce8",
       "webpSha256": "ebaaa7abc92e83207163fa1bcbcccfc31d22ad43f3471529e57487345f69abc6"
+    },
+    {
+      "source": "art/originals/bosses/morna.png",
+      "runtime": "src/assets/images/bosses/morna.webp",
+      "sourceWidth": 1280,
+      "sourceHeight": 1280,
+      "width": 960,
+      "height": 960,
+      "includedInBuild": true,
+      "resized": true,
+      "originalBytes": 1409512,
+      "webpBytes": 602052,
+      "fullsizeWebpBytes": 972834,
+      "sourceSha256": "4aecc90b27f96d8968f94f626192c72b6b39881054b638d6b7ab54154cbefb31",
+      "webpSha256": "0d574c607137c2f6581a6099881fa57e55689e2256c1b85665cec67c6d39498e"
     },
     {
       "source": "art/originals/bosses.png",

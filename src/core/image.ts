@@ -34,12 +34,13 @@ export function atlasCell(
 }
 export function makeWhite(im: Pic) {
   const c = document.createElement('canvas');
-  c.width = c.height = 256;
+  c.width = im.width;
+  c.height = im.height;
   const cc = c.getContext('2d');
   cc.drawImage(im, 0, 0);
   cc.globalCompositeOperation = 'source-in';
   cc.fillStyle = '#fff';
-  cc.fillRect(0, 0, 256, 256);
+  cc.fillRect(0, 0, c.width, c.height);
   return c;
 }
 const decodedImages = new Map<string, Promise<HTMLImageElement>>();

@@ -38,7 +38,7 @@ export type FormationKind = (typeof RAID.formations)[number]['kind'];
 // "보스도 그만큼 세고", 보상은 클리어하면 영웅 조각 1개. Every number is a first value, set by the user's play.
 /** what a buff carrier gives when it is killed, for the rest of the run: 공격력 added, 공격력 multiplied, 공격 속도
  *  added (in shares of the base: 0.15 is +15%) */
-export type RiftBuffKind = 'atkAdd' | 'atkMul' | 'rateAdd' | 'lines' | 'pierce' | 'size';
+export type RiftBuffKind = 'atkAdd' | 'atkMul' | 'rateAdd';
 export interface RiftBuff {
   kind: RiftBuffKind;
   value: number;
@@ -59,9 +59,14 @@ export const RIFT = {
   look: 0.6,
   /** enemies in wave w (10 → 28) */
   count: (w: number) => Math.min(28, 8 + 2 * w),
-  /** a common enemy's health on wave w (12, 21, 37, 64, 112, 197, 345, 603, 1,055, 1,847); a `tough` share of them
-   *  has `mult` times as much */
-  health: (w: number) => Math.round(12 * 1.75 ** (w - 1)),
+  /** how the enemies keep up with the hero's buffs (2026-12-11 사용자: "적의 성능이 늘어나는 것도 버프에 비례해서
+   *  올라가야해", "105% 따라오게 해. 적 공격도 버프에 묶어"). When a wave comes, the buffs have made the hero's 전투력
+   *  G times what it was (1 with none); the wave is made 1 + follow × (G − 1) times as strong (its `scale`): a buff the
+   *  hero takes counts against the wave it is taken in at once, and the next wave has caught up with it and 5% more. */
+  follow: 1.05,
+  /** a common enemy's health on wave w: `hits(w)` basic shots of the hero without buffs (1.5 → 4.2), times the wave's
+   *  scale; a `tough` share of them has `mult` times as much */
+  hits: (w: number) => 1.5 + 0.3 * (w - 1),
   tough: { share: 0.25, mult: 2.5 },
   /** 정예 waves: one 정예 at the back of the formation, `health` times a common enemy's; killing it gives `buff` */
   champion: { waves: [3, 6, 9], health: 14, look: 1.2, buff: { kind: 'atkMul', value: 1.5 } as RiftBuff },
@@ -69,37 +74,38 @@ export const RIFT = {
    *  ends), and each flees off the top `flee.after` s into the wave (plus up to `flee.spread` s), unless killed first */
   carriers: (w: number) => 2 + Math.floor(w / 3),
   flee: { after: 6, spread: 3, speed: 240 },
-  /** the buffs a carrier may hold: weight, the first wave it comes on, its value on wave w. 갈래, 관통 and 탄 크기 change
-   *  the shot itself, so growing shows (2026-12-10 사용자: "적용해보자", 성장이 숫자로만 보인다) */
-  // (multiplied buffs are few: a run that takes every buff grows about 80 → 20,000 전투력 before 갈래)
+  /** the buffs a carrier may hold: weight, the first wave it comes on, its value on wave w. Only the attack and its
+   *  speed: buffs that changed the shot (갈래, 관통, 탄 크기) were taken out the day after (2026-12-11 사용자: "막
+   *  여러갈래로 기본탄이 쏴져. 원래 그런 기능은 없었어 ... 게임이 안된다") */
+  // (multiplied buffs are few: a run that takes every buff grows about 80 → 20,000 전투력)
   buffs: [
-    { kind: 'atkAdd', weight: 5, from: 1, value: (w: number) => 2 + w },
+    { kind: 'atkAdd', weight: 6, from: 1, value: (w: number) => 2 + w },
     { kind: 'rateAdd', weight: 3, from: 1, value: () => 0.15 },
-    { kind: 'size', weight: 2, from: 1, value: () => 0.25 },
-    { kind: 'lines', weight: 2, from: 2, value: () => 1 },
-    { kind: 'pierce', weight: 2, from: 2, value: () => 1 },
     { kind: 'atkMul', weight: 1, from: 3, value: () => 1.2 },
     { kind: 'rateAdd', weight: 1, from: 5, value: () => 0.5 },
   ] as { kind: RiftBuffKind; weight: number; from: number; value: (w: number) => number }[],
-  /** the hero's shot in 균열: up to `maxLines` 갈래 fanned `step` rad apart (each a whole basic shot), through up to
-   *  `maxPierce` enemies, up to `maxSize` times as wide (drawn larger by `art` of what it gains, so 갈래 stay apart) */
-  shot: { maxLines: 7, step: 0.15, maxPierce: 4, maxSize: 2, art: 0.6 },
-  /** while it hovers, one of the wave fires an aimed shot every `every(w)` s (1.75 → 0.45), a fan of `fan` from wave
-   *  `fanFrom`; the 정예 a fan every `championEvery` s; shots come `speed` px/s */
+  /** the wave's attack keeps up with the buffs too: every time its scale doubles, the gaps between its shots and dives
+   *  (and the 정예's fans) are `per` as long and the charge `1 / per` as fast, down to `floor` of them */
+  threat: { per: 0.88, floor: 0.4 },
+  /** while it hovers, one of the wave fires an aimed shot every `every(w)` s (1.75 → 0.45; with the threat, never
+   *  under `min`), a fan of `fan` from wave `fanFrom`; the 정예 a fan every `championEvery` s; shots come `speed` px/s */
   gun: {
     every: (w: number) => Math.max(0.45, 1.9 - 0.15 * w),
+    min: 0.3,
     speed: 300,
     fanFrom: 4,
     championEvery: 2.2,
     fan: 3,
     spread: 70,
   },
-  /** from wave `from`, one of the wave (two from wave `twoFrom`) breaks off every `every(w)` s (3.25 → 1.5): it shakes
+  /** from wave `from`, one of the wave (two from wave `twoFrom`) breaks off every `every(w)` s (3.25 → 1.5; with the
+   *  threat, never under `min`): it shakes
    *  for `windup` s, then dives at where the hero is at `speed(w)` px/s and is gone past the bottom */
   dive: {
     from: 2,
     twoFrom: 7,
     every: (w: number) => Math.max(1.5, 3.75 - 0.25 * w),
+    min: 0.9,
     windup: 0.45,
     speed: (w: number) => 320 + 15 * w,
   },
@@ -107,6 +113,7 @@ export const RIFT = {
   charge: { speed: (w: number) => 230 + 20 * w },
   /** attack speed counts up to this many times the base; past it, the rest adds to the damage */
   rateCap: 3,
-  /** the boss's health (the S1 boss is 2,400) */
-  bossHealth: 250000,
+  /** the boss's health: `bossSeconds` of the hero's basic attack without buffs (8 shots a second), times the scale
+   *  of the buffs when it comes (the S1 boss is 30 s, 2,400) */
+  bossSeconds: 40,
 };

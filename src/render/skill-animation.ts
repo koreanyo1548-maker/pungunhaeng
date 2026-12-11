@@ -248,7 +248,7 @@ export function drawSkillShot(s: any) {
   if (flightRows[art] === undefined && heroineSkillSheets[art] === undefined) return false;
   // a hero's basic shot is drawn at BASIC_SHOT_ART × its old 40 px (render only; the hit radius stays `r`)
   const size = s.basic
-      ? 40 * BASIC_SHOT_ART * (s.size ?? 1)
+      ? 40 * BASIC_SHOT_ART
       : s.kind === 'gang'
         ? Math.max(66, (s.w || 8) * 5)
         : s.kind === 'orb'

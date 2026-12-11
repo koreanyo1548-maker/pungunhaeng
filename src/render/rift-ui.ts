@@ -5,7 +5,7 @@ import { run, runHero } from '../core/run';
 import { G } from '../core/context';
 import { W, ctx, reduced } from '../core/dom';
 import { fmt } from '../core/math';
-import { WORLD } from '../core/view';
+import { HERO_LOOK, WORLD } from '../core/view';
 import { project } from './perspective';
 import { RIFT } from '../data/modes';
 import type { RiftBuff } from '../data/modes';
@@ -140,7 +140,7 @@ export function drawRiftUI() {
   }
   const hero = project(runHero().x, runHero().y),
     hx = hero.x,
-    hy = hero.y - 78 * WORLD * hero.s,
+    hy = hero.y - 78 * WORLD * HERO_LOOK * hero.s,
     age = G.time - changedAt,
     pop = reduced ? 1 : 1 + 0.35 * Math.max(0, 1 - age / 0.25);
   ctx.save();

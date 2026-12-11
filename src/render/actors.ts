@@ -3,7 +3,7 @@ import type { Foe } from '../core/state-types';
 import { HEROES } from '../data/heroes';
 import { FX } from './fx-state';
 import { TUNE } from '../data/tune';
-import { perspectiveView } from '../core/view';
+import { HERO_LOOK, perspectiveView } from '../core/view';
 import { CHEST_ORIGIN_Y } from '../core/battle-item-art';
 import { enemyArt } from './enemy-art';
 import { G } from '../core/context';
@@ -116,7 +116,16 @@ export function drawEnemy(e: Foe) {
   }
   drawActor(e.type, e.x, e.y + bob - recoil * 5, e.size, pose, angle, e.hit, sx, sy);
 }
-export function drawHeroSprite(pose: number, x: number, y: number, angle = 0, alpha = 1, ghost = false) {
+/** the hero's picture at (x, y), HERO_LOOK times its size (`look`: 1 where the caller has scaled it already) */
+export function drawHeroSprite(
+  pose: number,
+  x: number,
+  y: number,
+  angle = 0,
+  alpha = 1,
+  ghost = false,
+  look = HERO_LOOK,
+) {
   const hero = HEROES[activeHeroId()];
   if (hero.slime) pose = reduced ? 0 : Math.floor(G.time * SLIME_HOVER_FPS) % 4;
   const im = activeFrames()[pose];
@@ -134,8 +143,8 @@ export function drawHeroSprite(pose: number, x: number, y: number, angle = 0, al
     ctx.shadowBlur = 3;
   }
   // Fixed atlas cells keep feet and body scale stable; cloth motion is painted into each frame.
-  // 114 px, TUNE.sizeScale times (2026-12-01)
-  const size = 114 * TUNE.sizeScale * (hero.art.frameScale ?? 1);
+  // 114 px, TUNE.sizeScale times (2026-12-01), HERO_LOOK times (2026-12-11)
+  const size = 114 * TUNE.sizeScale * (hero.art.frameScale ?? 1) * look;
   ctx.drawImage(im, -size / 2, -size / 2, size, size);
   ctx.restore();
 }
@@ -148,12 +157,24 @@ export function drawMartialPlayer() {
     ctx.save();
     ctx.fillStyle = tier === 2 ? '#14364133' : '#1a322951';
     ctx.beginPath();
-    ctx.ellipse(runHero().x, runHero().y + 40, 22 - hop * 0.45, 7 - hop * 0.12, 0, 0, Math.PI * 2);
+    ctx.ellipse(
+      runHero().x,
+      runHero().y + 40 * HERO_LOOK,
+      (22 - hop * 0.45) * HERO_LOOK,
+      (7 - hop * 0.12) * HERO_LOOK,
+      0,
+      0,
+      Math.PI * 2,
+    );
     ctx.fill();
     ctx.restore();
   }
   for (const a of FX.afterimages) drawHeroSprite(a.pose, a.x, a.y, a.angle, (a.life / a.total) * 0.32, true);
   ctx.save();
+  // the hero and what is drawn round it (its shadow, rings, swing) at HERO_LOOK times their size, about the hero
+  ctx.translate(runHero().x, runHero().y);
+  ctx.scale(HERO_LOOK, HERO_LOOK);
+  ctx.translate(-runHero().x, -runHero().y);
   if (runHero().inv > 0 && run().hyper <= 0) ctx.globalAlpha = 0.6 + Math.abs(Math.sin(G.time * 20)) * 0.4;
   if (tier === 1 && !perspectiveView) {
     ctx.save();
@@ -211,7 +232,15 @@ export function drawMartialPlayer() {
     ctx.stroke();
     ctx.restore();
   }
-  drawHeroSprite(heroPose(), runHero().x, runHero().y + bob - hop, runHero().tilt * (tier === 2 ? 0.65 : 1.5));
+  drawHeroSprite(
+    heroPose(),
+    runHero().x,
+    runHero().y + bob - hop,
+    runHero().tilt * (tier === 2 ? 0.65 : 1.5),
+    1,
+    false,
+    1,
+  );
   if (runHero().swing > 0 && !HEROES[activeHeroId()].slime) {
     const t = 1 - runHero().swing;
     ctx.save();

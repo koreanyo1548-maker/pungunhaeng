@@ -7,7 +7,7 @@
 import { runHero } from '../core/run';
 import { G } from '../core/context';
 import { PLAYER_Y } from '../core/dom';
-import { BOSS_LOOK, WORLD, perspectiveView } from '../core/view';
+import { BOSS_LOOK, HERO_LOOK, WORLD, perspectiveView } from '../core/view';
 import { HAZARD_KINDS } from '../data/hazard-kinds';
 import type { HazardKind } from '../core/state-types';
 
@@ -21,8 +21,9 @@ export const SLAB = 16;
  *  - its outline, 130 across, about its whole picture (the slime and rider fill 61% of the 114 × sizeScale frame,
  *    measured 2026-12-02: 127): a thing's outline reaching it is a 스침, and a 골드 or item whose centre comes inside
  *    it is taken. A gap left for the hero is at least this wide on each side (entities/boss-patterns/shared.ts). */
-export const HERO_BODY = 31 / 2;
-export const HERO_OUTLINE = 130 / 2;
+// (both times HERO_LOOK since 2026-12-11: the hero is drawn 10% smaller, and judged so)
+export const HERO_BODY = (31 / 2) * HERO_LOOK;
+export const HERO_OUTLINE = (130 / 2) * HERO_LOOK;
 /** half the depth within which a shot meets an enemy at its depth */
 export const SHOT_SLAB = 24;
 
@@ -88,7 +89,7 @@ export const brushes = (x: number, f: Face, reach = 1) => Math.abs(x - runHero()
  *  범위를 그냥 캐릭터 전체 윤곽에 맞는 범위로 확대해줘"). The picture is about 190 px tall on screen (the heroes fill
  *  89-100% of their frame's height, 114 × sizeScale × WORLD, measured 2026-12-09); above the hero's line the field is
  *  drawn a little longer than it is (render/perspective.ts), so its top is 86 logical px up and its bottom 94 down. */
-export const HERO_PICTURE = { up: 86, down: 94 };
+export const HERO_PICTURE = { up: 86 * HERO_LOOK, down: 94 * HERO_LOOK };
 /** A 골드 or item whose centre comes inside the hero's whole picture: across its outline (130), along the field its
  *  height (HERO_PICTURE), during this step (from `prevY` to `y`). The 스침 범위 multipliers do not widen it. Before
  *  (2026-12-07 to 12-08) it had to cross the hero's thin face slab (±SLAB), so one that touched the picture's top or

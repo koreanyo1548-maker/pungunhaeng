@@ -26,3 +26,9 @@ export const enemyR = (e: { r: number; boss?: boolean }) => e.r * (e.boss ? HIT.
 export const bossR = (n: number) => n * HIT.boss;
 /** the hero's side of a hit (its own radius, a shot's width, its pick-up reach): `n` px in the top view */
 export const heroR = (n: number) => n * HIT.hero;
+/** the hero is drawn this many times its size, and its own body, 스침 outline and pick-up reach go with it, in every
+ *  mode and view (2026-12-11 사용자: "영웅캐릭터가 조금 큰 느낌 ... 10%만 줄일까", "판정도 바꿔야지. 그림이 줄었는데
+ *  판정이 그대로면 플레이에 이질감"). Shots, enemies and where the hero's shots start are not changed. */
+export const HERO_LOOK = 0.9;
+/** the hero's own body, 스침 reach or pick-up reach: `n` px in the top view (heroR, and HERO_LOOK) */
+export const heroBody = (n: number) => heroR(n) * HERO_LOOK;

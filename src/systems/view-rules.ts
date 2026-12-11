@@ -7,7 +7,7 @@ import { runHero } from '../core/run';
 import type { Enemy, Foe, Hazard, Pickup } from '../core/state-types';
 import { G } from '../core/context';
 import { BOSS_Y, H } from '../core/dom';
-import { enemyR, heroR } from '../core/view';
+import { enemyR, heroBody } from '../core/view';
 import { TUNE } from '../data/tune';
 import { PICKUP_FALL, PICKUP_REACH } from '../data/pickups';
 import { grazeReach } from './hero-effects';
@@ -77,28 +77,28 @@ const PERSPECTIVE: ViewRules = {
 const TOP: ViewRules = {
   id: 'top',
   bodyHits: e =>
-    Math.abs(runHero().x - e.x) < enemyR(e) + heroR(10) && Math.abs(runHero().y - e.y) < enemyR(e) + heroR(12),
+    Math.abs(runHero().x - e.x) < enemyR(e) + heroBody(10) && Math.abs(runHero().y - e.y) < enemyR(e) + heroBody(12),
   enemyContact(e) {
     // 스침: an enemy passing close beside the player (not touching) counts once. Between two enemies of a row both
     // count, so slipping through a gap is two.
     if (
       !e.grazed &&
       runHero().hp > 0 &&
-      Math.abs(e.y - runHero().y) < enemyR(e) + heroR(12) &&
-      Math.abs(e.x - runHero().x) >= enemyR(e) + heroR(10) &&
-      Math.abs(e.x - runHero().x) < enemyR(e) + heroR(10) + heroR(TUNE.grazeRadius * grazeReach() * 1.15)
+      Math.abs(e.y - runHero().y) < enemyR(e) + heroBody(12) &&
+      Math.abs(e.x - runHero().x) >= enemyR(e) + heroBody(10) &&
+      Math.abs(e.x - runHero().x) < enemyR(e) + heroBody(10) + heroBody(TUNE.grazeRadius * grazeReach() * 1.15)
     )
       return 'graze';
     return TOP.bodyHits(e, e.y) ? 'touch' : null;
   },
   hazardContact(h) {
-    const body = heroR(10),
+    const body = heroBody(10),
       d = Math.hypot(h.x - runHero().x, h.y - runHero().y);
     if (
       !h.grazed &&
       !h.dead &&
       d >= h.r + body &&
-      d < h.r + body + heroR(TUNE.grazeRadius * grazeReach()) &&
+      d < h.r + body + heroBody(TUNE.grazeRadius * grazeReach()) &&
       runHero().hp > 0
     )
       return 'graze';
@@ -115,7 +115,7 @@ const TOP: ViewRules = {
   },
   // within PICKUP_REACH of the hero's point (골드 nearer, items farther), before or after this step's move
   pickupTaken(p, prevX, prevY) {
-    const take = heroR(p.kind === 'coin' ? PICKUP_REACH.coin : PICKUP_REACH.item),
+    const take = heroBody(p.kind === 'coin' ? PICKUP_REACH.coin : PICKUP_REACH.item),
       { x, y } = runHero();
     return Math.hypot(x - prevX, y - prevY) < take || Math.hypot(x - p.x, y - p.y) < take;
   },

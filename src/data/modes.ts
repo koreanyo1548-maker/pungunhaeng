@@ -59,9 +59,14 @@ export const RIFT = {
   look: 0.6,
   /** enemies in wave w (10 → 28) */
   count: (w: number) => Math.min(28, 8 + 2 * w),
-  /** a common enemy's health on wave w (12, 21, 37, 64, 112, 197, 345, 603, 1,055, 1,847); a `tough` share of them
-   *  has `mult` times as much */
-  health: (w: number) => Math.round(12 * 1.75 ** (w - 1)),
+  /** how the enemies keep up with the hero's buffs (2026-12-11 사용자: "적의 성능이 늘어나는 것도 버프에 비례해서
+   *  올라가야해", "105% 따라오게 해. 적 공격도 버프에 묶어"). When a wave comes, the buffs have made the hero's 전투력
+   *  G times what it was (1 with none); the wave is made 1 + follow × (G − 1) times as strong (its `scale`): a buff the
+   *  hero takes counts against the wave it is taken in at once, and the next wave has caught up with it and 5% more. */
+  follow: 1.05,
+  /** a common enemy's health on wave w: `hits(w)` basic shots of the hero without buffs (1.5 → 4.2), times the wave's
+   *  scale; a `tough` share of them has `mult` times as much */
+  hits: (w: number) => 1.5 + 0.3 * (w - 1),
   tough: { share: 0.25, mult: 2.5 },
   /** 정예 waves: one 정예 at the back of the formation, `health` times a common enemy's; killing it gives `buff` */
   champion: { waves: [3, 6, 9], health: 14, look: 1.2, buff: { kind: 'atkMul', value: 1.5 } as RiftBuff },
@@ -79,22 +84,28 @@ export const RIFT = {
     { kind: 'atkMul', weight: 1, from: 3, value: () => 1.2 },
     { kind: 'rateAdd', weight: 1, from: 5, value: () => 0.5 },
   ] as { kind: RiftBuffKind; weight: number; from: number; value: (w: number) => number }[],
-  /** while it hovers, one of the wave fires an aimed shot every `every(w)` s (1.75 → 0.45), a fan of `fan` from wave
-   *  `fanFrom`; the 정예 a fan every `championEvery` s; shots come `speed` px/s */
+  /** the wave's attack keeps up with the buffs too: every time its scale doubles, the gaps between its shots and dives
+   *  (and the 정예's fans) are `per` as long and the charge `1 / per` as fast, down to `floor` of them */
+  threat: { per: 0.88, floor: 0.4 },
+  /** while it hovers, one of the wave fires an aimed shot every `every(w)` s (1.75 → 0.45; with the threat, never
+   *  under `min`), a fan of `fan` from wave `fanFrom`; the 정예 a fan every `championEvery` s; shots come `speed` px/s */
   gun: {
     every: (w: number) => Math.max(0.45, 1.9 - 0.15 * w),
+    min: 0.3,
     speed: 300,
     fanFrom: 4,
     championEvery: 2.2,
     fan: 3,
     spread: 70,
   },
-  /** from wave `from`, one of the wave (two from wave `twoFrom`) breaks off every `every(w)` s (3.25 → 1.5): it shakes
+  /** from wave `from`, one of the wave (two from wave `twoFrom`) breaks off every `every(w)` s (3.25 → 1.5; with the
+   *  threat, never under `min`): it shakes
    *  for `windup` s, then dives at where the hero is at `speed(w)` px/s and is gone past the bottom */
   dive: {
     from: 2,
     twoFrom: 7,
     every: (w: number) => Math.max(1.5, 3.75 - 0.25 * w),
+    min: 0.9,
     windup: 0.45,
     speed: (w: number) => 320 + 15 * w,
   },
@@ -102,6 +113,7 @@ export const RIFT = {
   charge: { speed: (w: number) => 230 + 20 * w },
   /** attack speed counts up to this many times the base; past it, the rest adds to the damage */
   rateCap: 3,
-  /** the boss's health (the S1 boss is 2,400) */
-  bossHealth: 250000,
+  /** the boss's health: `bossSeconds` of the hero's basic attack without buffs (8 shots a second), times the scale
+   *  of the buffs when it comes (the S1 boss is 30 s, 2,400) */
+  bossSeconds: 40,
 };

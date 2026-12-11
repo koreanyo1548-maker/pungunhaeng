@@ -198,6 +198,8 @@ export interface RiftState {
   add: number;
   mul: number;
   rate: number;
+  /** how many times as strong the wave on now is made, for the buffs taken before it (data/modes.ts RIFT.follow) */
+  scale: number;
   /** seconds to the wave's next shot, and to its next dive */
   shotIn: number;
   diveIn: number;

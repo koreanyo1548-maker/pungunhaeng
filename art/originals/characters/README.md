@@ -5,4 +5,6 @@
 - 달리기·비행 프레임: 가로로 4칸이 이어진 그림 한 장. 예: `ilgeom-run.png` → `frames: { sheet: 'characters/ilgeom-run' }`
 - 초상: 그림 한 장. 예: `ilgeom.png` → `portrait: { sheet: 'characters/ilgeom' }`
 
+- 모르나(2026-12-11): `morna-portrait`(초상), `morna-hover`(후방 부유 4칸, 루미나 `slime-battle/hero-hover`와 같은 272px 칸), `morna-cutin`(필살기 컷인, `art.cutin`), `morna-victory`(승리 화면, `art.victory`). 원본 인계는 `art/sources/morna/hero/`(Codex). 기술 표식 시안 `morna-skill-icon`은 아직 쓰지 않는다.
+
 여러 캐릭터가 한 장에 모인 그림(기존 `hero-run.png` 같은 것)을 쓰려면 `core/assets.ts`의 `SHEET_GRIDS`에 칸 수를 적고, 캐릭터 데이터에 `col`, `row`를 적는다. 자세한 순서는 `docs/adding-characters.md`.

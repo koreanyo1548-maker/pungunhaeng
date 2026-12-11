@@ -51,7 +51,7 @@ export function shoot() {
   runHero().muzzle = 0.09;
   runHero().swing = 1;
   runHero().swingCount++;
-  if (!HEROES[activeHeroId()].slime && runHero().swingCount % 3 === 0)
+  if (!HEROES[activeHeroId()].hover && runHero().swingCount % 3 === 0)
     present.paintFX(1, runHero().x + 15, runHero().y - 35, 82, 0.22, -0.55, 0, 0.5);
   // Every hero shoots the same: one shot a volley at every level (the level raises its power), two lines side by side
   // while the 듀얼샷 item lasts; traits and gear add piercing, 그림자 분신 (a 권능) clones.
@@ -74,7 +74,7 @@ export function shoot() {
         phase: G.time,
         skill: 'cast' in HEROES[activeHeroId()].art ? activeHeroId() : undefined,
         basic: true,
-        art: HEROES[activeHeroId()].slime ? 'slime' : undefined,
+        art: HEROES[activeHeroId()].hover ? 'slime' : undefined,
         ...extra,
       });
   if (run().hyper <= 0) tone(850, 0.065, 'sine', 0.035, 250);

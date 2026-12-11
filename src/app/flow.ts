@@ -1,4 +1,4 @@
-import { heroPictures } from '../core/assets';
+import { heroPictures, heroVictories } from '../core/assets';
 import { playResult } from '../ui/result-fx';
 import { clearEffects } from '../fx/runner';
 import { run } from '../core/run';
@@ -156,7 +156,9 @@ export function end(victory = false) {
   // (균열 gives no experience or 골드: its level and 골드 rows are hidden)
   $('resultLevel').classList.toggle('hidden', rift);
   $('result').querySelector('.result-gold')?.classList.toggle('hidden', rift);
-  ($('resultHero') as HTMLImageElement).src = heroPictures[run().hero] ?? '';
+  // (a win shows the hero's own win picture when it has one: 모르나)
+  ($('resultHero') as HTMLImageElement).src =
+    (victory ? heroVictories[run().hero] : undefined) ?? heroPictures[run().hero] ?? '';
   $('resultTitle').textContent = victory ? (raid ? '요격 성공' : rift ? '균열 돌파' : '승리') : '전투 종료';
   $('resultStars').innerHTML = growth.stars
     .map((on, i) => `<i class="${on ? 'on' : ''}${growth.fresh.includes(i) ? ' new' : ''}" style="--i:${i}">★</i>`)

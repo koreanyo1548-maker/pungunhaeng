@@ -6,11 +6,11 @@
     "method": 6,
     "exact": true
   },
-  "fileCount": 99,
-  "originalBytes": 95429155,
-  "webpBytes": 63113038,
-  "savedBytes": 32316117,
-  "reductionPercent": 33.86,
+  "fileCount": 103,
+  "originalBytes": 99508017,
+  "webpBytes": 65907524,
+  "savedBytes": 33600493,
+  "reductionPercent": 33.77,
   "files": [
     {
       "source": "art/originals/ambient/inn-collection.png",
@@ -1001,6 +1001,46 @@
       "webpBytes": 972834,
       "sourceSha256": "4aecc90b27f96d8968f94f626192c72b6b39881054b638d6b7ab54154cbefb31",
       "webpSha256": "8893d94b532406e506c411fcdc4140a89fbcc4d3cfab3cdef7c951cd6c2073dd"
+    },
+    {
+      "source": "art/originals/characters/morna-cutin.png",
+      "runtime": "src/assets/images/characters/morna-cutin.webp",
+      "width": 721,
+      "height": 770,
+      "originalBytes": 835221,
+      "webpBytes": 557894,
+      "sourceSha256": "9b4df6b5767a5909b518b5e3a76aff3b5164dc08ea90f6bac86759f3bca842da",
+      "webpSha256": "c7346f668bf115b60c900d5bed52afb0cb49acbb1f65fa477d7890737c9a7103"
+    },
+    {
+      "source": "art/originals/characters/morna-hover.png",
+      "runtime": "src/assets/images/characters/morna-hover.webp",
+      "width": 1088,
+      "height": 272,
+      "originalBytes": 334891,
+      "webpBytes": 244072,
+      "sourceSha256": "7c9b4133dfe0730f28dbe986c606da201de2990f2d5391663efa14662c1fe4f9",
+      "webpSha256": "d466b673c0fa3baae3ccfd3f017727b9741c82da9e9f84c426d399bc6e873abd"
+    },
+    {
+      "source": "art/originals/characters/morna-portrait.png",
+      "runtime": "src/assets/images/characters/morna-portrait.webp",
+      "width": 1104,
+      "height": 1462,
+      "originalBytes": 2269954,
+      "webpBytes": 1560932,
+      "sourceSha256": "5db75d2312eebd9d0bb62ada1032fd49cbfdd540b18bee9d7f5d7cd80206b088",
+      "webpSha256": "0ef983e74a68928df6fd08d6e3d05fb4fbabcc8c6a795b881e5365e0cf2a6ea4"
+    },
+    {
+      "source": "art/originals/characters/morna-victory.png",
+      "runtime": "src/assets/images/characters/morna-victory.webp",
+      "width": 620,
+      "height": 711,
+      "originalBytes": 638796,
+      "webpBytes": 431588,
+      "sourceSha256": "7c39643e594c83981fc7aa6e9e89f986c9d309f57a407247801bb4ab642d4e98",
+      "webpSha256": "03634b061d3e2f0b1e7fdd9de4ba88951d8a954aa432d91a285ddd370e8964ad"
     }
   ]
 }

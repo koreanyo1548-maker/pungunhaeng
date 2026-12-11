@@ -118,7 +118,7 @@ export function drawEnemy(e: Foe) {
 }
 export function drawHeroSprite(pose: number, x: number, y: number, angle = 0, alpha = 1, ghost = false) {
   const hero = HEROES[activeHeroId()];
-  if (hero.slime) pose = reduced ? 0 : Math.floor(G.time * SLIME_HOVER_FPS) % 4;
+  if (hero.hover) pose = reduced ? 0 : Math.floor(G.time * SLIME_HOVER_FPS) % 4;
   const im = activeFrames()[pose];
   if (!im) return;
   ctx.save();
@@ -195,7 +195,7 @@ export function drawMartialPlayer() {
     ctx.stroke();
     ctx.restore();
   }
-  if (borrowedSword() && !HEROES[activeHeroId()].slime) {
+  if (borrowedSword() && !HEROES[activeHeroId()].hover) {
     ctx.save();
     ctx.shadowColor = '#bff8ea';
     ctx.shadowBlur = 14;
@@ -212,7 +212,7 @@ export function drawMartialPlayer() {
     ctx.restore();
   }
   drawHeroSprite(heroPose(), runHero().x, runHero().y + bob - hop, runHero().tilt * (tier === 2 ? 0.65 : 1.5));
-  if (runHero().swing > 0 && !HEROES[activeHeroId()].slime) {
+  if (runHero().swing > 0 && !HEROES[activeHeroId()].hover) {
     const t = 1 - runHero().swing;
     ctx.save();
     ctx.translate(runHero().x, runHero().y - hop - 20);

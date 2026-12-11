@@ -22,7 +22,7 @@ export function shotPicture(id: string): string {
     const c = document.createElement('canvas');
     c.width = c.height = 96;
     const g = c.getContext('2d') as CanvasRenderingContext2D;
-    g.drawImage((HEROES[id as HeroId]?.slime ? slimeShot : heroShotFrame(id)) ?? projectileArt[0], 0, 0, 96, 96);
+    g.drawImage((HEROES[id as HeroId]?.hover ? slimeShot : heroShotFrame(id)) ?? projectileArt[0], 0, 0, 96, 96);
     url = c.toDataURL();
     shotPictures.set(id, url);
   }

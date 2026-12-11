@@ -69,6 +69,46 @@
       730
     ]
   },
+  "characters/morna-cutin.webp": {
+    "source": [
+      721,
+      770
+    ],
+    "runtime": [
+      541,
+      578
+    ]
+  },
+  "characters/morna-hover.webp": {
+    "source": [
+      1088,
+      272
+    ],
+    "runtime": [
+      1088,
+      272
+    ]
+  },
+  "characters/morna-portrait.webp": {
+    "source": [
+      1104,
+      1462
+    ],
+    "runtime": [
+      552,
+      731
+    ]
+  },
+  "characters/morna-victory.webp": {
+    "source": [
+      620,
+      711
+    ],
+    "runtime": [
+      465,
+      533
+    ]
+  },
   "characters/pungun-portrait.webp": {
     "source": [
       1028,

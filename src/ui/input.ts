@@ -7,6 +7,9 @@ import { TUNE } from '../data/tune';
 import { blast } from '../systems/combat';
 import { skyStage } from '../systems/stage-info';
 import { home, pause, resume, start } from '../app/flow';
+import { aim, aimAt, aimOn, toggleAssist } from '../systems/aim';
+import { AIM } from '../data/modes';
+import { syncAimAssist } from './hud';
 
 // Touch actions respond on contact, independently of the browser's synthesized click.
 // Ignore that later touch click so one tap cannot spend two charges.
@@ -23,6 +26,11 @@ function bindAction(id: string, action: () => void) {
   });
 }
 bindAction('blast', blast);
+// 조준전's 조준 보조 (systems/aim.ts)
+bindAction('aimAssist', () => {
+  toggleAssist();
+  syncAimAssist();
+});
 $('start').addEventListener('click', start);
 // 메인으로: back to the lobby, to pick the stage and set out again
 $('retry').onclick = home;
@@ -36,11 +44,21 @@ canvas.addEventListener('pointerdown', e => {
   if (G.mode !== 'play') return;
   e.preventDefault();
   canvas.setPointerCapture(e.pointerId);
-  G.pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, start: runHero().target, startY: runHero().targetY };
+  // (조준전: the drag moves the aim point, from where it is: data/modes.ts AIM.reticle)
+  const from = aimOn() ? { x: aim().rx, y: aim().ry } : { x: runHero().target, y: runHero().targetY };
+  G.pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, start: from.x, startY: from.y };
 });
 canvas.addEventListener('pointermove', e => {
   if (G.mode !== 'play' || G.pointer?.id !== e.pointerId) return;
   const rect = canvas.getBoundingClientRect();
+  if (aimOn()) {
+    const k = AIM.reticle.drag;
+    aimAt(
+      G.pointer.start + ((e.clientX - G.pointer.x) * W * k) / rect.width,
+      G.pointer.startY + ((e.clientY - G.pointer.y) * H * k) / rect.height,
+    );
+    return;
+  }
   runHero().target = clamp(G.pointer.start + (((e.clientX - G.pointer.x) * W) / rect.width) * 1.12, 24, W - 24);
   if (TUNE.freeFlight && skyStage())
     runHero().targetY = clamp(

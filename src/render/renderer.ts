@@ -1,4 +1,6 @@
 import { drawRiftUI } from './rift-ui';
+import { drawAim } from './aim-view';
+import { aimOn } from '../systems/aim';
 import { drawEffects } from '../fx/runner';
 import { run, runHero } from '../core/run';
 import type { Foe } from '../core/state-types';
@@ -41,6 +43,13 @@ export function draw() {
   ctx.save();
   ctx.clearRect(0, 0, W, H);
   if (G.shake > 0 && !reduced) ctx.translate(fxRnd(-G.shake, G.shake), fxRnd(-G.shake, G.shake));
+  // 조준전: its own field in depth (render/aim-view.ts), then the same overlays
+  if (G.state && aimOn() && G.mode !== 'title' && G.mode !== 'loading') {
+    drawAim();
+    drawOverlays(false);
+    ctx.restore();
+    return;
+  }
   background();
   // 원근 시점 테스트 (render/perspective.ts): the flat background laid back in perspective; objects below are drawn
   // through atWorld, which does nothing in the top view
@@ -164,12 +173,18 @@ export function draw() {
     ctx.restore();
   }
   ctx.globalAlpha = 1;
+  drawOverlays(true);
+  ctx.restore();
+}
+
+/** over the field: the time stop's tint, the hit boxes (debug), the callouts, the cut-in, the banner, the flash */
+function drawOverlays(field: boolean) {
   // 필살기 타임 스톱: a cold tint over the field while everything stands still (fades out in its last half second)
-  if (G.state?.timeStop > 0) {
+  if ((G.state?.timeStop ?? 0) > 0) {
     ctx.fillStyle = `rgba(120,140,200,${0.16 * Math.min(1, run().timeStop / 0.5)})`;
     ctx.fillRect(0, 0, W, H);
   }
-  drawHitboxes();
+  if (field) drawHitboxes();
   drawCallouts();
   drawFinisher();
   drawSpectacle();
@@ -179,7 +194,6 @@ export function draw() {
     ctx.fillStyle = `rgba(${runHero().hp > 0 ? '215,255,239' : '255,140,100'},${Math.min(0.45, G.flash)})`;
     ctx.fillRect(0, 0, W, H);
   }
-  ctx.restore();
 }
 
 /** One enemy as before: its aura, the 결정체's aura and mark, the enemy, its health bar (the 정예 적: aura and bar). */

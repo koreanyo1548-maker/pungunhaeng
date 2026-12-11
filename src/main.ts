@@ -15,6 +15,7 @@ import './styles/lobby-art.css';
 import './styles/hero-screen.css';
 import './styles/spectacle.css';
 import './styles/ui-kit.css';
+import './styles/aim.css';
 import './ui/settings';
 import './ui/input';
 import './scenes/shop';

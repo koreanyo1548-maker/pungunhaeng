@@ -4,8 +4,8 @@
 // stage gives. Its numbers are first values, set by the user's play.
 import type { StoneKind } from './growth';
 
-export type ModeId = 'stage' | 'raid' | 'rift';
-export const MODE_IDS: readonly ModeId[] = ['stage', 'raid', 'rift'];
+export type ModeId = 'stage' | 'raid' | 'rift' | 'aim';
+export const MODE_IDS: readonly ModeId[] = ['stage', 'raid', 'rift', 'aim'];
 
 export const RAID = {
   name: '요격전',
@@ -116,4 +116,100 @@ export const RIFT = {
   /** the boss's health: `bossSeconds` of the hero's basic attack without buffs (8 shots a second), times the scale
    *  of the buffs when it comes (the S1 boss is 30 s, 2,400) */
   bossSeconds: 40,
+};
+
+// 조준전 (2026-12-11, docs/aim-mode.md): the hero seen large from behind, standing still; the player moves an aim
+// point over the sky (drag or keys) and the basic shots fly from the hero to it, in depth. Formations of bats come
+// from far away toward the hero, some fire shots that can be shot down, divers break off; then the boss. 사용자: "영웅
+// 가운데 크게 뒤통수로 보이잖아 ... 공격은 에임을 상하 좌우로 조정하고 적도 그렇게 오는 걸로", "영웅은 안 움직이고 발사체가
+// 조준점에 잘 연결되서 날아가도록", "조준은 직접 하되 보조를 온/오프", "체력 게이지를 하나 만들자" (over the hero's head),
+// rewards as 요격전's. The camera and the hero's size are the approved mockup's. Every number is a first value, set by
+// the user's play.
+/** a 조준전 formation: a V, a line crossing, a turning ring, a weaving file, a line that dives one by one */
+export type AimFormation = 'v' | 'sweep' | 'ring' | 'snake' | 'dive';
+export const AIM = {
+  name: '조준전',
+  /** the stage whose numbers it plays with (enemy health by tier, the boss 안식의 모르나): S1 */
+  stage: 1,
+  /** 돌파석 for beating its boss, as 요격전's */
+  stones: RAID.stones,
+  /** the camera (world units: 1 is about a bat's span): the screen distance `f` (px), the horizon's line on the
+   *  screen, and the camera's height above the hero's feet line */
+  camera: { f: 420, horizon: 380, height: 1.2 },
+  /** the hero: how far in front of the camera it stands (its plane: what reaches it hits it), how large it is drawn
+   *  (px) and its picture's top on the screen; `body` is where enemy shots aim (its chest) */
+  hero: { z: 1.5, size: 330, top: 492, body: { x: 0, h: 0.3 } },
+  /** where each hero's shots start (its staff, its bell…), across and up, in the hero's plane */
+  muzzle: { pungun: { x: 0.304, h: 0.468 }, morna: { x: 0.26, h: 0.5 }, hongryeon: { x: 0.2, h: 0.62 } } as Record<
+    string,
+    { x: number; h: number }
+  >,
+  /** the hero's health (its gauge over its head) and what takes it: an enemy shot, an enemy reaching the hero, a diver,
+   *  the 정예's touch, the boss's shot and its charge */
+  health: 1000,
+  damage: { orb: 60, contact: 90, dive: 130, champion: 160, bossOrb: 80, charge: 200 },
+  /** the basic shot: speed (units/s), radius, how far it goes when it is aimed at nothing */
+  shot: { speed: 70, r: 0.25, far: 45 },
+  /** the aim point: drag (screen px per px dragged), keys (px/s) and where it can go */
+  reticle: { drag: 1.25, keys: 560, x: [24, 456], y: [70, 610] },
+  /** 조준 보조 (on/off in the run, kept in the profile): the aim point is pulled toward the nearest enemy within
+   *  `reach` px of it, at `pull` (a second; `dragPull` while the player drags) */
+  assist: { reach: 120, pull: 9, dragPull: 3 },
+  /** how large a bat is drawn (units; its hit radius is `r`) */
+  look: 1.9,
+  r: 0.7,
+  /** enemies come from `spawnZ` and hit the hero when they reach `hitZ`; nearer than `bendZ` they bend toward it */
+  spawnZ: 26,
+  hitZ: 2.2,
+  bendZ: 9,
+  waves: 10,
+  /** seconds before the first wave and the most between waves (the next comes at once when the field is clear) */
+  first: 1.6,
+  every: (w: number) => Math.max(4.5, 7.5 - 0.3 * w),
+  /** bats in wave w (5 → 9), their tier (S1's health ladder: 1 → 5) and how fast they come (units/s) */
+  count: (w: number) => Math.min(9, 5 + Math.floor(w / 2)),
+  tier: (w: number) => Math.min(6, 1 + Math.floor((w - 1) / 2)),
+  speed: (w: number) => 4 + 0.3 * w,
+  /** the formations, by weight, open from wave `from` */
+  formations: [
+    { kind: 'v', from: 1, weight: 3 },
+    { kind: 'sweep', from: 1, weight: 3 },
+    { kind: 'ring', from: 2, weight: 2 },
+    { kind: 'snake', from: 3, weight: 2 },
+    { kind: 'dive', from: 4, weight: 2 },
+  ] as { kind: AimFormation; from: number; weight: number }[],
+  /** shooters in wave w (1 → 4): each fires one shot at the hero after `delay` s (while between `from` and `until`
+   *  deep), glowing `charge` s before; the shot comes `speed` units/s, `r` large; one basic shot breaks it */
+  gun: {
+    shooters: (w: number) => 1 + Math.floor(w / 3),
+    delay: [0.6, 2.4],
+    from: 24,
+    until: 7,
+    charge: 0.4,
+    speed: 14,
+    r: 0.2,
+  },
+  /** a dive line holds `hold` s far away, then one after another (`gap` s apart) shakes `windup` s and dives */
+  dive: { at: 17, hold: 1.2, gap: 0.8, windup: 0.5, speed: 17 },
+  /** 정예 waves: one large bat at the front, `health` times a bat's, coming at `pace` of the wave's speed, firing a fan
+   *  of `fan` shots every `every` s */
+  champion: { waves: [5, 9], health: 14, look: 2.2, pace: 0.45, every: 2.6, fan: 3, spread: 0.9 },
+  /** the boss: `seconds` of the reference basic attack (8 a second at 10) to beat, where it stands, how large; its
+   *  attacks in turn, `gap` s apart: a fan of shots, a rain of shots one by one, bats called, a charge. The charge
+   *  is broken (빈틈, damage × `exposed`) when `breakShare` of its health is dealt while it winds up */
+  boss: {
+    seconds: 45,
+    z: 15,
+    look: 7,
+    gap: 2.4,
+    fan: 5,
+    rain: 6,
+    rainGap: 0.18,
+    summon: 5,
+    windup: 1.6,
+    breakShare: 0.05,
+    exposed: 1.6,
+    exposedSeconds: 2.4,
+    chargeSeconds: 0.45,
+  },
 };

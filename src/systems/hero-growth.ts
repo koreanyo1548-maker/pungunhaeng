@@ -50,7 +50,8 @@ export function settleGrowth(r: {
   }
   const exp = runExp(r.score, r.stage, referenceScore(r.stage)),
     levels = gainExp(r.hero, exp);
-  if (r.mode === 'raid') {
+  // (조준전 gives 요격전's 돌파석: data/modes.ts AIM.stones)
+  if (r.mode === 'raid' || r.mode === 'aim') {
     const stones = r.victory ? RAID.stones.map(s => ({ ...s })) : [];
     for (const s of stones) profile.stones[s.stone] += s.n;
     return { hero: r.hero, exp, levels, stars: [], fresh: [], stones };

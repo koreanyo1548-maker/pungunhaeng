@@ -5,7 +5,8 @@ import { run } from '../core/run';
 import { resetFx } from '../render/fx-state';
 import { resetSpectacle } from '../render/spectacle';
 import { lobbyMode, lobbyStage, lobbyStageOpen, showLobby } from '../ui/lobby';
-import { RAID, RIFT } from '../data/modes';
+import { AIM, RAID, RIFT } from '../data/modes';
+import { createAim } from '../systems/aim';
 import { createRift } from '../systems/rift';
 import { STONE_NAMES } from '../data/growth';
 import { createRunState, createPlayer, createRunTransient } from '../core/run-state';
@@ -84,8 +85,9 @@ export function start() {
   $('toast').classList.remove('show');
   // the mode and stage on the lobby card (요격전 plays stage 1's numbers), then the hero of the run
   run().mode = mode;
-  run().stage = mode === 'raid' ? RAID.stage : mode === 'rift' ? RIFT.stage : lobbyStage();
+  run().stage = mode === 'raid' ? RAID.stage : mode === 'rift' ? RIFT.stage : mode === 'aim' ? AIM.stage : lobbyStage();
   if (mode === 'rift') run().rift = createRift();
+  if (mode === 'aim') run().aim = createAim();
   showBest();
   syncHUD();
   tone(440, 0.2, 'triangle', 0.2, 880);
@@ -123,11 +125,15 @@ export function end(victory = false) {
   const distanceBonus = Math.floor(run().distance * factor('distanceScorePct'));
   run().score = Math.round(run().score) + distanceBonus;
   const raid = run().mode === 'raid',
-    rift = run().mode === 'rift';
+    rift = run().mode === 'rift',
+    aim = run().mode === 'aim';
   // (요격전 keeps its own best; 균열's is how far it got: the waves got through, one more for its boss)
   const reached = victory ? RIFT.waves + 1 : (run().rift?.cleared ?? 0),
-    record = rift ? reached > profile.riftBest : run().score > (raid ? profile.raidBest : profile.best);
+    record = rift
+      ? reached > profile.riftBest
+      : run().score > (raid ? profile.raidBest : aim ? profile.aimBest : profile.best);
   if (record && rift) profile.riftBest = reached;
+  else if (record && aim) profile.aimBest = Math.floor(run().score);
   else if (record && raid) profile.raidBest = Math.floor(run().score);
   else if (record) profile.best = Math.floor(run().score);
   // (균열 gives no 골드: its reward is a hero piece, below)
@@ -145,7 +151,7 @@ export function end(victory = false) {
     mode: run().mode,
   });
   // beating the boss opens the next stage (the lobby shows it); 요격전 opens none
-  if (victory && !raid && !rift) openNextStage(run().stage);
+  if (victory && !raid && !rift && !aim) openNextStage(run().stage);
   profile.coins += banked;
   saveProfile();
   // the result (docs/meta-progression-plan.md): the title, the score and the 골드 banked (their bonuses are in them)
@@ -159,7 +165,15 @@ export function end(victory = false) {
   // (a win shows the hero's own win picture when it has one: 모르나)
   ($('resultHero') as HTMLImageElement).src =
     (victory ? heroVictories[run().hero] : undefined) ?? heroPictures[run().hero] ?? '';
-  $('resultTitle').textContent = victory ? (raid ? '요격 성공' : rift ? '균열 돌파' : '승리') : '전투 종료';
+  $('resultTitle').textContent = victory
+    ? raid
+      ? '요격 성공'
+      : rift
+        ? '균열 돌파'
+        : aim
+          ? '격추 성공'
+          : '승리'
+    : '전투 종료';
   $('resultStars').innerHTML = growth.stars
     .map((on, i) => `<i class="${on ? 'on' : ''}${growth.fresh.includes(i) ? ' new' : ''}" style="--i:${i}">★</i>`)
     .join('');
@@ -216,7 +230,8 @@ function growthRows(g: RunGrowth, row: (label: string, value: string) => string)
     '경험치',
     `+${fmt(g.exp)}${g.levels.to > g.levels.from ? ` · Lv ${g.levels.from}→${g.levels.to}` : ''}`,
   ).replace('result-row', 'result-row exp-row');
-  if (run().mode === 'raid')
+  // (조준전 gives 요격전's 돌파석)
+  if (run().mode === 'raid' || run().mode === 'aim')
     return (
       exp +
       (g.stones.length
@@ -252,6 +267,7 @@ export function beginStage() {
   prepareGlows();
   if (run().mode === 'raid') announce(RAID.name, '편대를 요격하라', '', r.color, 2);
   else if (run().mode === 'rift') announce(RIFT.name, `${RIFT.waves}개의 웨이브를 버텨라`, '', r.color, 2);
+  else if (run().mode === 'aim') announce(AIM.name, '조준해서 편대를 격추하라', '', r.color, 2);
   else announce('STAGE ' + run().stage, r.name, '', r.color, 2);
   chime();
   syncHUD();

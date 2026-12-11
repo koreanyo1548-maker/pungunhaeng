@@ -12,7 +12,7 @@ import { runHero } from '../core/run';
 import { G } from '../core/context';
 import { PLAYER_Y, ctx } from '../core/dom';
 import { TUNE } from '../data/tune';
-import { bossR, enemyR, heroR } from '../core/view';
+import { bossR, enemyR, heroBody, heroR } from '../core/view';
 import { grazeReach, magnetReach } from '../systems/hero-effects';
 import { PICKUP_REACH } from '../data/pickups';
 import {
@@ -75,8 +75,8 @@ function bar(x: number, y: number, body: number, edge: number) {
  *  items in sky blue, and the 자석's pull (when it is on) dashed gold */
 function topPickupReach() {
   const { x, y } = runHero();
-  ring(x, y, heroR(PICKUP_REACH.coin), '#ffc83d');
-  ring(x, y, heroR(PICKUP_REACH.item), '#5fd0ff');
+  ring(x, y, heroBody(PICKUP_REACH.coin), '#ffc83d');
+  ring(x, y, heroBody(PICKUP_REACH.item), '#5fd0ff');
   const m = magnetReach();
   if (m > 0) ring(x, y, m, '#ffc83d', true);
 }
@@ -119,20 +119,20 @@ export function drawHitboxes() {
     }
     return;
   }
-  const graze = heroR(TUNE.grazeRadius * grazeReach());
-  ring(runHero().x, runHero().y, heroR(10), '#3dff7a');
+  const graze = heroBody(TUNE.grazeRadius * grazeReach());
+  ring(runHero().x, runHero().y, heroBody(10), '#3dff7a');
   topPickupReach();
   for (const e of G.enemies) {
     if (e.dead) continue;
     const r = enemyR(e);
-    box(e.x, e.y, r + heroR(10), r + heroR(12), '#ff3355');
-    if (!e.boss) box(e.x, e.y, r + heroR(10) + graze * 1.15, r + heroR(12), '#ffe14d', true);
+    box(e.x, e.y, r + heroBody(10), r + heroBody(12), '#ff3355');
+    if (!e.boss) box(e.x, e.y, r + heroBody(10) + graze * 1.15, r + heroBody(12), '#ffe14d', true);
     if (e.boss) ring(e.x, e.y, bossR(58), '#ff3355', true);
   }
   for (const h of G.hazards) {
     if (h.dead || h.warn > 0) continue;
-    ring(h.x, h.y, h.r + heroR(10), '#ff3355');
-    ring(h.x, h.y, h.r + heroR(10) + graze, '#ffe14d', true);
+    ring(h.x, h.y, h.r + heroBody(10), '#ff3355');
+    ring(h.x, h.y, h.r + heroBody(10) + graze, '#ffe14d', true);
   }
   for (const s of G.shots) if (s.w) box(s.x, s.y, heroR(s.w), 6, '#4dc3ff');
 }

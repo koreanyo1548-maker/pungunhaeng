@@ -16,7 +16,7 @@ import { D, aoe, clearBullets, fireShot } from './combat';
 import { activeHeroId, heroLevel } from './formation';
 import { factor, heroGearFactor } from './factors';
 import { grimjaOn } from './skill-state';
-import { heroR } from '../core/view';
+import { HERO_LOOK, heroR } from '../core/view';
 
 // ---------------------------------------------------------------- traits
 
@@ -121,10 +121,10 @@ export function critical(e: Foe, damage: number): number {
 }
 
 /** 그림자 분신 (a 권능): x offsets of the clones that copy each basic attack while it is on (a 스침 calls them).
- *  56 px from the hero as large as it is drawn (core/view.ts heroR): in the perspective view the hero is drawn 1.45×,
+ *  56 px (times HERO_LOOK) from the hero as large as it is drawn (core/view.ts heroR): in the perspective view the hero is drawn 1.45×,
  *  so the clones stand 81 px out; at 56 they were hidden inside the hero's picture (2026-12-03). */
 export function cloneOffsets(): number[] {
-  const d = heroR(56);
+  const d = heroR(56) * HERO_LOOK;
   return grimjaOn() ? [d, -d] : [];
 }
 

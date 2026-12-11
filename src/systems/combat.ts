@@ -19,6 +19,7 @@ import { HEROES } from '../data/heroes';
 import { BLASTS, GOLD_RAIN, TIME_STOP_SECONDS, VOLLEY } from '../data/blasts';
 import type { BlastKind } from '../data/blasts';
 import { rainCoins } from '../entities/pickups';
+import { aimBlast, aimOn } from './aim';
 
 const BLAST = ramp('#7fe6cf'),
   GRAZE = ramp(BR.yu.color);
@@ -49,7 +50,9 @@ export function blast() {
     // (유도 다발 takes the hero's colour, 2026-12-09: 벨라나's)
     color: kind === 'volley' ? HEROES[activeHeroId()].color : BLAST_COLORS[kind],
   });
-  if (kind === 'clear') clearBlast();
+  // 조준전: the same 필살기 on its own field (systems/aim.ts)
+  if (aimOn()) aimBlast(kind);
+  else if (kind === 'clear') clearBlast();
   else if (kind === 'timestop') {
     run().timeStop = TIME_STOP_SECONDS;
     present.ring(runHero().x, runHero().y, '#c9d8ff', 20, 950, 0.7);
@@ -65,7 +68,7 @@ export function blast() {
     present.ring(runHero().x, runHero().y, HEROES[activeHeroId()].color, 14, 260, 0.45);
     tone(660, 0.2, 'triangle', 0.1, 990);
   }
-  if (kind !== 'clear') emit('blast', { killed: 0 });
+  if (kind !== 'clear' || aimOn()) emit('blast', { killed: 0 });
   present.syncHUD();
 }
 /** 멸절: every enemy and 운석 on screen is gone, the boss takes a big hit, 1.5 s of invulnerability */

@@ -23,6 +23,7 @@ import { updatePickups } from '../systems/pickup-motion';
 import { RUN_SCORE, addScore, runSpeed } from '../systems/score';
 import { updateShots } from '../systems/shots';
 import { updatePhase } from '../systems/stage-phases';
+import { aimOn, updateAim } from '../systems/aim';
 
 export function update(dt: number) {
   if (G.mode !== 'play') return;
@@ -50,6 +51,16 @@ export function update(dt: number) {
   G.flash = Math.max(0, G.flash - realDt * 1.8);
   run().comboTimer -= dt;
   if (run().comboTimer <= 0) run().combo = 0;
+  // 조준전: its own step, in depth, on its own lists (systems/aim.ts)
+  if (aimOn()) {
+    if (!updateAim(dt)) return;
+    G.hudClock -= realDt;
+    if (G.hudClock <= 0) {
+      syncHUD();
+      G.hudClock = 0.08;
+    }
+    return;
+  }
   updatePlayer(dt);
 
   if (!updatePhase(dt)) return;

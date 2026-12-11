@@ -28,6 +28,9 @@ export type Profile = {
   /** the best score of the stage mode, and of 요격전 (data/modes.ts) */
   best: number;
   raidBest: number;
+  /** 조준전's best score, and whether its 조준 보조 is on (data/modes.ts AIM) */
+  aimBest: number;
+  aimAssist: boolean;
   /** 균열's best: the waves got through, RIFT.waves + 1 once its boss is beaten */
   riftBest: number;
   /** the mode the lobby shows (the last one picked) */
@@ -71,6 +74,8 @@ const fresh = (): Profile => ({
   coins: 0,
   best: 0,
   raidBest: 0,
+  aimBest: 0,
+  aimAssist: true,
   riftBest: 0,
   mode: 'stage',
   heroes: Object.fromEntries(HERO_IDS.map(id => [id, ROSTER || STARTERS.includes(id) ? 1 : 0])) as Profile['heroes'],
@@ -99,6 +104,8 @@ export function sanitize(raw: any): Profile {
   p.coins = whole(raw.coins);
   p.best = whole(raw.best);
   p.raidBest = whole(raw.raidBest);
+  p.aimBest = whole(raw.aimBest);
+  if (typeof raw.aimAssist === 'boolean') p.aimAssist = raw.aimAssist;
   p.riftBest = whole(raw.riftBest);
   if (MODE_IDS.includes(raw.mode)) p.mode = raw.mode;
   // the starters (and, in debug, everyone) always keep at least their first piece

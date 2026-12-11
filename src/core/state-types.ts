@@ -1,6 +1,6 @@
 import type { Meta, HeroId } from '../data/meta';
 import type { SkillId } from '../data/skills';
-import type { FormationKind, ModeId, RiftBuff, SwarmKind } from '../data/modes';
+import type { AimFormation, FormationKind, ModeId, RiftBuff, SwarmKind } from '../data/modes';
 /** a 권능 held in a run (data/skills.ts) */
 export interface SkillInstance {
   id: SkillId;
@@ -88,6 +88,8 @@ export interface RunState {
   stats?: Record<string, number>;
   /** 균열 (systems/rift.ts) */
   rift?: RiftState;
+  /** 조준전's run (systems/aim.ts) */
+  aim?: AimState;
   lastStepDir?: number;
   lastStepTime?: number;
   lastGraze?: number;
@@ -318,4 +320,107 @@ export interface Pickup {
   /** caught by the magnet (app/loop.ts magnetPull) */
   pull?: number;
   dead?: boolean;
+}
+
+/** a point in 조준전's world: across, up, and deep (from the camera; systems/aim.ts) */
+export interface AimPoint {
+  x: number;
+  h: number;
+  z: number;
+}
+/** a bat of a 조준전 formation, its 정예 or one the boss called */
+export interface AimFoe extends AimPoint {
+  hp: number;
+  maxHp: number;
+  /** its colour row on the bat sheet (0 to 5) and its tier */
+  rank: number;
+  r: number;
+  /** its formation, its place in it, the wave's id, and the seconds since the wave came */
+  kind: AimFormation;
+  i: number;
+  n: number;
+  wave: number;
+  t: number;
+  /** the formation's centre (across, up), the side it leans to, and how fast it comes (units/s) */
+  cx: number;
+  ch: number;
+  dir: number;
+  v: number;
+  /** seconds of its white flash after a hit */
+  flash: number;
+  /** a shooter: seconds left before it starts glowing to fire (counted while in range); then the glow's seconds */
+  gun?: number;
+  glow?: number;
+  /** a diver: holding, shaking before it goes, or diving at the hero */
+  dive?: 'hold' | 'windup' | 'go';
+  diveT?: number;
+  /** the 정예: seconds to its next fan */
+  champion?: number;
+  dead?: boolean;
+}
+/** an enemy shot (one basic shot breaks it) */
+export interface AimOrb extends AimPoint {
+  vx: number;
+  vh: number;
+  vz: number;
+  r: number;
+  damage: number;
+  color: string;
+  dead?: boolean;
+}
+/** the hero's shot: from its muzzle toward the aim point, or after the enemy it was aimed at */
+export interface AimShot extends AimPoint {
+  vx: number;
+  vh: number;
+  vz: number;
+  damage: number;
+  /** what it follows (an enemy, the boss, an enemy shot), if it was aimed at one */
+  target?: AimPoint & { dead?: boolean };
+  /** a 유도 다발 sword */
+  sword?: boolean;
+  life: number;
+  dead?: boolean;
+}
+export interface AimBoss extends AimPoint {
+  hp: number;
+  maxHp: number;
+  r: number;
+  t: number;
+  /** coming in, between attacks, winding up its charge, charging, coming back, stunned (빈틈) */
+  action: 'enter' | 'idle' | 'windup' | 'charge' | 'return' | 'exposed';
+  timer: number;
+  /** its next attack (in AIM_BOSS_CYCLE order), the shots left of a rain, damage taken during the wind-up */
+  next: number;
+  rain: number;
+  rainIn: number;
+  taken: number;
+  flash: number;
+  dead?: boolean;
+}
+export interface AimState {
+  /** the aim point on the screen (px) */
+  rx: number;
+  ry: number;
+  /** the hero's health, and seconds of its hurt glow */
+  hp: number;
+  maxHp: number;
+  hurt: number;
+  /** the gauge's trailing part (it falls behind the health) */
+  trail: number;
+  /** the waves sent, seconds to the next */
+  wave: number;
+  waveIn: number;
+  foes: AimFoe[];
+  orbs: AimOrb[];
+  shots: AimShot[];
+  boss?: AimBoss;
+  /** seconds to the next basic shot, and of the muzzle's flash */
+  fire: number;
+  muzzle: number;
+  /** what is under the aim point this step (an enemy, the boss, an enemy shot), if anything */
+  lock?: AimPoint & { dead?: boolean };
+  /** the 유도 다발's next target index */
+  volleyNext: number;
+  /** the background's clock (the clouds come by) */
+  travel: number;
 }

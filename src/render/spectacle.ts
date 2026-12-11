@@ -6,7 +6,7 @@ import { G } from '../core/context';
 import { runHero } from '../core/run';
 import { H, W, ctx, reduced } from '../core/dom';
 import { clamp } from '../core/math';
-import { heroPictures } from '../core/assets';
+import { heroCutins, heroPictures } from '../core/assets';
 import { FX } from './fx-state';
 import { atHero } from './perspective';
 
@@ -50,9 +50,11 @@ const portraits = new Map<string, HTMLImageElement>();
 
 function portrait(hero: string) {
   let im = portraits.get(hero);
-  if (!im && heroPictures[hero]) {
+  // (its own cut-in picture when it has one: 모르나)
+  const src = heroCutins[hero] ?? heroPictures[hero];
+  if (!im && src) {
     im = new Image();
-    im.src = heroPictures[hero];
+    im.src = src;
     portraits.set(hero, im);
   }
   return im?.complete && im.naturalWidth ? im : null;

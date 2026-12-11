@@ -92,7 +92,10 @@ function cut(sheets: Map<string, HTMLImageElement>, cell: Cell, frames: boolean,
 }
 /** Only selectable heroes need runtime pictures; archived roster data stays available to saves. */
 async function loadCharacterArt() {
-  const cells: Cell[] = PLAYABLE_HEROES.flatMap(id => [HEROES[id].art.frames, HEROES[id].art.portrait]);
+  const cells: Cell[] = PLAYABLE_HEROES.flatMap(id => {
+    const art = HEROES[id].art;
+    return [art.frames, art.portrait, ...(art.cutin ? [art.cutin] : []), ...(art.victory ? [art.victory] : [])];
+  });
   const sheets = new Map<string, HTMLImageElement>();
   await Promise.all(
     [...new Set(cells.map(c => c.sheet))].map(async sheet => {
@@ -104,10 +107,15 @@ async function loadCharacterArt() {
     const art: import('../data/roster').HeroArt = HEROES[id].art;
     heroAnimations[id] = [0, 1, 2, 3].map(col => cut(sheets, art.frames, true, col));
     heroPictures[id] = cut(sheets, art.portrait, false).toDataURL();
+    if (art.cutin) heroCutins[id] = cut(sheets, art.cutin, false).toDataURL();
+    if (art.victory) heroVictories[id] = cut(sheets, art.victory, false).toDataURL();
   }
 }
 export const heroAnimations: Record<string, any> = {},
   heroPictures: Record<string, string> = {},
+  /** a hero's own 필살기 cut-in picture and win picture, when it has them (data/roster.ts HeroArt) */
+  heroCutins: Record<string, string> = {},
+  heroVictories: Record<string, string> = {},
   npcPictures: Record<string, string> = {},
   skillPictures: string[] = [];
 export const skillIconIndex = {

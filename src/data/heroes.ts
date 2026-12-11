@@ -40,8 +40,9 @@ export interface Hero {
   projectile: string;
   /** none for 풍운객 (2026-11-30: his 필살기 is enough) */
   trait?: HeroTrait;
-  /** 풍운객 rides a slime: drawn with it, slime shots, no sword swing (render/actors.ts, entities/player.ts) */
-  slime?: true;
+  /** floats on a 4-frame hover loop (루미나's slime, 모르나's bell): the frames play on their own, it shoots 루미나's
+   *  마력탄 (slime-battle/shot), no sword swing (render/actors.ts, entities/player.ts) */
+  hover?: true;
   /** the hero's 필살기 (data/blasts.ts); 멸절 when not given */
   blast?: BlastKind;
 }
@@ -51,7 +52,7 @@ const pct = (n: number) => Math.round(n * 100) + '%';
 
 export const HEROES: Record<HeroId, Hero> = {
   pungun: {
-    slime: true,
+    hover: true,
     art: { frames: { sheet: 'slime-battle/hero-hover' }, portrait: { sheet: 'characters/pungun-portrait' } },
     // (2026-12-09 사용자: a new name for the slime witch; the id stays 'pungun' so saves keep her)
     name: '루미나',
@@ -139,6 +140,23 @@ export const HEROES: Record<HeroId, Hero> = {
       value: L => 0.15 + 0.025 * L,
       desc: L => `치명타 ${pct(0.15 + 0.025 * L)} (피해 2배)`,
     },
+  },
+  // (2026-12-11 사용자: "모르나를 세번째 영웅으로 연결 ... 필살기는 타임스톱이고 발사체는 루미나꺼 재사용하자"). The S1·S4
+  // boss's own figure as a hero (Codex's art, art/sources/morna/hero); no trait yet.
+  morna: {
+    hover: true,
+    art: {
+      frames: { sheet: 'characters/morna-hover' },
+      portrait: { sheet: 'characters/morna-portrait' },
+      cutin: { sheet: 'characters/morna-cutin' },
+      victory: { sheet: 'characters/morna-victory' },
+    },
+    name: '모르나',
+    terrain: 'sky',
+    tint: null,
+    color: '#b48cff',
+    projectile: '마력탄',
+    blast: 'timestop',
   },
   yeoncheong: {
     art: heroineArt(0),

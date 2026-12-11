@@ -31,6 +31,10 @@ export const IMG: Record<string, string> = {
 // Add a sheet here when making another hero playable.
 import bellanaPortrait from './images/characters/bellana-portrait.webp';
 import pungunPortrait from './images/characters/pungun-portrait.webp';
+import mornaPortrait from './images/characters/morna-portrait.webp';
+import mornaHover from './images/characters/morna-hover.webp';
+import mornaCutin from './images/characters/morna-cutin.webp';
+import mornaVictory from './images/characters/morna-victory.webp';
 import heroHover from './images/slime-battle/hero-hover.webp';
 import heroinePortraits from './images/heroines/portraits.webp';
 import heroineRunA from './images/heroines/run-a.webp';
@@ -42,6 +46,10 @@ import ayeongSkill from './images/heroines/skill-ayeong.webp';
 Object.assign(IMG, {
   'characters/pungun-portrait': pungunPortrait,
   'characters/bellana-portrait': bellanaPortrait,
+  'characters/morna-portrait': mornaPortrait,
+  'characters/morna-hover': mornaHover,
+  'characters/morna-cutin': mornaCutin,
+  'characters/morna-victory': mornaVictory,
   'slime-battle/hero-hover': heroHover,
   'heroines/portraits': heroinePortraits,
   'heroines/run-a': heroineRunA,

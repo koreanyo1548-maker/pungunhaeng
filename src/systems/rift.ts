@@ -2,7 +2,7 @@
 // formation hovers in the upper field for RIFT.waveTime seconds, moving as a whole, firing at the hero and sending
 // some of itself diving at the hero; then what is left of it charges down in its formation, bending toward the hero,
 // and passes. Getting through it (killing it all, or living through the charge) opens a 권능 choice, then the next
-// wave comes. Some of a wave carry a buff (공격력 +n or ×n, 공격 속도 +n%, 탄 +1갈래, 관통 +1, 탄 크기 +25%), at the back
+// wave comes. Some of a wave carry a buff (공격력 +n or ×n, 공격 속도 +n%), at the back
 // and ends of the formation, and flee after a few seconds: killing one gives it to the hero for the rest of the run.
 // No level or gear counts (app/flow.ts start), health is 1, and nothing drops. Gameplay random only (core/rng.ts);
 // never called outside 균열.
@@ -38,9 +38,6 @@ export function createRift(): RiftState {
     add: 0,
     mul: 1,
     rate: 1,
-    lines: 1,
-    pierce: 0,
-    size: 1,
     shotIn: 0,
     diveIn: 0,
     form: { kind: 'block', t: 0, cx: W / 2, cy: 215, dir: 1, half: 0 },
@@ -58,55 +55,26 @@ export function riftDamage(attack: number) {
   const r = rift();
   return (attack + r.add) * r.mul * Math.max(1, r.rate / RIFT.rateCap);
 }
-/** 전투력, the number over the hero's head: a basic shot's damage times its 갈래 times shots a second. Not measured,
- *  worked out, so a buff shows at once (2026-12-10 사용자: "그냥 전투력 개념 ... 버프적 잡고 체감 바로 주는 용도"). */
+/** 전투력, the number over the hero's head: a basic shot's damage times shots a second. Not measured, worked out,
+ *  so a buff shows at once (2026-12-10 사용자: "그냥 전투력 개념 ... 버프적 잡고 체감 바로 주는 용도"). */
 export function riftPower(shot: number) {
-  return Math.round((shot * (riftOn() ? rift().lines : 1) * riftRate()) / BASELINE.fireInterval);
+  return Math.round((shot * riftRate()) / BASELINE.fireInterval);
 }
-const ONE_SHOT = { angles: [0], pierce: 0, size: 1 };
-/** a basic attack's shots (entities/player.ts shoot): the angles of its 갈래 (rad, 0 straight up), the enemies each
- *  passes through and its size; one straight shot outside 균열 */
-export function riftShot() {
-  if (!riftOn()) return ONE_SHOT;
-  const r = rift(),
-    n = r.lines;
-  return {
-    angles: Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * RIFT.shot.step),
-    pierce: r.pierce,
-    size: r.size,
-  };
-}
-/** a buff's words: "공격력 +5", "공격력 ×1.2", "공격 속도 +15%", "탄 +1갈래", "관통 +1", "탄 크기 +25%" */
+/** a buff's words: "공격력 +5", "공격력 ×1.2", "공격 속도 +15%" */
 export function buffText(b: RiftBuff) {
   if (b.kind === 'atkAdd') return `공격력 +${b.value}`;
   if (b.kind === 'atkMul') return `공격력 ×${b.value}`;
-  if (b.kind === 'lines') return `탄 +${b.value}갈래`;
-  if (b.kind === 'pierce') return `관통 +${b.value}`;
-  if (b.kind === 'size') return `탄 크기 +${Math.round(b.value * 100)}%`;
   return `공격 속도 +${Math.round(b.value * 100)}%`;
-}
-/** the buff can still grow the hero (갈래, 관통 and 탄 크기 stop at RIFT.shot's caps) */
-function grows(r: RiftState, kind: RiftBuff['kind']) {
-  const c = RIFT.shot;
-  if (kind === 'lines') return r.lines < c.maxLines;
-  if (kind === 'pierce') return r.pierce < c.maxPierce;
-  if (kind === 'size') return r.size < c.maxSize;
-  return true;
 }
 /** a buff carrier was killed: the hero keeps its buff for the rest of the run */
 export function takeBuff(e: { x: number; y: number; buff?: RiftBuff }) {
   const b = e.buff;
   if (!b) return;
   const r = rift();
-  const c = RIFT.shot;
   if (b.kind === 'atkAdd') r.add += b.value;
   else if (b.kind === 'atkMul') r.mul *= b.value;
-  else if (b.kind === 'lines') r.lines = Math.min(c.maxLines, r.lines + b.value);
-  else if (b.kind === 'pierce') r.pierce = Math.min(c.maxPierce, r.pierce + b.value);
-  else if (b.kind === 'size') r.size = Math.min(c.maxSize, r.size + b.value);
   else r.rate += b.value;
-  // (the buffs that change the shot in cyan, the rest green, as over their carriers: render/rift-ui.ts)
-  const color = b.kind === 'lines' || b.kind === 'pierce' || b.kind === 'size' ? '#7fe8ff' : '#8fffb0';
+  const color = '#8fffb0';
   present.label(buffText(b), runHero().x, runHero().y - 150, color, 22);
   present.ring(runHero().x, runHero().y - 40, color, 12, 120, 0.4);
   present.label(buffText(b), e.x, e.y - 20, color, 15);
@@ -293,7 +261,7 @@ function spawnWave(r: RiftState) {
     carriers = [...wave].sort((a, b) => reach(b) - reach(a)).slice(0, Math.max(3, Math.ceil(wave.length / 2)));
   for (let c = 0; c < RIFT.carriers(w) && carriers.length; c++) {
     const e = carriers.splice(Math.floor(random() * carriers.length), 1)[0];
-    e.buff = rollBuff(w, r);
+    e.buff = rollBuff(w);
     e.flee = RIFT.flee.after + random() * RIFT.flee.spread;
   }
   if (RIFT.champion.waves.includes(w)) {
@@ -333,8 +301,8 @@ function spawnWave(r: RiftState) {
   );
   tone(330, 0.25, 'triangle', 0.14, 660);
 }
-function rollBuff(w: number, r: RiftState): RiftBuff {
-  const open = RIFT.buffs.filter(b => w >= b.from && grows(r, b.kind)),
+function rollBuff(w: number): RiftBuff {
+  const open = RIFT.buffs.filter(b => w >= b.from),
     total = open.reduce((n, b) => n + b.weight, 0);
   let roll = random() * total;
   for (const b of open) {

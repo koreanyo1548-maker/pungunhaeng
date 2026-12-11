@@ -19,18 +19,13 @@ export function shortNumber(n: number) {
   const man = n / 10000;
   return (man < 10 ? man.toFixed(1).replace(/\.0$/, '') : fmt(Math.floor(man))) + '만';
 }
-/** a buff over its carrier, short: 공격 +5, 공격 ×1.2, 공속 +15%, 갈래 +1, 관통 +1, 크기 +25% */
+/** a buff over its carrier, short: 공격 +5, 공격 ×1.2, 공속 +15% */
 const BUFF_TAG: Record<RiftBuff['kind'], (v: number) => string> = {
   atkAdd: v => `공격 +${v}`,
   atkMul: v => `공격 ×${v}`,
   rateAdd: v => `공속 +${Math.round(v * 100)}%`,
-  lines: v => `갈래 +${v}`,
-  pierce: v => `관통 +${v}`,
-  size: v => `크기 +${Math.round(v * 100)}%`,
 };
 const buffTag = (b: RiftBuff) => BUFF_TAG[b.kind](b.value);
-/** the buffs that change the shot are told apart by colour (cyan) from those that change its numbers (green) */
-const shapeBuff = (b: RiftBuff) => b.kind === 'lines' || b.kind === 'pierce' || b.kind === 'size';
 
 function pill(x: number, y: number, text: string, size: number, fg: string, bg: string, edge: string) {
   ctx.font = `900 ${size}px Arial, sans-serif`;
@@ -62,7 +57,7 @@ export function drawRiftUI() {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
-  // each enemy: a glow round a buff carrier (green, cyan for a shot buff; draining as its time to flee runs out) or the
+  // each enemy: a glow round a buff carrier (green; draining as its time to flee runs out) or the
   // 정예 (red), its buff, its health; a red mark on one about to dive
   for (const e of G.enemies) {
     if (e.dead || !e.swarm || e.y < -60) continue;
@@ -70,7 +65,7 @@ export function drawRiftUI() {
       half = (e.face ?? e.size) * WORLD * p.s * 0.5,
       size = Math.round(10 + 6 * p.s),
       top = p.y - half * 0.78 - size * 0.4;
-    const tint = e.champion ? '#ff7a5a' : e.buff && shapeBuff(e.buff) ? '#7fe8ff' : '#8fffb0';
+    const tint = e.champion ? '#ff7a5a' : '#8fffb0';
     if (e.buff || e.champion) {
       const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(G.time * 6 + e.phase);
       ctx.globalAlpha = 0.35 + 0.3 * pulse;

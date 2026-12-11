@@ -10,10 +10,6 @@ import { fxRnd } from '../core/math';
 import { BR } from '../data/branches';
 import { HEROES } from '../data/heroes';
 import { clearBullets, shotPower } from '../systems/combat';
-import { riftShot } from '../systems/rift';
-import { RIFT } from '../data/modes';
-
-const RIFT_ART = RIFT.shot.art;
 import { movementTier, skyStage } from '../systems/stage-info';
 import { sceneFlow } from '../core/scene-port';
 import { activeHeroId } from '../systems/formation';
@@ -58,35 +54,29 @@ export function shoot() {
   if (!HEROES[activeHeroId()].slime && runHero().swingCount % 3 === 0)
     present.paintFX(1, runHero().x + 15, runHero().y - 35, 82, 0.22, -0.55, 0, 0.5);
   // Every hero shoots the same: one shot a volley at every level (the level raises its power), two lines side by side
-  // while the 듀얼샷 item lasts; traits and gear add piercing, 그림자 분신 (a 권능) clones. In 균열 its buffs fan it
-  // into 갈래, add piercing and make it larger (systems/rift.ts riftShot).
+  // while the 듀얼샷 item lasts; traits and gear add piercing, 그림자 분신 (a 권능) clones.
   const extra = basicShotOptions(),
-    rift = riftShot(),
-    pierce = (extra.pierceLeft ?? 0) + rift.pierce,
     lines = run().dual > 0 ? [-9, 9] : [0];
   for (const from of [0, ...cloneOffsets()])
     for (const x of lines)
-      for (const a of rift.angles)
-        G.shots.push({
-          x: runHero().x + from + x,
-          y: runHero().y - 34,
-          prevY: runHero().y - 34,
-          // BASELINE.shotSpeed: about 2.2 screen heights a second (docs/balance-baseline.md); straight up but in 균열
-          vx: Math.sin(a) * BASELINE.shotSpeed,
-          vy: Math.cos(a) * BASELINE.shotSpeed,
-          damage: shotPower(),
-          r: 5,
-          // it hits as wide as it is drawn (data/tune.ts basicShot)
-          w: TUNE.basicShot.reach * rift.size,
-          size: rift.size === 1 ? undefined : 1 + (rift.size - 1) * RIFT_ART,
-          kind: 'qi',
-          phase: G.time,
-          skill: 'cast' in HEROES[activeHeroId()].art ? activeHeroId() : undefined,
-          basic: true,
-          art: HEROES[activeHeroId()].slime ? 'slime' : undefined,
-          ...extra,
-          pierceLeft: pierce || undefined,
-        });
+      G.shots.push({
+        x: runHero().x + from + x,
+        y: runHero().y - 34,
+        prevY: runHero().y - 34,
+        vx: 0,
+        // BASELINE.shotSpeed: about 2.2 screen heights a second (docs/balance-baseline.md)
+        vy: BASELINE.shotSpeed,
+        damage: shotPower(),
+        r: 5,
+        // it hits as wide as it is drawn (data/tune.ts basicShot)
+        w: TUNE.basicShot.reach,
+        kind: 'qi',
+        phase: G.time,
+        skill: 'cast' in HEROES[activeHeroId()].art ? activeHeroId() : undefined,
+        basic: true,
+        art: HEROES[activeHeroId()].slime ? 'slime' : undefined,
+        ...extra,
+      });
   if (run().hyper <= 0) tone(850, 0.065, 'sine', 0.035, 250);
 }
 export function borrowedSword() {

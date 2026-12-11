@@ -125,8 +125,6 @@ export interface Shot {
   w?: number;
   vy?: number;
   homing?: boolean;
-  /** a basic shot drawn this many times larger (균열's 탄 크기) */
-  size?: number;
   /** enemies a basic shot still passes through (목청완) */
   pierceLeft?: number;
   /** the shot erases the first hazard it touches (은침 ★5) */
@@ -200,10 +198,6 @@ export interface RiftState {
   add: number;
   mul: number;
   rate: number;
-  /** the buffs that change the shot: 갈래 (1 to start), enemies it passes through, its size (1 to start) */
-  lines: number;
-  pierce: number;
-  size: number;
   /** seconds to the wave's next shot, and to its next dive */
   shotIn: number;
   diveIn: number;

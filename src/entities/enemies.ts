@@ -28,8 +28,9 @@ const ENRAGE = ramp('#ffa475');
 /** where a row's slot i starts, and the 요격전 formation it flies in (systems/raid.ts) */
 export type RowPlace = (i: number) => { x: number; y: number; fly?: Flight };
 /** A row of five: in the stage mode across the field's five lanes; in 요격전 placed by its formation (`place`). The
- *  gameplay rolls are the same either way (a 보물상자's slot, the tiers, a rock per slot). Returns the row's id. */
-export function spawnRow(place?: RowPlace) {
+ *  gameplay rolls are the same either way (a 보물상자's slot, the tiers, a rock per slot). `retier` (요격전's rhythm,
+ *  systems/raid.ts) turns the ladder's tier of an enemy slot into another, after the same rolls. Returns the row's id. */
+export function spawnRow(place?: RowPlace, retier?: (tier: number) => number) {
   // the tier ladder (systems/ladder.ts): the step's tier, and in the second half of the step 1 to 5 slots one tier up;
   // now and then a slot holds a 보물상자 instead (as strong as the step's strong tier, it bursts into 골드)
   const id = ++G.rowId,
@@ -39,7 +40,7 @@ export function spawnRow(place?: RowPlace) {
   const tiers = rowTiers(),
     base = stepTier();
   for (let i = 0; i < 5; i++) {
-    const tier = tiers[i],
+    const tier = retier ? retier(tiers[i]) : tiers[i],
       rank = tier - 1,
       r = RANKS[rank],
       hp = enemyHealth(tier),

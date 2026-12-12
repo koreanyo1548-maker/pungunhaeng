@@ -51,6 +51,8 @@ export interface RunState {
   phase: string;
   phaseTimer: number;
   rowTimer: number;
+  /** 요격전: the last rhythm stretch whose banner was shown (systems/raid.ts) */
+  raidBanner?: string;
   meteorTimer: number;
   /** a 운석 소나기 running (systems/shower.ts): 운석 marked so far, seconds to the next mark, seconds until rows */
   shower?: { marked: number; next: number; left: number };
@@ -218,8 +220,9 @@ export interface Flight {
   dir: number;
   /** where it started across */
   x0: number;
-  /** a shooter: seconds left before it fires its one shot (counted while in range) */
+  /** a shooter: seconds left before it fires its next shot (counted while in range), and how many more after it */
   gun?: number;
+  guns?: number;
   /** a 급강하 (dive) wave: the x it dives at, once it has started */
   tx?: number;
 }
@@ -356,6 +359,8 @@ export interface AimFoe extends AimPoint {
   diveT?: number;
   /** the 정예: seconds to its next fan */
   champion?: number;
+  /** a fodder bat (a 물량 or 벽 wave, data/modes.ts AIM.roles): its touch takes less */
+  fodder?: boolean;
   dead?: boolean;
 }
 /** an enemy shot (one basic shot breaks it) */

@@ -12,17 +12,27 @@ import { present } from '../core/presentation';
 import { tone } from '../core/audio';
 import type { Enemy, Flight } from '../core/state-types';
 import { RAID } from '../data/modes';
-import type { FormationKind } from '../data/modes';
+import type { FormationKind, RaidRole } from '../data/modes';
 import { spawnRow } from '../entities/enemies';
 import type { RowPlace } from '../entities/enemies';
-import { stageProgress } from './ladder';
+import { ladderStep, stageProgress, strongTier } from './ladder';
 
 /** the run is a 요격전 */
 export const raidOn = () => G.state?.mode === 'raid';
 
-/** a formation for the next wave, by weight among those open at this point of the stage */
-function pickFormation(): FormationKind {
-  const open = RAID.formations.filter(f => stageProgress() >= f.from),
+/** the stretch of the run's rhythm at this point of the stage (RAID.rhythm) */
+export function raidRole(): RaidRole {
+  const p = stageProgress();
+  let role = RAID.rhythm[0];
+  for (const r of RAID.rhythm) if (p >= r.from) role = r;
+  return role;
+}
+/** how far apart 요격전's rows come now, against the stage's row gap */
+export const raidGap = () => raidRole().gap;
+
+/** a formation for the next wave, by weight among those open at this point of the stage (and in the role's kinds) */
+function pickFormation(role: RaidRole): FormationKind {
+  const open = RAID.formations.filter(f => stageProgress() >= f.from && (!role.kinds || role.kinds.includes(f.kind))),
     total = open.reduce((n, f) => n + f.weight, 0);
   let roll = random() * total;
   for (const f of open) {
@@ -81,15 +91,25 @@ function placeOf(kind: FormationKind, dir: number): RowPlace {
   }
 }
 
-/** A 요격전 wave: a row of five in a formation; `RAID.gun.shooters` of its bats will fire once. */
+/** A 요격전 wave: a row of five in a formation, as strong as its role (RAID.rhythm) says; the role's shooters of
+ *  its bats will fire, each its shots. */
 export function spawnWave() {
-  const kind = pickFormation(),
+  const role = raidRole(),
+    kind = pickFormation(role),
     dir = random() < 0.5 ? -1 : 1,
-    id = spawnRow(placeOf(kind, dir)),
+    fodder = RAID.fodder[ladderStep() - 1],
+    retier = role.tiers === 'fodder' ? () => fodder : role.tiers === 'strong' ? () => strongTier() : undefined,
+    id = spawnRow(placeOf(kind, dir), retier),
     mates = G.enemies.filter(e => e.row === id && !e.dead && !e.chest && !e.rock && e.fly);
-  for (let n = 0; n < RAID.gun.shooters && mates.length; n++) {
+  if (role.banner && run().raidBanner !== role.name) {
+    run().raidBanner = role.name;
+    present.announce(role.name, '편대가 몰려온다', '', '#ff4a4a', 1.4);
+    tone(150, 0.4, 'sawtooth', 0.08, 90);
+  }
+  for (let n = 0; n < role.shooters && mates.length; n++) {
     const e = mates.splice(Math.floor(random() * mates.length), 1)[0];
     e.fly!.gun = rnd(RAID.gun.delay[0], RAID.gun.delay[1]);
+    e.fly!.guns = role.shots - 1;
   }
 }
 
@@ -135,7 +155,9 @@ function gun(e: Enemy, f: Flight, dt: number, speed: number) {
   if (e.y < g.from || e.y > hero.y - g.clear) return;
   f.gun -= dt;
   if (f.gun > 0) return;
-  f.gun = undefined;
+  // more shots to come (a 사수 stretch): the next after RAID.refire
+  f.gun = f.guns ? RAID.refire : undefined;
+  if (f.guns) f.guns--;
   fireAt(e.x, e.y, hero.x, speed + g.speed, e.color ?? '#ff8f6e');
 }
 /** a shot from (x, y) to arrive at the hero's line at `toX` (also 균열's, systems/rift.ts) */

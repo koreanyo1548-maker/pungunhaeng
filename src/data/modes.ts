@@ -29,8 +29,37 @@ export const RAID = {
   gun: { shooters: 2, delay: [0.15, 0.9], from: 20, clear: 300, speed: 260, maxVx: 240, r: 11 },
   /** the 정예 적 fires a fan of `n` shots `spread` px apart at the hero every `every` seconds while it is in range */
   eliteGun: { every: 2.4, n: 3, spread: 70, first: 1.2 },
+  /** the run's rhythm (2026-12-12, docs/raid-mode.md; from a Survivor Ace play video, 사용자: "둘 다 해보자"): the
+   *  stage is cut by its progress into roles, so the pressure rises and falls instead of only hardening. From `from`
+   *  on, rows come `gap` times the stage's row gap apart; `shooters` bats of a row fire `shots` times each; its slots
+   *  are the ladder's tiers (`step`), all one tier up (`strong`), or `fodder` (RAID.fodder by the tier step: they
+   *  burst in a shot or two, so a crowd feels like sweeping); `kinds` limits its formations; `banner` warns of it. */
+  rhythm: [
+    { from: 0, name: '혼합', gap: 1, shooters: 2, shots: 1, tiers: 'step' },
+    { from: 1 / 6, name: '물량', gap: 0.7, shooters: 0, shots: 1, tiers: 'fodder' },
+    { from: 2 / 6, name: '사수', gap: 2.2, shooters: 3, shots: 2, tiers: 'step' },
+    { from: 3 / 6, name: '중장', gap: 1.8, shooters: 1, shots: 1, tiers: 'strong' },
+    { from: 4 / 6, name: '물량·사수', gap: 0.8, shooters: 1, shots: 1, tiers: 'fodder' },
+    { from: 5 / 6, name: '숨 고르기', gap: 2.2, shooters: 2, shots: 2, tiers: 'strong' },
+    { from: 0.95, name: '벽', gap: 0.38, shooters: 0, shots: 1, tiers: 'fodder', kinds: ['sweep'], banner: true },
+  ] as RaidRole[],
+  /** a fodder slot's tier in each tier step (1 to 6) */
+  fodder: [1, 1, 1, 2, 2, 2],
+  /** a shooter that fires more than once: seconds between its shots */
+  refire: 0.6,
 };
 export type FormationKind = (typeof RAID.formations)[number]['kind'];
+/** a stretch of 요격전's rhythm (RAID.rhythm) */
+export interface RaidRole {
+  from: number;
+  name: string;
+  gap: number;
+  shooters: number;
+  shots: number;
+  tiers: 'step' | 'strong' | 'fodder';
+  kinds?: ('v' | 'sweep' | 'snake' | 'dive')[];
+  banner?: boolean;
+}
 
 // 균열 (2026-12-10, docs/rift-mode.md): the roguelike mode. 사용자: "찐 로그라이크로 정예적이랑 일반적, 요격전을 활용",
 // "영웅 레벨과 장비는 반영하지 않고", 체력은 1, "웨이브는 시간 제한 ... 시간 제한이 끝나면 화면 위쪽에서 움직이다가 편대
@@ -127,6 +156,20 @@ export const RIFT = {
 // the user's play.
 /** a 조준전 formation: a V, a line crossing, a turning ring, a weaving file, a line that dives one by one */
 export type AimFormation = 'v' | 'sweep' | 'ring' | 'snake' | 'dive';
+/** a 조준전 wave's role (AIM.rhythm) */
+export type AimRoleId = 'mixed' | 'swarm' | 'gun' | 'heavy' | 'wall';
+export interface AimRole {
+  name: string;
+  count: (w: number) => number;
+  lines?: number;
+  lineGap?: number;
+  tier: number;
+  shooters: (w: number) => number;
+  pace: number;
+  time: number;
+  kinds?: AimFormation[];
+  banner?: boolean;
+}
 export const AIM = {
   name: '조준전',
   /** the stage whose numbers it plays with (enemy health by tier, the boss 안식의 모르나): S1 */
@@ -147,7 +190,9 @@ export const AIM = {
   /** the hero's health (its gauge over its head) and what takes it: an enemy shot, an enemy reaching the hero, a diver,
    *  the 정예's touch, the boss's shot and its charge */
   health: 1000,
-  damage: { orb: 60, contact: 90, dive: 130, champion: 160, bossOrb: 80, charge: 200 },
+  /** 2026-12-12 (the rhythm, docs/aim-mode.md): a hit is to be feared, the health a resource of the whole run (orb
+   *  60 → 150, a bat reaching the hero 90 → 200; a fodder bat's touch `fodder`) */
+  damage: { orb: 150, contact: 200, fodder: 80, dive: 250, champion: 300, bossOrb: 150, charge: 300 },
   /** the basic shot: speed (units/s), radius, how far it goes when it is aimed at nothing */
   shot: { speed: 70, r: 0.25, far: 45 },
   /** the aim point: drag (screen px per px dragged), keys (px/s) and where it can go */
@@ -163,13 +208,68 @@ export const AIM = {
   hitZ: 2.2,
   bendZ: 9,
   waves: 10,
-  /** seconds before the first wave and the most between waves (the next comes at once when the field is clear) */
+  /** seconds before the first wave and the most between waves (times the role's `time`); when the field is clear
+   *  the next comes after `rest` s at most (a breath between waves) */
   first: 1.6,
   every: (w: number) => Math.max(4.5, 7.5 - 0.3 * w),
-  /** bats in wave w (5 → 9), their tier (S1's health ladder: 1 → 5) and how fast they come (units/s) */
-  count: (w: number) => Math.min(9, 5 + Math.floor(w / 2)),
+  rest: 1.8,
+  /** the wave's tier on S1's health ladder (1 → 5, before its role's `tier`) and how fast it comes (units/s) */
   tier: (w: number) => Math.min(6, 1 + Math.floor((w - 1) / 2)),
   speed: (w: number) => 4 + 0.3 * w,
+  /** each wave's role (2026-12-12, from a Survivor Ace play video, 사용자: "둘 다 해보자"): the pressure changes its
+   *  shape from wave to wave (a crowd, shots, tough bats) and rises to a wall before the last wave and the boss */
+  rhythm: ['mixed', 'swarm', 'gun', 'heavy', 'mixed', 'swarm', 'gun', 'heavy', 'wall', 'mixed'] as AimRoleId[],
+  /** a role: its bats (`count`, in `lines` lines `lineGap` deep apart), tiers above the wave's (`tier`; fodder bats
+   *  burst in one shot), shooters, its speed and time against the wave's, its formations, a banner */
+  roles: {
+    mixed: {
+      name: '혼합',
+      count: (w: number) => Math.min(9, 5 + Math.floor(w / 2)),
+      tier: 0,
+      shooters: (w: number) => 1 + Math.floor(w / 3),
+      pace: 1,
+      time: 1,
+    },
+    swarm: {
+      name: '물량',
+      count: (w: number) => 10 + w,
+      tier: -9,
+      shooters: () => 1,
+      pace: 1,
+      time: 1.3,
+      kinds: ['v', 'sweep', 'ring'],
+    },
+    gun: {
+      name: '사수',
+      count: () => 6,
+      tier: 0,
+      shooters: () => 6,
+      pace: 0.85,
+      time: 1,
+      kinds: ['v', 'sweep', 'ring'],
+    },
+    heavy: {
+      name: '중장',
+      count: () => 4,
+      tier: 1,
+      shooters: () => 1,
+      pace: 0.8,
+      time: 1.2,
+      kinds: ['v', 'sweep', 'snake'],
+    },
+    wall: {
+      name: '벽',
+      count: () => 6,
+      lines: 5,
+      lineGap: 7,
+      tier: -9,
+      shooters: () => 0,
+      pace: 1,
+      time: 1.8,
+      kinds: ['sweep'],
+      banner: true,
+    },
+  } as Record<AimRoleId, AimRole>,
   /** the formations, by weight, open from wave `from` */
   formations: [
     { kind: 'v', from: 1, weight: 3 },
@@ -193,12 +293,13 @@ export const AIM = {
   dive: { at: 17, hold: 1.2, gap: 0.8, windup: 0.5, speed: 17 },
   /** 정예 waves: one large bat at the front, `health` times a bat's, coming at `pace` of the wave's speed, firing a fan
    *  of `fan` shots every `every` s */
-  champion: { waves: [5, 9], health: 14, look: 2.2, pace: 0.45, every: 2.6, fan: 3, spread: 0.9 },
+  champion: { waves: [5, 10], health: 14, look: 2.2, pace: 0.45, every: 2.6, fan: 3, spread: 0.9 },
   /** the boss: `seconds` of the reference basic attack (8 a second at 10) to beat, where it stands, how large; its
    *  attacks in turn, `gap` s apart: a fan of shots, a rain of shots one by one, bats called, a charge. The charge
    *  is broken (빈틈, damage × `exposed`) when `breakShare` of its health is dealt while it winds up */
   boss: {
-    seconds: 45,
+    /** 2026-12-12: 45 → 25 (Survivor Ace's boss fell in about 21 s) */
+    seconds: 25,
     z: 15,
     look: 7,
     gap: 2.4,

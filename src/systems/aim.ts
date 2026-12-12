@@ -168,6 +168,26 @@ function place(e: AimFoe, t: number): { x: number; h: number; dz: number } {
       return { x: mid * 1.8, h: ch + Math.sin(t * 2 + i) * 0.15, dz: 0 };
   }
 }
+/** squeezes `v` into −lim…lim: unchanged within 80% of it, the rest pressed smoothly toward the edge (the order
+ *  of a formation's slots is kept, none stack) */
+function squeeze(v: number, lim: number) {
+  const knee = lim * 0.8,
+    a = Math.abs(v);
+  return a <= knee ? v : Math.sign(v) * (knee + (lim - knee) * Math.tanh((a - knee) / (lim - knee)));
+}
+/** a formation's place kept on the screen at depth `z` (2026-12-11 사용자: "가끔 애들이 날아오다가 화면밖으로 나가는
+ *  오류"): the screen narrows in the world as a bat comes nearer, a formation's spread does not, so the edge slots of a
+ *  wide sweep or V went off its sides between about 13 and 5 deep. The whole bat stays inside, under the HUD's top
+ *  (y 70) and over the hero (y 600). */
+function onScreen(at: { x: number; h: number; dz: number }, z: number) {
+  const half = AIM.look / 2,
+    wide = Math.max(0.3, ((W / 2 - 8) / CAM.f) * z - half),
+    top = CAM.height + ((CAM.horizon - 70) / CAM.f) * z - half,
+    bottom = CAM.height - ((600 - CAM.horizon) / CAM.f) * z + half,
+    mid = (top + bottom) / 2,
+    tall = Math.max(0.3, (top - bottom) / 2);
+  return { x: squeeze(at.x, wide), h: mid + squeeze(at.h - mid, tall), dz: at.dz };
+}
 function newFoe(kind: AimFormation, i: number, n: number, w: number, tier: number, over: Partial<AimFoe> = {}): AimFoe {
   const hp = enemyHealth(tier);
   return {
@@ -422,7 +442,7 @@ function updateFoes(a: AimState, dt: number): boolean {
           } else if (e.dive === 'windup' && e.diveT >= AIM.dive.windup) e.dive = 'go';
         }
       } else e.z -= e.v * dt;
-      const at = place(e, e.t),
+      const at = onScreen(place(e, e.t), e.z),
         // nearer than AIM.bendZ it bends toward the hero
         b = clamp((AIM.bendZ - e.z) / (AIM.bendZ - AIM.hitZ), 0, 1) ** 1.4;
       e.x = at.x + (BODY.x - at.x) * b;

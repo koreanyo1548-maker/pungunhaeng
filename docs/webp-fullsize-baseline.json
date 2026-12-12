@@ -6,11 +6,11 @@
     "method": 6,
     "exact": true
   },
-  "fileCount": 103,
-  "originalBytes": 99508017,
-  "webpBytes": 65907524,
-  "savedBytes": 33600493,
-  "reductionPercent": 33.77,
+  "fileCount": 106,
+  "originalBytes": 102028254,
+  "webpBytes": 67753312,
+  "savedBytes": 34274942,
+  "reductionPercent": 33.6,
   "files": [
     {
       "source": "art/originals/ambient/inn-collection.png",
@@ -527,10 +527,10 @@
       "runtime": "src/assets/images/slime-battle/shot.webp",
       "width": 256,
       "height": 256,
-      "originalBytes": 57026,
-      "webpBytes": 44100,
-      "sourceSha256": "2e7397271f0cf910d716dc3fc82e43ddef91f9578ae23daf26455148ec87249e",
-      "webpSha256": "bb7e94b7f3d7e94c50c4597376f9a83cc82383a15fc2932a60d3fd7c2330d37d"
+      "originalBytes": 56693,
+      "webpBytes": 43666,
+      "sourceSha256": "f87ccfd2f55283a8f541ba3be69f5c247321643861f652ef93596c87a941c763",
+      "webpSha256": "0d67f4b667fe0e025734103c60af8552186ad900c5e80f57d09b47acb4c7356f"
     },
     {
       "source": "art/originals/slime-battle/world.png",
@@ -1041,6 +1041,36 @@
       "webpBytes": 431588,
       "sourceSha256": "7c39643e594c83981fc7aa6e9e89f986c9d309f57a407247801bb4ab642d4e98",
       "webpSha256": "03634b061d3e2f0b1e7fdd9de4ba88951d8a954aa432d91a285ddd370e8964ad"
+    },
+    {
+      "source": "art/originals/characters/yeoncheong-hover.png",
+      "runtime": "src/assets/images/characters/yeoncheong-hover.webp",
+      "width": 1088,
+      "height": 272,
+      "originalBytes": 279301,
+      "webpBytes": 215980,
+      "sourceSha256": "055b112d2adf469d51bb90810ded2a8e5aefa6bfe6760eae9fde21e7b365cabd",
+      "webpSha256": "93ded0d3d9b59a638e93eff83b5c387ed27143cf8e3f5feed48529fc740424c7"
+    },
+    {
+      "source": "art/originals/characters/yeoncheong-portrait.png",
+      "runtime": "src/assets/images/characters/yeoncheong-portrait.webp",
+      "width": 889,
+      "height": 1286,
+      "originalBytes": 2124068,
+      "webpBytes": 1546828,
+      "sourceSha256": "bad478ad4bc67a8c0a4ae8e229826325b3209022e8ea66e79f3f7a4705e5e32d",
+      "webpSha256": "9f0029d6d9cf5d9f47660bcfca3705f55aaa886e615f5e786157343024d2ccce"
+    },
+    {
+      "source": "art/originals/characters/yeoncheong-shot.png",
+      "runtime": "src/assets/images/characters/yeoncheong-shot.webp",
+      "width": 256,
+      "height": 558,
+      "originalBytes": 117201,
+      "webpBytes": 83414,
+      "sourceSha256": "94605c898a4b850b6009abdf1208f106da6604438d3dccfb06bb90ad297c1a66",
+      "webpSha256": "a56d05346468f3809be658c5878566ac7ec6aacc61b59d52cf83c34eaa9bb866"
     }
   ]
 }

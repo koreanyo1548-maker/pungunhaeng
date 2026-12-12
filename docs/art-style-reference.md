@@ -19,7 +19,7 @@
 | 일반 적 | `slime-battle/bat-wings`: 박쥐 6등급 × 날갯짓 4프레임 | `core/slime-battle-art.ts` |
 | 정예 적 | `elite/wing-loop`: 금빛 갑주 박쥐 날갯짓 4프레임 | `core/elite-enemy-art.ts`, `render/elite-art.ts` |
 | 보스 | `bosses/morna`(안식의 모르나 4자세). 발도르·베스페린은 아직 무협 시절 `bosses` 시트 | `core/assets.ts` |
-| 영웅 | `slime-battle/hero-hover`(루미나), `characters/morna-hover`, 벨라나는 `hero-fly` 3행 | `core/assets.ts`, `render/actors.ts` |
+| 영웅 | `slime-battle/hero-hover`(루미나), `characters/morna-hover`, `characters/yeoncheong-hover`(골디나), 벨라나는 `hero-fly` 3행 | `core/assets.ts`, `render/actors.ts` |
 | 영웅 초상·컷인·승리 | `characters/*-portrait`, `characters/morna-cutin`, `characters/morna-victory` | `render/spectacle.ts`, 결과 화면 |
 | 기본 공격 | `slime-battle/shot`(마력탄), `combat-projectiles`(깃털 칼날, 보스 탄, 운석) | `render/projectiles.ts` |
 | 판 안 물건 | `pickups/combat`(골드·자석·점수 두 배·듀얼샷·각성), `battle-items`(보물상자 6상태), `power-crystal/*`(권능 결정체) | `core/pickup-art.ts`, `core/battle-item-art.ts`, `core/crystal-art.ts` |

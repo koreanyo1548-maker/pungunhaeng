@@ -22,6 +22,7 @@ import { drawBoxFly, drawEliteAura, drawEliteBar } from './elite-art';
 import { drawBanner, drawBossRoads, drawBossWarnings } from './boss-ui';
 import { drawBossTrails, drawExtraFX, drawFinisher, drawPaintedFX, drawSkillFX } from './fx';
 import { drawFieldHazard, drawHeroShots, drawPickup } from './projectiles';
+import { drawShotSparkles } from './shot-sparkle';
 import { roundRect } from './util';
 import { background, drawFootprints } from './world';
 import {
@@ -77,6 +78,7 @@ export function draw() {
   drawPaintedFX();
   // (effects of game moments, src/fx)
   drawEffects();
+  drawShotSparkles();
   drawHeroShots();
   drawSkillFX();
   for (const h of G.hazards) {

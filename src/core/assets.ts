@@ -94,7 +94,13 @@ function cut(sheets: Map<string, HTMLImageElement>, cell: Cell, frames: boolean,
 async function loadCharacterArt() {
   const cells: Cell[] = PLAYABLE_HEROES.flatMap(id => {
     const art = HEROES[id].art;
-    return [art.frames, art.portrait, ...(art.cutin ? [art.cutin] : []), ...(art.victory ? [art.victory] : [])];
+    return [
+      art.frames,
+      art.portrait,
+      ...(art.cutin ? [art.cutin] : []),
+      ...(art.victory ? [art.victory] : []),
+      ...(art.shot ? [art.shot] : []),
+    ];
   });
   const sheets = new Map<string, HTMLImageElement>();
   await Promise.all(
@@ -109,6 +115,7 @@ async function loadCharacterArt() {
     heroPictures[id] = cut(sheets, art.portrait, false).toDataURL();
     if (art.cutin) heroCutins[id] = cut(sheets, art.cutin, false).toDataURL();
     if (art.victory) heroVictories[id] = cut(sheets, art.victory, false).toDataURL();
+    if (art.shot) heroShots[id] = cut(sheets, art.shot, false);
   }
 }
 export const heroAnimations: Record<string, any> = {},
@@ -116,6 +123,8 @@ export const heroAnimations: Record<string, any> = {},
   /** a hero's own 필살기 cut-in picture and win picture, when it has them (data/roster.ts HeroArt) */
   heroCutins: Record<string, string> = {},
   heroVictories: Record<string, string> = {},
+  /** a hover hero's own basic shot picture, when it has one (HeroArt.shot) */
+  heroShots: Record<string, HTMLCanvasElement> = {},
   npcPictures: Record<string, string> = {},
   skillPictures: string[] = [];
 export const skillIconIndex = {

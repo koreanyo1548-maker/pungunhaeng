@@ -647,7 +647,7 @@ async function scenarioB(browser, seed) {
     `골드 비: 50 골드, the field goes on (${JSON.stringify(blasts.yeoncheong)})`,
   );
   check(f, blasts.ayeong.swords && !blasts.ayeong.inv, `유도 다발: homing swords (${JSON.stringify(blasts.ayeong)})`);
-  // 황연청's trait (hidden hero): two 골드 a kill; 루미나 (pungun) has no trait
+  // 골디나's trait (yeoncheong): two 골드 a kill; 루미나 (pungun) has no trait
   const coins = await g.eval(() => {
     const G = window.__g,
       st = G.state;
@@ -657,7 +657,7 @@ async function scenarioB(browser, seed) {
     st.hero = 'pungun';
     return two;
   });
-  check(f, coins === 2, `황연청: 골드 ×2 a kill (${coins})`);
+  check(f, coins === 2, `골디나: 골드 ×2 a kill (${coins})`);
   // the choice offers only what can still be given, never twice the same
   const rolls = await g.eval(() => {
     const G = window.__g,

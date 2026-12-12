@@ -15,6 +15,7 @@ import { activeFrames, activeHeroId } from '../systems/formation';
 import { aim, aimProject, muzzle } from '../systems/aim';
 import { FX } from './fx-state';
 import { roundRect } from './util';
+import { heroLift } from './actors';
 
 /** clouds of the cloud sea: across, how far along their loop, which picture, how large */
 const CLOUDS = Array.from({ length: 12 }, (_, i) => ({
@@ -243,7 +244,7 @@ function drawHero(a: AimState) {
   ctx.save();
   ctx.shadowColor = 'rgba(10,0,40,.55)';
   ctx.shadowBlur = 18;
-  ctx.drawImage(im, W / 2 - size / 2 + shake, cy - size / 2, size, size);
+  ctx.drawImage(im, W / 2 - size / 2 + shake, cy - size / 2 + heroLift(size), size, size);
   ctx.restore();
   // the muzzle's flash
   if (a.muzzle > 0) {

@@ -116,6 +116,13 @@ export function drawEnemy(e: Foe) {
   }
   drawActor(e.type, e.x, e.y + bob - recoil * 5, e.size, pose, angle, e.hit, sx, sy);
 }
+/** How far the hero's picture is lifted now (negative is up), for a picture `size` px tall: the hero's `bob`
+ *  (data/heroes.ts) on the hover loop's beat, one rise and fall every 4 frames. 0 without one or with reduced motion. */
+export function heroLift(size: number) {
+  const bob = HEROES[activeHeroId()].bob;
+  if (!bob || reduced) return 0;
+  return -Math.cos((G.time * SLIME_HOVER_FPS * Math.PI) / 2) * bob * (size / 114);
+}
 /** the hero's picture at (x, y), HERO_LOOK times its size (`look`: 1 where the caller has scaled it already) */
 export function drawHeroSprite(
   pose: number,
@@ -145,7 +152,7 @@ export function drawHeroSprite(
   // Fixed atlas cells keep feet and body scale stable; cloth motion is painted into each frame.
   // 114 px, TUNE.sizeScale times (2026-12-01), HERO_LOOK times (2026-12-11)
   const size = 114 * TUNE.sizeScale * (hero.art.frameScale ?? 1) * look;
-  ctx.drawImage(im, -size / 2, -size / 2, size, size);
+  ctx.drawImage(im, -size / 2, -size / 2 + heroLift(size), size, size);
   ctx.restore();
 }
 export function drawFieldHero() {

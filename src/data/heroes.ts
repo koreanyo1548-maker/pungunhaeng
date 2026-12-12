@@ -43,6 +43,10 @@ export interface Hero {
   /** floats on a 4-frame hover loop (루미나's slime, 모르나's bell): the frames play on their own, it shoots 루미나's
    *  마력탄 (slime-battle/shot), no sword swing (render/actors.ts, entities/player.ts) */
   hover?: true;
+  /** px (at the 114 px drawing) the body rises and sinks with the 4-frame hover loop, for a sheet painted with the
+   *  body still (황연청, 2026-12-12 사용자: "몸 흔들림은 코드로 넣어줘"): highest on frame 0, lowest on frame 2.
+   *  Drawing only (render/actors.ts heroLift); the hero's place and hits do not move. */
+  bob?: number;
   /** the hero's 필살기 (data/blasts.ts); 멸절 when not given */
   blast?: BlastKind;
 }
@@ -166,6 +170,8 @@ export const HEROES: Record<HeroId, Hero> = {
     color: '#9ddca8',
     projectile: '은침',
     blast: 'gold',
+    // for the new back-view sheet (wings flap, the body stays still), Codex: the body rises and sinks in code
+    bob: 2.5,
     trait: {
       name: '복전',
       effect: 'coinBonus',

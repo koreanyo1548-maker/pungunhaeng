@@ -51,4 +51,9 @@ export type HeroArt = {
   /** Optional dedicated four-frame cast atlas. */
   cast?: Cell;
   castScale?: number;
+  /** a hover hero's own basic shot, pointing up with its head at the picture's middle (render/projectiles.ts
+   *  heroShot); 루미나's 마력탄 when not given. Drawn only: every hero's shot hits the same (data/tune.ts basicShot). */
+  shot?: Cell;
+  /** the shot's drawn width relative to the 마력탄 (SLIME_SHOT_SIZE), so that it looks as wide as the 마력탄 */
+  shotScale?: number;
 };

@@ -16,6 +16,7 @@ import { aim, aimProject, muzzle } from '../systems/aim';
 import { FX } from './fx-state';
 import { roundRect } from './util';
 import { heroLift } from './actors';
+import { heroShot } from './projectiles';
 
 /** clouds of the cloud sea: across, how far along their loop, which picture, how large */
 const CLOUDS = Array.from({ length: 12 }, (_, i) => ({
@@ -171,8 +172,8 @@ function drawShot(s: AimShot) {
     ctx.lineTo(0, -l / 2);
     ctx.stroke();
   } else if (slimeShot) {
-    const w = clamp(0.3 * p.s, 6, 90);
-    ctx.drawImage(slimeShot, -w / 2, -w / 2, w, w);
+    const { im, w, h } = heroShot(activeHeroId(), clamp(0.3 * p.s, 6, 90));
+    ctx.drawImage(im, -w / 2, -h / 2, w, h);
   }
   ctx.restore();
 }

@@ -6,10 +6,10 @@
     "method": 6,
     "exact": true
   },
-  "fileCount": 105,
-  "originalBytes": 101911386,
-  "webpBytes": 67670332,
-  "savedBytes": 34241054,
+  "fileCount": 106,
+  "originalBytes": 102028254,
+  "webpBytes": 67753312,
+  "savedBytes": 34274942,
   "reductionPercent": 33.6,
   "files": [
     {
@@ -527,10 +527,10 @@
       "runtime": "src/assets/images/slime-battle/shot.webp",
       "width": 256,
       "height": 256,
-      "originalBytes": 57026,
-      "webpBytes": 44100,
-      "sourceSha256": "2e7397271f0cf910d716dc3fc82e43ddef91f9578ae23daf26455148ec87249e",
-      "webpSha256": "bb7e94b7f3d7e94c50c4597376f9a83cc82383a15fc2932a60d3fd7c2330d37d"
+      "originalBytes": 56693,
+      "webpBytes": 43666,
+      "sourceSha256": "f87ccfd2f55283a8f541ba3be69f5c247321643861f652ef93596c87a941c763",
+      "webpSha256": "0d67f4b667fe0e025734103c60af8552186ad900c5e80f57d09b47acb4c7356f"
     },
     {
       "source": "art/originals/slime-battle/world.png",
@@ -1061,6 +1061,16 @@
       "webpBytes": 1546828,
       "sourceSha256": "bad478ad4bc67a8c0a4ae8e229826325b3209022e8ea66e79f3f7a4705e5e32d",
       "webpSha256": "9f0029d6d9cf5d9f47660bcfca3705f55aaa886e615f5e786157343024d2ccce"
+    },
+    {
+      "source": "art/originals/characters/yeoncheong-shot.png",
+      "runtime": "src/assets/images/characters/yeoncheong-shot.webp",
+      "width": 256,
+      "height": 558,
+      "originalBytes": 117201,
+      "webpBytes": 83414,
+      "sourceSha256": "94605c898a4b850b6009abdf1208f106da6604438d3dccfb06bb90ad297c1a66",
+      "webpSha256": "a56d05346468f3809be658c5878566ac7ec6aacc61b59d52cf83c34eaa9bb866"
     }
   ]
 }

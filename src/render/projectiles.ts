@@ -6,13 +6,23 @@ import type { Hazard, HazardKind, Spear } from '../core/state-types';
 import { BASIC_SHOT_ART, drawSkillShot, heroShotFrame } from '../render/skill-animation';
 import { G } from '../core/context';
 import { atShot } from './perspective';
-import { projectileArt, propArt, combatProjectileArt } from '../core/assets';
+import { projectileArt, propArt, combatProjectileArt, heroShots } from '../core/assets';
 import { ctx, reduced } from '../core/dom';
 import { region } from '../systems/stage-info';
 import { drawGlow } from './glows';
 import { pickupArt } from '../core/pickup-art';
 import type { PickupKind } from '../entities/pickups';
 import { slimeShot, SLIME_SHOT_SIZE } from '../core/slime-battle-art';
+import { activeHeroId } from '../systems/formation';
+
+/** A hover hero's basic shot as drawn: its own picture (HeroArt.shot, e.g. 골디나's 동전) or 루미나's 마력탄, with
+ *  the width and height at a size of `size` (the 마력탄 is square). Drawing only; the hit is the same for all. */
+export function heroShot(id: string = activeHeroId(), size = SLIME_SHOT_SIZE) {
+  const own = heroShots[id];
+  if (!own) return { im: slimeShot as CanvasImageSource, w: size, h: size };
+  const w = size * (HEROES[id as HeroId].art.shotScale ?? 1);
+  return { im: own as CanvasImageSource, w, h: (w * own.height) / own.width };
+}
 
 const shotPictures = new Map<string, string>();
 /** A picture of a hero's basic shot (the 영웅 popup): their own frame, or the shared basic shot; cached */
@@ -22,7 +32,12 @@ export function shotPicture(id: string): string {
     const c = document.createElement('canvas');
     c.width = c.height = 96;
     const g = c.getContext('2d') as CanvasRenderingContext2D;
-    g.drawImage((HEROES[id as HeroId]?.hover ? slimeShot : heroShotFrame(id)) ?? projectileArt[0], 0, 0, 96, 96);
+    if (HEROES[id as HeroId]?.hover) {
+      // the whole shot fits the square (a tall one, like 골디나's 동전, is narrower)
+      const { im, w, h } = heroShot(id, 96),
+        k = 96 / Math.max(w, h);
+      g.drawImage(im, (96 - w * k) / 2, (96 - h * k) / 2, w * k, h * k);
+    } else g.drawImage(heroShotFrame(id) ?? projectileArt[0], 0, 0, 96, 96);
     url = c.toDataURL();
     shotPictures.set(id, url);
   }
@@ -39,7 +54,8 @@ export function drawHeroShots() {
 function drawShot(s: Shot) {
   {
     if (s.basic && s.art === 'slime') {
-      drawVfxSprite(slimeShot, s.x, s.y, SLIME_SHOT_SIZE, SLIME_SHOT_SIZE, Math.atan2(s.vx, s.vy ?? 900));
+      const { im, w, h } = heroShot();
+      drawVfxSprite(im, s.x, s.y, w, h, Math.atan2(s.vx, s.vy ?? 900));
       return;
     }
     if (drawSkillShot(s)) return;

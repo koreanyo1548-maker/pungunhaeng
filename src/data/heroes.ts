@@ -168,7 +168,13 @@ export const HEROES: Record<HeroId, Hero> = {
   yeoncheong: {
     hover: true,
     bob: 2.5,
-    art: { frames: { sheet: 'characters/yeoncheong-hover' }, portrait: { sheet: 'characters/yeoncheong-portrait' } },
+    art: {
+      frames: { sheet: 'characters/yeoncheong-hover' },
+      portrait: { sheet: 'characters/yeoncheong-portrait' },
+      // 동전 (2026-12-12 사용자: "3번째거를 골디나의 발사체로", "판정이 같아야해서"): as wide as 루미나's 마력탄 looks
+      shot: { sheet: 'characters/yeoncheong-shot' },
+      shotScale: 0.945,
+    },
     name: '골디나',
     terrain: 'sky',
     tint: null,

@@ -37,6 +37,7 @@ import mornaCutin from './images/characters/morna-cutin.webp';
 import mornaVictory from './images/characters/morna-victory.webp';
 import yeoncheongPortrait from './images/characters/yeoncheong-portrait.webp';
 import yeoncheongHover from './images/characters/yeoncheong-hover.webp';
+import yeoncheongShot from './images/characters/yeoncheong-shot.webp';
 import heroHover from './images/slime-battle/hero-hover.webp';
 import heroinePortraits from './images/heroines/portraits.webp';
 import heroineRunA from './images/heroines/run-a.webp';
@@ -54,6 +55,7 @@ Object.assign(IMG, {
   'characters/morna-victory': mornaVictory,
   'characters/yeoncheong-portrait': yeoncheongPortrait,
   'characters/yeoncheong-hover': yeoncheongHover,
+  'characters/yeoncheong-shot': yeoncheongShot,
   'slime-battle/hero-hover': heroHover,
   'heroines/portraits': heroinePortraits,
   'heroines/run-a': heroineRunA,

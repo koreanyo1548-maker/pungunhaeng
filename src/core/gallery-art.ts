@@ -8,6 +8,7 @@ import bannerUrl from '../assets/images/aim-gallery/banner.webp';
 import castleUrl from '../assets/images/aim-gallery/castle.webp';
 import glowUrl from '../assets/images/aim-gallery/glow.webp';
 import mistUrl from '../assets/images/aim-gallery/mist.webp';
+import archUrl from '../assets/images/aim-gallery/arch.webp';
 import { loadImage, type Pic } from './image';
 
 export const galleryArt: {
@@ -19,6 +20,7 @@ export const galleryArt: {
   castle?: Pic;
   glow?: Pic;
   mist?: Pic;
+  arch?: Pic;
 } = {};
 
 /** the banner in night blue: its crimson cloth would read like the red bats (the hue turned, the gold kept) */
@@ -47,8 +49,8 @@ function nightBanner(im: HTMLImageElement): HTMLCanvasElement {
 }
 
 export async function loadGalleryArt() {
-  const [floor, wall, pillar, torch, banner, castle, glow, mist] = await Promise.all(
-    [floorUrl, wallUrl, pillarUrl, torchUrl, bannerUrl, castleUrl, glowUrl, mistUrl].map(loadImage),
+  const [floor, wall, pillar, torch, banner, castle, glow, mist, arch] = await Promise.all(
+    [floorUrl, wallUrl, pillarUrl, torchUrl, bannerUrl, castleUrl, glowUrl, mistUrl, archUrl].map(loadImage),
   );
-  Object.assign(galleryArt, { floor, wall, pillar, torch, banner: nightBanner(banner), castle, glow, mist });
+  Object.assign(galleryArt, { floor, wall, pillar, torch, banner: nightBanner(banner), castle, glow, mist, arch });
 }

@@ -1211,6 +1211,16 @@
       "webpBytes": 73270,
       "sourceSha256": "6317e4fe90063ffd1d2ce0e77202a33ae2f453ea22d9ed0bbe14ba66ffd302b4",
       "webpSha256": "3469d1098e1dfaef5d8f1410bada474f81b23c989c38af5ceda1a6570cc444a8"
+    },
+    {
+      "source": "art/originals/aim-gallery/arch.png",
+      "runtime": "src/assets/images/aim-gallery/arch.webp",
+      "width": 1030,
+      "height": 1254,
+      "originalBytes": 763972,
+      "webpBytes": 524246,
+      "sourceSha256": "f6fed3aafedee73ca75d3a839172884d64e911023b713be1e03886620a3128aa",
+      "webpSha256": "06535cc98bb496f6d9f2a041ac5290db1cf78e91751b8131b09ac6f6fcc5aa05"
     }
   ]
 }

@@ -24,6 +24,10 @@ export const GALLERY = {
   /** the parapet's height, and how long its picture is along the bridge (one picture, 5 arches) */
   rail: 1,
   railTile: 3,
+  /** the side walls (2026-12-12 사용자: "기둥있으니까 이제 벽에 레이어를 좀 걸까?"): an arcade of Codex's arch on the
+   *  parapet's line, standing on the deck, `arches` to a bay between two pillars (its height follows the picture);
+   *  the parapet runs between its posts. The bats keep inside it (AIM.lane) */
+  arches: 2,
   /** pillars: one every three parapet pictures, this wide (the height follows the picture). They stand on the deck
    *  inside the parapet, their base's outer edge on its inner face (the base is 0.8 of the picture's width) */
   every: 9,
@@ -118,25 +122,47 @@ interface Piece {
   z: number;
   draw: () => void;
 }
-/** the parapets (a column of the screen at a time), the pillars and what hangs on them, far first */
+/** the parapets and the arcade over them (a column of the screen at a time), the pillars and what hangs on them,
+ *  far first */
 function drawSides(t: number) {
-  const { wall, pillar, torch, banner, glow } = art,
+  const { wall, pillar, torch, banner, glow, arch } = art,
     pieces: Piece[] = [],
-    g = GALLERY;
+    g = GALLERY,
+    span = g.every / g.arches,
+    archH = arch ? (span * arch.height) / arch.width : 0;
   if (wall) {
     const near = W / 2,
       farOff = (g.half * CAM.f) / g.far;
     for (let off = near; off > farOff; off -= 2) {
       const z = (g.half * CAM.f) / off,
-        top = aimProject(0, g.deck + g.rail, z).y,
         bottom = aimProject(0, g.deck, z).y,
-        sx = mod((z + t) / g.railTile, 1) * (wall.width - 1);
-      for (const side of [-1, 1])
+        top = aimProject(0, g.deck + g.rail, z).y,
+        sx = mod((z + t) / g.railTile, 1) * (wall.width - 1),
+        fade = Math.min(1, (g.far - z) / 12);
+      // the arch: the column covers this much of its picture (near, many of its pixels; all of them are drawn
+      // squeezed, so that its gold tracery does not shimmer); its posts meet the pillars (at z + t = k·every)
+      let ax = 0,
+        aw = 0,
+        archTop = 0;
+      if (arch) {
+        const step = (g.half * CAM.f) / (off - 2) - z;
+        ax = mod((z + t) / span, 1) * arch.width;
+        aw = Math.max(1, Math.min(arch.width - ax, (step / span) * arch.width));
+        archTop = aimProject(0, g.deck + archH, z).y;
+      }
+      for (const side of [-1, 1]) {
+        const x = W / 2 + side * off - (side < 0 ? 2 : 0);
         pieces.push({
           z,
-          draw: () =>
-            ctx.drawImage(wall, sx, 0, 1, wall.height, W / 2 + side * off - (side < 0 ? 2 : 0), top, 2.5, bottom - top),
+          draw: () => {
+            ctx.drawImage(wall, sx, 0, 1, wall.height, x, top, 2.5, bottom - top);
+            if (!arch) return;
+            ctx.globalAlpha = fade;
+            ctx.drawImage(arch, ax, 0, aw, arch.height, x, archTop, 2.5, bottom - archTop);
+            ctx.globalAlpha = 1;
+          },
         });
+      }
     }
   }
   if (pillar) {

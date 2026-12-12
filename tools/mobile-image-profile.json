@@ -759,6 +759,14 @@
         1
       ],
       "reason": "조준전 달빛 회랑 끝 안개: 다리와 성의 이음"
+    },
+    "aim-gallery/arch.webp": {
+      "scale": 0.5,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "조준전 달빛 회랑 옆벽 아치: 기둥 사이 회랑 벽"
     }
   },
   "inactive": {

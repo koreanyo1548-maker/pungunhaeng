@@ -259,7 +259,7 @@ export type Foe = Enemy | Boss;
 /** the boss, alive (a type guard: `G.enemies.find(liveBoss)` is a Boss) */
 export const liveBoss = (e: Foe): e is Boss => !!e.boss && !e.dead;
 
-// ---- things that come at the hero and things to pick up (2026-12-04, docs/refactor-audit.md 1단계: they were any[])
+// ---- things that come at the hero and things to pick up (2026-12-04, docs/archive/refactor-audit.md 1단계: they were any[])
 
 interface HazardBase {
   x: number;

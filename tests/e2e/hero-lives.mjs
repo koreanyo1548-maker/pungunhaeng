@@ -33,7 +33,7 @@ try {
         ].map(x => import(x)),
       )),
     );
-    // stage 1, then the first hero (풍운객). One hero a run since 2026-11 (편대 비행 removed): no second hero, no
+    // stage 1, then the first hero (루미나). One hero a run since 2026-11 (편대 비행 removed): no second hero, no
     // entry skill. No 권능 결정체 here, so the hits are all that happens.
     window.begin = () => {
       while (!document.getElementById('stagePrev').disabled) document.getElementById('stagePrev').click(); // S1

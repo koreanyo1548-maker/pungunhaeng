@@ -1,7 +1,7 @@
 // 루트 팩터 (docs/equipment-plan.md, 4장): every source of meta growth gives factors, and they are added up here.
 // The game rules read only `factor(id)`. Sources:
 //   - 장비: the fighting hero's gear, copied into the run's snapshot when it starts (core/profile.ts metaSnapshot)
-//   - 영웅 특성: the traits that are factors (홍련 치명타, 아영 공격력), while they are on (systems/hero-effects.ts)
+//   - 영웅 특성: the traits that are factors (벨라나 흑익 치명타, 숨긴 아영 공격력), while they are on (systems/hero-effects.ts)
 // A hero's level gives the attack itself (hero-effects heroAttack). 권능 learned in a run are not factors.
 import { run } from '../core/run';
 import type { HeroId } from '../data/roster';
@@ -17,7 +17,7 @@ export function rootFactors(): Factors {
   const sum: Factors = {};
   if (!G.state?.meta) return sum;
   addFactors(sum, run().meta.gear?.[activeHeroId()] ?? []);
-  // a trait that gives a factor (data/heroes.ts effect 'factor': 홍련 치명타, 아영 공격력), while it is on
+  // a trait that gives a factor (data/heroes.ts effect 'factor': 벨라나 흑익 치명타, 숨긴 아영 공격력), while it is on
   const trait = HEROES[activeHeroId()].trait,
     v = trait?.effect === 'factor' ? traitEffect('factor') : undefined;
   if (v) sum[trait!.factor!] = (sum[trait!.factor!] ?? 0) + v;

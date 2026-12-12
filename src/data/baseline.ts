@@ -1,4 +1,4 @@
-// The run's skeleton every stage follows (docs/balance-baseline.md): measured from a Dragon Flight play video and
+// The run's skeleton every stage follows (docs/archive/balance-baseline.md): measured from a Dragon Flight play video and
 // set as the common baseline. Numbers here are the S1 values; per-stage differences come later.
 
 /** stage difficulty: 0 on S1 (the running speed follows it) */

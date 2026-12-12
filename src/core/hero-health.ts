@@ -9,6 +9,7 @@ export function createHeroHealth(): Record<HeroId, HeroHealth> {
     HeroHealth
   >;
 }
+/** (unused since the party of two went, 2026-11; docs/combat-lives.md) */
 export function heroCanFight(state: RunState, id: HeroId): boolean {
   const health = state.heroHealth[id];
   return !health.fallen && health.hp > 0;

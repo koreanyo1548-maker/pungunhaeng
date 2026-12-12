@@ -1,5 +1,5 @@
 import type { BossPattern } from '../core/state-types';
-// Stages: one boss per stage, opened in order (docs/ability-redesign-plan.md, 4.1). A run is one stage: the
+// Stages: one boss per stage, opened in order (docs/archive/ability-redesign-plan.md, 4.1). A run is one stage: the
 // party runs `distance` metres through the stage's background, then its boss comes.
 // `world` picks the background and how the hero is drawn (0 베일우드 숲, 1 대숲, 2 운해). Movement is left-right on
 // every stage; the free up-down flight of 운해 is kept in the code but off (TUNE.freeFlight).
@@ -28,7 +28,7 @@ export interface Stage {
   /** 죽창 (bamboo terrain): seconds between two, at random in this range (default 0.5 to 0.85). 2026-12-01: S2 five
    *  times as far apart (80% fewer) */
   spearGap?: [number, number];
-  // (2026-12-04, docs/refactor-audit.md 6단계: these were `stage === 1` / `stage >= 3` checks in the rules)
+  // (2026-12-04, docs/archive/refactor-audit.md 6단계: these were `stage === 1` / `stage >= 3` checks in the rules)
   /** rows come down at BASELINE.s1Descent and speed up gently (systems/ladder.ts descentFactor) */
   gentleRows?: true;
   /** no 바위 even on rocky ground */
@@ -40,7 +40,7 @@ export interface Stage {
 }
 
 /** Enemy health comes from the tier ladder (data/baseline.ts `tierHealth`, systems/ladder.ts): the same tiers on
- *  every stage for now; per-stage reference growth comes later (docs/balance-baseline.md). */
+ *  every stage for now; per-stage reference growth comes later (docs/archive/balance-baseline.md). */
 
 export const STAGES: Stage[] = [
   {
@@ -55,7 +55,7 @@ export const STAGES: Stage[] = [
     patterns: ['fan', 'rockfall', 'dive', 'lanes'],
     distance: stageLength(1),
     // (2026-12-09 사용자: "아차의 실수의 느낌" only; ×0.5 → ×0.75 so that a hero short of growth fails late rows too,
-    // docs/balance-baseline.md 4-2)
+    // docs/archive/balance-baseline.md 4-2)
     health: 0.75,
     gentleRows: true,
     noRocks: true,

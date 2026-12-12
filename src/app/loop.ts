@@ -1,7 +1,7 @@
 // The simulation step (fixed 1/60 s) and the frame loop. update() sets the order things happen each step: timers and
 // buffs, the hero, the stage's phase, 권능, enemies, hazards, pickups. The order matters (the gameplay random stream
 // is drawn in this order), so it stays as it is. The parts live in their own files since 2026-12-04
-// (docs/refactor-audit.md 2단계): hero-move, shots, enemy-contacts, hazard-contacts, pickup-motion.
+// (docs/archive/refactor-audit.md 2단계): hero-move, shots, enemy-contacts, hazard-contacts, pickup-motion.
 import { run, runHero } from '../core/run';
 import { G } from '../core/context';
 import { H, W } from '../core/dom';

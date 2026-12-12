@@ -1,4 +1,4 @@
-// The rules that differ between the two views (2026-12-04, docs/refactor-audit.md 4단계). The perspective view (원근,
+// The rules that differ between the two views (2026-12-04, docs/archive/refactor-audit.md 4단계). The perspective view (원근,
 // the default) judges things as faces at the hero's face (systems/plane.ts); the top view (탑뷰, `#view=top`) keeps
 // its old boxes and distances. Both keep the same promise (ViewRules), so the game asks `viewRules` and never which
 // view it is in. Drawing has its own one place (render/perspective.ts: atWorld, atReach …).

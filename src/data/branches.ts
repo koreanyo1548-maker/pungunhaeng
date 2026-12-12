@@ -1,5 +1,5 @@
 // Colours and seals of the old skill families. They only colour skills now: rewards no longer depend
-// on a family (docs/ability-redesign-plan.md, 4.5).
+// on a family (docs/archive/ability-redesign-plan.md, 4.5).
 /** a 권능's or 인연's colour group */
 export type BranchId = keyof typeof BR;
 export const BR = {

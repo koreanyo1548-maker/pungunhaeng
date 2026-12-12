@@ -1,4 +1,4 @@
-// 동등성 검사 (리팩토링 안전망, docs/refactor-audit.md 0단계, 2026-12-04): two builds play the same scenarios with
+// 동등성 검사 (리팩토링 안전망, docs/archive/refactor-audit.md 0단계, 2026-12-04): two builds play the same scenarios with
 // the same seed, the same synthetic clock and the same scripted input, and their game state is compared every second
 // of game time. Any difference means the builds do not play the same. A refactoring PR must pass this against main.
 //

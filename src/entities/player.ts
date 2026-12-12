@@ -64,7 +64,7 @@ export function shoot() {
         y: runHero().y - 34,
         prevY: runHero().y - 34,
         vx: 0,
-        // BASELINE.shotSpeed: about 2.2 screen heights a second (docs/balance-baseline.md)
+        // BASELINE.shotSpeed: about 2.2 screen heights a second (docs/archive/balance-baseline.md)
         vy: BASELINE.shotSpeed,
         damage: shotPower(),
         r: 5,
@@ -89,7 +89,7 @@ export function heroPose() {
   if (airborne) return Math.abs(runHero().tilt) > 0.045 ? (runHero().tilt < 0 ? 2 : 3) : Math.floor(G.time * 4) % 2;
   return Math.floor(run().runPhase / 1.8) % 4;
 }
-export function updateMartialMotion(dt: number, oldX: number) {
+export function updateHeroMotion(dt: number, oldX: number) {
   const tier = movementTier(),
     speed = Math.abs(runHero().x - oldX) / Math.max(0.001, dt);
   run().runPhase += dt * 18;

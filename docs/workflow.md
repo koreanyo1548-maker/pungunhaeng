@@ -34,7 +34,7 @@ PR 작성자는 늘 사용자 계정이라 PR 목록만으로는 구분되지 �
 
 | 묶음 | 명령 |
 |---|---|
-| 타입·형식 | `npm run typecheck`(`noImplicitAny`), `npm run typecheck:strict`(strict 오류가 파일마다 늘지 않는지, [리팩토링 점검](refactor-audit.md) 7단계), `npm run format:check` |
+| 타입·형식 | `npm run typecheck`(`noImplicitAny`), `npm run typecheck:strict`(strict 오류가 파일마다 늘지 않는지, [리팩토링 점검](archive/refactor-audit.md) 7단계), `npm run format:check` |
 | 빌드·이미지 | `npm run build`, `python tools/convert-webp.py --check`, `npm run build:single` |
 
 - 실패하면 고치고 다시 올린다. 검사를 끄거나 건너뛰지 않는다.
@@ -45,7 +45,7 @@ PR 작성자는 늘 사용자 계정이라 PR 목록만으로는 구분되지 �
 - 늘: `npm run typecheck`, `npm run format:check`
 - **게임을 켜는 테스트**(`npm test`의 e2e, `npm run test:ui`, `tests/e2e/`의 `hero-kit`·`hero-lives`·`skill-art`·`ambient-art`·`refactor-regressions`·`webp-assets`, `tests/equivalence/`)는 큰 구조 변경(여러 시스템에 걸친 리팩터링, 판 흐름·저장 형식 변경)이나 사용자가 요청할 때만 직접 돌린다. 돌렸으면 PR 본문 "검증"에 적는다.
 - 전투 화면 배치를 지켜야 하는 작업(AGENTS.md)에서 배치를 건드렸을 수 있으면 `node tests/equivalence/combat-layout.mjs <기준 빌드> dist-single/index.html`로 확인한다.
-- **리팩토링**(플레이가 바뀌면 안 되는 구조 변경, [리팩토링 점검](refactor-audit.md))은 `npm run test:equiv`(= `node tests/equivalence/run.mjs --base origin/main`)를 통과해야 한다. main과 지금 코드를 각각 단일 HTML로 빌드해 같은 시드·같은 입력으로 9개 장면(원근·탑뷰, S1·S4, 보스전과 체력 45% 아래 보스전, 권능 보유)을 돌리고, 1초마다 게임 상태와 5초마다 화면 픽셀을 비교한다. 약 2분. 결과(SAME/DIFF)를 PR 본문 "검증"에 적는다. 규칙을 일부러 바꾼 PR은 DIFF가 나는 게 맞으니 돌리지 않는다.
+- **리팩토링**(플레이가 바뀌면 안 되는 구조 변경, [리팩토링 점검](archive/refactor-audit.md))은 `npm run test:equiv`(= `node tests/equivalence/run.mjs --base origin/main`)를 통과해야 한다. main과 지금 코드를 각각 단일 HTML로 빌드해 같은 시드·같은 입력으로 9개 장면(원근·탑뷰, S1·S4, 보스전과 체력 45% 아래 보스전, 권능 보유)을 돌리고, 1초마다 게임 상태와 5초마다 화면 픽셀을 비교한다. 약 2분. 결과(SAME/DIFF)를 PR 본문 "검증"에 적는다. 규칙을 일부러 바꾼 PR은 DIFF가 나는 게 맞으니 돌리지 않는다.
 
 **게임 규칙을 바꾸는 작업**
 
@@ -87,7 +87,7 @@ PR 작성자는 늘 사용자 계정이라 PR 목록만으로는 구분되지 �
 
 | | Codex (그래픽 디자이너) | Claude (그 밖의 모든 것) |
 |---|---|---|
-| 맡는 일 | 그림 그리기: 원화, 스프라이트, 애니메이션 프레임, 이펙트 그림(시트), 아이콘. 그림의 WebP 변환 | 전투·성장 규칙, 스테이지·인연·메타 진행, 밸런스 수치, **연출과 이펙트, 그림을 게임에 연결해 보여 주기, 화면·HUD**, 기획 문서·화면 용어, 테스트 체계 |
+| 맡는 일 | 그림 그리기: 원화, 스프라이트, 애니메이션 프레임, 이펙트 그림(시트), 아이콘. 그림의 WebP 변환 | 전투·성장 규칙, 스테이지·모드·메타 진행, 밸런스 수치, **연출과 이펙트, 그림을 게임에 연결해 보여 주기, 화면·HUD**, 기획 문서·화면 용어, 테스트 체계 |
 | 주로 고치는 곳 | `art/`, `src/assets/`의 그림 파일, `tools/convert-webp.py`·`tools/mobile-image-profile.json` | `src/` 전체(`src/render/`, `src/styles/` 포함), `docs/`, `tests/`, `index.html`, 설정 파일 |
 
 - 그림이 필요하면 Claude가 [Codex 전달: 필요한 그림](codex-art-handoff.md)에 요청을 적는다(무엇을, 크기, 프레임, 지금 대신 쓰는 것). Codex는 그림을 그려 `art/originals/`와 WebP로 넣고, 연결과 연출은 Claude가 한다.

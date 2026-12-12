@@ -1,4 +1,4 @@
-// The lobby (title screen, docs/meta-progression-plan.md): the hero of the next run and the stage card, each turned
+// The lobby (title screen, docs/archive/meta-progression-plan.md): the hero of the next run and the stage card, each turned
 // with its arrows. The stage card shows the stages opened and the next locked one; it opens on the highest open stage.
 // The hero arrows go through the heroes owned (2026-11-30: the hero is chosen here; the 영웅 고르기 screen after 출전
 // was removed), and the hero shown is kept as profile.formation. 출전 sets out with that hero to the stage on the card

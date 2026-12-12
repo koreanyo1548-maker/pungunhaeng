@@ -1,6 +1,6 @@
 import type { Boss } from '../../core/state-types';
 
-/** One boss attack (2026-12-04, docs/refactor-audit.md 3단계). The boss's cycle (entities/boss.ts) is the same for
+/** One boss attack (2026-12-04, docs/archive/refactor-audit.md 3단계). The boss's cycle (entities/boss.ts) is the same for
  *  every pattern — enter, warning, attack, 빈틈 (recover) — and asks the pattern what to do at each step. A new
  *  pattern is one file here, registered in index.ts, with its warning picture in render/boss-ui.ts. */
 export interface BossPatternDef {

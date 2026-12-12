@@ -1,4 +1,4 @@
-// What the game shows, as the rules see it (2026-12-04, docs/refactor-audit.md 5단계: D — the rules depend on this
+// What the game shows, as the rules see it (2026-12-04, docs/archive/refactor-audit.md 5단계: D — the rules depend on this
 // port, not on the renderer or the HUD). Rules (systems/, entities/) call `present.*`; the renderer and the HUD fill
 // it in once at start (render/present-install.ts, from main.ts). Calls are synchronous and in the same order as
 // before, so nothing is drawn differently. Until it is filled in, every call does nothing.

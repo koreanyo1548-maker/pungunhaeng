@@ -1,4 +1,4 @@
-// Hero traits (docs/ability-redesign-plan.md, 3장), on the dev server.
+// Hero traits (docs/archive/ability-redesign-plan.md, 3장), on the dev server.
 // usage: node tests/e2e/hero-kit.mjs
 // Checks, for all 12 heroes (the 7 hidden ones too, set directly): the playable heroes’ art loads and every hero’s trait works while they
 // fight. One hero a run since 2026-11 (docs/resonance-plan.md): no second hero, no entry skill; a fall ends the run.
@@ -156,7 +156,7 @@ try {
   const traits = await page.evaluate(() => {
     const { G } = M,
       out = {};
-    // 풍운객: no trait (2026-11-30): a close kill leaves the bullets around him
+    // 루미나 (pungun): no trait (2026-11-30): a close kill leaves the bullets around her
     party('pungun');
     const near = hazard(40, -20),
       e = target(0, -60);
@@ -177,7 +177,7 @@ try {
     G.state.combo = 9;
     M.kill(target(80, -200));
     out.bicheon = { off, on: swords().length, power: Math.round((swords()[0]?.damage / M.D()) * 10) / 10 };
-    // 홍련: some hits are critical (game random)
+    // 벨라나 (hongryeon), trait 흑익: some hits are critical (game random)
     party('hongryeon');
     const t = target();
     let crits = 0;
@@ -234,7 +234,7 @@ try {
     M.loadProfile({});
     return hero;
   });
-  assert.equal(star, 0.2, '홍련 ★3: 치명타 20%');
+  assert.equal(star, 0.2, '벨라나 ★3: 치명타 20%');
   const defeat = await page.evaluate(() => {
     party('pungun');
     fell();

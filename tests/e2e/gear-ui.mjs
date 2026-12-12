@@ -37,7 +37,7 @@ try {
       document.querySelector('#openRoster').click();
     });
     // the 영웅 화면's 장비 sheet (2026-11-30): the four slots worn and the gear held; a piece in the list opens its dialog
-    // the 캐릭터 menu opens the 영웅 화면 at once (2026-11-30); to 풍운객 by the arrows
+    // the 캐릭터 menu opens the 영웅 화면 at once (2026-11-30); to 루미나 by the arrows
     await page.evaluate(() => {
       for (let k = 0; k < 4 && !/루미나/.test(document.getElementById('heroScreenName').textContent); k++)
         document.querySelector('#heroScreen [data-act="next"]').click();

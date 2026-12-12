@@ -1,5 +1,5 @@
 // Six chest states from art/originals/battle-items.png.
-// Cell order/registration: docs/battle-item-art.md. Runtime cropping leaves originals intact.
+// Cell order/registration: docs/archive/battle-item-art.md. Runtime cropping leaves originals intact.
 import url from '../assets/images/battle-items.webp';
 import { loadImage, makeWhite } from './image';
 

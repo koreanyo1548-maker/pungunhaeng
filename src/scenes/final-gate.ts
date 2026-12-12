@@ -1,4 +1,4 @@
-// 최종 관문 (심마): out of the run flow since the stage redesign (docs/ability-redesign-plan.md, 4.1). Kept for the
+// 최종 관문 (심마): out of the run flow since the stage redesign (docs/archive/ability-redesign-plan.md, 4.1). Kept for the
 // special stage 심마 will become; nothing opens it now.
 import { run } from '../core/run';
 import { G } from '../core/context';

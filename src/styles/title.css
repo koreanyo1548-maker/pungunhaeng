@@ -1,5 +1,5 @@
 /* Title screen: a lobby. Bank and sound on top, the name and the hero in the middle, then the way into a run
-   and the three kinds of progress kept between runs (영웅, 인연, 수련). */
+   and the screens kept between runs (영웅, 상점, 설정). */
 .edition {
   display: block;
   font-size: 10px;
@@ -317,7 +317,7 @@
   background: #f3cf7a;
 }
 
-/* 영웅 · 인연 · 수련 */
+/* the lobby menu (영웅 · 상점 · 설정; the 인연 tile stays hidden) */
 .hub-menu {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

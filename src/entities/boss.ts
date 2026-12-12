@@ -11,7 +11,7 @@ import { FAR_Y, REST_Y } from './boss-patterns/shared';
 
 export { ORB_R } from './boss-patterns/shared';
 
-// The boss (2026-12-04, docs/refactor-audit.md 3단계): its cycle here, its attacks in entities/boss-patterns/.
+// The boss (2026-12-04, docs/archive/refactor-audit.md 3단계): its cycle here, its attacks in entities/boss-patterns/.
 
 /** warning phase: clear the field and show the boss intro (entered via setPhase('warning')) */
 export function bossSpawn() {

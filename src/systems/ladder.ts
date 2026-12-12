@@ -1,4 +1,4 @@
-// The tier ladder and the run's speed (docs/balance-baseline.md). A stage is split into BASELINE.steps equal
+// The tier ladder and the run's speed (docs/archive/balance-baseline.md). A stage is split into BASELINE.steps equal
 // stretches of its length. In step k every slot of a row is tier k through the first half of the step; through the
 // second half, cut in five, one, two, three, four, then all five slots are tier k+1, at random places. No slot is
 // kept weak: a party that is not strong enough cannot break through. The next step starts all over at its own tier.

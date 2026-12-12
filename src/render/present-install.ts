@@ -1,5 +1,5 @@
 // Fills in the game's presentation port (core/presentation.ts) with the renderer and the HUD (2026-12-04,
-// docs/refactor-audit.md 5단계). Loaded first by main.ts.
+// docs/archive/refactor-audit.md 5단계). Loaded first by main.ts.
 import { playMoment } from '../fx/runner';
 import { FX } from './fx-state';
 import { installPresentation } from '../core/presentation';

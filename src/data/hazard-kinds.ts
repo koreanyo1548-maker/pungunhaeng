@@ -1,6 +1,6 @@
 import type { HazardKind } from '../core/state-types';
 
-// What each kind of hazard is, as rules (2026-12-04, docs/refactor-audit.md 2단계: these were `kind === '…'` checks in
+// What each kind of hazard is, as rules (2026-12-04, docs/archive/refactor-audit.md 2단계: these were `kind === '…'` checks in
 // the loop, the face rules and the renderer). A new kind is one row here plus its picture (render/projectiles.ts
 // HAZARD_ART); the type (core/state-types.ts Hazard) makes both lists complete.
 

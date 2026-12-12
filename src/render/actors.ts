@@ -148,7 +148,7 @@ export function drawHeroSprite(
   ctx.drawImage(im, -size / 2, -size / 2, size, size);
   ctx.restore();
 }
-export function drawMartialPlayer() {
+export function drawFieldHero() {
   if (runHero().hp <= 0) return;
   const tier = movementTier(),
     hop = tier === 1 ? Math.max(0, Math.sin(run().jumpPhase)) * 12 : 0,

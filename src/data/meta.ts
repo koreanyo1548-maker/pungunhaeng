@@ -1,9 +1,9 @@
-// Meta progression numbers: what is kept between runs. See docs/meta-progression-plan.md.
+// Meta progression numbers: what is kept between runs. See docs/archive/meta-progression-plan.md.
 // 골드 left at the end of a run is banked and spent in the 상점 (hero pieces, gear, 돌파석; it replaced 뽑기 on
 // 2026-12-09, docs/shop.md), on 한계 돌파 and on gear. One piece unlocks a
 // hero; more raise its 성급 (★1 to ★5), and each 성급 opens ten more levels. 인연 grew by 호감도 (every time an
 // 인연's 의뢰 was followed); 2026-11: disconnected while 인연 are not used (공명 replaced them in play)
-// (docs/combat-stats.md, docs/meta-progression-plan.md, docs/resonance-plan.md).
+// (docs/combat-stats.md, docs/archive/meta-progression-plan.md, docs/resonance-plan.md).
 
 import { HERO_IDS, NPC_IDS, PLAYABLE_HEROES, playable } from './roster';
 import type { HeroId, NpcId } from './roster';
@@ -15,7 +15,7 @@ export type { HeroId, NpcId };
 /** 골드 added to the bank for beating a stage's boss. */
 export const CLEAR_BONUS = 300;
 
-/** Heroes given for free on a new save (2026-11-30: 풍운객 alone; 비천 is out of play). */
+/** Heroes given for free on a new save (2026-11-30: 루미나 (`pungun`, then 풍운객) alone; 비천 is out of play). */
 export const STARTERS: readonly HeroId[] = ['pungun'];
 
 // ---- pieces → 성급, 호감도 → 인연 level (the same steps)

@@ -175,7 +175,7 @@ async function scenarioA(browser, stage, seed) {
     `stage box: the way to the next 결정체 and the boss, the 결정체 strip (${hud})`,
   );
 
-  // attack and health are whole numbers from the tier ladder (docs/balance-baseline.md): no distance multiplier
+  // attack and health are whole numbers from the tier ladder (docs/archive/balance-baseline.md): no distance multiplier
   const stats = await g.eval(() => {
     const G = window.__g,
       d = G.state.distance,
@@ -188,7 +188,7 @@ async function scenarioA(browser, stage, seed) {
     return out;
   });
   // 2026-12-01: S1 enemies have half the health, S2 20% more than S1 (others as the ladder); the boss 90 s (7200);
-  // 2026-12-09: S1 ×0.75 (docs/balance-baseline.md 4-2)
+  // 2026-12-09: S1 ×0.75 (docs/archive/balance-baseline.md 4-2)
   const factor = { 1: 0.75, 2: 0.6 }[stage + 1] ?? 1,
     tiers = [1, 3, 4, 6, 8, 12].map(n => Math.max(1, Math.round(n * 10 * factor)));
   check(
@@ -398,13 +398,13 @@ async function scenarioB(browser, seed) {
     );
   const count = (r, kind) => r.shots.filter(x => x.kind === kind).length;
   // (2026-12-01: what sets each 권능 off was reorganised, docs/resonance-plan.md 3장; 홍련화 was removed)
-  // 환영검: every 1 s, two 검기 of 200% → 400% (Lv 3)
+  // 환영검: every 1 s, two phantom blades of 200% → 400% (Lv 3)
   const jan1 = await run('janyoung', 1, 1.5),
     jan3 = await run('janyoung', 3, 1.5);
   check(
     f,
     count(jan1, 'qi') === 4 && jan1.shots.every(x => x.damage === 2) && jan3.shots.every(x => x.damage === 4),
-    `환영검: 2 검기 a second, 200% → 400% (${count(jan1, 'qi')}, ${jan1.shots[0]?.damage} → ${jan3.shots[0]?.damage})`,
+    `환영검: 2 blades a second, 200% → 400% (${count(jan1, 'qi')}, ${jan1.shots[0]?.damage} → ${jan3.shots[0]?.damage})`,
   );
   // 추적 혜성: every 1.5 s, one homing orb of 400% → 800%
   const tae1 = await run('taeguk', 1, 1.6),
@@ -647,7 +647,7 @@ async function scenarioB(browser, seed) {
     `골드 비: 50 골드, the field goes on (${JSON.stringify(blasts.yeoncheong)})`,
   );
   check(f, blasts.ayeong.swords && !blasts.ayeong.inv, `유도 다발: homing swords (${JSON.stringify(blasts.ayeong)})`);
-  // 황연청's trait: two 골드 a kill; 풍운객 has no trait
+  // 황연청's trait (hidden hero): two 골드 a kill; 루미나 (pungun) has no trait
   const coins = await g.eval(() => {
     const G = window.__g,
       st = G.state;
@@ -1284,7 +1284,7 @@ async function scenarioF(browser, seed) {
   );
   if ((await g.mode()) === 'choice') await g.act(0);
   await g.step(2);
-  // a piece of 홍련 and pieces of 풍운객 arrive mid-run (as from the 상점): this run keeps its snapshot
+  // a piece of 벨라나 (hongryeon) and pieces of 루미나 (pungun) arrive mid-run (as from the 상점): this run keeps its snapshot
   await g.eval(() => window.__g.loadProfile({ ...window.__g.profile, heroes: { pungun: 6, hongryeon: 1 } }));
   check(f, (await g.state(() => window.__g.state.meta.heroes.pungun)) === 0, 'the run keeps the 성급 it started with');
   await g.eval(() => {
@@ -1293,7 +1293,7 @@ async function scenarioF(browser, seed) {
   });
   await waitForDeath(g);
 
-  // 한계 돌파 on the 영웅 screen (2026-12-08, docs/hero-growth.md): levels come from experience; at the cap (풍운객 is
+  // 한계 돌파 on the 영웅 screen (2026-12-08, docs/hero-growth.md): levels come from experience; at the cap (루미나 is
   // ★3 now: Lv 30) 돌파석 and 골드 raise it by 5, and experience kept at the cap is spent at once
   const button = () =>
     g.eval(() => {
@@ -1357,8 +1357,8 @@ async function scenarioF(browser, seed) {
   );
   await g.eval(() => document.querySelector('#heroScreen [data-act="close"]').click());
 
-  // next run: 홍련 joined, 풍운객 ★3 (6 pieces) and Lv 2 in the preview and the snapshot
-  // the last run's hero (풍운객) sets out again
+  // next run: 벨라나 joined, 루미나 ★3 (6 pieces) and Lv 2 in the preview and the snapshot
+  // the last run's hero (루미나) sets out again
   await g.setOut(0);
   await g.step(2);
   check(f, (await g.state(() => window.__g.state.hero)) === 'pungun', 'next run: the last run’s hero again');
@@ -1594,7 +1594,7 @@ async function scenarioH(browser, seed) {
   return { name: `H seed ${seed}`, failures: f, log: [`기준 점수 ${max.join(' · ')}`] };
 }
 
-// Scenario I: the Dragon Flight baseline (docs/balance-baseline.md) on S1: the tier ladder by the stage's progress
+// Scenario I: the Dragon Flight baseline (docs/archive/balance-baseline.md) on S1: the tier ladder by the stage's progress
 // (weak slot = the step's tier), rows twice as fast at the boss, 각성 2 s ending in a screen burst that turns
 // the enemies into 골드, a 보물상자 bursting into 20 골드, items hanging at the top of their pop, and
 // the 운석 warned 2 s ahead.
@@ -1776,10 +1776,10 @@ async function scenarioJ(browser, seed) {
       nextUid: 4,
     }),
   );
-  // the 장비 sheet of the 영웅 화면: put 은월의 검 ★3 +5 on 풍운객 (강화 is off: it is at +5)
+  // the 장비 sheet of the 영웅 화면: put 은월의 검 ★3 +5 on 루미나 (강화 is off: it is at +5)
   await g.eval(() => {
     document.getElementById('openRoster').click();
-    // to 풍운객 by the arrows
+    // to 루미나 by the arrows
     for (let k = 0; k < 4 && !/루미나/.test(document.getElementById('heroScreenName').textContent); k++)
       document.querySelector('#heroScreen [data-act="next"]').click();
     document.querySelector('#heroScreen [data-sheet="gear"]').click();

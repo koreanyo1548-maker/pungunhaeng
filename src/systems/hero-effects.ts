@@ -1,4 +1,4 @@
-// Hero traits (docs/ability-redesign-plan.md, 3장): on while their hero fights (the run has one hero). Numbers come
+// Hero traits (docs/archive/ability-redesign-plan.md, 3장): on while their hero fights (the run has one hero). Numbers come
 // from data/heroes.ts. Also the parts of the basic shot and of hits that 권능 change (홍련화, 그림자 분신).
 // (2026-11: the entry skills went with the party of two; 춤추는 칼날, 홍련화, 그림자 분신 and 빛의 창 became 권능.)
 // Gameplay rolls (critical hits) use the gameplay stream (rnd); looks use the effect stream.
@@ -30,7 +30,7 @@ export function traitValue(id: HeroId): number | undefined {
   return HEROES[id].trait?.value?.(heroLevel(id));
 }
 /** The number of the fighting hero's trait when it has this effect (data/heroes.ts TraitEffect), or undefined: the
- *  rules ask by effect, not by hero (2026-12-04, docs/refactor-audit.md 6단계). */
+ *  rules ask by effect, not by hero (2026-12-04, docs/archive/refactor-audit.md 6단계). */
 export function traitEffect(effect: TraitEffect): number | undefined {
   if (!G.state || G.mode === 'title') return undefined;
   const id = activeHeroId();
@@ -104,7 +104,7 @@ export function onComboKill() {
   present.ring(runHero().x, runHero().y - 20, HEROES[activeHeroId()].color, 6, 46, 0.25);
 }
 
-// Critical hits: 홍련's trait rolls a chance. 필살기 never crits. (홍련화, the 권능 that made every hit critical, was
+// Critical hits: 벨라나's trait (흑익) and gear roll a chance. 필살기 never crits. (홍련화, the 권능 that made every hit critical, was
 // removed 2026-12-01.)
 /** Damage after a possible critical hit, with its feedback. */
 export function critical(e: Foe, damage: number): number {

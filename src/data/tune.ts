@@ -14,7 +14,7 @@ export const TUNE = {
   grazeRadius: 26,
   /** the basic attack: one basic shot hits for this much (whole number; hero levels will raise it) */
   attack: 10,
-  /** heroes' basic shots: drawn `art` times their old size (40 px with a hero's own art, 36 px for 검기: about 65 px
+  /** heroes' basic shots: drawn `art` times their old size (40 px with a hero's own art, 36 px for the shared basic shot: about 65 px
    *  visible), and they hit within `reach` px to either side of their line, to match what is drawn */
   basicShot: { art: 3 * SIZE_SCALE, reach: 30 * SIZE_SCALE },
   /** a 필살기 hits the boss for this many basic attacks (everything else dies) */

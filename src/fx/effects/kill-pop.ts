@@ -1,5 +1,5 @@
 // 처치 "펑" (2026-12-07, 사용자: "펑 터지는 연출이면 좋겠거든"). One burst at the kill, at full size from its first
-// frame (docs/direction-principles.md: impact on the first frame, a few big shapes, no dust), gone in about 0.3 s,
+// frame (docs/fx-guidelines.md: impact on the first frame, a few big shapes, no dust), gone in about 0.3 s,
 // leaving the 골드. Every look is a mix of the layers below, tuned by numbers (presets/kill-pop.json):
 //   flash  a white disc, full size at once, fading fast
 //   ball   a fireball in the enemy's colour warmed toward orange, swelling a little

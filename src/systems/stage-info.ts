@@ -1,4 +1,4 @@
-// The stage's numbers, as the rules ask them (2026-12-04, docs/refactor-audit.md 5단계: split from app/flow.ts,
+// The stage's numbers, as the rules ask them (2026-12-04, docs/archive/refactor-audit.md 5단계: split from app/flow.ts,
 // which runs the run's lifecycle and calls the lobby, result and HUD; the rules ask these and no more).
 import { run } from '../core/run';
 import { G } from '../core/context';

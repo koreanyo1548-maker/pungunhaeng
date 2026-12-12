@@ -132,8 +132,11 @@ function steer(a: AimState, dt: number) {
 
 // ── waves ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-function pickFormation(w: number): AimFormation {
-  const open = AIM.formations.filter(f => w >= f.from),
+/** the role of wave w (AIM.rhythm) */
+export const aimRole = (w: number) => AIM.roles[AIM.rhythm[Math.min(AIM.rhythm.length, Math.max(1, w)) - 1]];
+
+function pickFormation(w: number, kinds?: AimFormation[]): AimFormation {
+  const open = AIM.formations.filter(f => w >= f.from && (!kinds || kinds.includes(f.kind))),
     total = open.reduce((n, f) => n + f.weight, 0);
   let roll = random() * total;
   for (const f of open) {
@@ -211,25 +214,43 @@ function newFoe(kind: AimFormation, i: number, n: number, w: number, tier: numbe
     ...over,
   };
 }
+/** Wave w as its role says (AIM.rhythm): its bats in one formation, or a wall of lines one behind another, each
+ *  line its own formation leaning the other way. Fodder bats (a role's tier under the ladder) burst in one shot. */
 function spawnWave() {
   const a = aim(),
     w = ++a.wave,
-    kind = pickFormation(w),
-    n = AIM.count(w),
-    tier = AIM.tier(w),
-    dir = random() < 0.5 ? -1 : 1,
-    cx = kind === 'sweep' || kind === 'dive' ? 0 : rnd(-4, 4),
-    ch = kind === 'ring' ? rnd(4, 7.5) : rnd(2.5, 7.5);
-  const mates: AimFoe[] = [];
-  for (let i = 0; i < n; i++) {
-    const e = newFoe(kind, i, n, w, tier, { cx, ch, dir, dive: kind === 'dive' ? 'hold' : undefined });
-    const at = place(e, 0);
-    Object.assign(e, { x: at.x, h: at.h, z: AIM.spawnZ + at.dz });
-    mates.push(e);
+    role = aimRole(w),
+    n = role.count(w),
+    tier = Math.max(1, Math.min(6, AIM.tier(w) + role.tier)),
+    fodder = role.tier < 0,
+    mates: AimFoe[] = [];
+  let dir = random() < 0.5 ? -1 : 1;
+  for (let line = 0; line < (role.lines ?? 1); line++, dir = -dir) {
+    const kind = pickFormation(w, role.kinds),
+      cx = kind === 'sweep' || kind === 'dive' ? 0 : rnd(-4, 4),
+      ch = kind === 'ring' ? rnd(4, 7.5) : rnd(2.5, 7.5),
+      back = line * (role.lineGap ?? 0);
+    for (let i = 0; i < n; i++) {
+      const e = newFoe(kind, i, n, w, tier, {
+        cx,
+        ch,
+        dir,
+        v: AIM.speed(w) * role.pace,
+        dive: kind === 'dive' ? 'hold' : undefined,
+        fodder: fodder || undefined,
+      });
+      const at = place(e, 0);
+      Object.assign(e, { x: at.x, h: at.h, z: AIM.spawnZ + at.dz + back });
+      mates.push(e);
+    }
+  }
+  if (role.banner) {
+    present.announce(role.name, '편대가 몰려온다', '', '#ff4a4a', 1.4);
+    tone(150, 0.4, 'sawtooth', 0.08, 90);
   }
   // its shooters (not the divers): each fires once
   const shooters = mates.filter(e => !e.dive);
-  for (let k = 0; k < AIM.gun.shooters(w) && shooters.length; k++) {
+  for (let k = 0; k < role.shooters(w) && shooters.length; k++) {
     const e = shooters.splice(Math.floor(random() * shooters.length), 1)[0];
     e.gun = rnd(AIM.gun.delay[0], AIM.gun.delay[1]);
   }
@@ -372,10 +393,11 @@ function updatePhaseAim(a: AimState, dt: number, still: boolean): boolean {
     r.stageTime += dt;
     if (a.wave < AIM.waves) {
       a.waveIn -= dt;
-      // the next wave when its time comes, or at once when the field is clear
-      if (a.waveIn <= 0 || (a.wave > 0 && !a.foes.length && a.waveIn < AIM.every(a.wave) - 1.2)) {
+      // the next wave when its time comes, or a breath (AIM.rest) after the field is clear
+      if (a.wave > 0 && !a.foes.length) a.waveIn = Math.min(a.waveIn, AIM.rest);
+      if (a.waveIn <= 0) {
         spawnWave();
-        a.waveIn = AIM.every(a.wave);
+        a.waveIn = AIM.every(a.wave) * aimRole(a.wave).time;
       }
     } else if (!a.foes.length) {
       r.phase = 'warning';
@@ -475,8 +497,9 @@ function updateFoes(a: AimState, dt: number): boolean {
       e.dead = true;
       const p = aimProject(e.x, e.h, e.z);
       present.burst(p.x, p.y, BAT_COLORS[e.rank], 14, 260);
-      if (!hurt(e.champion !== undefined ? AIM.damage.champion : e.dive ? AIM.damage.dive : AIM.damage.contact))
-        return false;
+      const d = AIM.damage,
+        damage = e.champion !== undefined ? d.champion : e.dive ? d.dive : e.fodder ? d.fodder : d.contact;
+      if (!hurt(damage)) return false;
     }
   }
   return true;

@@ -21,7 +21,7 @@ import { profile } from '../core/profile';
 import { STAGES, STAGE_COUNT } from '../data/stages';
 import { sceneFlow } from '../core/scene-port';
 import { showerOn, updateShower } from './shower';
-import { raidOn, spawnWave } from './raid';
+import { raidGap, raidOn, spawnWave } from './raid';
 import { riftOn, updateRift } from './rift';
 
 export type Phase = 'flight' | 'warning' | 'boss' | 'clear';
@@ -96,8 +96,8 @@ function updateFlight(dt: number) {
     // 요격전: the row comes as a formation (systems/raid.ts)
     if (raidOn()) spawnWave();
     else spawnRow();
-    // BASELINE.rowGap: 1.7 s a row at the start, 1.45 s at the boss
-    run().rowTimer = rowGap(run().distance, stageDistance());
+    // BASELINE.rowGap: 1.7 s a row at the start, 1.45 s at the boss; 요격전's rhythm widens or narrows it
+    run().rowTimer = rowGap(run().distance, stageDistance()) * (raidOn() ? raidGap() : 1);
   }
   if (!shower && run().hyper <= 0 && run().meteorTimer <= 0) {
     // 운석 is an event: a random wait of BASELINE.meteor.every seconds (about 30 on average)

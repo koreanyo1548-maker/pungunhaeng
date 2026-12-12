@@ -7,21 +7,21 @@
     "exact": true,
     "resampling": "LANCZOS; lossless encoding relative to the resized image"
   },
-  "fileCount": 103,
-  "originalBytes": 99205993,
-  "webpBytes": 35664166,
-  "savedBytes": 63541827,
-  "reductionPercent": 64.05,
+  "fileCount": 105,
+  "originalBytes": 101609362,
+  "webpBytes": 36271202,
+  "savedBytes": 65338160,
+  "reductionPercent": 64.3,
   "build": {
-    "fileCount": 83,
-    "resizedCount": 61,
-    "originalPngBytes": 70424163,
-    "fullsizeWebpBytes": 47002886,
-    "mobileWebpBytes": 24609336,
-    "savedBytes": 22393550,
-    "reductionPercent": 47.64,
-    "decodedPixelsBefore": 63015954,
-    "decodedPixelsAfter": 31229923
+    "fileCount": 85,
+    "resizedCount": 62,
+    "originalPngBytes": 72827532,
+    "fullsizeWebpBytes": 48765694,
+    "mobileWebpBytes": 25216372,
+    "savedBytes": 23549322,
+    "reductionPercent": 48.29,
+    "decodedPixelsBefore": 64455144,
+    "decodedPixelsAfter": 31811351
   },
   "files": [
     {
@@ -203,6 +203,36 @@
       "fullsizeWebpBytes": 1512796,
       "sourceSha256": "a40d2f4842a9030cb068280c228e7d39967db75d8a334a09a18b66e63c451850",
       "webpSha256": "c291f82b4dc9972066bf7b049db82230d239c7ef365eb1f5f478fb9eea5e04d7"
+    },
+    {
+      "source": "art/originals/characters/yeoncheong-hover.png",
+      "runtime": "src/assets/images/characters/yeoncheong-hover.webp",
+      "sourceWidth": 1088,
+      "sourceHeight": 272,
+      "width": 1088,
+      "height": 272,
+      "includedInBuild": true,
+      "resized": false,
+      "originalBytes": 279301,
+      "webpBytes": 215980,
+      "fullsizeWebpBytes": 215980,
+      "sourceSha256": "055b112d2adf469d51bb90810ded2a8e5aefa6bfe6760eae9fde21e7b365cabd",
+      "webpSha256": "93ded0d3d9b59a638e93eff83b5c387ed27143cf8e3f5feed48529fc740424c7"
+    },
+    {
+      "source": "art/originals/characters/yeoncheong-portrait.png",
+      "runtime": "src/assets/images/characters/yeoncheong-portrait.webp",
+      "sourceWidth": 889,
+      "sourceHeight": 1286,
+      "width": 444,
+      "height": 643,
+      "includedInBuild": true,
+      "resized": true,
+      "originalBytes": 2124068,
+      "webpBytes": 391056,
+      "fullsizeWebpBytes": 1546828,
+      "sourceSha256": "bad478ad4bc67a8c0a4ae8e229826325b3209022e8ea66e79f3f7a4705e5e32d",
+      "webpSha256": "4841b24479336c41f1a9e5f62a416d31bf02ddcb2697ec8389690bf9ccfe9655"
     },
     {
       "source": "art/originals/combat-projectiles.png",

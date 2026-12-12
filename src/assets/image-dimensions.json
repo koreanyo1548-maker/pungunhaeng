@@ -119,6 +119,26 @@
       690
     ]
   },
+  "characters/yeoncheong-hover.webp": {
+    "source": [
+      1088,
+      272
+    ],
+    "runtime": [
+      1088,
+      272
+    ]
+  },
+  "characters/yeoncheong-portrait.webp": {
+    "source": [
+      889,
+      1286
+    ],
+    "runtime": [
+      444,
+      643
+    ]
+  },
   "combat-projectiles.webp": {
     "source": [
       1774,

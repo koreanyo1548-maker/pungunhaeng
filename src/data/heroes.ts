@@ -162,16 +162,19 @@ export const HEROES: Record<HeroId, Hero> = {
     projectile: '마력탄',
     blast: 'timestop',
   },
+  // (2026-12-12 사용자: "황연청 자리로 되살리고 싶어"): the top-hat witch on the golden dragon, back to play. Her
+  // back-view sheet flaps its wings with the body still, so the body rises and sinks in code (`bob`); the
+  // illustration is the concept sheet's main figure (portrait, and the cut-in and victory fall back to it).
   yeoncheong: {
-    art: heroineArt(0),
-    name: '황연청',
-    terrain: 'ground',
-    tint: null,
-    color: '#9ddca8',
-    projectile: '은침',
-    blast: 'gold',
-    // for the new back-view sheet (wings flap, the body stays still), Codex: the body rises and sinks in code
+    hover: true,
     bob: 2.5,
+    art: { frames: { sheet: 'characters/yeoncheong-hover' }, portrait: { sheet: 'characters/yeoncheong-portrait' } },
+    name: '황연청',
+    terrain: 'sky',
+    tint: null,
+    color: '#ffd36a',
+    projectile: '마력탄',
+    blast: 'gold',
     trait: {
       name: '복전',
       effect: 'coinBonus',

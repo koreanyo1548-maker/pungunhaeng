@@ -22,8 +22,8 @@ export type HeroId = (typeof HERO_IDS)[number];
 /** the heroes in play (docs/equipment-plan.md, 5장): the others keep their data and art but are hidden from the
  *  영웅 list, the 상점 and the hero screen (2026-11-30: 비천 was taken out; each of the four has their own 필살기;
  *  2026-12-09 사용자: only 루미나 (pungun) and 벨라나 (hongryeon) are left, 황연청 and 아영 are hidden too) */
-// (2026-12-11 사용자: 모르나 joins as the third, Codex's art)
-export const PLAYABLE_HEROES = ['pungun', 'hongryeon', 'morna'] as const satisfies readonly HeroId[];
+// (2026-12-11 사용자: 모르나 joins as the third, Codex's art; 2026-12-12: 황연청 back as the fourth, new art)
+export const PLAYABLE_HEROES = ['pungun', 'hongryeon', 'morna', 'yeoncheong'] as const satisfies readonly HeroId[];
 export const playable = (id: string): id is HeroId => (PLAYABLE_HEROES as readonly string[]).includes(id);
 
 export const NPC_IDS = ['dosa', 'milsa', 'monk', 'yeonhyeop', 'yakseon', 'uijeok'] as const;

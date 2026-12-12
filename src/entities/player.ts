@@ -84,7 +84,6 @@ export function borrowedSword() {
 }
 export function heroPose() {
   if (reduced || borrowedSword()) return 0;
-  if (activeHeroId() === 'hongryeon') return Math.floor(G.time * 5) % 4;
   const airborne = HEROES[activeHeroId()].terrain === 'sky';
   if (airborne) return Math.abs(runHero().tilt) > 0.045 ? (runHero().tilt < 0 ? 2 : 3) : Math.floor(G.time * 4) % 2;
   return Math.floor(run().runPhase / 1.8) % 4;

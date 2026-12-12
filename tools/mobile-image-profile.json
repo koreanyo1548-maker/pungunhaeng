@@ -256,14 +256,6 @@
       ],
       "reason": "슬라임 전투 시안: 플레이어 114px, 적 96px, 탄 80px, 배경 480px 표시"
     },
-    "characters/bellana-portrait.webp": {
-      "scale": 0.5,
-      "grid": [
-        1,
-        1
-      ],
-      "reason": "홍련 슬롯의 벨라나 일러스트: 로비·영웅 상세·연출 공통"
-    },
     "characters/pungun-portrait.webp": {
       "scale": 0.5,
       "grid": [
@@ -271,38 +263,6 @@
         1
       ],
       "reason": "풍운객 새 일러스트: 영웅 상세·편대·로비 공통, 원본 절반 해상도로 표시 선명도 유지"
-    },
-    "characters/morna-portrait.webp": {
-      "scale": 0.5,
-      "grid": [
-        1,
-        1
-      ],
-      "reason": "모르나 일러스트: 로비·영웅 상세·결과 공통, 다른 영웅 초상과 같은 절반 해상도"
-    },
-    "characters/morna-hover.webp": {
-      "scale": 1,
-      "grid": [
-        4,
-        1
-      ],
-      "reason": "모르나 후방 부유 4프레임: 루미나 hero-hover와 같은 272px 칸, 플레이어 114px 표시"
-    },
-    "characters/morna-cutin.webp": {
-      "scale": 0.75,
-      "grid": [
-        1,
-        1
-      ],
-      "reason": "모르나 필살기 컷인: 띠 안 상반신 표시"
-    },
-    "characters/morna-victory.webp": {
-      "scale": 0.75,
-      "grid": [
-        1,
-        1
-      ],
-      "reason": "모르나 승리 전신: 결과 화면 영웅 그림"
     },
     "characters/yeoncheong-hover.webp": {
       "scale": 1,
@@ -687,6 +647,54 @@
         2
       ],
       "reason": "모르나 전투 자세 4개, 등장 연출 높이 440px에 셀 480px 제공"
+    },
+    "characters/venatia-hover.webp": {
+      "scale": 1,
+      "grid": [
+        4,
+        1
+      ],
+      "reason": "베나티아 후방 부유 4프레임: 루미나 hero-hover와 같은 272px 칸, 플레이어 114px 표시"
+    },
+    "characters/venatia-portrait.webp": {
+      "scale": 0.5,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "베나티아 일러스트(설정화 본그림 누끼): 로비·영웅 상세·필살기 컷인·결과 공통, 다른 영웅 초상과 같은 절반 해상도"
+    },
+    "characters/venatia-shot.webp": {
+      "scale": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "베나티아 기본 공격 깃털: 루미나 마력탄(256px 칸)과 같은 폭, 위로 날아가는 방향"
+    },
+    "characters/rosalia-hover.webp": {
+      "scale": 1,
+      "grid": [
+        4,
+        1
+      ],
+      "reason": "로잘리아 후방 부유 4프레임: 루미나 hero-hover와 같은 272px 칸, 플레이어 114px 표시"
+    },
+    "characters/rosalia-portrait.webp": {
+      "scale": 0.5,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "로잘리아 일러스트(설정화 본그림 누끼): 로비·영웅 상세·필살기 컷인·결과 공통, 다른 영웅 초상과 같은 절반 해상도"
+    },
+    "characters/rosalia-shot.webp": {
+      "scale": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "로잘리아 기본 공격 하트: 루미나 마력탄(256px 칸)과 같은 폭, 위로 날아가는 방향"
     }
   },
   "inactive": {
@@ -841,6 +849,46 @@
         1,
         1
       ]
+    },
+    "characters/bellana-portrait.webp": {
+      "scale": 0.5,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "홍련 슬롯의 벨라나 일러스트: 로비·영웅 상세·연출 공통 (2026-12-12 영웅 슬롯 교체로 빌드에서 뺌, 원본 보관)"
+    },
+    "characters/morna-portrait.webp": {
+      "scale": 0.5,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "모르나 일러스트: 로비·영웅 상세·결과 공통, 다른 영웅 초상과 같은 절반 해상도 (2026-12-12 영웅 슬롯 교체로 빌드에서 뺌, 원본 보관)"
+    },
+    "characters/morna-hover.webp": {
+      "scale": 1,
+      "grid": [
+        4,
+        1
+      ],
+      "reason": "모르나 후방 부유 4프레임: 루미나 hero-hover와 같은 272px 칸, 플레이어 114px 표시 (2026-12-12 영웅 슬롯 교체로 빌드에서 뺌, 원본 보관)"
+    },
+    "characters/morna-cutin.webp": {
+      "scale": 0.75,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "모르나 필살기 컷인: 띠 안 상반신 표시 (2026-12-12 영웅 슬롯 교체로 빌드에서 뺌, 원본 보관)"
+    },
+    "characters/morna-victory.webp": {
+      "scale": 0.75,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "모르나 승리 전신: 결과 화면 영웅 그림 (2026-12-12 영웅 슬롯 교체로 빌드에서 뺌, 원본 보관)"
     }
   }
 }

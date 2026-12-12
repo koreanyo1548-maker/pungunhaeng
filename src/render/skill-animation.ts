@@ -27,9 +27,8 @@ const aliases = {
   mukyoung: 'muyoung',
   bicheon: 'geomu',
   unhak: 'manryu',
-  hongryeon: 'mancheon',
-  // (모르나 shoots 루미나's 마력탄, so she shows 루미나's art)
-  morna: 'yeonhwan',
+  venatia: 'mancheon',
+  rosalia: 'yeonhwan',
   blast: 'manryu',
 };
 for (const [id, source] of Object.entries(aliases)) rows[id] = rows[source];
@@ -47,8 +46,8 @@ const flightRows: Record<string, number> = {
   gitan: 4,
   taeguk: 5,
   pungun: 2,
-  hongryeon: 0,
-  morna: 2,
+  venatia: 0,
+  rosalia: 2,
 };
 
 export function drawSkillFrame(

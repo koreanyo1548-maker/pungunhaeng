@@ -29,12 +29,13 @@ export const IMG: Record<string, string> = {
 
 // Explicit active roster assets: archived characters and cast sheets must not enter the build via eager glob.
 // Add a sheet here when making another hero playable.
-import bellanaPortrait from './images/characters/bellana-portrait.webp';
 import pungunPortrait from './images/characters/pungun-portrait.webp';
-import mornaPortrait from './images/characters/morna-portrait.webp';
-import mornaHover from './images/characters/morna-hover.webp';
-import mornaCutin from './images/characters/morna-cutin.webp';
-import mornaVictory from './images/characters/morna-victory.webp';
+import venatiaPortrait from './images/characters/venatia-portrait.webp';
+import venatiaHover from './images/characters/venatia-hover.webp';
+import venatiaShot from './images/characters/venatia-shot.webp';
+import rosaliaPortrait from './images/characters/rosalia-portrait.webp';
+import rosaliaHover from './images/characters/rosalia-hover.webp';
+import rosaliaShot from './images/characters/rosalia-shot.webp';
 import yeoncheongPortrait from './images/characters/yeoncheong-portrait.webp';
 import yeoncheongHover from './images/characters/yeoncheong-hover.webp';
 import yeoncheongShot from './images/characters/yeoncheong-shot.webp';
@@ -48,11 +49,12 @@ import ayeongSkill from './images/heroines/skill-ayeong.webp';
 
 Object.assign(IMG, {
   'characters/pungun-portrait': pungunPortrait,
-  'characters/bellana-portrait': bellanaPortrait,
-  'characters/morna-portrait': mornaPortrait,
-  'characters/morna-hover': mornaHover,
-  'characters/morna-cutin': mornaCutin,
-  'characters/morna-victory': mornaVictory,
+  'characters/venatia-portrait': venatiaPortrait,
+  'characters/venatia-hover': venatiaHover,
+  'characters/venatia-shot': venatiaShot,
+  'characters/rosalia-portrait': rosaliaPortrait,
+  'characters/rosalia-hover': rosaliaHover,
+  'characters/rosalia-shot': rosaliaShot,
   'characters/yeoncheong-portrait': yeoncheongPortrait,
   'characters/yeoncheong-hover': yeoncheongHover,
   'characters/yeoncheong-shot': yeoncheongShot,

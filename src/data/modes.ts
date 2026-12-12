@@ -191,8 +191,9 @@ export const AIM = {
    *  the 정예's touch, the boss's shot and its charge */
   health: 1000,
   /** 2026-12-12 (the rhythm, docs/aim-mode.md): a hit is to be feared, the health a resource of the whole run (orb
-   *  60 → 150, a bat reaching the hero 90 → 200; a fodder bat's touch `fodder`) */
-  damage: { orb: 150, contact: 200, fodder: 80, dive: 250, champion: 300, bossOrb: 150, charge: 300 },
+   *  60 → 100, a bat reaching the hero 90 → 120; a fodder bat's touch `fodder`). Set on paper for 루미나 Lv1 (every
+   *  wave's work under what can be done before its bats arrive, the wall about even); the user's play decides. */
+  damage: { orb: 100, contact: 120, fodder: 40, dive: 250, champion: 300, bossOrb: 150, charge: 300 },
   /** the basic shot: speed (units/s), radius, how far it goes when it is aimed at nothing */
   shot: { speed: 70, r: 0.25, far: 45 },
   /** the aim point: drag (screen px per px dragged), keys (px/s) and where it can go */
@@ -213,9 +214,9 @@ export const AIM = {
   first: 1.6,
   every: (w: number) => Math.max(4.5, 7.5 - 0.3 * w),
   rest: 1.8,
-  /** the wave's tier on S1's health ladder (1 → 5, before its role's `tier`) and how fast it comes (units/s) */
-  tier: (w: number) => Math.min(6, 1 + Math.floor((w - 1) / 2)),
-  speed: (w: number) => 4 + 0.3 * w,
+  /** the wave's tier on S1's health ladder (1 → 4, before its role's `tier`) and how fast it comes (units/s, at most 6) */
+  tier: (w: number) => Math.min(4, 1 + Math.floor((w - 1) / 2)),
+  speed: (w: number) => Math.min(6, 4 + 0.3 * w),
   /** each wave's role (2026-12-12, from a Survivor Ace play video, 사용자: "둘 다 해보자"): the pressure changes its
    *  shape from wave to wave (a crowd, shots, tough bats) and rises to a wall before the last wave and the boss */
   rhythm: ['mixed', 'swarm', 'gun', 'heavy', 'mixed', 'swarm', 'gun', 'heavy', 'wall', 'mixed'] as AimRoleId[],
@@ -224,7 +225,7 @@ export const AIM = {
   roles: {
     mixed: {
       name: '혼합',
-      count: (w: number) => Math.min(9, 5 + Math.floor(w / 2)),
+      count: (w: number) => Math.min(7, 5 + Math.floor(w / 2)),
       tier: 0,
       shooters: (w: number) => 1 + Math.floor(w / 3),
       pace: 1,
@@ -232,19 +233,19 @@ export const AIM = {
     },
     swarm: {
       name: '물량',
-      count: (w: number) => 10 + w,
+      count: (w: number) => 8 + Math.floor(w / 2),
       tier: -9,
       shooters: () => 1,
-      pace: 1,
+      pace: 0.8,
       time: 1.3,
       kinds: ['v', 'sweep', 'ring'],
     },
     gun: {
       name: '사수',
       count: () => 6,
-      tier: 0,
-      shooters: () => 6,
-      pace: 0.85,
+      tier: -1,
+      shooters: () => 3,
+      pace: 0.7,
       time: 1,
       kinds: ['v', 'sweep', 'ring'],
     },
@@ -253,15 +254,15 @@ export const AIM = {
       count: () => 4,
       tier: 1,
       shooters: () => 1,
-      pace: 0.8,
+      pace: 0.7,
       time: 1.2,
       kinds: ['v', 'sweep', 'snake'],
     },
     wall: {
       name: '벽',
-      count: () => 6,
-      lines: 5,
-      lineGap: 7,
+      count: () => 5,
+      lines: 4,
+      lineGap: 10,
       tier: -9,
       shooters: () => 0,
       pace: 1,
@@ -293,7 +294,7 @@ export const AIM = {
   dive: { at: 17, hold: 1.2, gap: 0.8, windup: 0.5, speed: 17 },
   /** 정예 waves: one large bat at the front, `health` times a bat's, coming at `pace` of the wave's speed, firing a fan
    *  of `fan` shots every `every` s */
-  champion: { waves: [5, 10], health: 14, look: 2.2, pace: 0.45, every: 2.6, fan: 3, spread: 0.9 },
+  champion: { waves: [5, 10], health: 8, look: 2.2, pace: 0.45, every: 2.6, fan: 3, spread: 0.9 },
   /** the boss: `seconds` of the reference basic attack (8 a second at 10) to beat, where it stands, how large; its
    *  attacks in turn, `gap` s apart: a fan of shots, a rain of shots one by one, bats called, a charge. The charge
    *  is broken (빈틈, damage × `exposed`) when `breakShare` of its health is dealt while it winds up */

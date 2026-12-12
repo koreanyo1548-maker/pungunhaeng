@@ -8,7 +8,7 @@ import { atReach, atWorld, centreLine, drawRoad, perspectiveOn, project, worldVe
 import { BOSS_LOOK } from '../core/view';
 import { HERO_BODY, HERO_OUTLINE, enemyFace } from '../systems/plane';
 
-/** Each pattern's warning (2026-12-04, docs/refactor-audit.md 3단계; its rules are in entities/boss-patterns/):
+/** Each pattern's warning (2026-12-04, docs/archive/refactor-audit.md 3단계; its rules are in entities/boss-patterns/):
  *  - `road` (원근): roads on the field, drawn under every enemy, the boss and the hero (the user, 2026-12-03);
  *  - `flat` (탑뷰): bands, arrows and marks over the field;
  *  - `whileAttacking`: it stays up during the attack too (a wall's lanes). */

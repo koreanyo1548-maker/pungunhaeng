@@ -1,4 +1,4 @@
-// 영웅 화면 (2026-11-30, the user's wireframe; docs/concept-ui.md): one hero at a time over the whole game area.
+// 영웅 화면 (2026-11-30, the user's wireframe; docs/archive/concept-ui.md): one hero at a time over the whole game area.
 //   - The base: the name with the level and the 성급 stars at the top, the hero's picture large in the middle, arrows
 //     on both sides to the previous and next hero, and at the bottom the 레벨, 장비 and 성급 buttons.
 //   - ✕ at the bottom right, where the thumb is and where it is on every screen (상점, 설정, the gear dialog), goes

@@ -24,8 +24,7 @@ import { aimBlast, aimOn } from './aim';
 const BLAST = ramp('#7fe6cf'),
   GRAZE = ramp(BR.yu.color);
 
-/** damage scale of one basic shot: the stage, and 녹림 의적 1단계 */
-/** one basic shot's damage: the fighting hero's attack (a whole number), times %-bonuses (녹림 의적 1단계, 아영); in
+/** one basic shot's damage: the fighting hero's attack (a whole number), times %-bonuses (the 공격력 factor: gear, 아영); in
  *  균열 with the buffs taken (systems/rift.ts) */
 export function shotPower() {
   return riftDamage(heroAttack()) * (1 + attackBonus());

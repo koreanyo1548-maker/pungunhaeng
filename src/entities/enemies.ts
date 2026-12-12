@@ -69,7 +69,7 @@ export function spawnRow(place?: RowPlace) {
       });
       continue;
     }
-    // 바위 (베일우드 숲 terrain, not on S1) and 관문 stones: as strong as the step's strong tier
+    // 바위 (rock terrain: S4, not on S1) and the 검총 (`gate`, out of play) stones: as strong as the step's strong tier
     const terrain = region().terrain,
       rockChance = region().noRocks ? 0 : terrain === 'rock' ? TUNE.rockChance : terrain === 'gate' ? 0.15 : 0;
     if (random() < rockChance) {

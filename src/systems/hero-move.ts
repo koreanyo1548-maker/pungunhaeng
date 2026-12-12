@@ -1,12 +1,12 @@
 // The hero's own step each frame (app/loop.ts): moving toward where it is steered (keys, drag), its lean, and the
-// basic attack on its clock. (Split from app/loop.ts, 2026-12-04, docs/refactor-audit.md 2단계.)
+// basic attack on its clock. (Split from app/loop.ts, 2026-12-04, docs/archive/refactor-audit.md 2단계.)
 import { run, runHero } from '../core/run';
 import { G } from '../core/context';
 import { W } from '../core/dom';
 import { clamp } from '../core/math';
 import { BASELINE } from '../data/baseline';
 import { TUNE } from '../data/tune';
-import { shoot, updateMartialMotion } from '../entities/player';
+import { shoot, updateHeroMotion } from '../entities/player';
 import { factor } from './factors';
 import { skyStage } from './stage-info';
 import { riftRate } from './rift';
@@ -30,7 +30,7 @@ export function updatePlayer(dt: number): number {
     // (균열: its attack speed buffs, systems/rift.ts)
     runHero().fire += (BASELINE.fireInterval * (1 - factor('fireRatePct'))) / riftRate();
   } else if (runHero().fire < 0) runHero().fire = 0;
-  updateMartialMotion(dt, old);
+  updateHeroMotion(dt, old);
 
   return old;
 }

@@ -2,7 +2,7 @@
   "name": "pungunhaeng",
   "private": true,
   "version": "0.1.0",
-  "description": "풍운행 - 무협 종스크롤 슈팅 프로토타입",
+  "description": "마왕들의 딸들 (가제) - 캐릭터 수집형 종스크롤 슈팅 프로토타입",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -45,7 +45,7 @@ export const ACTION_CALLOUTS = {
   gold: { name: '골드 비', color: '#ffdf87' },
   volley: { name: '유도 다발', color: '#8ed6cc' },
 };
-/** 필살기, 각성, 자석 or 점수 두 배 went off: always shown (it takes the oldest line when both are busy). */
+/** (nothing calls it now, 2026-12-12: docs/terms.md 기술 이름 띄우기) 필살기, 각성, 자석 or 점수 두 배 went off: always shown (it takes the oldest line when both are busy). */
 export function actionCallout(kind: keyof typeof ACTION_CALLOUTS) {
   const a = ACTION_CALLOUTS[kind];
   live.push({ name: a.name, sub: '', color: a.color, age: 0, slot: freeSlot(true) });

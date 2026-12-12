@@ -1,4 +1,4 @@
-// How the rules ask for a scene change (2026-12-04, docs/refactor-audit.md 5단계: D — the rules depend on this port,
+// How the rules ask for a scene change (2026-12-04, docs/archive/refactor-audit.md 5단계: D — the rules depend on this port,
 // not on the scenes). app/scene-flow.ts, which alone decides the order of a run's scenes, fills it in when it
 // loads (main.ts loads it first, with the presentation port).
 

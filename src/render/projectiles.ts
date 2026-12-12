@@ -15,7 +15,7 @@ import type { PickupKind } from '../entities/pickups';
 import { slimeShot, SLIME_SHOT_SIZE } from '../core/slime-battle-art';
 
 const shotPictures = new Map<string, string>();
-/** A picture of a hero's basic shot (the 영웅 popup): their own frame, or the shared 검기; cached */
+/** A picture of a hero's basic shot (the 영웅 popup): their own frame, or the shared basic shot; cached */
 export function shotPicture(id: string): string {
   let url = shotPictures.get(id);
   if (!url) {
@@ -31,7 +31,7 @@ export function shotPicture(id: string): string {
 export function blade(x: number, y: number, angle: number, length: number, color: string) {
   drawVfxSprite(projectileArt[6], x, y, length, length, angle);
 }
-export function drawMartialShots() {
+export function drawHeroShots() {
   // (원근 시점 테스트: each shot at its projected place, as large as the hero is drawn and turned the way it moves on
   // screen, render/perspective.ts)
   for (const s of G.shots) atShot(s, () => drawShot(s));
@@ -135,7 +135,7 @@ const HAZARD_ART: Record<HazardKind, (h: Hazard, r: number, angle: number, headi
     drawVfxSprite(combatProjectileArt[index], h.x, h.y, r * 2.8, r * 2.8, angle + Math.PI);
   },
 };
-export function drawMartialHazard(h: Hazard) {
+export function drawFieldHazard(h: Hazard) {
   if (h.dead) return;
   const r = Math.max(5, h.r);
   const angle = Math.atan2(h.vy || 1, h.vx || 0) - Math.PI / 2;

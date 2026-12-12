@@ -143,7 +143,7 @@ if (location.hash.includes('debug'))
     get stageDistance() {
       return stageDistance();
     },
-    /** attack, tier health (tiers 1 to 6) and the boss's health (docs/balance-baseline.md) */
+    /** attack, tier health (tiers 1 to 6) and the boss's health (docs/archive/balance-baseline.md) */
     get stats() {
       return { attack: shotPower(), tiers: [1, 2, 3, 4, 5, 6].map(enemyHealth), boss: bossHealth() };
     },

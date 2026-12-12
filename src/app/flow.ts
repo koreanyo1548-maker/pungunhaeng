@@ -154,7 +154,7 @@ export function end(victory = false) {
   if (victory && !raid && !rift && !aim) openNextStage(run().stage);
   profile.coins += banked;
   saveProfile();
-  // the result (docs/meta-progression-plan.md): the title, the score and the 골드 banked (their bonuses are in them)
+  // the result (docs/archive/meta-progression-plan.md): the title, the score and the 골드 banked (their bonuses are in them)
   const row = (label: string, value: string) => `<div class="result-row"><span>${label}</span><b>${value}</b></div>`;
   // (2026-12-09 연출 점검) the hero's illustration, the title landing large, the stage's stars stamped one by one, the
   // score counting up; the rows that only repeat the total are hidden (styles/spectacle.css)

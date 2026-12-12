@@ -9,11 +9,12 @@ export function createHeroHealth(): Record<HeroId, HeroHealth> {
     HeroHealth
   >;
 }
+/** (unused since the party of two went, 2026-11; docs/combat-lives.md) */
 export function heroCanFight(state: RunState, id: HeroId): boolean {
   const health = state.heroHealth[id];
   return !health.fallen && health.hp > 0;
 }
-/** Shared learned skills strengthen the party; healing never brings back a fallen hero. */
+/** (unused since the party of two went, 2026-11) Shared learned skills strengthen the party; healing never brings back a fallen hero. */
 export function changePartyMaxHealth(state: RunState, delta: number) {
   for (const health of Object.values(state.heroHealth)) {
     health.maxHp = Math.max(BASE_HEALTH, health.maxHp + delta);

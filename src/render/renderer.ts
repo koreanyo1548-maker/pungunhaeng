@@ -16,12 +16,12 @@ import { drawHeroEffect } from './hero-effects';
 import { G } from '../core/context';
 import { H, W, ctx, reduced } from '../core/dom';
 import { clamp, fxRnd } from '../core/math';
-import { drawEnemy, drawEnemyAura, drawMartialPlayer } from './actors';
+import { drawEnemy, drawEnemyAura, drawFieldHero } from './actors';
 import { drawCrystalAura, drawCrystalFlights, drawCrystalMark } from './crystal-art';
 import { drawBoxFly, drawEliteAura, drawEliteBar } from './elite-art';
 import { drawBanner, drawBossRoads, drawBossWarnings } from './boss-ui';
 import { drawBossTrails, drawExtraFX, drawFinisher, drawPaintedFX, drawSkillFX } from './fx';
-import { drawMartialHazard, drawMartialShots, drawPickup } from './projectiles';
+import { drawFieldHazard, drawHeroShots, drawPickup } from './projectiles';
 import { roundRect } from './util';
 import { background, drawFootprints } from './world';
 import {
@@ -77,7 +77,7 @@ export function draw() {
   drawPaintedFX();
   // (effects of game moments, src/fx)
   drawEffects();
-  drawMartialShots();
+  drawHeroShots();
   drawSkillFX();
   for (const h of G.hazards) {
     if (h.warn > 0 && HAZARD_KINDS[h.kind].warning === 'line') {
@@ -115,7 +115,7 @@ export function draw() {
   // (골드 and items: in the perspective view on the floor, hopping out of the kill, as large as the hero's things)
   for (const p of G.pickups) atPickup(p, () => drawPickup(p));
   drawBossWarnings();
-  atHero(drawMartialPlayer);
+  atHero(drawFieldHero);
   drawBoxFly();
   drawCrystalFlights();
   // (the clones and swords each at their own place: render/hero-effects.ts)
@@ -148,7 +148,7 @@ export function draw() {
   // (a 운석 falls from the sky in the perspective view; the rest moves on the floor)
   for (const h of farFirst(G.hazards))
     if (h.warn <= 0)
-      HAZARD_KINDS[h.kind].inAir ? atAir(h, () => drawMartialHazard(h)) : atWorld(h.x, h.y, () => drawMartialHazard(h));
+      HAZARD_KINDS[h.kind].inAir ? atAir(h, () => drawFieldHazard(h)) : atWorld(h.x, h.y, () => drawFieldHazard(h));
   // 균열: health over its enemies, 전투력 over the hero, the wave under the score (render/rift-ui.ts)
   drawRiftUI();
   for (const l of FX.labels) {

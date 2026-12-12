@@ -1,4 +1,4 @@
-// Strict types, step by step (docs/refactor-audit.md 7단계, 2026-12-04). The whole project is checked with TypeScript's
+// Strict types, step by step (docs/archive/refactor-audit.md 7단계, 2026-12-04). The whole project is checked with TypeScript's
 // strict mode (tsconfig.strict.json); the errors each file has are compared with tests/strict/baseline.json:
 //   - a file with more errors than its baseline, or a clean file with any, fails (strictness only goes up);
 //   - a file with fewer prints a note: run with --update to lower its baseline.

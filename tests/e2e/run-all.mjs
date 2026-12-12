@@ -969,7 +969,7 @@ async function scenarioE(browser, seed) {
     p.coins === 0 &&
       p.heroes.pungun === 1 &&
       sum(p.heroes) === 1 &&
-      sum(p.levels) === 12 &&
+      sum(p.levels) === Object.keys(p.levels).length &&
       sum(p.bonds) === 0 &&
       !('cards' in p),
     `a new save: one starter (루미나) at level 1, no 호감도, no cards (${JSON.stringify(p)})`,
@@ -1094,7 +1094,8 @@ async function scenarioE(browser, seed) {
   ]);
   check(
     f,
-    /\/ 2/.test(hub[0]) && hub[1] && hub[2] === '무료 새로고침' && !hub[3],
+    // (the 4 heroes in play: 루미나, 베나티아, 로잘리아, 골디나)
+    /\/ 4/.test(hub[0]) && hub[1] && hub[2] === '무료 새로고침' && !hub[3],
     `the title shows the counts, no 인연 tile, the free 새로고침 marked (${hub})`,
   );
   const heroShare = sum((await P()).heroes) - 1;
@@ -1181,12 +1182,12 @@ async function scenarioF(browser, seed) {
       name: document.getElementById('heroPickName').textContent,
       arrows: !document.getElementById('heroNext').hidden,
     }));
-  // the 캐릭터 menu opens the 영웅 화면 at once (no grid since 2026-11-30); the arrows go through the 2 heroes in play
-  // (2026-12-09: 루미나 and 베나티아), joined first
+  // the 캐릭터 menu opens the 영웅 화면 at once (no grid since 2026-11-30); the arrows go through the 4 heroes in play
+  // (2026-12-12: 루미나, 베나티아, 로잘리아, 골디나), joined first
   const walk = await g.eval(() => {
     document.getElementById('openRoster').click();
     const out = [];
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < 5; k++) {
       const hs = document.getElementById('heroScreen');
       out.push({
         name: hs.querySelector('#heroScreenName').textContent,
@@ -1205,13 +1206,15 @@ async function scenarioF(browser, seed) {
     f,
     !walk.grid &&
       walk.mode === 'title' &&
-      walk.out.length === 3 &&
+      walk.out.length === 5 &&
       /루미나/.test(walk.out[0].name) &&
       !walk.out[0].locked &&
-      walk.out[1].locked &&
+      walk.out.slice(1, 4).every(h => h.locked) &&
       /베나티아/.test(walk.out[1].name) &&
-      walk.out[2].name === walk.out[0].name,
-    `캐릭터: the 영웅 화면 at once, 2 heroes by the arrows (1 joined, 1 locked), back to the first (${JSON.stringify(walk)})`,
+      /로잘리아/.test(walk.out[2].name) &&
+      /골디나/.test(walk.out[3].name) &&
+      walk.out[4].name === walk.out[0].name,
+    `캐릭터: the 영웅 화면 at once, 4 heroes by the arrows (1 joined, 3 locked), back to the first (${JSON.stringify(walk)})`,
   );
   // the 영웅 화면 (2026-11-30): name · Lv · 성급 on top, the picture, arrows, and 레벨 · 장비 · 성급 sheets; a locked hero
   // has only 성급

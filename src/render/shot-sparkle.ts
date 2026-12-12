@@ -10,36 +10,22 @@ import { atWorld } from './perspective';
 import { FX } from './fx-state';
 import { activeHeroId } from '../systems/formation';
 
-/** one 안 of the sparkle trail; every length is logical px at the shot's depth */
-export interface SparkleLook {
+/** how the trail looks (안 B "반짝", 2026-12-12 사용자: "B로하고"; A 잔잔 and C 화려 were fewer/smaller and
+ *  more/larger). Every length is logical px at the shot's depth. */
+const LOOK = {
   /** seconds between two sparkles of one shot */
-  every: number;
+  every: 0.028,
   /** how long one lives, seconds (each one ±30%) */
-  life: number;
+  life: 0.4,
   /** a star's size (specks are half) */
-  size: number;
+  size: 17,
   /** how far to the side of the shot's line they are dropped at most (along it: each hero's TINTS.along) */
-  side: number;
+  side: 12,
   /** how fast they drift apart, px/s */
-  drift: number;
+  drift: 38,
   /** the share that are four-pointed stars; the rest are round specks */
-  stars: number;
-}
-/** 안 A·B·C (pick with #sparkle=A in the address while trying them; SPARKLE_CHOSEN is the game's) */
-export const SPARKLE_LOOKS: Record<string, SparkleLook> = {
-  // 잔잔: few, small, short
-  A: { every: 0.045, life: 0.3, size: 13, side: 8, drift: 22, stars: 0.5 },
-  // 반짝: more, a little larger, spreading wider
-  B: { every: 0.028, life: 0.4, size: 17, side: 12, drift: 38, stars: 0.6 },
-  // 화려: many, large, long, wide
-  C: { every: 0.016, life: 0.52, size: 21, side: 16, drift: 58, stars: 0.7 },
+  stars: 0.6,
 };
-export const SPARKLE_CHOSEN = 'B';
-const look = (): SparkleLook => {
-  const asked = typeof location !== 'undefined' && /[#&]sparkle=([A-Z])\b/.exec(location.hash)?.[1];
-  return SPARKLE_LOOKS[asked || ''] ?? SPARKLE_LOOKS[SPARKLE_CHOSEN];
-};
-const LOOK = look();
 const MAX = 220;
 
 /** each hero's sparkles: the bright middle and the glows around it, and where along the shot they are dropped (px

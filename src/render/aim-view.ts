@@ -17,6 +17,7 @@ import { FX } from './fx-state';
 import { roundRect } from './util';
 import { heroLift } from './actors';
 import { heroShot } from './projectiles';
+import { drawGallery } from './aim-gallery';
 
 /** clouds of the cloud sea: across, how far along their loop, which picture, how large */
 const CLOUDS = Array.from({ length: 12 }, (_, i) => ({
@@ -42,10 +43,7 @@ function drawSky(a: AimState) {
     ctx.drawImage(im, p.x - w / 2, p.y - w / 2, w, w);
     ctx.globalAlpha = 1;
   };
-  // far away on the horizon: the castle and its ruins
-  scenery(0, -9, 2.2, 60, 9, 0.85);
-  scenery(2, 10, 2.6, 55, 7, 0.8);
-  scenery(1, 3, 3.5, 70, 7, 0.7);
+  // (the castle and its ruins on the horizon gave way to the 달빛 회랑's castle at the bridge's end, 2026-12-12)
   // the cloud sea under the horizon, its clouds coming by
   const sea = ctx.createLinearGradient(0, AIM.camera.horizon - 10, 0, H);
   sea.addColorStop(0, 'rgba(150,140,220,0)');
@@ -58,6 +56,8 @@ function drawSky(a: AimState) {
   );
   for (const c of clouds)
     scenery(c.art, c.x, -1.2, c.z, c.size, 0.9 * clamp((60 - c.z) / 10, 0, 1) * clamp((c.z - 6) / 4, 0, 1));
+  // the 달빛 회랑: the bridge over the cloud sea (render/aim-gallery.ts)
+  drawGallery(a);
 }
 
 /** far away things fade in */

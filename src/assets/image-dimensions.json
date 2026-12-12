@@ -1,4 +1,84 @@
 {
+  "aim-gallery/banner.webp": {
+    "source": [
+      330,
+      618
+    ],
+    "runtime": [
+      165,
+      309
+    ]
+  },
+  "aim-gallery/castle.webp": {
+    "source": [
+      693,
+      720
+    ],
+    "runtime": [
+      346,
+      360
+    ]
+  },
+  "aim-gallery/floor.webp": {
+    "source": [
+      1254,
+      1254
+    ],
+    "runtime": [
+      627,
+      627
+    ]
+  },
+  "aim-gallery/glow.webp": {
+    "source": [
+      564,
+      535
+    ],
+    "runtime": [
+      282,
+      268
+    ]
+  },
+  "aim-gallery/mist.webp": {
+    "source": [
+      560,
+      260
+    ],
+    "runtime": [
+      280,
+      130
+    ]
+  },
+  "aim-gallery/pillar.webp": {
+    "source": [
+      200,
+      620
+    ],
+    "runtime": [
+      200,
+      620
+    ]
+  },
+  "aim-gallery/torch.webp": {
+    "source": [
+      224,
+      614
+    ],
+    "runtime": [
+      112,
+      307
+    ]
+  },
+  "aim-gallery/wall.webp": {
+    "source": [
+      2172,
+      724
+    ],
+    "runtime": [
+      1086,
+      362
+    ]
+  },
   "ambient/inn-collection.webp": {
     "source": [
       1536,

@@ -12,30 +12,35 @@ import { aimProject } from '../systems/aim';
 
 /** world units (a bat's span is about 1, the hero about 1.2 wide). The camera stands 1.2 over the hero's feet line. */
 export const GALLERY = {
-  /** half the bridge's width, to the parapet's inner face */
-  half: 2.4,
+  /** half the bridge's width, to the parapet's inner face: wide, so that the deck fills the screen's foot and the
+   *  pillars stand at its sides, outside the bats' way (2026-12-12 사용자: "기둥 좌우를 더 넓혀서 바닥 부분을 끝까지";
+   *  a formation keeps within about ±6) */
+  half: 6,
+  /** the deck's picture: how wide and long one picture is on the bridge (its stones keep their size on a wide deck:
+   *  the middle, without the gold edge bands, repeats across, the bands stay at the two edges) */
+  floorTile: 4.8,
   /** the deck's height: under the hero, who floats over it */
   deck: -1,
   /** the parapet's height, and how long its picture is along the bridge (one picture, 5 arches) */
-  rail: 0.9,
-  railTile: 2.7,
-  /** pillars: one every two parapet pictures, this wide (the height follows the picture). They stand on the deck
+  rail: 1,
+  railTile: 3,
+  /** pillars: one every three parapet pictures, this wide (the height follows the picture). They stand on the deck
    *  inside the parapet, their base's outer edge on its inner face (the base is 0.8 of the picture's width) */
-  every: 5.4,
-  pillarW: 1.1,
+  every: 9,
+  pillarW: 2,
   pillarIn: 0.4,
   /** the bridge ends here, at the castle */
   far: 80,
   /** the castle beyond the end: how wide, and how far down its picture its ground is (where the bridge meets it) */
-  castleW: 16,
+  castleW: 22,
   castleGround: 0.62,
   /** on each pillar's face (toward the hero): a torch on its shaft, and a banner above it on every other pillar;
    *  sizes and heights over the deck */
-  torchW: 0.3,
-  torchAt: 1.5,
-  bannerW: 0.62,
-  bannerTop: 3.1,
-  glowSize: 1.5,
+  torchW: 0.55,
+  torchAt: 2.6,
+  bannerW: 1.1,
+  bannerTop: 5.6,
+  glowSize: 2.6,
 };
 const CAM = AIM.camera;
 
@@ -60,7 +65,7 @@ function drawEnd() {
     ctx.drawImage(castle, W / 2 - w / 2, end.y - h * GALLERY.castleGround, w, h);
   }
   if (mist) {
-    const w = GALLERY.half * 6 * end.s,
+    const w = 30 * end.s,
       h = (w * mist.height) / mist.width;
     ctx.globalAlpha = 0.75;
     ctx.drawImage(mist, W / 2 - w / 2, end.y - h * 0.55, w, h);
@@ -68,18 +73,44 @@ function drawEnd() {
   }
 }
 
+/** the whole deck's width in one picture, one floor picture long: its two halves at the edges (with their gold
+ *  bands), its middle (between the bands) repeated between them; made once */
+let deckPic: HTMLCanvasElement | undefined;
+function deckPicture(im: Pic) {
+  if (deckPic) return deckPic;
+  const g = GALLERY,
+    perUnit = im.width / g.floorTile,
+    c = document.createElement('canvas');
+  c.width = Math.round(g.half * 2 * perUnit);
+  c.height = im.height;
+  const cc = c.getContext('2d') as CanvasRenderingContext2D,
+    edge = im.width / 2,
+    // the plain middle: 20%–80% of the picture
+    mid0 = im.width * 0.2,
+    midW = im.width * 0.6;
+  for (let x = edge; x < c.width - edge; x += midW) cc.drawImage(im, mid0, 0, midW, im.height, x, 0, midW, im.height);
+  cc.drawImage(im, 0, 0, edge, im.height, 0, 0, edge, im.height);
+  cc.drawImage(im, edge, 0, edge, im.height, c.width - edge, 0, edge, im.height);
+  deckPic = c;
+  return c;
+}
+
 /** the deck, a line of the screen at a time (each line is one depth) */
 function drawDeck(t: number) {
-  const im = art.floor;
-  if (!im) return;
-  const drop = CAM.height - GALLERY.deck,
-    top = Math.ceil(CAM.horizon + (drop * CAM.f) / GALLERY.far),
-    tile = GALLERY.half * 2;
+  if (!art.floor) return;
+  const im = deckPicture(art.floor),
+    drop = CAM.height - GALLERY.deck,
+    top = Math.ceil(CAM.horizon + (drop * CAM.f) / GALLERY.far);
   for (let y = top; y < H; y += 2) {
     const z = (drop * CAM.f) / (y + 1 - CAM.horizon),
       half = (GALLERY.half * CAM.f) / z,
-      row = mod((z + t) / tile, 1) * im.height;
-    ctx.drawImage(im, 0, Math.min(im.height - 1, row), im.width, 1, W / 2 - half, y, half * 2, 2.5);
+      row = mod((z + t) / GALLERY.floorTile, 1) * im.height;
+    // (only the part on the screen is drawn: a near line of a wide deck is many screens wide)
+    const left = W / 2 - half,
+      k = im.width / (half * 2),
+      sx0 = Math.max(0, -left * k),
+      sx1 = Math.min(im.width, (W - left) * k);
+    ctx.drawImage(im, sx0, Math.min(im.height - 1, row), sx1 - sx0, 1, left + sx0 / k, y, (sx1 - sx0) / k, 2.5);
   }
 }
 

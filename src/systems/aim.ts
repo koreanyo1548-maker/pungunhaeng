@@ -181,10 +181,12 @@ function squeeze(v: number, lim: number) {
 /** a formation's place kept on the screen at depth `z` (2026-12-11 사용자: "가끔 애들이 날아오다가 화면밖으로 나가는
  *  오류"): the screen narrows in the world as a bat comes nearer, a formation's spread does not, so the edge slots of a
  *  wide sweep or V went off its sides between about 13 and 5 deep. The whole bat stays inside, under the HUD's top
- *  (y 70) and over the hero (y 600). */
+ *  (y 70) and over the hero (y 600). Far away it is the gallery's walls that hold it (2026-12-12 사용자: "박쥐 스폰
+ *  시작이 벽 안쪽이면 자연스럽게 날아오지 않을까?"): a formation comes in between the pillar lines from its start. */
 function onScreen(at: { x: number; h: number; dz: number }, z: number) {
   const half = AIM.look / 2,
-    wide = Math.max(0.3, ((W / 2 - 8) / CAM.f) * z - half),
+    // inside the screen, and between the gallery's pillar lines (render/aim-gallery.ts)
+    wide = Math.max(0.3, Math.min(AIM.lane - half, ((W / 2 - 8) / CAM.f) * z - half)),
     top = CAM.height + ((CAM.horizon - 70) / CAM.f) * z - half,
     bottom = CAM.height - ((600 - CAM.horizon) / CAM.f) * z + half,
     mid = (top + bottom) / 2,
@@ -239,8 +241,9 @@ function spawnWave() {
         dive: kind === 'dive' ? 'hold' : undefined,
         fodder: fodder || undefined,
       });
-      const at = place(e, 0);
-      Object.assign(e, { x: at.x, h: at.h, z: AIM.spawnZ + at.dz + back });
+      const z = AIM.spawnZ + back,
+        at = onScreen(place(e, 0), z);
+      Object.assign(e, { x: at.x, h: at.h, z: z + at.dz });
       mates.push(e);
     }
   }
@@ -683,7 +686,7 @@ function updateBoss(a: AimState, b: AimBoss, dt: number): boolean {
         else if (kind === 'summon') {
           for (let i = 0; i < c.summon; i++) {
             const e = newFoe('v', i, c.summon, AIM.waves, AIM.tier(AIM.waves), { cx: b.x, ch: b.h, v: 7 });
-            const at = place(e, 0);
+            const at = onScreen(place(e, 0), b.z - 1);
             Object.assign(e, { x: at.x, h: at.h, z: b.z - 1 + at.dz });
             a.foes.push(e);
           }

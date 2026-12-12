@@ -205,6 +205,9 @@ export const AIM = {
   /** how large a bat is drawn (units; its hit radius is `r`) */
   look: 1.9,
   r: 0.7,
+  /** how far from the middle a bat's edge may go: the gallery's pillar lines (their inner face, render/aim-gallery.ts
+   *  GALLERY.half − pillarW·(pillarIn + 0.4)); the formations fly between them */
+  lane: 4.4,
   /** enemies come from `spawnZ` and hit the hero when they reach `hitZ`; nearer than `bendZ` they bend toward it */
   spawnZ: 26,
   hitZ: 2.2,

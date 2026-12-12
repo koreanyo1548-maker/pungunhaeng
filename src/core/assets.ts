@@ -5,6 +5,7 @@ import shopIcon from '../assets/images/ui/shop.webp';
 import { loadBattleItemArt } from './battle-item-art';
 import { loadEliteEnemyArt } from './elite-enemy-art';
 import { loadSkyArt } from './sky-art';
+import { loadGalleryArt } from './gallery-art';
 import { loadCrystalArt } from './crystal-art';
 import { loadSlimeBattleArt, slimeFrames } from './slime-battle-art';
 import { loadGearArt } from '../render/gear-art';
@@ -210,6 +211,7 @@ export async function load() {
       loadSlimeBattleArt(),
       loadEliteEnemyArt(),
       loadSkyArt(),
+      loadGalleryArt(),
       loadCombatArt(),
       loadPortraitProps(),
       loadSkillArt(),

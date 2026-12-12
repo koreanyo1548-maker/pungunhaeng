@@ -41,7 +41,7 @@ export function traitEffect(effect: TraitEffect): number | undefined {
 export const grazeReach = () => (traitEffect('grazeReach') ?? 1) * (1 + factor('grazePct'));
 
 /** How far 골드 are pulled in from: 0 without a magnet. The 자석 item: BASELINE.magnet.graze × the 스침 거리, raised by
- *  the 자석 범위 factor. (2026-11-30: 황연청's (now 골디나) trait is no longer a magnet.) */
+ *  the 자석 범위 factor. (2026-11-30: 골디나's trait is no longer a magnet.) */
 export const magnetReach = () =>
   run().magnet > 0 ? TUNE.grazeRadius * BASELINE.magnet.graze * (1 + factor('magnetPct')) : 0;
 /** 한소운: 각성 item duration multiplier. */

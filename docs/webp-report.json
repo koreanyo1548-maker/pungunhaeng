@@ -9,16 +9,16 @@
   },
   "fileCount": 120,
   "originalBytes": 113080012,
-  "webpBytes": 39007988,
-  "savedBytes": 74072024,
+  "webpBytes": 39007816,
+  "savedBytes": 74072196,
   "reductionPercent": 65.5,
   "build": {
     "fileCount": 95,
     "resizedCount": 67,
     "originalPngBytes": 77493199,
     "fullsizeWebpBytes": 52200156,
-    "mobileWebpBytes": 26144716,
-    "savedBytes": 26055440,
+    "mobileWebpBytes": 26144544,
+    "savedBytes": 26055612,
     "reductionPercent": 49.91,
     "decodedPixelsBefore": 67823078,
     "decodedPixelsAfter": 32963028
@@ -124,10 +124,10 @@
       "includedInBuild": true,
       "resized": true,
       "originalBytes": 189518,
-      "webpBytes": 40962,
+      "webpBytes": 40790,
       "fullsizeWebpBytes": 135090,
       "sourceSha256": "7b2ec698d63fd3cf8afd6ef4ba7242e6276ffcde754a22b440fac3308eaa4609",
-      "webpSha256": "d62c8271a4038f8e191c9516aee9c541c393dcf219e43b8bf63301d5db40bb46"
+      "webpSha256": "14f554e51f217cbe03f2000ae8a5265c4a2fc0fd30bb56c5ebb4fd3978ebd528"
     },
     {
       "source": "art/originals/aim-gallery/wall.png",

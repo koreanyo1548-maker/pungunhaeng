@@ -30,12 +30,12 @@ export const IMG: Record<string, string> = {
 // Explicit active roster assets: archived characters and cast sheets must not enter the build via eager glob.
 // Add a sheet here when making another hero playable.
 import pungunPortrait from './images/characters/pungun-portrait.webp';
-import peacockPortrait from './images/characters/peacock-portrait.webp';
-import peacockHover from './images/characters/peacock-hover.webp';
-import peacockShot from './images/characters/peacock-shot.webp';
-import rosePortrait from './images/characters/rose-portrait.webp';
-import roseHover from './images/characters/rose-hover.webp';
-import roseShot from './images/characters/rose-shot.webp';
+import venatiaPortrait from './images/characters/venatia-portrait.webp';
+import venatiaHover from './images/characters/venatia-hover.webp';
+import venatiaShot from './images/characters/venatia-shot.webp';
+import rosaliaPortrait from './images/characters/rosalia-portrait.webp';
+import rosaliaHover from './images/characters/rosalia-hover.webp';
+import rosaliaShot from './images/characters/rosalia-shot.webp';
 import yeoncheongPortrait from './images/characters/yeoncheong-portrait.webp';
 import yeoncheongHover from './images/characters/yeoncheong-hover.webp';
 import yeoncheongShot from './images/characters/yeoncheong-shot.webp';
@@ -49,12 +49,12 @@ import ayeongSkill from './images/heroines/skill-ayeong.webp';
 
 Object.assign(IMG, {
   'characters/pungun-portrait': pungunPortrait,
-  'characters/peacock-portrait': peacockPortrait,
-  'characters/peacock-hover': peacockHover,
-  'characters/peacock-shot': peacockShot,
-  'characters/rose-portrait': rosePortrait,
-  'characters/rose-hover': roseHover,
-  'characters/rose-shot': roseShot,
+  'characters/venatia-portrait': venatiaPortrait,
+  'characters/venatia-hover': venatiaHover,
+  'characters/venatia-shot': venatiaShot,
+  'characters/rosalia-portrait': rosaliaPortrait,
+  'characters/rosalia-hover': rosaliaHover,
+  'characters/rosalia-shot': rosaliaShot,
   'characters/yeoncheong-portrait': yeoncheongPortrait,
   'characters/yeoncheong-hover': yeoncheongHover,
   'characters/yeoncheong-shot': yeoncheongShot,

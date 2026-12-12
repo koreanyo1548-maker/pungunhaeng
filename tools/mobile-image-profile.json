@@ -648,53 +648,53 @@
       ],
       "reason": "모르나 전투 자세 4개, 등장 연출 높이 440px에 셀 480px 제공"
     },
-    "characters/peacock-hover.webp": {
+    "characters/venatia-hover.webp": {
       "scale": 1,
       "grid": [
         4,
         1
       ],
-      "reason": "벨라나(백공작) 후방 부유 4프레임: 루미나 hero-hover와 같은 272px 칸, 플레이어 114px 표시"
+      "reason": "베나티아 후방 부유 4프레임: 루미나 hero-hover와 같은 272px 칸, 플레이어 114px 표시"
     },
-    "characters/peacock-portrait.webp": {
+    "characters/venatia-portrait.webp": {
       "scale": 0.5,
       "grid": [
         1,
         1
       ],
-      "reason": "벨라나(백공작) 일러스트(설정화 본그림 누끼): 로비·영웅 상세·필살기 컷인·결과 공통, 다른 영웅 초상과 같은 절반 해상도"
+      "reason": "베나티아 일러스트(설정화 본그림 누끼): 로비·영웅 상세·필살기 컷인·결과 공통, 다른 영웅 초상과 같은 절반 해상도"
     },
-    "characters/peacock-shot.webp": {
+    "characters/venatia-shot.webp": {
       "scale": 1,
       "grid": [
         1,
         1
       ],
-      "reason": "벨라나(백공작) 기본 공격 깃털: 루미나 마력탄(256px 칸)과 같은 폭, 위로 날아가는 방향"
+      "reason": "베나티아 기본 공격 깃털: 루미나 마력탄(256px 칸)과 같은 폭, 위로 날아가는 방향"
     },
-    "characters/rose-hover.webp": {
+    "characters/rosalia-hover.webp": {
       "scale": 1,
       "grid": [
         4,
         1
       ],
-      "reason": "모르나(장미·나방) 후방 부유 4프레임: 루미나 hero-hover와 같은 272px 칸, 플레이어 114px 표시"
+      "reason": "로잘리아 후방 부유 4프레임: 루미나 hero-hover와 같은 272px 칸, 플레이어 114px 표시"
     },
-    "characters/rose-portrait.webp": {
+    "characters/rosalia-portrait.webp": {
       "scale": 0.5,
       "grid": [
         1,
         1
       ],
-      "reason": "모르나(장미·나방) 일러스트(설정화 본그림 누끼): 로비·영웅 상세·필살기 컷인·결과 공통, 다른 영웅 초상과 같은 절반 해상도"
+      "reason": "로잘리아 일러스트(설정화 본그림 누끼): 로비·영웅 상세·필살기 컷인·결과 공통, 다른 영웅 초상과 같은 절반 해상도"
     },
-    "characters/rose-shot.webp": {
+    "characters/rosalia-shot.webp": {
       "scale": 1,
       "grid": [
         1,
         1
       ],
-      "reason": "모르나(장미·나방) 기본 공격 하트: 루미나 마력탄(256px 칸)과 같은 폭, 위로 날아가는 방향"
+      "reason": "로잘리아 기본 공격 하트: 루미나 마력탄(256px 칸)과 같은 폭, 위로 날아가는 방향"
     }
   },
   "inactive": {

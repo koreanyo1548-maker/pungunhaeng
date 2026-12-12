@@ -150,7 +150,7 @@ async function scenarioA(browser, stage, seed) {
   }));
   check(
     f,
-    lobbyHero === '벨라나' && setOut.mode === 'play' && setOut.hero === 'hongryeon' && !setOut.choice,
+    lobbyHero === '베나티아' && setOut.mode === 'play' && setOut.hero === 'venatia' && !setOut.choice,
     `the lobby's hero sets out at once (${lobbyHero} ${JSON.stringify(setOut)})`,
   );
   let s = await g.state(S);
@@ -568,7 +568,7 @@ async function scenarioB(browser, seed) {
     JSON.stringify(clone) === '[[1,3,1,1,3],[1,3,1,1,3]]',
     `그림자 분신: a 스침 calls clones for 3 s / 5 s, again after 8 s (${JSON.stringify(clone)})`,
   );
-  // each hero's 필살기 (data/blasts.ts): 멸절 clears the screen with 1.5 s of invulnerability; 벨라나's 유도 다발 (her
+  // each hero's 필살기 (data/blasts.ts): 멸절 clears the screen with 1.5 s of invulnerability; 베나티아's 유도 다발 (her
   // colour; 타임 스톱 is no hero's since 2026-12-09); 골드 비 drops 50 골드; 유도 다발 fires homing swords 3 s (no invulnerability but 멸절)
   const blasts = await g.eval(() => {
     const G = window.__g,
@@ -576,7 +576,7 @@ async function scenarioB(browser, seed) {
       out = {};
     // (타임 스톱 is kept for a later hero, 2026-12-09: tried on 철혈, a hidden hero with none of his own)
     G.heroes.cheolhyeol.blast = 'timestop';
-    for (const hero of ['pungun', 'hongryeon', 'yeoncheong', 'ayeong', 'cheolhyeol']) {
+    for (const hero of ['pungun', 'venatia', 'yeoncheong', 'ayeong', 'cheolhyeol']) {
       st.hero = hero;
       st.skills = [];
       st.timeStop = st.volley = 0;
@@ -630,11 +630,8 @@ async function scenarioB(browser, seed) {
   );
   check(
     f,
-    blasts.hongryeon.swords &&
-      blasts.hongryeon.swordColor === '#ff8fb0' &&
-      !blasts.hongryeon.stop &&
-      !blasts.hongryeon.inv,
-    `벨라나's 유도 다발 (2026-12-09, was 타임 스톱): homing swords in her colour (${JSON.stringify(blasts.hongryeon)})`,
+    blasts.venatia.swords && blasts.venatia.swordColor === '#a9c4ff' && !blasts.venatia.stop && !blasts.venatia.inv,
+    `베나티아's 유도 다발 (2026-12-09, was 타임 스톱): homing swords in her colour (${JSON.stringify(blasts.venatia)})`,
   );
   check(
     f,
@@ -1185,7 +1182,7 @@ async function scenarioF(browser, seed) {
       arrows: !document.getElementById('heroNext').hidden,
     }));
   // the 캐릭터 menu opens the 영웅 화면 at once (no grid since 2026-11-30); the arrows go through the 2 heroes in play
-  // (2026-12-09: 루미나 and 벨라나), joined first
+  // (2026-12-09: 루미나 and 베나티아), joined first
   const walk = await g.eval(() => {
     document.getElementById('openRoster').click();
     const out = [];
@@ -1212,7 +1209,7 @@ async function scenarioF(browser, seed) {
       /루미나/.test(walk.out[0].name) &&
       !walk.out[0].locked &&
       walk.out[1].locked &&
-      /벨라나/.test(walk.out[1].name) &&
+      /베나티아/.test(walk.out[1].name) &&
       walk.out[2].name === walk.out[0].name,
     `캐릭터: the 영웅 화면 at once, 2 heroes by the arrows (1 joined, 1 locked), back to the first (${JSON.stringify(walk)})`,
   );
@@ -1284,8 +1281,8 @@ async function scenarioF(browser, seed) {
   );
   if ((await g.mode()) === 'choice') await g.act(0);
   await g.step(2);
-  // a piece of 벨라나 (hongryeon) and pieces of 루미나 (pungun) arrive mid-run (as from the 상점): this run keeps its snapshot
-  await g.eval(() => window.__g.loadProfile({ ...window.__g.profile, heroes: { pungun: 6, hongryeon: 1 } }));
+  // a piece of 베나티아 (venatia) and pieces of 루미나 (pungun) arrive mid-run (as from the 상점): this run keeps its snapshot
+  await g.eval(() => window.__g.loadProfile({ ...window.__g.profile, heroes: { pungun: 6, venatia: 1 } }));
   check(f, (await g.state(() => window.__g.state.meta.heroes.pungun)) === 0, 'the run keeps the 성급 it started with');
   await g.eval(() => {
     window.__g.player.hp = 1;
@@ -1357,13 +1354,13 @@ async function scenarioF(browser, seed) {
   );
   await g.eval(() => document.querySelector('#heroScreen [data-act="close"]').click());
 
-  // next run: 벨라나 joined, 루미나 ★3 (6 pieces) and Lv 2 in the preview and the snapshot
+  // next run: 베나티아 joined, 루미나 ★3 (6 pieces) and Lv 2 in the preview and the snapshot
   // the last run's hero (루미나) sets out again
   await g.setOut(0);
   await g.step(2);
   check(f, (await g.state(() => window.__g.state.hero)) === 'pungun', 'next run: the last run’s hero again');
   const level = await g.state(() => window.__g.state.meta.heroes);
-  check(f, level.pungun === 2 && level.hongryeon === 0, `snapshot has 성급 − 1 (${JSON.stringify(level)})`);
+  check(f, level.pungun === 2 && level.venatia === 0, `snapshot has 성급 − 1 (${JSON.stringify(level)})`);
   const lv = await g.state(() => ({ level: window.__g.state.meta.levels.pungun, attack: window.__g.stats.attack }));
   check(f, lv.level === 2 && lv.attack === 11, `the run takes Lv 2: attack 11 (${JSON.stringify(lv)})`);
   check(f, g.errors.length === 0, 'no page errors: ' + g.errors.join(' | '));
@@ -1811,7 +1808,7 @@ async function scenarioJ(browser, seed) {
   const run = await g.state(() => ({
     shot: window.__g.shots.find(s => s.basic)?.damage,
     hp: window.__g.state.heroHealth.pungun.maxHp,
-    other: window.__g.state.heroHealth.hongryeon.maxHp,
+    other: window.__g.state.heroHealth.venatia.maxHp,
   }));
   check(
     f,

@@ -97,10 +97,45 @@ const fresh = (): Profile => ({
 const whole = (n: unknown, max = Number.MAX_SAFE_INTEGER) =>
   typeof n === 'number' && Number.isFinite(n) ? Math.min(max, Math.max(0, Math.floor(n))) : 0;
 
+/** Hero ids that were renamed, old → new (2026-12-12 사용자: 벨라나's slot is 베나티아, 모르나's 로잘리아, "변수명도
+ *  바꿔줘"): a save with the old id keeps its pieces, level, experience, 돌파, gear, lobby hero and 상점 offer. */
+const RENAMED_HEROES: Record<string, HeroId> = { hongryeon: 'venatia', morna: 'rosalia' };
+const renamedHero = (id: unknown) =>
+  typeof id === 'string' && Object.hasOwn(RENAMED_HEROES, id) ? RENAMED_HEROES[id] : id;
+function renameHeroes(raw: any) {
+  const keyed = (o: any) =>
+    o && typeof o === 'object'
+      ? Object.fromEntries(
+          Object.entries(o)
+            // (the new id wins when a save somehow holds both)
+            .filter(([id]) => !(Object.hasOwn(RENAMED_HEROES, id) && RENAMED_HEROES[id] in o))
+            .map(([id, v]) => [renamedHero(id), v]),
+        )
+      : o;
+  return {
+    ...raw,
+    heroes: keyed(raw.heroes),
+    levels: keyed(raw.levels),
+    exp: keyed(raw.exp),
+    breaks: keyed(raw.breaks),
+    equipped: keyed(raw.equipped),
+    formation: Array.isArray(raw.formation) ? raw.formation.map(renamedHero) : raw.formation,
+    shop: raw.shop?.offers
+      ? {
+          ...raw.shop,
+          offers: Array.isArray(raw.shop.offers)
+            ? raw.shop.offers.map((o: any) => (o?.kind === 'hero' ? { ...o, hero: renamedHero(o.hero) } : o))
+            : raw.shop.offers,
+        }
+      : raw.shop,
+  };
+}
+
 /** Builds a valid profile from anything: missing or damaged fields fall back to their defaults. */
 export function sanitize(raw: any): Profile {
   const p = fresh();
   if (!raw || typeof raw !== 'object') return p;
+  raw = renameHeroes(raw);
   p.coins = whole(raw.coins);
   p.best = whole(raw.best);
   p.raidBest = whole(raw.raidBest);

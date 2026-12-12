@@ -1073,8 +1073,8 @@
       "webpSha256": "a56d05346468f3809be658c5878566ac7ec6aacc61b59d52cf83c34eaa9bb866"
     },
     {
-      "source": "art/originals/characters/peacock-hover.png",
-      "runtime": "src/assets/images/characters/peacock-hover.webp",
+      "source": "art/originals/characters/venatia-hover.png",
+      "runtime": "src/assets/images/characters/venatia-hover.webp",
       "width": 1088,
       "height": 272,
       "originalBytes": 297969,
@@ -1083,8 +1083,8 @@
       "webpSha256": "9282bd9c53d39bc16357dbe42f04b5443fc08d10dc09bcd6fa76ad66cf1e656f"
     },
     {
-      "source": "art/originals/characters/peacock-portrait.png",
-      "runtime": "src/assets/images/characters/peacock-portrait.webp",
+      "source": "art/originals/characters/venatia-portrait.png",
+      "runtime": "src/assets/images/characters/venatia-portrait.webp",
       "width": 905,
       "height": 1304,
       "originalBytes": 2276750,
@@ -1093,8 +1093,8 @@
       "webpSha256": "77a22035734d7a00c661d48f33f56aecb85d47be350d8466fb76289bb9464020"
     },
     {
-      "source": "art/originals/characters/peacock-shot.png",
-      "runtime": "src/assets/images/characters/peacock-shot.webp",
+      "source": "art/originals/characters/venatia-shot.png",
+      "runtime": "src/assets/images/characters/venatia-shot.webp",
       "width": 256,
       "height": 624,
       "originalBytes": 119487,
@@ -1103,8 +1103,8 @@
       "webpSha256": "87f92e75e3c31db9a5b20a0c6f053741500dda35710990b794b68f1b94ebd802"
     },
     {
-      "source": "art/originals/characters/rose-hover.png",
-      "runtime": "src/assets/images/characters/rose-hover.webp",
+      "source": "art/originals/characters/rosalia-hover.png",
+      "runtime": "src/assets/images/characters/rosalia-hover.webp",
       "width": 1088,
       "height": 272,
       "originalBytes": 283490,
@@ -1113,8 +1113,8 @@
       "webpSha256": "3aa71d6bb21997e4b5a4e023787f04dae9407a1b2138be80e5f5214cd8722ac3"
     },
     {
-      "source": "art/originals/characters/rose-portrait.png",
-      "runtime": "src/assets/images/characters/rose-portrait.webp",
+      "source": "art/originals/characters/rosalia-portrait.png",
+      "runtime": "src/assets/images/characters/rosalia-portrait.webp",
       "width": 880,
       "height": 1295,
       "originalBytes": 2209672,
@@ -1123,8 +1123,8 @@
       "webpSha256": "9c9d80c4291540c1db4b70760cc97bb99cd6da23ab357f3ebf19f3734288270c"
     },
     {
-      "source": "art/originals/characters/rose-shot.png",
-      "runtime": "src/assets/images/characters/rose-shot.webp",
+      "source": "art/originals/characters/rosalia-shot.png",
+      "runtime": "src/assets/images/characters/rosalia-shot.webp",
       "width": 256,
       "height": 414,
       "originalBytes": 58119,

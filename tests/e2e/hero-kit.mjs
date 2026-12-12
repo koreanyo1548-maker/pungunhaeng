@@ -2,7 +2,7 @@
 // usage: node tests/e2e/hero-kit.mjs
 // Checks, for all 12 heroes (the 7 hidden ones too, set directly): the playable heroes’ art loads and every hero’s trait works while they
 // fight. One hero a run since 2026-11 (docs/resonance-plan.md): no second hero, no entry skill; a fall ends the run.
-// Also the save code for heroes.
+// Also the save code for heroes, and saves with renamed hero ids.
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
@@ -16,7 +16,7 @@ const IDS = [
   'mukyoung',
   'bicheon',
   'unhak',
-  'hongryeon',
+  'venatia',
   'yeoncheong',
   'cheongwan',
   'seolyeong',
@@ -177,12 +177,12 @@ try {
     G.state.combo = 9;
     M.kill(target(80, -200));
     out.bicheon = { off, on: swords().length, power: Math.round((swords()[0]?.damage / M.D()) * 10) / 10 };
-    // 벨라나 (hongryeon), trait 흑익: some hits are critical (game random)
-    party('hongryeon');
+    // 베나티아 (venatia), trait 흑익: some hits are critical (game random)
+    party('venatia');
     const t = target();
     let crits = 0;
     for (let i = 0; i < 400; i++) if (M.critical(t, 10) === 20) crits++;
-    out.hongryeon = crits / 400;
+    out.venatia = crits / 400;
     // 목청완: basic shots pass through one enemy
     party('cheongwan');
     M.shoot();
@@ -208,14 +208,14 @@ try {
     // another hero's trait stays off, on every road
     party('mukyoung');
     G.state.stage = 4; // a 운해 stage
-    out.others = { graze: M.grazeReach(), crit: M.traitActive('hongryeon') };
+    out.others = { graze: M.grazeReach(), crit: M.traitActive('venatia') };
     return out;
   });
   assert.deepEqual(traits.pungun, { near: false }, '루미나 (pungun) has no trait');
   assert.deepEqual(traits.cheolhyeol, { hp: 2, max: 2 });
   assert.equal(traits.mukyoung, 1.4);
   assert.deepEqual(traits.bicheon, { off: 0, on: 1, power: 4 }, '비천: a sword on the 10th combo kill');
-  assert.ok(traits.hongryeon > 0.08 && traits.hongryeon < 0.24, 'about 15% crits: ' + traits.hongryeon);
+  assert.ok(traits.venatia > 0.08 && traits.venatia < 0.24, 'about 15% crits: ' + traits.venatia);
   assert.equal(traits.cheongwan, true);
   assert.deepEqual(traits.seolyeong, [1, 2, 1, 2]);
   assert.equal(traits.soun, 1.5);
@@ -228,13 +228,33 @@ try {
 
   // ---------------------------------------------------------------- 성급, defeat, errors
   const star = await page.evaluate(() => {
-    M.loadProfile({ heroes: { hongryeon: 6 } });
-    party('hongryeon');
-    const hero = M.HEROES.hongryeon.trait.value(M.G.state.meta.heroes.hongryeon);
+    M.loadProfile({ heroes: { venatia: 6 } });
+    party('venatia');
+    const hero = M.HEROES.venatia.trait.value(M.G.state.meta.heroes.venatia);
     M.loadProfile({});
     return hero;
   });
-  assert.equal(star, 0.2, '벨라나 ★3: 치명타 20%');
+  assert.equal(star, 0.2, '베나티아 ★3: 치명타 20%');
+  // a save from before the rename (2026-12-12: 벨라나 hongryeon → 베나티아 venatia, 모르나 morna → 로잘리아 rosalia) keeps
+  // both heroes' progress and the lobby hero
+  const renamed = await page.evaluate(() => {
+    M.loadProfile({
+      heroes: { pungun: 1, hongryeon: 6, morna: 2 },
+      levels: { hongryeon: 7 },
+      exp: { morna: 30 },
+      formation: ['morna'],
+    });
+    const p = M.profile,
+      out = {
+        pieces: [p.heroes.venatia, p.heroes.rosalia],
+        level: p.levels.venatia,
+        exp: p.exp.rosalia,
+        lead: p.formation,
+      };
+    M.loadProfile({});
+    return out;
+  });
+  assert.deepEqual(renamed, { pieces: [6, 2], level: 7, exp: 30, lead: ['rosalia'] }, 'old hero ids carry over');
   const defeat = await page.evaluate(() => {
     party('pungun');
     fell();

@@ -38,7 +38,7 @@ export interface Hero {
   art: HeroArt;
   /** what the hero's basic shots look like (all heroes shoot the same) */
   projectile: string;
-  /** none for 루미나 (2026-11-30: her 필살기 is enough) and 모르나 (not yet) */
+  /** none for 루미나 (2026-11-30: her 필살기 is enough) and 로잘리아 (not yet) */
   trait?: HeroTrait;
   /** floats on a 4-frame hover loop (루미나's slime, the others' wings): the frames play on their own, it shoots 루미나's
    *  마력탄 (slime-battle/shot), no sword swing (render/actors.ts, entities/player.ts) */
@@ -122,20 +122,21 @@ export const HEROES: Record<HeroId, Hero> = {
       desc: L => `판 시작 필살기 +${star5(L) ? 2 : 1}`,
     },
   },
-  // (2026-12-12 사용자: Codex's 백공작 takes 벨라나's slot, "벨라나 교체용"): the queen on the white peacock, a hover sheet
-  // that flaps its wings with the body still (`bob`, as 골디나); the illustration is the concept sheet's main figure,
-  // cut out (portrait, and the cut-in and victory fall back to it). The 필살기 and 흑익 stay; the id stays 'hongryeon'.
-  hongryeon: {
+  // 베나티아 (2026-12-12 사용자: Codex's 백공작 takes 벨라나's slot, "백공작은 베나티아"; 벨라나 was 'hongryeon', saves
+  // carry over): the queen on the white peacock, a hover sheet that flaps its wings with the body still (`bob`, as
+  // 골디나); the illustration is the concept sheet's main figure, cut out (portrait, and the cut-in and victory fall
+  // back to it). 벨라나's 필살기 and 흑익 stay.
+  venatia: {
     hover: true,
     bob: 2.5,
     art: {
-      frames: { sheet: 'characters/peacock-hover' },
-      portrait: { sheet: 'characters/peacock-portrait' },
+      frames: { sheet: 'characters/venatia-hover' },
+      portrait: { sheet: 'characters/venatia-portrait' },
       // 깃털 (Codex): as wide as 루미나's 마력탄 looks at half alpha (214 of 256 px both), so no scale
-      shot: { sheet: 'characters/peacock-shot' },
+      shot: { sheet: 'characters/venatia-shot' },
       shotScale: 1,
     },
-    name: '벨라나',
+    name: '베나티아',
     terrain: 'sky',
     tint: null,
     color: '#a9c4ff',
@@ -150,20 +151,20 @@ export const HEROES: Record<HeroId, Hero> = {
       desc: L => `치명타 ${pct(0.15 + 0.025 * L)} (피해 2배)`,
     },
   },
-  // (2026-12-11 사용자: "모르나를 세번째 영웅으로 연결 ... 필살기는 타임스톱이고 발사체는 루미나꺼 재사용하자"; 2026-12-12
-  // 사용자: Codex's 장미와 나방 takes her slot): the rose lady with the moth spirit, a hover sheet with the body still
-  // (`bob`), the concept sheet's main figure cut out as her illustration, a heart for her shot. No trait yet.
-  morna: {
+  // 로잘리아 (2026-12-12 사용자: Codex's 장미와 나방 takes 모르나's slot, "장미는 로잘리아"; 모르나 was 'morna', saves carry
+  // over): the rose lady with the moth spirit, a hover sheet with the body still (`bob`), the concept sheet's main
+  // figure cut out as her illustration, a heart for her shot. 모르나's 필살기 (타임 스톱) stays; no trait yet.
+  rosalia: {
     hover: true,
     bob: 2.5,
     art: {
-      frames: { sheet: 'characters/rose-hover' },
-      portrait: { sheet: 'characters/rose-portrait' },
+      frames: { sheet: 'characters/rosalia-hover' },
+      portrait: { sheet: 'characters/rosalia-portrait' },
       // 하트 (Codex): 197 of 256 px wide at half alpha, scaled to look as wide as 루미나's 마력탄 (214)
-      shot: { sheet: 'characters/rose-shot' },
+      shot: { sheet: 'characters/rosalia-shot' },
       shotScale: 1.09,
     },
-    name: '모르나',
+    name: '로잘리아',
     terrain: 'sky',
     tint: null,
     color: '#ff6f9e',

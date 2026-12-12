@@ -109,36 +109,6 @@
       533
     ]
   },
-  "characters/peacock-hover.webp": {
-    "source": [
-      1088,
-      272
-    ],
-    "runtime": [
-      1088,
-      272
-    ]
-  },
-  "characters/peacock-portrait.webp": {
-    "source": [
-      905,
-      1304
-    ],
-    "runtime": [
-      452,
-      652
-    ]
-  },
-  "characters/peacock-shot.webp": {
-    "source": [
-      256,
-      624
-    ],
-    "runtime": [
-      256,
-      624
-    ]
-  },
   "characters/pungun-portrait.webp": {
     "source": [
       1028,
@@ -149,7 +119,7 @@
       690
     ]
   },
-  "characters/rose-hover.webp": {
+  "characters/rosalia-hover.webp": {
     "source": [
       1088,
       272
@@ -159,7 +129,7 @@
       272
     ]
   },
-  "characters/rose-portrait.webp": {
+  "characters/rosalia-portrait.webp": {
     "source": [
       880,
       1295
@@ -169,7 +139,7 @@
       648
     ]
   },
-  "characters/rose-shot.webp": {
+  "characters/rosalia-shot.webp": {
     "source": [
       256,
       414
@@ -177,6 +147,36 @@
     "runtime": [
       256,
       414
+    ]
+  },
+  "characters/venatia-hover.webp": {
+    "source": [
+      1088,
+      272
+    ],
+    "runtime": [
+      1088,
+      272
+    ]
+  },
+  "characters/venatia-portrait.webp": {
+    "source": [
+      905,
+      1304
+    ],
+    "runtime": [
+      452,
+      652
+    ]
+  },
+  "characters/venatia-shot.webp": {
+    "source": [
+      256,
+      624
+    ],
+    "runtime": [
+      256,
+      624
     ]
   },
   "characters/yeoncheong-hover.webp": {

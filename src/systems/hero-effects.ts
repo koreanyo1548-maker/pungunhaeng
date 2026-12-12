@@ -104,7 +104,7 @@ export function onComboKill() {
   present.ring(runHero().x, runHero().y - 20, HEROES[activeHeroId()].color, 6, 46, 0.25);
 }
 
-// Critical hits: 벨라나's trait (흑익) and gear roll a chance. 필살기 never crits. (홍련화, the 권능 that made every hit critical, was
+// Critical hits: 베나티아's trait (흑익) and gear roll a chance. 필살기 never crits. (홍련화, the 권능 that made every hit critical, was
 // removed 2026-12-01.)
 /** Damage after a possible critical hit, with its feedback. */
 export function critical(e: Foe, damage: number): number {

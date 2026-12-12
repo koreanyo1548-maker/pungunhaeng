@@ -46,7 +46,7 @@ export function blast() {
     hero: activeHeroId(),
     name: BLASTS[kind].name,
     heroName: HEROES[activeHeroId()].name,
-    // (유도 다발 takes the hero's colour, 2026-12-09: 벨라나's)
+    // (유도 다발 takes the hero's colour, 2026-12-09: 벨라나's, now 베나티아's)
     color: kind === 'volley' ? HEROES[activeHeroId()].color : BLAST_COLORS[kind],
   });
   // 조준전: the same 필살기 on its own field (systems/aim.ts)

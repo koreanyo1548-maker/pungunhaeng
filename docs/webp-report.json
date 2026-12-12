@@ -190,51 +190,6 @@
       "webpSha256": "f0b2c99f457120f62f2616c812031323420fd03c032c45ea1debdfb86f3cb3a0"
     },
     {
-      "source": "art/originals/characters/peacock-hover.png",
-      "runtime": "src/assets/images/characters/peacock-hover.webp",
-      "sourceWidth": 1088,
-      "sourceHeight": 272,
-      "width": 1088,
-      "height": 272,
-      "includedInBuild": true,
-      "resized": false,
-      "originalBytes": 297969,
-      "webpBytes": 218962,
-      "fullsizeWebpBytes": 218962,
-      "sourceSha256": "4077371cb2dff20a3d189371c33c493af1cd749a7294b2648cb1d58f24647595",
-      "webpSha256": "9282bd9c53d39bc16357dbe42f04b5443fc08d10dc09bcd6fa76ad66cf1e656f"
-    },
-    {
-      "source": "art/originals/characters/peacock-portrait.png",
-      "runtime": "src/assets/images/characters/peacock-portrait.webp",
-      "sourceWidth": 905,
-      "sourceHeight": 1304,
-      "width": 452,
-      "height": 652,
-      "includedInBuild": true,
-      "resized": true,
-      "originalBytes": 2276750,
-      "webpBytes": 453532,
-      "fullsizeWebpBytes": 1626370,
-      "sourceSha256": "8a18b41142e215d905228311ca339c005a1c5cd1694808536057846d90df2f96",
-      "webpSha256": "c7ae7caa094aecadee7c5c1ca71bddb5883fceb63a517da4fc461a3452285259"
-    },
-    {
-      "source": "art/originals/characters/peacock-shot.png",
-      "runtime": "src/assets/images/characters/peacock-shot.webp",
-      "sourceWidth": 256,
-      "sourceHeight": 624,
-      "width": 256,
-      "height": 624,
-      "includedInBuild": true,
-      "resized": false,
-      "originalBytes": 119487,
-      "webpBytes": 79002,
-      "fullsizeWebpBytes": 79002,
-      "sourceSha256": "a69762bfd7689a10ae6a4990c63e12a5c24f7fc9d35e49611f0c9e9e8e02d16d",
-      "webpSha256": "87f92e75e3c31db9a5b20a0c6f053741500dda35710990b794b68f1b94ebd802"
-    },
-    {
       "source": "art/originals/characters/pungun-portrait.png",
       "runtime": "src/assets/images/characters/pungun-portrait.webp",
       "sourceWidth": 1028,
@@ -250,8 +205,8 @@
       "webpSha256": "c291f82b4dc9972066bf7b049db82230d239c7ef365eb1f5f478fb9eea5e04d7"
     },
     {
-      "source": "art/originals/characters/rose-hover.png",
-      "runtime": "src/assets/images/characters/rose-hover.webp",
+      "source": "art/originals/characters/rosalia-hover.png",
+      "runtime": "src/assets/images/characters/rosalia-hover.webp",
       "sourceWidth": 1088,
       "sourceHeight": 272,
       "width": 1088,
@@ -265,8 +220,8 @@
       "webpSha256": "3aa71d6bb21997e4b5a4e023787f04dae9407a1b2138be80e5f5214cd8722ac3"
     },
     {
-      "source": "art/originals/characters/rose-portrait.png",
-      "runtime": "src/assets/images/characters/rose-portrait.webp",
+      "source": "art/originals/characters/rosalia-portrait.png",
+      "runtime": "src/assets/images/characters/rosalia-portrait.webp",
       "sourceWidth": 880,
       "sourceHeight": 1295,
       "width": 440,
@@ -280,8 +235,8 @@
       "webpSha256": "220908f2b1835ea6af69e53aa858a11e52f52b3decd17f5aa5340a684e08731d"
     },
     {
-      "source": "art/originals/characters/rose-shot.png",
-      "runtime": "src/assets/images/characters/rose-shot.webp",
+      "source": "art/originals/characters/rosalia-shot.png",
+      "runtime": "src/assets/images/characters/rosalia-shot.webp",
       "sourceWidth": 256,
       "sourceHeight": 414,
       "width": 256,
@@ -293,6 +248,51 @@
       "fullsizeWebpBytes": 39558,
       "sourceSha256": "037ebf357e008ec8c7c33f36cf727e166bee51d75545068042bd132a13603d91",
       "webpSha256": "bf16eff3e06d451352db7545af0701cc94e9786836783d5b6430e7699df9c96a"
+    },
+    {
+      "source": "art/originals/characters/venatia-hover.png",
+      "runtime": "src/assets/images/characters/venatia-hover.webp",
+      "sourceWidth": 1088,
+      "sourceHeight": 272,
+      "width": 1088,
+      "height": 272,
+      "includedInBuild": true,
+      "resized": false,
+      "originalBytes": 297969,
+      "webpBytes": 218962,
+      "fullsizeWebpBytes": 218962,
+      "sourceSha256": "4077371cb2dff20a3d189371c33c493af1cd749a7294b2648cb1d58f24647595",
+      "webpSha256": "9282bd9c53d39bc16357dbe42f04b5443fc08d10dc09bcd6fa76ad66cf1e656f"
+    },
+    {
+      "source": "art/originals/characters/venatia-portrait.png",
+      "runtime": "src/assets/images/characters/venatia-portrait.webp",
+      "sourceWidth": 905,
+      "sourceHeight": 1304,
+      "width": 452,
+      "height": 652,
+      "includedInBuild": true,
+      "resized": true,
+      "originalBytes": 2276750,
+      "webpBytes": 453532,
+      "fullsizeWebpBytes": 1626370,
+      "sourceSha256": "8a18b41142e215d905228311ca339c005a1c5cd1694808536057846d90df2f96",
+      "webpSha256": "c7ae7caa094aecadee7c5c1ca71bddb5883fceb63a517da4fc461a3452285259"
+    },
+    {
+      "source": "art/originals/characters/venatia-shot.png",
+      "runtime": "src/assets/images/characters/venatia-shot.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 624,
+      "width": 256,
+      "height": 624,
+      "includedInBuild": true,
+      "resized": false,
+      "originalBytes": 119487,
+      "webpBytes": 79002,
+      "fullsizeWebpBytes": 79002,
+      "sourceSha256": "a69762bfd7689a10ae6a4990c63e12a5c24f7fc9d35e49611f0c9e9e8e02d16d",
+      "webpSha256": "87f92e75e3c31db9a5b20a0c6f053741500dda35710990b794b68f1b94ebd802"
     },
     {
       "source": "art/originals/characters/yeoncheong-hover.png",

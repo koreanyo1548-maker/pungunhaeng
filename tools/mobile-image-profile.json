@@ -695,6 +695,70 @@
         1
       ],
       "reason": "로잘리아 기본 공격 하트: 루미나 마력탄(256px 칸)과 같은 폭, 위로 날아가는 방향"
+    },
+    "aim-gallery/floor.webp": {
+      "scale": 0.5,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "조준전 달빛 회랑 바닥: 다리 폭 전체에 한 장, 화면 아래 절반에 원근으로 펼침"
+    },
+    "aim-gallery/wall.webp": {
+      "scale": 0.5,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "조준전 달빛 회랑 난간 안쪽 면: 기둥 사이를 잇는 반복 띠, 원근으로 세로줄 그리기"
+    },
+    "aim-gallery/pillar.webp": {
+      "scale": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "조준전 달빛 회랑 기둥: 다리 바닥에 서는 기둥, 가까운 것은 화면 가장자리에서 약 300px"
+    },
+    "aim-gallery/torch.webp": {
+      "scale": 0.5,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "조준전 달빛 회랑 횃불: 기둥 안쪽 면에 다는 작은 장식"
+    },
+    "aim-gallery/banner.webp": {
+      "scale": 0.5,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "조준전 달빛 회랑 깃발: 기둥 안쪽 면에 다는 작은 장식(색은 코드에서 남색으로)"
+    },
+    "aim-gallery/castle.webp": {
+      "scale": 0.5,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "조준전 달빛 회랑 끝의 성: 지평선 가운데에 작게"
+    },
+    "aim-gallery/glow.webp": {
+      "scale": 0.5,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "조준전 달빛 회랑 횃불 빛: 가산 합성"
+    },
+    "aim-gallery/mist.webp": {
+      "scale": 0.5,
+      "grid": [
+        1,
+        1
+      ],
+      "reason": "조준전 달빛 회랑 끝 안개: 다리와 성의 이음"
     }
   },
   "inactive": {

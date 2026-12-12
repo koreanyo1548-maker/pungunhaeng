@@ -89,7 +89,7 @@
 |  | 속사결 | 질풍의 서 | Tome of Gales |
 |  | 금강결 | 태양의 서 | Tome of the Sun |
 |  | 무아심법 | 소용돌이의 서 | Tome of the Maelstrom |
-| 영웅 공격 | 검기(루미나) · 비도(벨라나) | 마력탄(루미나·모르나) · 깃털 칼날 | Mana Bolt · Feather Blade |
+| 영웅 공격 | 검기(루미나) · 비도(벨라나) | 마력탄(루미나) · 깃털 마력탄(벨라나) · 하트 마력탄(모르나) | Mana Bolt · Feather Blade |
 | 기타 | 정도 점수 보너스 | 추가 점수 보너스 | Bonus Score |
 |  | 이동: 질주 · 경공 · 어검 | 질주 · 도약 · 비행 | Dash · Leap · Flight |
 |  | 강호에 나서기 · 다시 강호로 · 강호행 승리 | 출전 · 메인으로 · 승리 | Deploy · Main Menu · Victory |

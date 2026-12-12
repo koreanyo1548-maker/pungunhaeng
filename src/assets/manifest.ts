@@ -29,12 +29,13 @@ export const IMG: Record<string, string> = {
 
 // Explicit active roster assets: archived characters and cast sheets must not enter the build via eager glob.
 // Add a sheet here when making another hero playable.
-import bellanaPortrait from './images/characters/bellana-portrait.webp';
 import pungunPortrait from './images/characters/pungun-portrait.webp';
-import mornaPortrait from './images/characters/morna-portrait.webp';
-import mornaHover from './images/characters/morna-hover.webp';
-import mornaCutin from './images/characters/morna-cutin.webp';
-import mornaVictory from './images/characters/morna-victory.webp';
+import peacockPortrait from './images/characters/peacock-portrait.webp';
+import peacockHover from './images/characters/peacock-hover.webp';
+import peacockShot from './images/characters/peacock-shot.webp';
+import rosePortrait from './images/characters/rose-portrait.webp';
+import roseHover from './images/characters/rose-hover.webp';
+import roseShot from './images/characters/rose-shot.webp';
 import yeoncheongPortrait from './images/characters/yeoncheong-portrait.webp';
 import yeoncheongHover from './images/characters/yeoncheong-hover.webp';
 import yeoncheongShot from './images/characters/yeoncheong-shot.webp';
@@ -48,11 +49,12 @@ import ayeongSkill from './images/heroines/skill-ayeong.webp';
 
 Object.assign(IMG, {
   'characters/pungun-portrait': pungunPortrait,
-  'characters/bellana-portrait': bellanaPortrait,
-  'characters/morna-portrait': mornaPortrait,
-  'characters/morna-hover': mornaHover,
-  'characters/morna-cutin': mornaCutin,
-  'characters/morna-victory': mornaVictory,
+  'characters/peacock-portrait': peacockPortrait,
+  'characters/peacock-hover': peacockHover,
+  'characters/peacock-shot': peacockShot,
+  'characters/rose-portrait': rosePortrait,
+  'characters/rose-hover': roseHover,
+  'characters/rose-shot': roseShot,
   'characters/yeoncheong-portrait': yeoncheongPortrait,
   'characters/yeoncheong-hover': yeoncheongHover,
   'characters/yeoncheong-shot': yeoncheongShot,

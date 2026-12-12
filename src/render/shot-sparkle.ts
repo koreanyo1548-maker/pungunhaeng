@@ -32,7 +32,9 @@ const MAX = 220;
  *  behind its middle, from–to: 루미나's 마력탄 is short, 골디나's 동전 has a long flame tail) */
 const TINTS: Record<string, { core: string; glow: string[]; along: [number, number] }> = {
   pungun: { core: '#ffffff', glow: ['#7fe9ff', '#b8f4ff'], along: [8, 38] },
-  morna: { core: '#ffffff', glow: ['#7fe9ff', '#b8f4ff'], along: [8, 38] },
+  // (2026-12-12: 벨라나's 깃털 and 모르나's 하트 trail a glow behind them, so the sparkles start behind the head)
+  hongryeon: { core: '#ffffff', glow: ['#a9d8ff', '#e9f0ff', '#8fa8ff'], along: [20, 80] },
+  morna: { core: '#fff2f7', glow: ['#ff6f9e', '#ffb3cf', '#d68bff'], along: [15, 60] },
   yeoncheong: { core: '#fff7d6', glow: ['#ffb43a', '#ffd36a', '#d66bff'], along: [30, 95] },
 };
 

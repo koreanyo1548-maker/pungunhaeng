@@ -140,7 +140,8 @@ export const AIM = {
    *  (px) and its picture's top on the screen; `body` is where enemy shots aim (its chest) */
   hero: { z: 1.5, size: 330, top: 492, body: { x: 0, h: 0.3 } },
   /** where each hero's shots start (its staff, its bell…), across and up, in the hero's plane */
-  muzzle: { pungun: { x: 0.304, h: 0.468 }, morna: { x: 0.26, h: 0.5 }, hongryeon: { x: 0.2, h: 0.62 } } as Record<
+  // (2026-12-12: 벨라나's hand mirror, 모르나's back between her hair bow and the moth wings)
+  muzzle: { pungun: { x: 0.304, h: 0.468 }, morna: { x: 0, h: 0.4 }, hongryeon: { x: 0.234, h: 0.432 } } as Record<
     string,
     { x: number; h: number }
   >,

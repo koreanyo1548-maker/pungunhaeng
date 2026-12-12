@@ -40,7 +40,7 @@ export interface Hero {
   projectile: string;
   /** none for 루미나 (2026-11-30: her 필살기 is enough) and 모르나 (not yet) */
   trait?: HeroTrait;
-  /** floats on a 4-frame hover loop (루미나's slime, 모르나's bell): the frames play on their own, it shoots 루미나's
+  /** floats on a 4-frame hover loop (루미나's slime, the others' wings): the frames play on their own, it shoots 루미나's
    *  마력탄 (slime-battle/shot), no sword swing (render/actors.ts, entities/player.ts) */
   hover?: true;
   /** px (at the 114 px drawing) the body rises and sinks with the 4-frame hover loop, for a sheet painted with the
@@ -122,19 +122,24 @@ export const HEROES: Record<HeroId, Hero> = {
       desc: L => `판 시작 필살기 +${star5(L) ? 2 : 1}`,
     },
   },
+  // (2026-12-12 사용자: Codex's 백공작 takes 벨라나's slot, "벨라나 교체용"): the queen on the white peacock, a hover sheet
+  // that flaps its wings with the body still (`bob`, as 골디나); the illustration is the concept sheet's main figure,
+  // cut out (portrait, and the cut-in and victory fall back to it). The 필살기 and 흑익 stay; the id stays 'hongryeon'.
   hongryeon: {
+    hover: true,
+    bob: 2.5,
     art: {
-      frames: { sheet: 'hero-fly', row: 2 },
-      frameScale: 1.32,
-      portrait: { sheet: 'characters/bellana-portrait' },
-      swapPose: 5,
+      frames: { sheet: 'characters/peacock-hover' },
+      portrait: { sheet: 'characters/peacock-portrait' },
+      // 깃털 (Codex): as wide as 루미나's 마력탄 looks at half alpha (214 of 256 px both), so no scale
+      shot: { sheet: 'characters/peacock-shot' },
+      shotScale: 1,
     },
-    // (2026-12-09 사용자: 홍련's slot is 벨라나, Codex's art; the id stays 'hongryeon' so saves keep her)
     name: '벨라나',
     terrain: 'sky',
-    tint: 'rgba(210,50,105,.4)',
-    color: '#ff8fb0',
-    projectile: '깃털 칼날',
+    tint: null,
+    color: '#a9c4ff',
+    projectile: '깃털 마력탄',
     // (2026-12-09 사용자: 타임 스톱 → 유도 다발, its swords in her colour; 흑익's crits land on them)
     blast: 'volley',
     trait: {
@@ -145,21 +150,24 @@ export const HEROES: Record<HeroId, Hero> = {
       desc: L => `치명타 ${pct(0.15 + 0.025 * L)} (피해 2배)`,
     },
   },
-  // (2026-12-11 사용자: "모르나를 세번째 영웅으로 연결 ... 필살기는 타임스톱이고 발사체는 루미나꺼 재사용하자"). The S1·S4
-  // boss's own figure as a hero (Codex's art, art/sources/morna/hero); no trait yet.
+  // (2026-12-11 사용자: "모르나를 세번째 영웅으로 연결 ... 필살기는 타임스톱이고 발사체는 루미나꺼 재사용하자"; 2026-12-12
+  // 사용자: Codex's 장미와 나방 takes her slot): the rose lady with the moth spirit, a hover sheet with the body still
+  // (`bob`), the concept sheet's main figure cut out as her illustration, a heart for her shot. No trait yet.
   morna: {
     hover: true,
+    bob: 2.5,
     art: {
-      frames: { sheet: 'characters/morna-hover' },
-      portrait: { sheet: 'characters/morna-portrait' },
-      cutin: { sheet: 'characters/morna-cutin' },
-      victory: { sheet: 'characters/morna-victory' },
+      frames: { sheet: 'characters/rose-hover' },
+      portrait: { sheet: 'characters/rose-portrait' },
+      // 하트 (Codex): 197 of 256 px wide at half alpha, scaled to look as wide as 루미나's 마력탄 (214)
+      shot: { sheet: 'characters/rose-shot' },
+      shotScale: 1.09,
     },
     name: '모르나',
     terrain: 'sky',
     tint: null,
-    color: '#b48cff',
-    projectile: '마력탄',
+    color: '#ff6f9e',
+    projectile: '하트 마력탄',
     blast: 'timestop',
   },
   // 골디나 (ID yeoncheong; 2026-12-12 사용자: "골디나로 하자"): the top-hat witch on the golden dragon, back to play. Her

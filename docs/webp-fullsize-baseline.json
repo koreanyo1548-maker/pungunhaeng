@@ -6,11 +6,11 @@
     "method": 6,
     "exact": true
   },
-  "fileCount": 106,
-  "originalBytes": 102028254,
-  "webpBytes": 67753312,
-  "savedBytes": 34274942,
-  "reductionPercent": 33.6,
+  "fileCount": 112,
+  "originalBytes": 107273741,
+  "webpBytes": 71550416,
+  "savedBytes": 35723325,
+  "reductionPercent": 33.3,
   "files": [
     {
       "source": "art/originals/ambient/inn-collection.png",
@@ -1071,6 +1071,66 @@
       "webpBytes": 83414,
       "sourceSha256": "94605c898a4b850b6009abdf1208f106da6604438d3dccfb06bb90ad297c1a66",
       "webpSha256": "a56d05346468f3809be658c5878566ac7ec6aacc61b59d52cf83c34eaa9bb866"
+    },
+    {
+      "source": "art/originals/characters/peacock-hover.png",
+      "runtime": "src/assets/images/characters/peacock-hover.webp",
+      "width": 1088,
+      "height": 272,
+      "originalBytes": 297969,
+      "webpBytes": 218962,
+      "sourceSha256": "4077371cb2dff20a3d189371c33c493af1cd749a7294b2648cb1d58f24647595",
+      "webpSha256": "9282bd9c53d39bc16357dbe42f04b5443fc08d10dc09bcd6fa76ad66cf1e656f"
+    },
+    {
+      "source": "art/originals/characters/peacock-portrait.png",
+      "runtime": "src/assets/images/characters/peacock-portrait.webp",
+      "width": 905,
+      "height": 1304,
+      "originalBytes": 2276750,
+      "webpBytes": 1626370,
+      "sourceSha256": "8a18b41142e215d905228311ca339c005a1c5cd1694808536057846d90df2f96",
+      "webpSha256": "77a22035734d7a00c661d48f33f56aecb85d47be350d8466fb76289bb9464020"
+    },
+    {
+      "source": "art/originals/characters/peacock-shot.png",
+      "runtime": "src/assets/images/characters/peacock-shot.webp",
+      "width": 256,
+      "height": 624,
+      "originalBytes": 119487,
+      "webpBytes": 79002,
+      "sourceSha256": "a69762bfd7689a10ae6a4990c63e12a5c24f7fc9d35e49611f0c9e9e8e02d16d",
+      "webpSha256": "87f92e75e3c31db9a5b20a0c6f053741500dda35710990b794b68f1b94ebd802"
+    },
+    {
+      "source": "art/originals/characters/rose-hover.png",
+      "runtime": "src/assets/images/characters/rose-hover.webp",
+      "width": 1088,
+      "height": 272,
+      "originalBytes": 283490,
+      "webpBytes": 216028,
+      "sourceSha256": "3d5f793df8cdb841143dfa027ff723671a56dc6ff1df47f62f8c26c01087ab4f",
+      "webpSha256": "3aa71d6bb21997e4b5a4e023787f04dae9407a1b2138be80e5f5214cd8722ac3"
+    },
+    {
+      "source": "art/originals/characters/rose-portrait.png",
+      "runtime": "src/assets/images/characters/rose-portrait.webp",
+      "width": 880,
+      "height": 1295,
+      "originalBytes": 2209672,
+      "webpBytes": 1617184,
+      "sourceSha256": "f84599d32299c146a36170ea74befae011ec89373b27176f2980801deb5e7856",
+      "webpSha256": "9c9d80c4291540c1db4b70760cc97bb99cd6da23ab357f3ebf19f3734288270c"
+    },
+    {
+      "source": "art/originals/characters/rose-shot.png",
+      "runtime": "src/assets/images/characters/rose-shot.webp",
+      "width": 256,
+      "height": 414,
+      "originalBytes": 58119,
+      "webpBytes": 39558,
+      "sourceSha256": "037ebf357e008ec8c7c33f36cf727e166bee51d75545068042bd132a13603d91",
+      "webpSha256": "bf16eff3e06d451352db7545af0701cc94e9786836783d5b6430e7699df9c96a"
     }
   ]
 }

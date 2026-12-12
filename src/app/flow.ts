@@ -162,7 +162,7 @@ export function end(victory = false) {
   // (균열 gives no experience or 골드: its level and 골드 rows are hidden)
   $('resultLevel').classList.toggle('hidden', rift);
   $('result').querySelector('.result-gold')?.classList.toggle('hidden', rift);
-  // (a win shows the hero's own win picture when it has one: 모르나)
+  // (a win shows the hero's own win picture when it has one; none does now, so its illustration)
   ($('resultHero') as HTMLImageElement).src =
     (victory ? heroVictories[run().hero] : undefined) ?? heroPictures[run().hero] ?? '';
   $('resultTitle').textContent = victory

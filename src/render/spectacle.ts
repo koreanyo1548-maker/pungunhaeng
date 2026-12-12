@@ -50,7 +50,7 @@ const portraits = new Map<string, HTMLImageElement>();
 
 function portrait(hero: string) {
   let im = portraits.get(hero);
-  // (its own cut-in picture when it has one: 모르나)
+  // (its own cut-in picture when it has one; none does now, so its illustration)
   const src = heroCutins[hero] ?? heroPictures[hero];
   if (!im && src) {
     im = new Image();

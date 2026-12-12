@@ -7,7 +7,7 @@ import type { BlastKind } from './blasts';
 // systems/hero-effects.ts applies them. See docs/archive/ability-redesign-plan.md (3장).
 // (2026-11: the entry skills — a timed effect when the second hero of the party entered — went with the party;
 // 비천's 춤추는 칼날, 홍련's 홍련화, 묵영's 그림자 분신 and 목청완's 빛의 창 became 권능, data/skills.ts. The two support
-// heroes' "party" traits now work for the hero alone. 2026-11-30: 필살기 by hero; 루미나 (then 풍운객) has no trait, 황연청's
+// heroes' "party" traits now work for the hero alone. 2026-11-30: 필살기 by hero; 루미나 (then 풍운객) has no trait, 골디나's (then 황연청)
 // trait is 골드 ×2 instead of a magnet.)
 
 /** what a trait does, so the rules ask by effect, not by hero (2026-12-04, docs/archive/refactor-audit.md 6단계):
@@ -44,7 +44,7 @@ export interface Hero {
    *  마력탄 (slime-battle/shot), no sword swing (render/actors.ts, entities/player.ts) */
   hover?: true;
   /** px (at the 114 px drawing) the body rises and sinks with the 4-frame hover loop, for a sheet painted with the
-   *  body still (황연청, 2026-12-12 사용자: "몸 흔들림은 코드로 넣어줘"): highest on frame 0, lowest on frame 2.
+   *  body still (골디나, 2026-12-12 사용자: "몸 흔들림은 코드로 넣어줘"): highest on frame 0, lowest on frame 2.
    *  Drawing only (render/actors.ts heroLift); the hero's place and hits do not move. */
   bob?: number;
   /** the hero's 필살기 (data/blasts.ts); 멸절 when not given */
@@ -162,14 +162,14 @@ export const HEROES: Record<HeroId, Hero> = {
     projectile: '마력탄',
     blast: 'timestop',
   },
-  // (2026-12-12 사용자: "황연청 자리로 되살리고 싶어"): the top-hat witch on the golden dragon, back to play. Her
+  // 골디나 (ID yeoncheong, once 황연청; 2026-12-12 사용자: "황연청 자리로 되살리고 싶어", "골디나로 하자"): the top-hat witch on the golden dragon, back to play. Her
   // back-view sheet flaps its wings with the body still, so the body rises and sinks in code (`bob`); the
   // illustration is the concept sheet's main figure (portrait, and the cut-in and victory fall back to it).
   yeoncheong: {
     hover: true,
     bob: 2.5,
     art: { frames: { sheet: 'characters/yeoncheong-hover' }, portrait: { sheet: 'characters/yeoncheong-portrait' } },
-    name: '황연청',
+    name: '골디나',
     terrain: 'sky',
     tint: null,
     color: '#ffd36a',

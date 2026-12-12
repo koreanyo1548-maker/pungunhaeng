@@ -41,7 +41,7 @@ export function traitEffect(effect: TraitEffect): number | undefined {
 export const grazeReach = () => (traitEffect('grazeReach') ?? 1) * (1 + factor('grazePct'));
 
 /** How far 골드 are pulled in from: 0 without a magnet. The 자석 item: BASELINE.magnet.graze × the 스침 거리, raised by
- *  the 자석 범위 factor. (2026-11-30: 황연청's trait is no longer a magnet.) */
+ *  the 자석 범위 factor. (2026-11-30: 황연청's (now 골디나) trait is no longer a magnet.) */
 export const magnetReach = () =>
   run().magnet > 0 ? TUNE.grazeRadius * BASELINE.magnet.graze * (1 + factor('magnetPct')) : 0;
 /** 한소운: 각성 item duration multiplier. */
@@ -79,7 +79,7 @@ export function applyStartTraits() {
 
 /** 골드 a kill drops: one */
 export const KILL_COINS = 1;
-/** How many coins a kill drops: one, plus the bonus share (매설영's and 황연청's traits, the 골드 획득 factor)
+/** How many coins a kill drops: one, plus the bonus share (매설영's and 골디나's traits, the 골드 획득 factor)
  *  carried between kills. */
 export function coinsForKill(): number {
   const bonus = (traitEffect('coinBonus') ?? 0) + factor('coinPct');

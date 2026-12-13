@@ -199,13 +199,15 @@ export function moveSwarm(e: Enemy, dt: number) {
 /** The places of a formation of `n`, around its centre. */
 function places(kind: SwarmKind, n: number): Enemy['swarm'][] {
   if (kind === 'block') {
+    // (rows closer when there are many: up to 40 since 2026-12-12, its seven rows within 300 px, under the HUD)
     const cols = Math.min(6, Math.ceil(n / 2)),
-      rows = Math.ceil(n / cols);
+      rows = Math.ceil(n / cols),
+      step = rows > 1 ? Math.min(66, 300 / (rows - 1)) : 66;
     return Array.from({ length: n }, (_, i) => {
       const row = Math.floor(i / cols),
         inRow = Math.min(cols, n - row * cols),
         col = i % cols;
-      return { ox: (col - (inRow - 1) / 2) * 78, oy: (row - (rows - 1) / 2) * 66 };
+      return { ox: (col - (inRow - 1) / 2) * 78, oy: (row - (rows - 1) / 2) * step };
     });
   }
   if (kind === 'v') {

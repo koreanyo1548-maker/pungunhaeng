@@ -23,24 +23,26 @@ export const RAID = {
     { kind: 'snake', from: 0.15, weight: 2 },
     { kind: 'dive', from: 0.3, weight: 2 },
   ] as const,
-  /** a wave's shooters: how many (not a 보물상자), the seconds before each fires once (from when it is in range),
+  /** a wave's shooters (how many: RAID.rhythm): the seconds before each fires once (from when it is in range),
    *  where it may fire (from y `from` until `clear` px before the hero's line), how much faster than the rows the
    *  shot comes, the most it turns sideways (px/s), and its radius */
-  gun: { shooters: 2, delay: [0.15, 0.9], from: 20, clear: 300, speed: 260, maxVx: 240, r: 11 },
+  gun: { delay: [0.15, 0.9], from: 20, clear: 300, speed: 260, maxVx: 240, r: 11 },
   /** the 정예 적 fires a fan of `n` shots `spread` px apart at the hero every `every` seconds while it is in range */
   eliteGun: { every: 2.4, n: 3, spread: 70, first: 1.2 },
   /** the run's rhythm (2026-12-12, docs/raid-mode.md; from a Survivor Ace play video, 사용자: "둘 다 해보자"): the
    *  stage is cut by its progress into roles, so the pressure rises and falls instead of only hardening. From `from`
    *  on, rows come `gap` times the stage's row gap apart; `shooters` bats of a row fire `shots` times each; its slots
    *  are the ladder's tiers (`step`), all one tier up (`strong`), or `fodder` (RAID.fodder by the tier step: they
-   *  burst in a shot or two, so a crowd feels like sweeping); `kinds` limits its formations; `banner` warns of it. */
+   *  burst in a shot or two, so a crowd feels like sweeping); `kinds` limits its formations; `banner` warns of it.
+   *  (2026-12-12 사용자: "적의 수가 적어서 쉬운 편이야. 도파민도 적고": rows 25% closer but the wall's, a shooter
+   *  more in 혼합 · 사수 · 숨 고르기) */
   rhythm: [
-    { from: 0, name: '혼합', gap: 1, shooters: 2, shots: 1, tiers: 'step' },
-    { from: 1 / 6, name: '물량', gap: 0.7, shooters: 0, shots: 1, tiers: 'fodder' },
-    { from: 2 / 6, name: '사수', gap: 2.2, shooters: 3, shots: 2, tiers: 'step' },
-    { from: 3 / 6, name: '중장', gap: 1.8, shooters: 1, shots: 1, tiers: 'strong' },
-    { from: 4 / 6, name: '물량·사수', gap: 0.8, shooters: 1, shots: 1, tiers: 'fodder' },
-    { from: 5 / 6, name: '숨 고르기', gap: 2.2, shooters: 2, shots: 2, tiers: 'strong' },
+    { from: 0, name: '혼합', gap: 0.75, shooters: 3, shots: 1, tiers: 'step' },
+    { from: 1 / 6, name: '물량', gap: 0.5, shooters: 0, shots: 1, tiers: 'fodder' },
+    { from: 2 / 6, name: '사수', gap: 1.65, shooters: 4, shots: 2, tiers: 'step' },
+    { from: 3 / 6, name: '중장', gap: 1.35, shooters: 1, shots: 1, tiers: 'strong' },
+    { from: 4 / 6, name: '물량·사수', gap: 0.6, shooters: 1, shots: 1, tiers: 'fodder' },
+    { from: 5 / 6, name: '숨 고르기', gap: 1.65, shooters: 3, shots: 2, tiers: 'strong' },
     { from: 0.95, name: '벽', gap: 0.38, shooters: 0, shots: 1, tiers: 'fodder', kinds: ['sweep'], banner: true },
   ] as RaidRole[],
   /** a fodder slot's tier in each tier step (1 to 6) */
@@ -86,8 +88,8 @@ export const RIFT = {
   gap: 1.4,
   /** how large its enemies are drawn and touched, against a stage's bat */
   look: 0.6,
-  /** enemies in wave w (10 → 28) */
-  count: (w: number) => Math.min(28, 8 + 2 * w),
+  /** enemies in wave w (15 → 40; 2026-12-12 사용자 "탄막이나 적의 수가 적어서 쉬운 편이야": was 10 → 28) */
+  count: (w: number) => Math.min(40, 12 + 3 * w),
   /** how the enemies keep up with the hero's buffs (2026-12-11 사용자: "적의 성능이 늘어나는 것도 버프에 비례해서
    *  올라가야해", "105% 따라오게 해. 적 공격도 버프에 묶어"). When a wave comes, the buffs have made the hero's 전투력
    *  G times what it was (1 with none); the wave is made 1 + follow × (G − 1) times as strong (its `scale`): a buff the
@@ -116,13 +118,13 @@ export const RIFT = {
   /** the wave's attack keeps up with the buffs too: every time its scale doubles, the gaps between its shots and dives
    *  (and the 정예's fans) are `per` as long and the charge `1 / per` as fast, down to `floor` of them */
   threat: { per: 0.88, floor: 0.4 },
-  /** while it hovers, one of the wave fires an aimed shot every `every(w)` s (1.75 → 0.45; with the threat, never
+  /** while it hovers, one of the wave fires an aimed shot every `every(w)` s (1.35 → 0.35, was 1.75 → 0.45; with the threat, never
    *  under `min`), a fan of `fan` from wave `fanFrom`; the 정예 a fan every `championEvery` s; shots come `speed` px/s */
   gun: {
-    every: (w: number) => Math.max(0.45, 1.9 - 0.15 * w),
+    every: (w: number) => Math.max(0.35, 1.5 - 0.15 * w),
     min: 0.3,
     speed: 300,
-    fanFrom: 4,
+    fanFrom: 3,
     championEvery: 2.2,
     fan: 3,
     spread: 70,
@@ -216,20 +218,24 @@ export const AIM = {
   /** seconds before the first wave and the most between waves (times the role's `time`); when the field is clear
    *  the next comes after `rest` s at most (a breath between waves) */
   first: 1.6,
-  every: (w: number) => Math.max(4.5, 7.5 - 0.3 * w),
+  every: (w: number) => Math.max(3.5, 6 - 0.3 * w),
   rest: 1.8,
   /** the wave's tier on S1's health ladder (1 → 4, before its role's `tier`) and how fast it comes (units/s, at most 6) */
   tier: (w: number) => Math.min(4, 1 + Math.floor((w - 1) / 2)),
   speed: (w: number) => Math.min(6, 4 + 0.3 * w),
   /** each wave's role (2026-12-12, from a Survivor Ace play video, 사용자: "둘 다 해보자"): the pressure changes its
-   *  shape from wave to wave (a crowd, shots, tough bats) and rises to a wall before the last wave and the boss */
+   *  shape from wave to wave (a crowd, shots, tough bats) and rises to a wall before the last wave and the boss.
+   *  (2026-12-12 사용자: "적 개체수가 적어서 빵빵 터트리는 맛이 없는 느낌": about twice the bats, mostly fodder; a
+   *  formation keeps to about six, so that within the gallery they do not pile up, and more come as more lines) */
   rhythm: ['mixed', 'swarm', 'gun', 'heavy', 'mixed', 'swarm', 'gun', 'heavy', 'wall', 'mixed'] as AimRoleId[],
   /** a role: its bats (`count`, in `lines` lines `lineGap` deep apart), tiers above the wave's (`tier`; fodder bats
    *  burst in one shot), shooters, its speed and time against the wave's, its formations, a banner */
   roles: {
     mixed: {
       name: '혼합',
-      count: (w: number) => Math.min(7, 5 + Math.floor(w / 2)),
+      count: (w: number) => Math.min(6, 4 + Math.floor(w / 2)),
+      lines: 2,
+      lineGap: 6,
       tier: 0,
       shooters: (w: number) => 1 + Math.floor(w / 3),
       pace: 1,
@@ -237,7 +243,9 @@ export const AIM = {
     },
     swarm: {
       name: '물량',
-      count: (w: number) => 8 + Math.floor(w / 2),
+      count: (w: number) => 7 + Math.floor(w / 2),
+      lines: 2,
+      lineGap: 6,
       tier: -9,
       shooters: () => 1,
       pace: 0.8,
@@ -246,16 +254,18 @@ export const AIM = {
     },
     gun: {
       name: '사수',
-      count: () => 6,
+      count: () => 5,
+      lines: 2,
+      lineGap: 6,
       tier: -1,
-      shooters: () => 3,
+      shooters: () => 4,
       pace: 0.7,
       time: 1,
       kinds: ['v', 'sweep', 'ring'],
     },
     heavy: {
       name: '중장',
-      count: () => 4,
+      count: () => 6,
       tier: 1,
       shooters: () => 1,
       pace: 0.7,
@@ -264,9 +274,9 @@ export const AIM = {
     },
     wall: {
       name: '벽',
-      count: () => 5,
-      lines: 4,
-      lineGap: 10,
+      count: () => 6,
+      lines: 6,
+      lineGap: 8,
       tier: -9,
       shooters: () => 0,
       pace: 1,

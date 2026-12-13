@@ -16,6 +16,7 @@ import { drawVfxSprite } from './projectiles';
 import { region } from '../systems/stage-info';
 import { drawPfx, pfx, ramp, updatePfx } from './pfx';
 import { updateShotSparkles } from './shot-sparkle';
+import { updateDamage } from './damage-numbers';
 import { atReach, atWorld, perspectiveOn, worldVerticalBand, worldVerticalLine } from './perspective';
 import { BOSS_LOOK } from '../core/view';
 import { updateCallouts } from './callout';
@@ -56,6 +57,7 @@ export function effects(dt: number) {
   updateContactFX(dt);
   updatePfx(dt);
   updateShotSparkles(dt);
+  updateDamage(dt);
   for (const a of FX.afterimages) a.life -= dt;
   FX.afterimages = FX.afterimages.filter(a => a.life > 0);
   for (const f of FX.footprints) {

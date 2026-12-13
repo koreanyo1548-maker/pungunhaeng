@@ -18,6 +18,7 @@ import { roundRect } from './util';
 import { heroLift } from './actors';
 import { heroShot } from './projectiles';
 import { drawGallery } from './aim-gallery';
+import { drawDamage } from './damage-numbers';
 
 /** clouds of the cloud sea: across, how far along their loop, which picture, how large */
 const CLOUDS = Array.from({ length: 12 }, (_, i) => ({
@@ -363,6 +364,7 @@ function drawScreenFx() {
     ctx.restore();
   }
   ctx.globalAlpha = 1;
+  drawDamage(true);
 }
 
 /** 조준전's whole field (render/renderer.ts draws the overlays over it: the cut-in, the banner, the flash) */

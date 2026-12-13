@@ -74,7 +74,6 @@ export interface RunState {
   victory: boolean;
   /** 매설영: the fraction of a coin carried between kills */
   coinFrac?: number;
-  critLabel?: number;
   lastHurt: number;
   spent: number;
   /** the 권능 held (data/skills.ts) */
@@ -379,6 +378,8 @@ export interface AimShot extends AimPoint {
   vh: number;
   vz: number;
   damage: number;
+  /** a 치명타 (its number shows it) */
+  crit?: boolean;
   /** what it follows (an enemy, the boss, an enemy shot), if it was aimed at one */
   target?: AimPoint & { dead?: boolean };
   /** a 유도 다발 sword */

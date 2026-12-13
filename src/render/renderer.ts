@@ -23,6 +23,7 @@ import { drawBanner, drawBossRoads, drawBossWarnings } from './boss-ui';
 import { drawBossTrails, drawExtraFX, drawFinisher, drawPaintedFX, drawSkillFX } from './fx';
 import { drawFieldHazard, drawHeroShots, drawPickup } from './projectiles';
 import { drawShotSparkles } from './shot-sparkle';
+import { drawDamage } from './damage-numbers';
 import { roundRect } from './util';
 import { background, drawFootprints } from './world';
 import {
@@ -175,6 +176,7 @@ export function draw() {
     ctx.restore();
   }
   ctx.globalAlpha = 1;
+  drawDamage(false, project);
   drawOverlays(true);
   ctx.restore();
 }

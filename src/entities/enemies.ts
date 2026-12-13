@@ -250,8 +250,9 @@ export function hitEnemy(e: Foe, damage: number, skill?: string) {
     if (e.hp <= 0) kill(e);
     return;
   }
-  damage = critical(e, damage);
-  e.hp -= damage * (e.boss && e.action === 'recover' ? 1.6 : 1);
+  const dealt = critical(e, damage) * (e.boss && e.action === 'recover' ? 1.6 : 1);
+  e.hp -= dealt;
+  present.damage(e, e.x, e.y - e.r - 8, dealt, dealt > damage * (e.boss && e.action === 'recover' ? 1.6 : 1));
   e.hit = 0.055;
   e.recoil = 0.12;
   if (G.time - (e.lastImpact ?? -1) > 0.085) {

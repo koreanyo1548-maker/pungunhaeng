@@ -322,17 +322,12 @@ function hurt(damage: number): boolean {
   sceneFlow.go('result', false);
   return false;
 }
-/** one basic shot's damage, with 치명타 (as the stage's, systems/hero-effects.ts critical) */
-function shotDamage(at: AimPoint) {
+/** one basic shot's damage, with 치명타 (as the stage's, systems/hero-effects.ts critical; its number shows it) */
+function shotDamage(): { damage: number; crit?: boolean } {
   const base = heroAttack() * (1 + attackBonus()),
     chance = factor('critChance');
-  if (chance <= 0 || (chance < 1 && rnd(0, 1) >= chance)) return base;
-  if (G.time - (run().critLabel ?? -1) > 0.12) {
-    run().critLabel = G.time;
-    const p = aimProject(at.x, at.h, at.z);
-    present.label('치명', p.x, p.y - 26, '#ff8fb0', 15);
-  }
-  return base * (2 + factor('critDamage'));
+  if (chance <= 0 || (chance < 1 && rnd(0, 1) >= chance)) return { damage: base };
+  return { damage: base * (2 + factor('critDamage')), crit: true };
 }
 function fire(a: AimState) {
   const m = muzzle(),
@@ -348,7 +343,7 @@ function fire(a: AimState) {
     vx: (dx / l) * v,
     vh: (dh / l) * v,
     vz: (dz / l) * v,
-    damage: shotDamage(to),
+    ...shotDamage(),
     target: lock,
     life: 1.2,
   });
@@ -579,23 +574,24 @@ function updateShots(a: AimState, dt: number): boolean {
     for (const e of a.foes)
       if (!e.dead && segDist(from, s, e) < e.r + AIM.shot.r) {
         s.dead = true;
-        hitFoe(e, s.damage);
+        hitFoe(e, s.damage, s.crit);
         break;
       }
     if (s.dead) continue;
     const b = a.boss;
     if (b && !b.dead && b.action !== 'enter' && segDist(from, s, b) < b.r + AIM.shot.r) {
       s.dead = true;
-      if (!hitBoss(a, b, s.damage)) return false;
+      if (!hitBoss(a, b, s.damage, s.crit)) return false;
     }
   }
   return true;
 }
 
-function hitFoe(e: AimFoe, damage: number) {
+function hitFoe(e: AimFoe, damage: number, crit = false) {
   e.hp -= damage;
   e.flash = 0.07;
   const p = aimProject(e.x, e.h, e.z);
+  present.damage(e, p.x, p.y - (AIM.look / 2) * p.s - 4, damage, crit, true);
   present.burst(p.x, p.y, '#fff4d0', 3, 90);
   if (e.hp <= 0) killFoe(e, p);
 }
@@ -625,9 +621,13 @@ function killFoe(e: AimFoe, p = aimProject(e.x, e.h, e.z)) {
 
 const BOSS_CYCLE = ['fan', 'rain', 'summon', 'charge'] as const;
 /** a hit on the boss; false when that ends the run's step (it was beaten: the clear) */
-function hitBoss(a: AimState, b: AimBoss, damage: number): boolean {
+function hitBoss(a: AimState, b: AimBoss, damage: number, crit = false): boolean {
   const d = damage * (b.action === 'exposed' ? AIM.boss.exposed : 1);
   b.hp -= d;
+  {
+    const p = aimProject(b.x, b.h, b.z);
+    present.damage(b, p.x, p.y - b.r * p.s - 6, d, crit, true);
+  }
   b.flash = 0.06;
   if (b.action === 'windup') b.taken += d;
   if (b.hp > 0) return true;

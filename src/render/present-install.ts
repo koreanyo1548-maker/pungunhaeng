@@ -16,6 +16,7 @@ import { pfx, pfxOn } from './pfx';
 import type { PfxKind } from './pfx';
 import { queueSkillLearn, skillBurst, skillCue } from './skill-animation';
 import { enemyFrameIndex } from './util';
+import { addDamage } from './damage-numbers';
 
 installPresentation({
   burst,
@@ -24,6 +25,7 @@ installPresentation({
     label(text, x, y, color, size);
     if (delay !== undefined) FX.labels[FX.labels.length - 1].delay = delay;
   },
+  damage: (key, x, y, amount, crit, screen = false) => addDamage(key, x, y, amount, crit, screen),
   paintFX,
   ring,
   wreck(e, life) {

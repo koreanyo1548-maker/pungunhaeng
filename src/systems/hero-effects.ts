@@ -111,13 +111,8 @@ export function critical(e: Foe, damage: number): number {
   if (run().blasting) return damage;
   const chance = factor('critChance');
   if (chance <= 0 || (chance < 1 && rnd(0, 1) >= chance)) return damage;
-  // ×2, + the 치명타 피해 factor (gear)
-  const mult = 2 + factor('critDamage');
-  if (G.time - (run().critLabel ?? -1) > 0.12) {
-    run().critLabel = G.time;
-    present.label('치명', e.x, e.y - 30, '#ff8fb0', 15);
-  }
-  return damage * mult;
+  // ×2, + the 치명타 피해 factor (gear); its number shows it (render/damage-numbers.ts, in place of the word "치명")
+  return damage * (2 + factor('critDamage'));
 }
 
 /** 그림자 분신 (a 권능): x offsets of the clones that copy each basic attack while it is on (a 스침 calls them).

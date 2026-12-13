@@ -10,6 +10,9 @@ export interface Presentation {
   impact(x: number, y: number, color: string, size?: number): void;
   /** a label; `delay` seconds before it shows */
   label(text: string, x: number, y: number, color?: string, size?: number, delay?: number): void;
+  /** the damage a hit did, over what it hit (`key`: hits on one thing add up); `screen`: at a place on the screen
+   *  (조준전), not on the field */
+  damage(key: object, x: number, y: number, amount: number, crit: boolean, screen?: boolean): void;
   paintFX(
     row: number,
     x: number,
@@ -93,6 +96,7 @@ export const present: Presentation = {
   burst: nothing,
   impact: nothing,
   label: nothing,
+  damage: nothing,
   paintFX: nothing,
   ring: nothing,
   wreck: nothing,

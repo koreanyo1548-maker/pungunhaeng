@@ -1,3 +1,4 @@
+import type { DamageNumber } from './damage-numbers';
 // What is only drawn: particles, rings, labels, falling enemies, trails … (2026-12-04, docs/archive/refactor-audit.md 5단계:
 // these lived in the game state G before; the rules add them through the presentation port, core/presentation.ts).
 // Reset when a run starts (app/flow.ts). Nothing here changes the game.
@@ -131,6 +132,7 @@ function createFxState() {
   return {
     particles: [] as Particle[],
     labels: [] as Label[],
+    damage: [] as DamageNumber[],
     rings: [] as Ring[],
     wrecks: [] as Wreck[],
     impacts: [] as Impact[],
